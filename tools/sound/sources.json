@@ -1,0 +1,638 @@
+{
+ "diesel": {
+  "item": "aporee_41147_46957",
+  "file": "Aporee180123001Oldmarinedieselengine.mp3",
+  "by": "Benjamin Trimoreau",
+  "licence": "Public domain"
+ },
+ "waves": {
+  "item": "aporee_71808_83867",
+  "file": "PortBanTuesdayBeach070426.mp3",
+  "by": "woodyZ",
+  "licence": "Public domain"
+ },
+ "smallwaves": {
+  "item": "aporee_47382_53838",
+  "file": "BYTHESEA001.flac",
+  "by": "locationsoundlondon",
+  "licence": "Public domain"
+ },
+ "surf": {
+  "item": "aporee_61182_70377",
+  "file": "tantallonbeachwaves2.mp3",
+  "by": "woodyZ",
+  "licence": "Public domain"
+ },
+ "moor": {
+  "item": "aporee_61675_70932",
+  "file": "0011517SnakePassPenineWaywindthruheatherbilberrieslessplaneshikersvoicesedit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "pines": {
+  "item": "aporee_51715_59066",
+  "file": "Pineforestinthewind.mp3",
+  "by": "Bojan Marusic",
+  "licence": "Public domain"
+ },
+ "window": {
+  "item": "aporee_55329_63227",
+  "file": "ShapWind.flac",
+  "by": "Justin Bennett",
+  "licence": "Public domain"
+ },
+ "vanwind": {
+  "item": "aporee_30689_35295",
+  "file": "WindThruCarWindow.mp3",
+  "by": "Nicolas Germain",
+  "licence": "Public domain"
+ },
+ "rainsoft": {
+  "item": "aporee_34700_39896",
+  "file": "CAPSIlerenottepluieventclapotismer.flac",
+  "by": "Yponomeutaneko !",
+  "licence": "Public domain"
+ },
+ "tinroof": {
+  "item": "aporee_66172_76498",
+  "file": "ZOOM0003LRA.flac",
+  "by": "Duane Null",
+  "licence": "Public domain"
+ },
+ "shop": {
+  "item": "aporee_52846_60378",
+  "file": "WilkostoreandnearthetillMIX.mp3",
+  "by": "david.j.pitt",
+  "licence": "Public domain"
+ },
+ "pot": {
+  "item": "aporee_66389_76758",
+  "file": "250115blancapotboilingCRAPFX20250129002934.mp3",
+  "by": "The LFTT Library",
+  "licence": "Public domain"
+ },
+ "masts": {
+  "item": "aporee_50172_57246",
+  "file": "boatsBremen.flac",
+  "by": "bradley.davies90",
+  "licence": "Public domain"
+ },
+ "quay": {
+  "item": "aporee_64136_73985",
+  "file": "CreakingQuay.mp3",
+  "by": "anguscarlyle",
+  "licence": "Public domain"
+ },
+ "sheep": {
+  "item": "aporee_67672_78333",
+  "file": "0051657sheepgrazingsolarfarmplanewindgustvdistbirdsngaleedit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "grazing": {
+  "item": "aporee_56389_64494",
+  "file": "moutonbroute.flac",
+  "by": "kaoss012",
+  "licence": "Public domain"
+ },
+ "seals": {
+  "item": "aporee_58972_67674",
+  "file": "0021311sealsWintertonhelicopteredit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "gulls": {
+  "item": "aporee_12919_15140",
+  "file": "01GullsonaVWindyDay.flac",
+  "by": "radio aporee contributor",
+  "licence": "Public domain"
+ },
+ "gullsnight": {
+  "item": "aporee_53971_61695",
+  "file": "SEAGULLSKINGSTREET.mp3",
+  "by": "david.j.pitt",
+  "licence": "Public domain"
+ },
+ "oyster": {
+  "item": "aporee_41244_47060",
+  "file": "Aporee170514002Flyingoystercatcher.mp3",
+  "by": "Benjamin Trimoreau",
+  "licence": "Public domain"
+ },
+ "curlew": {
+  "item": "aporee_66848_77326",
+  "file": "Navidale23July2024.mp3",
+  "by": "Simon Opit",
+  "licence": "Public domain"
+ },
+ "ravens": {
+  "item": "aporee_32986_37899",
+  "file": "Hornbyrecyclingdepotravens.mp3",
+  "by": "Matt Rogalsky",
+  "licence": "Public domain"
+ },
+ "ravenwood": {
+  "item": "aporee_16619_19308",
+  "file": "kruk.mp3",
+  "by": "maciej janasik",
+  "licence": "Public domain"
+ },
+ "geese": {
+  "item": "aporee_26858_30968",
+  "file": "ReservoirGeese.mp3",
+  "by": "RorySmith",
+  "licence": "Public domain"
+ },
+ "pigeon": {
+  "item": "aporee_27782_32015",
+  "file": "soundcamp2015dartingtonriverwoodpigeon.mp3",
+  "by": "TonyW",
+  "licence": "Public domain"
+ },
+ "frost": {
+  "item": "aporee_66363_76730",
+  "file": "0011525stepsonwetfrozengrassedit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "dampgravel": {
+  "item": "aporee_59302_68062",
+  "file": "0181919StMagnikirchefootstepsdampsandedit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "pebbles": {
+  "item": "aporee_65137_75231",
+  "file": "HamnaWalking.mp3",
+  "by": "anguscarlyle",
+  "licence": "Public domain"
+ },
+ "beachwalk": {
+  "item": "aporee_15214_17747",
+  "file": "Take86.flac",
+  "by": "Marina Mapurunga",
+  "licence": "Public domain"
+ },
+ "shingle": {
+  "item": "aporee_53891_61612",
+  "file": "Walkingonshingle281218.mp3",
+  "by": "david.j.pitt",
+  "licence": "Public domain"
+ },
+ "oldtruck": {
+  "item": "GOLD_TAPE_14_Trucks",
+  "file": "G14-16-Old Truck with Sputtering Idle.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "pierlap": {
+  "item": "GOLD_TAPE_53_54_Water",
+  "file": "G54-04-Pier Lap.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "drip": {
+  "item": "GOLD_TAPE_53_54_Water",
+  "file": "G53-16-Water Drip.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "cardoor": {
+  "item": "GOLD_TAPE_31_Doors",
+  "file": "G31-14-Car Door.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "cardoor2": {
+  "item": "GOLD_TAPE_31_Doors",
+  "file": "G31-44-Car Door Opening Twice.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "squeakywindow": {
+  "item": "GOLD_TAPE_31_Doors",
+  "file": "G31-26-Squeaky Car Window and Door.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "rainhard": {
+  "item": "designers-choice-complete",
+  "file": "RAIN/GENERAL/RAIN-Samsung Galaxy Smartphone, CU_Heavy_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "umbrella": {
+  "item": "designers-choice-complete",
+  "file": "RAIN/CLOTH/RAINClth-CU_On Umbrella_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "shopbell": {
+  "item": "designers-choice-complete",
+  "file": "DOORS/WOOD/DOORWood-Samsung Galaxy Smartphone, CU_Shop, Open, Close, Bells Jingle_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "chains": {
+  "item": "designers-choice-complete",
+  "file": "CHAINS/MOVEMENT/CHAINMvmt-Blue Snowball Microphone, CU_Chains, Rustling, On Wood_The Designer's Choice_GNRL2.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "squeal": {
+  "item": "designers-choice-complete",
+  "file": "METAL/FRICTION/METLFric-Samsung Galaxy Smartphone, CU_Valve Squeaks_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "grasswalk": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-MCU_Footsteps, On Grass_The Designer's Choice_GNRL2.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "puddle": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Samsung Galaxy Smartphone, CU_Cold Puddle, Splashes_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "leaves": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Samsung Galaxy Smartphone, CU_Footsteps, Leaves_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "rockwalk": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Samsung Galaxy Smartphone, CU_Footsteps, Rocky Surface_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "concrete": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Samsung Galaxy Smartphone, MCU_Footsteps On Concrete_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "woodwalk": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Blue Snowball Microphone_Footsteps, On Wood, Simulated_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "wipers": {
+  "item": "designers-choice-complete",
+  "file": "VEHICLES/MECHANISM/VEHMech-Samsung Galaxy Smartphone, CU_Windshield Wipers, Interior_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "cabdrive": {
+  "item": "designers-choice-complete",
+  "file": "VEHICLES/INTERIOR/VEHInt-Samsung Galaxy Smartphone, CU_Truck, Driving, Speeding_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "couch": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/FURNITURE/OBJFurn-Samsung Galaxy Smartphone, CU_Chair, Couch, Sit Down_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "thermos": {
+  "item": "designers-choice-complete",
+  "file": "FOLEY/PROP/FOLYProp-Blue Snowball Microphone, MCU_Thermos, Open, Close_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "jacket": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/FASHION/OBJFash-Samsung Galaxy Smartphone, CU_Jacket, Put On, Zip, Unzip, Take Off_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "latch": {
+  "item": "designers-choice-complete",
+  "file": "MECHANICAL/LATCH/MECHLtch-Blue Snowball Microphone, MCU_Jewerly Box, Unlatch, Latch_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "stamp": {
+  "item": "designers-choice-complete",
+  "file": "FOLEY/PROP/FOLYProp-Samsung Galaxy Smartphone, CU_Ink Stamp, Stamping_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "cardbox": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/CONTAINER/OBJCont-Blue Snowball Microphone, CU_Box, Cardboard, Lift Flaps, Close, Open, Slow, Fast_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "fold": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BAG/OBJBag-Samsung Galaxy Smartphone, CU_Paper, Fold, Unfold_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "rummage": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BAG/OBJBag-Blue Snowball Microphone, CU_Paper, Rummage Through_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "magazine": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Samsung Galaxy Smartphone, CU_Magazine, Page Flip_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "pencil": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/WRITING/OBJWrite-Blue Snowball Microphone_Pencil, Writing_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "bookdrop": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Comic Book, Drop to Floor_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "shutter": {
+  "item": "designers-choice-complete",
+  "file": "COMMUNICATIONS/CAMERA/COMCam-Samsung Galaxy Smartphone, CU_Sitacon ST 3, Vintage Camera, Click_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "ratchet": {
+  "item": "designers-choice-complete",
+  "file": "MECHANICAL/RATCHET/MECHRtch-Blue Snowball Microphone, CU_Wrench_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "drawer": {
+  "item": "designers-choice-complete",
+  "file": "DRAWERS/WOOD/DRWRWood-Samsung Galaxy Smartphone_Drawer, Antique, Open, Close_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "boards": {
+  "item": "designers-choice-complete",
+  "file": "WOOD/IMPACT/WOODImpt-Samsung Galaxy Smartphone, CU_Board Hits_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "sticks": {
+  "item": "designers-choice-complete",
+  "file": "WOOD/IMPACT/WOODImpt-Blue Snowball Microphone, CU_Sticks, Popsicle, Drop_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "lunchbox": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/CONTAINER/OBJCont-Blue Snowball Microphone, CU_Lunchbox, Metal, Open, Close_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "rubber": {
+  "item": "designers-choice-complete",
+  "file": "RUBBER/FRICTION/RUBRFric-MCU_Rubber Squeaking_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "page1": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn 01_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "page2": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn 02_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "page3": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn 03_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "page4": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn 04_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "page5": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn 05_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "page6": {
+  "item": "designers-choice-complete",
+  "file": "OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn 06_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "voice": {
+  "item": "roundthesofa_nb_librivox",
+  "file": "roundthesofa_01_gaskell_64kb.mp3",
+  "by": "LibriVox, Elizabeth Gaskell",
+  "licence": "Public domain"
+ },
+ "owl": {
+  "item": "aporee_40802_46577",
+  "file": "tawneyowlsmosquitoscrows2103edit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "kewick": {
+  "item": "aporee_54348_62170",
+  "file": "Panemunestawnyowl.mp3",
+  "by": "alas23/sala",
+  "licence": "Public domain"
+ },
+ "fardog": {
+  "item": "aporee_60406_69378",
+  "file": "937ABWOJCIECHOWICEdistantdogbarkingat5pm221127051.flac",
+  "by": "Piotrek Zyla",
+  "licence": "Public domain"
+ },
+ "wires": {
+  "item": "aporee_44454_50543",
+  "file": "1649trachiloswindwires.flac",
+  "by": "alas23/sala",
+  "licence": "Public domain"
+ },
+ "hens": {
+  "item": "aporee_52839_60371",
+  "file": "ChickensMIX.flac",
+  "by": "david.j.pitt",
+  "licence": "Public domain"
+ },
+ "gate": {
+  "item": "aporee_55554_63501",
+  "file": "14921611Westwoodmarshgatecreakstrongwindsedit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "ducks": {
+  "item": "aporee_66878_77373",
+  "file": "2104171732windclsmallardwaterphsntdistblkbrdtiktitchurrwingbeatsblkbrdedit.mp3",
+  "by": "Peter Cusack",
+  "licence": "Public domain"
+ },
+ "waders": {
+  "item": "aporee_72026_84111",
+  "file": "sandpipers2m.flac",
+  "by": "isaiahbowenkarlyn",
+  "licence": "Public domain"
+ },
+ "flag": {
+  "item": "designers-choice-complete",
+  "file": "CLOTH/FLAP/CLOTHFlp-Blue Snowball Microphone, CU_Flag, Large, Flapping_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "railing": {
+  "item": "designers-choice-complete",
+  "file": "METAL/IMPACT/METLImpt-Samsung Galaxy Smartphone, CU_Back Porch Railing Hit 01_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "railing2": {
+  "item": "designers-choice-complete",
+  "file": "METAL/IMPACT/METLImpt-Samsung Galaxy Smartphone, CU_Back Porch Railing Hit 02_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "woof": {
+  "item": "designers-choice-complete",
+  "file": "ANIMALS/DOG/ANMLDog-Samsung Galaxy Smartphone, CU_Large Dog, Barking_The Designer's Choice_GNRL1.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "splash": {
+  "item": "designers-choice-complete",
+  "file": "WATER/SPLASH/WATRSplsh-Samsung Galaxy Smartphone, CU_Water, Splash, Small_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "wings": {
+  "item": "designers-choice-complete",
+  "file": "WINGS/BIRD/WINGBird-Blue Snowball Microphone, MCU_Pigeon, Flap Away, Simulated_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "cows": {
+  "item": "aporee_54279_62059",
+  "file": "VachesautourdunetangdansledesertORTFAZ210816T001.mp3",
+  "by": "Felix BLUME",
+  "licence": "Public domain"
+ },
+ "burn": {
+  "item": "aporee_69234_80476",
+  "file": "12pitoesdasjunias1108250946.mp3",
+  "by": "Tiago CarvE",
+  "licence": "Public domain"
+ },
+ "tincan": {
+  "item": "aporee_66840_77317",
+  "file": "StormowynLadysmithRd24thJan2025.wav",
+  "by": "Simon Opit",
+  "licence": "Public domain"
+ },
+ "rope": {
+  "item": "aporee_61199_70394",
+  "file": "cordedamarageportdajaccioLR.mp3",
+  "by": "kaoss012",
+  "licence": "Public domain"
+ },
+ "woodstove": {
+  "item": "aporee_67305_77870",
+  "file": "OverijsselHaaksbergenhetboshoeskewoodstove.wav",
+  "by": "Jillis Molenaar",
+  "licence": "Public domain"
+ },
+ "purr": {
+  "item": "aporee_32981_37894",
+  "file": "MyPurringCat.mp3",
+  "by": "Neville Smithers",
+  "licence": "Public domain"
+ },
+ "plover": {
+  "item": "aporee_66847_77325",
+  "file": "PloverKylesku30July2024.wav",
+  "by": "Simon Opit",
+  "licence": "Public domain"
+ },
+ "tarp": {
+  "item": "aporee_66248_76597",
+  "file": "blacktar.mp3",
+  "by": "maciej janasik",
+  "licence": "Public domain"
+ },
+ "wading": {
+  "item": "Red_Library_Footsteps_2",
+  "file": "R10-31-Walking in Water.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "floorboots": {
+  "item": "Red_Library_Footsteps_1",
+  "file": "R10-09-Heavy Boots on Wooden Floor.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "floorcreak": {
+  "item": "Red_Library_Creaks",
+  "file": "R23-02-Creaky Wooden Floor 2.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "knocks": {
+  "item": "Red_Library_Doors",
+  "file": "R30-22-Wood Door Hardware Variety.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "housedoor": {
+  "item": "SSE_Library_DOORS",
+  "file": "WOOD/DOORWood_Wooden door opens and closes_CS_USC.wav",
+  "by": "USC Cinema / Sunset Editorial collection",
+  "licence": "CC0 1.0"
+ },
+ "clock": {
+  "item": "designers-choice-complete",
+  "file": "CLOCKS/TICK/CLOCKTick-CU_Clocks, Ticking, Slowly_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "wren": {
+  "item": "aporee_27784_32017",
+  "file": "soundcamp2015dartingtonwren.mp3",
+  "by": "TonyW",
+  "licence": "Public domain"
+ },
+ "shell1": {
+  "item": "designers-choice-complete",
+  "file": "FOLEY/PROP/FOLYProp-Blue Snowball Microphone, CU_Seashell, Clatter 01_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "shell5": {
+  "item": "designers-choice-complete",
+  "file": "FOLEY/PROP/FOLYProp-Blue Snowball Microphone, CU_Seashell, Clatter 05_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "shell7": {
+  "item": "designers-choice-complete",
+  "file": "FOLEY/PROP/FOLYProp-Blue Snowball Microphone, CU_Seashell, Clatter 07_Nicholas Judy_TDC.wav",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ }
+}

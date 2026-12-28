@@ -1,0 +1,205 @@
+{
+ "arrive-allume": {
+  "length": 5.75
+ },
+ "arrive-arret": {
+  "length": 8.36
+ },
+ "arrive-attente": {
+  "length": 5.04
+ },
+ "arrive-barrieres": {
+  "length": 7.25
+ },
+ "arrive-bouilloire": {
+  "length": 6.39
+ },
+ "arrive-bureau": {
+  "length": 5.13
+ },
+ "arrive-compagnie": {
+  "length": 7.21
+ },
+ "arrive-lampe": {
+  "length": 7.05
+ },
+ "arrive-sorti": {
+  "length": 7.38
+ },
+ "arrive-vaches": {
+  "length": 8.45
+ },
+ "beach": {
+  "ends": [
+   6.065,
+   13.724,
+   21.082,
+   34.7,
+   48.317,
+   61.934,
+   75.552,
+   82.61,
+   96.228,
+   109.845,
+   123.463,
+   137.18,
+   155.37
+  ],
+  "length": 156.24
+ },
+ "dusk": {
+  "ends": [
+   6.491,
+   21.23,
+   35.97,
+   50.709,
+   65.448,
+   77.831
+  ],
+  "length": 79.55
+ },
+ "end": {
+  "ends": [
+   11.997,
+   19.749
+  ],
+  "length": 21.68
+ },
+ "find-1": {
+  "length": 5.9
+ },
+ "find-2": {
+  "length": 6.61
+ },
+ "golden": {
+  "half": 8.5719,
+  "lead": 0.3,
+  "middle": 4.268,
+  "pan": {
+   "colour-a": 0.34,
+   "colour-b": 0.34,
+   "fin": 0.34,
+   "low-a": -0.05,
+   "low-b": -0.05,
+   "pulse-a1": 0.28,
+   "pulse-a2": 0.28,
+   "pulse-b1": 0.28,
+   "pulse-b2": 0.28,
+   "tune-a1": 0.05,
+   "tune-a2": 0.12,
+   "tune-b1": 0.05,
+   "tune-b2": 0.18
+  }
+ },
+ "lend-calum": {
+  "length": 6.93
+ },
+ "lend-effie": {
+  "length": 6.57
+ },
+ "lend-iain": {
+  "length": 6.19
+ },
+ "meet-calum-1": {
+  "length": 5.12
+ },
+ "meet-calum-2": {
+  "length": 5.71
+ },
+ "meet-effie-1": {
+  "length": 6.09
+ },
+ "meet-effie-2": {
+  "length": 5.84
+ },
+ "meet-iain-1": {
+  "length": 3.85
+ },
+ "meet-iain-2": {
+  "length": 3.48
+ },
+ "mist": {
+  "half": 10.9097,
+  "lead": 0.3,
+  "middle": 5.432,
+  "pan": {
+   "colour-a": -0.12,
+   "colour-b": -0.12,
+   "fin": 0.34,
+   "low-a": -0.28,
+   "low-b": -0.28,
+   "pulse-a1": 0.34,
+   "pulse-a2": 0.34,
+   "pulse-b1": 0.34,
+   "pulse-b2": 0.34,
+   "tune-a1": 0.05,
+   "tune-a2": 0.18,
+   "tune-b1": 0.05,
+   "tune-b2": 0.18
+  }
+ },
+ "moor-1": {
+  "length": 8.49
+ },
+ "moor-2": {
+  "length": 10.53
+ },
+ "moor-3": {
+  "length": 7.95
+ },
+ "moor-4": {
+  "length": 7.7
+ },
+ "moor-5": {
+  "length": 9.62
+ },
+ "moor-6": {
+  "length": 7.05
+ },
+ "moor-7": {
+  "length": 10.44
+ },
+ "note-1": {
+  "length": 7.24
+ },
+ "note-2": {
+  "length": 7.14
+ },
+ "note-3": {
+  "length": 7.18
+ },
+ "rain": {
+  "half": 10.0005,
+  "lead": 0.3,
+  "middle": 4.9794,
+  "pan": {
+   "colour-a": 0.34,
+   "colour-b": 0.34,
+   "fin": 0.34,
+   "low-a": -0.28,
+   "low-b": -0.28,
+   "pulse-a1": -0.4,
+   "pulse-a2": -0.12,
+   "pulse-b1": -0.4,
+   "pulse-b2": -0.12,
+   "tune-a1": 0.18,
+   "tune-a2": -0.28,
+   "tune-b1": 0.18,
+   "tune-b2": 0.12
+  }
+ },
+ "title": {
+  "ends": [
+   11.432,
+   23.568,
+   35.705,
+   47.841,
+   59.977,
+   73.099
+  ],
+  "length": 74.19
+ },
+ "wood": {
+  "length": 14.91
+ }
+}

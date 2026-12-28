@@ -1,0 +1,2248 @@
+@font-face {
+  font-family: Cabin;
+  src: url("./fonts/cabin.woff2");
+  font-weight: 400 700;
+}
+
+@font-face {
+  font-family: Cabin;
+  src: url("./fonts/cabin-italic.woff2");
+  font-weight: 400 700;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: "Reenie Beanie";
+  src: url("./fonts/reenie-beanie.woff2");
+}
+
+:root {
+  --ink: #33303f;
+  --paper: #fbf0d8;
+  --red: #97352f;
+  --sea: #2f7470;
+  --sea-deep: #1f4a50;
+  --hand: "Reenie Beanie", "Bradley Hand", cursive;
+  /* A calm hand lays things down: 4 to 16 px and a fade, no overshoot, one thing at a time.
+     180 to 320 ms for what answers a key, 600 at most for a page, and it leaves faster than it came. */
+  --lay: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --lift: cubic-bezier(0.4, 0, 0.8, 0.7);
+  --swing: cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* The whole interface is drawn for a window 860 high and grows with it */
+html {
+  font-size: clamp(14px, 1.95vh, 48px);
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #17414a;
+}
+
+body {
+  color: var(--ink);
+  font: 1.125rem/1.4 Cabin, "Gill Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+:focus-visible {
+  outline: 3px dotted var(--paper);
+  outline-offset: 0.25rem;
+}
+
+@keyframes laid {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 0.625rem));
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes gone {
+  to {
+    opacity: 0;
+  }
+}
+
+#game-canvas,
+#last-shot {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* One shot melts into the next */
+#last-shot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#last-shot.melting {
+  animation: leave 0.5s var(--swing);
+}
+
+/* Everything written straight on the landscape */
+#place,
+#aside,
+#touch-name,
+#ring-name {
+  position: fixed;
+  font: 400 2.5rem/1 var(--hand);
+  color: #fff6e2;
+  pointer-events: none;
+}
+
+#touch-name {
+  text-shadow: 0 0 0.875rem rgb(16 32 40 / 0.8), 0 1px 3px rgb(16 32 40 / 0.9);
+}
+
+/* A strip of dark ink under the words, so they read on any sky */
+#place:not(.printed)::before,
+#aside::before,
+.answer::before,
+#ring-name::before {
+  content: "";
+  position: absolute;
+  inset: -0.55em -1.5em -0.6em;
+  z-index: -1;
+  background: url("./art/ui-lavis.webp") 0 0 / 100% 100%;
+  opacity: 0.86;
+}
+
+/* The one key, on a luggage label, shown until you have used it */
+kbd {
+  position: absolute;
+  left: 50%;
+  bottom: -1.625rem;
+  width: 5.75rem;
+  height: 2.4375rem;
+  margin-left: -2.875rem;
+  padding-left: 0.875rem;
+  background: url("./art/ui-volant.webp") 0 0 / 100% 100%;
+  color: var(--ink);
+  font: 700 0.875rem/2.4375rem Cabin, sans-serif;
+  text-align: center;
+  rotate: -3deg;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* Cut-out words */
+.painted {
+  display: block;
+  overflow: visible;
+}
+
+/* The title is inked from left to right */
+.cover .painted mask rect {
+  transform-box: fill-box;
+  animation: ink 0.24s calc(0.35s + var(--i) * 0.1s) linear backwards;
+}
+
+@keyframes ink {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Title: the front board of a picture book */
+/* The island comes up in the window of the cover once it is there */
+#game-canvas {
+  transition: opacity 1.2s;
+}
+
+#game-canvas.asleep {
+  opacity: 0;
+}
+
+#title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.cover {
+  --unit: max(1vw, 1.681vh); /* one hundredth of the board, which always covers the screen */
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: calc(var(--unit) * 100);
+  aspect-ratio: 2000 / 1190;
+  margin-top: calc(var(--unit) * -29.75);
+  background: url("./art/ui-couverture.webp") 0 0 / 100% 100%;
+  color: #f0e4c8;
+}
+
+#title-screen.gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s var(--swing), visibility 0.6s;
+}
+
+.cover h1 {
+  position: absolute;
+  left: 7.65%;
+  top: 6%;
+  width: min(82%, 100vw - var(--unit) * 11); /* all of it, on a square screen too */
+}
+
+.cover p {
+  position: absolute;
+  left: 9.45%;
+  top: 34.5%;
+  width: 25%;
+  font-size: calc(var(--unit) * 1.42);
+  line-height: 1.45;
+}
+
+#start-btn {
+  position: absolute;
+  left: 8.7%;
+  top: 46%;
+  isolation: isolate;
+  width: 27%;
+  aspect-ratio: 700 / 250;
+  padding-bottom: 0.2%;
+  background: url("./art/ui-etiquette.webp") 0 0 / 100% 100%;
+  color: var(--ink);
+  font: 400 calc(var(--unit) * 3.5) / 0.8 var(--hand);
+  rotate: -2.2deg;
+  transition: color 0.2s;
+}
+
+#start-btn small {
+  display: block;
+  margin-top: calc(var(--unit) * 0.5);
+  font: 400 calc(var(--unit) * 1.08) / 1.1 Cabin, sans-serif;
+  opacity: 0.8;
+}
+
+#start-btn:enabled:is(:hover, :focus-visible) {
+  color: #fffaf0;
+  outline: 0;
+}
+
+#start-btn:disabled {
+  color: rgb(38 54 79 / 0.45);
+}
+
+/* A stroke of ink slides in under what you point at */
+#start-btn::before,
+#pause-dialog button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--sweep, 17% 7% 19%);
+  background: var(--sea) url("./art/ui-coup.webp") 0 0 / 100% 100%;
+  background-blend-mode: multiply;
+  mask: url("./art/ui-coup.webp") -130% 0 / 100% 100% no-repeat;
+  /* a mask as wide as its box does not move with percentages */
+  -webkit-mask-position-x: calc(var(--sweep-width, 30vw) * -1);
+  transition: -webkit-mask-position-x 0.16s var(--lift);
+}
+
+#start-btn:enabled:is(:hover, :focus-visible)::before,
+#pause-dialog button:focus::before {
+  -webkit-mask-position-x: 0;
+  transition: -webkit-mask-position-x 0.3s var(--lay);
+}
+
+/* Where you are. Before you know better, it is a strip torn off the official map. */
+#place {
+  z-index: 1;
+  isolation: isolate;
+  left: 4.625rem;
+  top: 2.625rem;
+  font-size: clamp(3.5rem, 6.4vw, 5.75rem);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+#place.shown {
+  opacity: 1;
+}
+
+#place:not(.printed).shown span {
+  display: inline-block;
+  animation: swept 0.7s 0.15s var(--swing) backwards;
+}
+
+#place.printed {
+  left: 1.875rem;
+  top: 1.625rem;
+  min-width: 23.75rem;
+  padding: 1.5rem 9.375rem 1.6875rem 2.875rem;
+  background: url("./art/ui-bande.webp") 0 0 / 100% 100%;
+  font: 600 clamp(1.875rem, 2.9vw, 2.625rem) / 1.1 Cabin, sans-serif;
+  color: #fff;
+  rotate: -1.2deg;
+  --rise: -0.5rem;
+}
+
+#place.printed.shown {
+  animation: laid 0.5s var(--lay);
+}
+
+/* From the driver's seat it hangs over the road, clear of the papers and the mirror */
+body[data-mode="cab"] #place {
+  left: 47%;
+  top: 21.5vh;
+  font-size: 4rem;
+}
+
+body[data-mode="cab"] #place.printed {
+  font-size: 2rem;
+}
+
+#aside {
+  z-index: 3;
+  isolation: isolate;
+  left: 50%;
+  top: 8.6rem;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(80vw, 40rem);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Two or three lines, now that there are things to look at: the strip of ink goes under all of them */
+#aside::before {
+  inset: calc(-24% - 0.4em) -1.6em calc(-24% - 0.35em);
+}
+
+#aside:empty {
+  display: none;
+}
+
+#aside.shown {
+  opacity: 1;
+  transition-duration: 0.32s;
+}
+
+#touch-name {
+  left: 0;
+  top: 0;
+  padding: 1.625rem 0 0 1.625rem;
+}
+
+/* A dab of paint over what is in reach */
+#mark {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 5.75rem;
+  height: 5.75rem;
+  margin: -5.75rem 0 0 -2.875rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s, visibility 0.16s;
+}
+
+#mark.shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+#mark img {
+  width: 100%;
+  filter: drop-shadow(0 3px 0.3125rem rgb(14 22 32 / 0.4));
+  transition: scale 0.32s var(--lay), translate 0.2s var(--lay);
+  animation: hover-idle 6.4s ease-in-out infinite;
+}
+
+#mark.shown img {
+  animation: laid 0.24s var(--lay), hover-idle 6.4s 0.24s ease-in-out infinite;
+}
+
+#mark.shown:hover img {
+  translate: 0 -0.25rem;
+}
+
+#mark.far {
+  pointer-events: none;
+}
+
+#mark.far img {
+  scale: 0.6;
+}
+
+#mark.teach kbd {
+  opacity: 1;
+}
+
+@keyframes hover-idle {
+  50% {
+    transform: translateY(-0.1875rem);
+  }
+}
+
+/* Voices: a painted frame, the speaker leaning out of its corner */
+#speech {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 1.625rem;
+  translate: -50% 0;
+  width: min(53rem, calc(100vw - 18.75rem));
+  min-height: 12.25rem;
+  padding: 3.125rem 3.5rem 2.9rem 18rem;
+  pointer-events: none;
+  isolation: isolate;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s, visibility 0.16s;
+}
+
+#speech.shown {
+  opacity: 1;
+  visibility: visible;
+  transition-duration: 0.28s;
+  animation: laid 0.28s var(--lay);
+}
+
+/* The lower edge is laid again over the portrait */
+#speech:not(.written)::before,
+#speech:not(.written)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("./art/ui-bulle.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0 0.3125rem 0.375rem rgb(14 22 32 / 0.45));
+}
+
+#speech:not(.written)::after {
+  z-index: 0;
+  clip-path: inset(calc(100% - 1.875rem) 0 0);
+  filter: none;
+}
+
+#portrait {
+  position: absolute;
+  z-index: -1;
+  left: -0.375rem;
+  bottom: 0.875rem;
+  width: 17.75rem;
+}
+
+#speaker {
+  position: absolute;
+  left: 16.375rem;
+  top: -0.875rem;
+  padding: 0.5625rem 2.375rem 0.75rem 1.625rem;
+  isolation: isolate;
+  font: 400 2.5rem/1 var(--hand);
+  color: #fdf3da;
+  rotate: -2.4deg;
+}
+
+#speaker::before {
+  content: "";
+  position: absolute;
+  inset: -0.25rem 0 -0.3125rem;
+  z-index: -1;
+  background: var(--sea-deep) url("./art/ui-coup.webp") 0 0 / 100% 100%;
+  background-blend-mode: multiply;
+  mask: url("./art/ui-coup.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* Ink, from left to right. Both ends are written: a clip does not slide to "none". */
+@keyframes swept {
+  from {
+    clip-path: inset(-1em calc(100% + 2em) -1em -2em);
+  }
+  to {
+    clip-path: inset(-1em -2em);
+  }
+}
+
+#speech kbd {
+  left: auto;
+  right: 2.25rem;
+  top: -1.125rem;
+}
+
+#speech.teach:not(.written) kbd {
+  opacity: 1;
+}
+
+/* The sign would sit on their head */
+#mark.talking {
+  opacity: 0;
+}
+
+#speech.aloof #speaker::after {
+  display: none;
+}
+
+/* The nib */
+#speaker::after {
+  content: "";
+  position: absolute;
+  left: var(--speaker, 0px);
+  top: -0.1rem;
+  z-index: -2;
+  width: 2.5rem;
+  height: 2.375rem;
+  background: url("./art/ui-pointe.webp") 0 0 / 100% 100%;
+  rotate: 2.4deg;
+}
+
+#words {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+#speech.shown #words > * {
+  animation: said 0.22s var(--t) backwards;
+}
+
+@keyframes said {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A place name in someone's mouth, underlined as you write it down */
+#words em {
+  position: relative;
+  display: inline-block;
+  font: 400 1.62em/0.6 var(--hand);
+  color: var(--sea);
+  white-space: nowrap;
+}
+
+#words em::after {
+  content: "";
+  position: absolute;
+  inset: auto -0.25rem -0.5625rem;
+  height: 0.5rem;
+  background: var(--red);
+  mask: url("./art/ui-trait.webp") 0 0 / 100% 100%;
+  animation: swept 0.5s calc(var(--t) + 0.3s) var(--swing) backwards;
+}
+
+/* Ishbel is not there. A card in her hand comes up out of the box. */
+#speech.written {
+  bottom: 0;
+  width: min(51.875rem, calc(100vw - 18.75rem));
+  min-height: 0;
+  padding: 0;
+  scale: 0.78;
+  transform-origin: 62% 100%;
+  --rise: 1rem;
+}
+
+#speech.written.shown {
+  animation-duration: 0.45s;
+}
+
+#speech.written #portrait {
+  display: none;
+}
+
+#speech.written #speaker {
+  position: absolute;
+  left: 2.5rem;
+  top: 0.875rem;
+  padding: 0;
+  z-index: 0;
+  color: var(--red);
+  rotate: 0deg;
+}
+
+#speech.written #speaker::before {
+  content: none;
+}
+
+#speech.written #speaker::after {
+  content: none;
+}
+
+#speech.written #words {
+  /* the ruled lines of the card are one line of text apart */
+  --line: min(2.2875rem, calc((100vw - 18.75rem) * 0.0441));
+  min-height: calc(var(--line) * 6.4);
+  padding: calc(var(--line) * 1.72) 2.75rem calc(var(--line) * 2.9) 2.625rem;
+  background: url("./art/ui-fiche-note.webp") 0 0 / 100% auto no-repeat;
+  font: 400 2rem / var(--line) var(--hand);
+  color: #2c4668;
+}
+
+#speech.written::after {
+  content: "";
+  position: absolute;
+  inset: auto -7% -1.375rem;
+  height: 6.5rem;
+  background: url("./art/ui-boite-bord.webp") 0 0 / 100% 100%;
+}
+
+/* Her card is written already, nobody reads it out */
+#speech.written.shown #words > * {
+  animation: said 0.3s;
+}
+
+/* The satchel sits in the corner, half out of the picture, the only thing that stays */
+#satchel {
+  position: fixed;
+  z-index: 1;
+  right: 1.375rem;
+  bottom: -1.625rem;
+  width: min(9.75rem, 22vh); /* in a low window or at 200% it would cover half of the ring */
+  height: min(11.875rem, 26.8vh);
+  transition: translate 0.32s var(--lay), opacity 0.32s;
+}
+
+#satchel::before {
+  content: "";
+  position: absolute;
+  inset: auto -30% 6% -26%;
+  height: 46%;
+  background: radial-gradient(closest-side, rgb(12 18 24 / 0.6), transparent);
+}
+
+#satchel img {
+  position: relative;
+  width: 100%;
+  transition: translate 0.24s var(--lay);
+}
+
+#satchel:hover img,
+.rummaging #satchel img {
+  translate: 0 -0.3125rem;
+}
+
+/* You just wrote something down */
+#satchel.noted img {
+  animation: noted 0.7s ease-in-out;
+}
+
+#satchel.mail::after {
+  content: "";
+  position: absolute;
+  inset: -5% 37% 45% -4%;
+  background: url("./art/signe-lettre.webp") center / contain no-repeat;
+  rotate: -10deg;
+}
+
+@keyframes noted {
+  45% {
+    translate: 0 -0.3125rem;
+  }
+}
+
+#satchel kbd {
+  pointer-events: none; /* it swings in front of the window crank */
+  bottom: auto;
+  top: 0.5rem;
+  left: 0.25rem;
+  rotate: -9deg;
+}
+
+body:not(.learned) #satchel kbd {
+  opacity: 1;
+}
+
+body[data-mode="title"] #satchel,
+body[data-mode="seat"] #satchel,
+.framing #satchel {
+  opacity: 0;
+  translate: 0 0.75rem;
+  pointer-events: none;
+  transition-duration: 0.16s;
+}
+
+.rummaging #satchel {
+  z-index: 13;
+  pointer-events: none;
+}
+
+.rummaging :is(#speech, #aside, #place, #mark) {
+  opacity: 0;
+}
+
+/* What comes out of it, in a ring around you */
+#ring {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  visibility: hidden;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    rgb(14 34 42 / 0.12) calc(var(--radius) * 0.3),
+    rgb(14 34 42 / 0.66) var(--radius),
+    rgb(14 34 42 / 0.46) calc(var(--radius) * 2.6)
+  );
+  transition: opacity 0.14s, visibility 0.14s;
+}
+
+#ring.open {
+  visibility: visible;
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+
+/* One turn of the brush, and things are laid down behind it */
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+#ring::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--x) - var(--radius) * 1.1);
+  top: calc(var(--y) - var(--radius) * 1.1);
+  width: calc(var(--radius) * 2.2);
+  aspect-ratio: 1;
+  background: url("./art/ui-rond.webp") 0 0 / 100% 100%;
+  opacity: 0.3;
+  mask: conic-gradient(#000 calc(var(--turn) - 14deg), transparent var(--turn));
+}
+
+#ring.open::before {
+  --turn: 375deg;
+  transition: --turn 0.5s var(--swing);
+}
+
+.tool {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: calc(var(--radius) / 14); /* everything in the ring shrinks with it, or things pile up in a low window or at 200% */
+  width: 10.5em;
+  height: 10.5em;
+  margin: -5.25em;
+  rotate: var(--lean);
+  translate: calc(cos(var(--angle)) * var(--radius)) calc(sin(var(--angle)) * var(--radius));
+  animation: laid 0.24s var(--delay) var(--lay) backwards;
+}
+
+.tool > img {
+  width: 100%;
+  filter: drop-shadow(0 0.4375rem 0.4375rem rgb(8 14 20 / 0.55));
+}
+
+.tool {
+  transition: filter 0.2s;
+}
+
+.tool > * {
+  transition: translate 0.2s var(--lay);
+}
+
+/* The one you point at is lifted, the others step back */
+#ring.choosing .tool:not(.picked) {
+  filter: brightness(0.62) saturate(0.8);
+}
+
+.tool.picked > * {
+  translate: 0 -0.5rem;
+}
+
+.tool::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  background: radial-gradient(closest-side, rgb(8 16 22 / 0.55), transparent);
+}
+
+#ring-name {
+  z-index: 1;
+  isolation: isolate;
+  left: var(--x);
+  top: calc(var(--y) + var(--radius) * var(--name));
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(var(--radius) * 1.5);
+  font-size: calc(var(--radius) * 0.205);
+  line-height: 0.85;
+  text-align: center;
+}
+
+#ring-name:empty {
+  display: none;
+}
+
+/* You can read both replies before you pick one. */
+.pair #ring-name {
+  clip-path: inset(50%);
+}
+
+.answer {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%) rotate(calc(-1 * var(--lean)));
+  width: max-content;
+  max-width: min(80vw, 11em);
+  color: #fff6e2;
+  font: 400 clamp(1.25rem, 4.5vh, 2.5rem) / 1 var(--hand);
+}
+
+.tool:last-child .answer {
+  top: auto;
+  bottom: 100%;
+}
+
+/* Library books: a jacket, a spine, the edge of the pages. The board of the chosen one opens a little. */
+.tome {
+  --thick: 1.875em;
+  position: absolute;
+  left: 0.75em;
+  top: -1em;
+  width: 9em;
+  height: 12.5em;
+  transform-style: preserve-3d;
+  transform: perspective(62.5em) rotateX(9deg) rotateY(34deg);
+}
+
+.tome > * {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+}
+
+.tome .first {
+  inset: 1.5% 2% 2% 0;
+  background: url("./art/ui-garde.webp") 0 0 / 100% 100%;
+  transform: translateZ(calc(var(--thick) / 2 - 2px));
+}
+
+/* Lower edge of the pages, seen because the book leans back */
+.tome .pages {
+  inset: auto 2% 2% 0;
+  height: var(--thick);
+  background: repeating-linear-gradient(#d9c8a0 0 2px, #b39b70 2px 3px, #eadcb8 3px 0.3125em);
+  transform-origin: 50% 100%;
+  transform: translateZ(calc(var(--thick) / -2)) rotateX(-90deg);
+}
+
+.tome .spine {
+  width: var(--thick);
+  background: var(--jacket) 0 0 / auto 100%;
+  transform: translateZ(calc(var(--thick) / -2)) rotateY(-90deg);
+}
+
+.tome .board {
+  overflow: hidden;
+  transform: translateZ(calc(var(--thick) / 2));
+  transition: transform 0.32s var(--swing);
+}
+
+.tome .board img {
+  display: block;
+  height: 100%;
+  margin-left: -20.8%;
+}
+
+.tool.picked .board {
+  transform: translateZ(calc(var(--thick) / 2)) rotateY(-26deg);
+}
+
+/* Viewfinder */
+#viewfinder {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s;
+}
+
+.framing #viewfinder {
+  opacity: 1;
+  transition-duration: 0.24s;
+}
+
+#viewfinder i {
+  position: relative;
+  height: min(84vh, 62vw);
+  aspect-ratio: 3 / 2;
+}
+
+#viewfinder i::before {
+  content: "";
+  position: absolute;
+  inset: -5.4%;
+  background: url("./art/ui-viseur.webp") 0 0 / 100% 100%;
+  outline: 100vmax solid #1b1923;
+  outline-offset: -1.25rem;
+}
+
+.framing :is(#mark, #speech, #aside, #place) {
+  opacity: 0;
+  pointer-events: none; /* a click takes the picture, even on somebody's head */
+}
+
+#flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #fffaf0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+#flash.shown {
+  opacity: 0.4;
+  transition: none;
+}
+
+#print {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 15;
+  width: 27.5rem;
+  margin: -10.625rem -13.75rem;
+  padding: 0.875rem 0.875rem 2.875rem;
+  background: url("./art/ui-papier.webp");
+  filter: drop-shadow(0 0.5625rem 0.75rem rgb(14 22 32 / 0.5));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+#print img {
+  display: block;
+  width: 100%;
+}
+
+#print.shown {
+  opacity: 1;
+  visibility: visible;
+  animation: laid 0.4s var(--lay);
+}
+
+/* Paper is laid down from the side it was picked up on, and leaves that way */
+dialog {
+  margin: auto;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  opacity: 0;
+  translate: var(--from-x, 0) var(--from-y, 0.75rem);
+  outline: 0;
+  cursor: inherit;
+  transition: opacity 0.16s, translate 0.16s var(--lift), display 0.16s allow-discrete, overlay 0.16s allow-discrete;
+}
+
+dialog:focus-visible {
+  outline: 0;
+}
+
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: 0.36s;
+  transition-timing-function: var(--lay);
+}
+
+dialog::backdrop {
+  background: rgb(14 34 42 / 0.55);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: 0.36s;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: var(--from-x, 0) var(--from-y, 0.75rem);
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* One paper at a time */
+body:has(dialog[open]) :is(#speech, #aside, #place, #mark, #satchel, #lent) {
+  opacity: 0;
+}
+
+#letter-dialog {
+  --line: clamp(1.5rem, min(3.8vh, 7.2vw), 2rem);
+  width: min(94vw, max(30rem, 61vh));
+  height: calc(22 * var(--line));
+  max-height: 94dvh;
+  overflow: auto;
+  padding: calc(2.1 * var(--line)) min(3rem, 7vw) var(--line);
+  background: url("./art/ui-feuillet.webp") 0 0 / 100% calc(22 * var(--line));
+  color: #2c4668;
+  font: 400 var(--line) / var(--line) var(--hand);
+}
+
+#letter-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#letter-title {
+  color: var(--red);
+  font: inherit;
+  font-size: 1.17em;
+  margin-bottom: var(--line);
+}
+
+#letter-body,
+.note p {
+  white-space: pre-line;
+}
+
+#letter-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: var(--line);
+  font: 600 1.075rem/1.3 Cabin, sans-serif;
+  color: var(--sea-deep);
+}
+
+#letter-dialog button {
+  min-height: 44px;
+  padding: 0.25rem;
+}
+
+#letter-dialog button:is(:hover, :focus-visible) {
+  color: var(--red);
+  text-decoration: underline;
+  outline-color: currentColor;
+}
+
+/* Map: a painted sheet with a worn white margin */
+#map-dialog {
+  --w: min(calc(100vw - 6.875rem), calc((100vh - 6rem) * 1.585));
+  width: var(--w);
+  rotate: -0.8deg;
+}
+
+#map-dialog::before {
+  content: "";
+  position: absolute;
+  inset: -2.125rem -2rem;
+  background: url("./art/ui-marge.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0 0.625rem 1rem rgb(8 14 20 / 0.55));
+}
+
+.sheet {
+  position: relative;
+  container-type: inline-size;
+  color: #fff;
+}
+
+#map-canvas {
+  display: block;
+  width: 100%;
+}
+
+/* Folded in six, for years */
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("./art/ui-plis.webp") 0 0 / 100% 100%;
+  mix-blend-mode: hard-light;
+  opacity: 0.42;
+}
+
+.cartouche {
+  position: absolute;
+  left: 4%;
+  top: 5%;
+  font-size: 1.6cqw;
+  line-height: 1.2;
+}
+
+.cartouche b {
+  display: block;
+  font-size: 6.4cqw;
+  line-height: 0.95;
+}
+
+.dot {
+  position: absolute;
+  width: 1.35cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0.22cqw solid #16323c;
+  border-radius: 50%;
+  background: #fff;
+  transition: background 0.4s;
+}
+
+/* Orange means somebody told you */
+.known .dot {
+  background: #f59a4c;
+}
+
+.nodot .dot {
+  display: none;
+}
+
+.tag {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* What people say is written over the map, with a dark outline so it reads on moor and on water */
+.tag span {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.42cqw #16323c;
+}
+
+/* What the map says is printed in it: dark ink, and the land left pale around it */
+.tag .printed {
+  position: absolute;
+  bottom: 0;
+  font-size: 1.62cqw;
+  font-weight: 700;
+  color: #17323a;
+  -webkit-text-stroke-color: #ecdfb9;
+}
+
+.tag.water .printed {
+  color: #dfe9df;
+  -webkit-text-stroke-color: transparent;
+}
+
+.tag .local {
+  position: absolute;
+  bottom: -0.7cqw;
+  font: 400 4.1cqw/1 var(--hand);
+  color: #fff3df;
+  clip-path: inset(-20% 105% -30% -4%); /* not even the edge of the first letter */
+}
+
+.tag.left span {
+  left: 0;
+}
+
+.tag.right span {
+  right: 0;
+}
+
+.tag.center span {
+  left: 0;
+  translate: -50% 0;
+}
+
+.tag.water .printed {
+  font-style: italic;
+}
+
+.known .printed {
+  opacity: 0;
+}
+
+.known .local {
+  clip-path: inset(-20% -6% -30% -4%);
+}
+
+/* The pen goes through the printed name, then yours is written where it stood */
+.tag .printed::after {
+  content: "";
+  position: absolute;
+  inset: 48% -0.6cqw auto;
+  height: 0.32cqw;
+  border-radius: 40% 60% 50% 30%;
+  background: #fff3df;
+  rotate: -1.6deg;
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+
+.writing .printed::after {
+  animation: strike 0.3s var(--wait) var(--swing) forwards;
+}
+
+.writing .printed {
+  animation: leave 0.3s calc(var(--wait) + 0.35s) backwards;
+}
+
+.writing .local {
+  animation: swept 0.8s calc(var(--wait) + 0.6s) var(--swing) backwards;
+}
+
+.writing .dot {
+  animation: told 0.4s calc(var(--wait) + 1.3s) backwards;
+}
+
+@keyframes strike {
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes leave {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes told {
+  from {
+    background: #fff;
+  }
+}
+
+/* Notebook */
+#book-dialog {
+  --h: min(45rem, calc(100vh - 5.25rem));
+  --line: calc(var(--h) / 22);
+  perspective: 150rem;
+}
+
+.book {
+  position: relative;
+  display: flex;
+  width: calc(var(--h) * 1.5);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+.book::before {
+  content: "";
+  position: absolute;
+  inset: -1.1875rem -1.25rem;
+  background: url("./art/ui-reliure.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0 0.75rem 1rem rgb(8 14 20 / 0.55));
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 1.125rem;
+  min-width: 0;
+  padding: calc(var(--line) * 1.1) 2.375rem 1.25rem 2.75rem;
+  overflow: hidden;
+}
+
+.page.left {
+  padding: calc(var(--line) * 1.1) 2.75rem 1.25rem 2.25rem;
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./art/ui-feuillet.webp") 0 0 / 100% 100%;
+}
+
+.page.left::before {
+  scale: -1 1;
+}
+
+/* A turned-up corner says there is another page */
+.page.more::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: linear-gradient(135deg, #f6ecd2 20%, #d9c79c 47%, #8f7a54 50%, #1c3a48 52%);
+  filter: drop-shadow(-3px -3px 3px rgb(60 40 24 / 0.3));
+  transition: width 0.24s var(--lay), height 0.24s var(--lay);
+}
+
+.page.left.more::after {
+  right: auto;
+  left: 0;
+  scale: -1 1;
+}
+
+.page.more:hover::after {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.note {
+  width: 100%;
+  font: 400 calc(var(--line) * 0.96) / var(--line) var(--hand);
+  color: #2c4668;
+}
+
+.note h3 {
+  font: inherit;
+  color: var(--red);
+}
+
+.photo {
+  position: relative;
+  width: 74%;
+  padding: 0.625rem 0.625rem 0.25rem;
+  background: #fffaf0;
+  box-shadow: 0 3px 0.5625rem rgb(60 40 30 / 0.4);
+  rotate: var(--lean);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+}
+
+.photo figcaption {
+  font: 400 calc(var(--line) * 0.79) / 1.15 var(--hand);
+}
+
+.stuck {
+  position: relative;
+  width: 44%;
+  padding: 0.5625rem 0.5625rem 0.25rem;
+  background: #fffaf0;
+  box-shadow: 0 3px 0.5625rem rgb(60 40 30 / 0.4);
+  rotate: var(--lean);
+  transition: translate 0.2s var(--lay);
+}
+
+.stuck:hover {
+  translate: 0 -0.25rem;
+}
+
+.stuck span {
+  display: block;
+  font: 400 calc(var(--line) * 0.82) / 1.1 var(--hand);
+}
+
+.stuck:focus-visible {
+  outline-color: var(--sea-deep); /* cream does not show on paper */
+}
+
+/* Tape */
+.taped::before,
+.photo::before,
+.stuck::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -0.8125rem;
+  left: 50%;
+  width: 4.875rem;
+  height: 1.625rem;
+  margin-left: -2.4375rem;
+  background: url("./art/ui-scotch.webp") 0 0 / 100% 100%;
+  rotate: calc(var(--lean) * -1.5);
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  animation: turn-fwd 0.6s var(--swing) both;
+}
+
+.leaf.fwd {
+  left: 50%;
+  transform-origin: 0 50%;
+}
+
+.leaf.bwd {
+  left: 0;
+  transform-origin: 100% 50%;
+  animation-name: turn-bwd;
+}
+
+.leaf .page {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.leaf .back {
+  transform: rotateY(180deg);
+}
+
+@keyframes turn-fwd {
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes turn-bwd {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Collected cards: the picture shows through a painted frame */
+.picture {
+  position: relative;
+  aspect-ratio: 1.05;
+  overflow: hidden;
+  background: center / cover;
+}
+
+.picture img {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5625rem 0.5625rem rgb(20 16 30 / 0.5));
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 640 / 900;
+  container-type: inline-size;
+}
+
+.card .picture {
+  position: absolute;
+  inset: 7.6% 10% auto;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--frame) 0 0 / 100% 100%;
+}
+
+.card > :not(.picture) {
+  z-index: 2;
+}
+
+.card.rivage {
+  --frame: url("./art/ui-cadre-rivage.webp");
+  --tone: #2f7470;
+}
+
+.card.lande {
+  --frame: url("./art/ui-cadre-lande.webp");
+  --tone: #7a4f6a;
+}
+
+.card.gardiens {
+  --frame: url("./art/ui-cadre-gardiens.webp");
+  --tone: #26364f;
+}
+
+/* Bare paper until the pointer moves, then light runs along the brush marks */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  z-index: 3;
+  background: linear-gradient(118deg, transparent 12%, #bfe6dc 34%, #fff8dc 48%, #d9b8d6 62%, transparent 86%) calc(50% + var(--shift-x, 0px) * 30) 50% / 220% 100%;
+  mask: url("./art/ui-eclat.webp") 0 0 / 100% 100%;
+  mix-blend-mode: soft-light;
+  opacity: var(--gleam, 0);
+  transition: opacity 0.4s;
+}
+
+.card h3 {
+  position: absolute;
+  inset: 62.4% 12% auto;
+  font: 700 7.6cqw/1.1 Cabin, sans-serif;
+  text-align: center;
+  color: var(--tone);
+}
+
+.card p {
+  position: absolute;
+  inset: 72.6% 13.5% auto;
+  font: 400 calc(var(--size) * 1cqw) / 0.92 var(--hand);
+  text-align: center;
+  color: #3b3a4c;
+}
+
+.card footer {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2%;
+  translate: -50% 0;
+  padding: 0.35em 1.6em 0.5em;
+  isolation: isolate;
+  font: 700 4.6cqw/1 Cabin, sans-serif;
+  color: #fdf3da;
+}
+
+.card footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tone) url("./art/ui-coup.webp") 0 0 / 100% 100%;
+  background-blend-mode: multiply;
+  mask: url("./art/ui-coup.webp") 0 0 / 100% 100%;
+}
+
+#card-dialog::backdrop {
+  background: rgb(14 34 42 / 0.68);
+}
+
+#card-stage {
+  position: relative;
+  width: min(25rem, 54vh);
+}
+
+#card-stage .picture img {
+  transform: translate(var(--shift-x, 0), var(--shift-y, 0)) scale(1.02);
+  transition: transform 0.3s var(--lay);
+}
+
+/* Pause: two sheets held in front of the world */
+#pause-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#pause-dialog::backdrop {
+  background: rgb(16 38 46 / 0.56);
+}
+
+.torn,
+.kraft {
+  position: absolute;
+  top: -3vh;
+  height: 106vh;
+}
+
+.torn::before,
+.kraft::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./art/ui-page.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0 0.375rem 0.875rem rgb(10 18 26 / 0.55));
+}
+
+.kraft::before {
+  background-image: url("./art/ui-kraft.webp");
+}
+
+.torn > * {
+  position: relative;
+}
+
+.torn {
+  left: -11vh;
+  width: 67.1vh;
+  padding: 11vh 9vh 0 25vh;
+  transform-origin: 0 100%;
+  rotate: -0.9deg;
+}
+
+.kraft {
+  right: -4vh;
+  width: 79.5vh;
+  padding: 11vh 0 0 7.6vh;
+  transform-origin: 100% 100%;
+  rotate: 0.7deg;
+}
+
+.torn h2,
+.torn p,
+.torn figcaption {
+  font: 400 4.1vh / 3.18vh var(--hand);
+  color: #2c4668;
+}
+
+.torn h2 {
+  margin-right: -6vh;
+  font-size: 5.4vh;
+  line-height: 6.36vh;
+  color: #97352f;
+}
+
+.torn .where {
+  margin-top: 3.2vh;
+}
+
+.torn .how {
+  position: absolute;
+  left: 25vh;
+  right: 9vh;
+  bottom: 10vh;
+  font-size: 3.7vh;
+  color: #5f5868;
+}
+
+.torn .doodle {
+  width: 118%;
+  margin: 6vh 0 0 -6%;
+}
+
+.taped {
+  position: relative;
+  width: 27vh;
+  margin: 5vh 0 0 1vh;
+  padding: 1.2vh 1.2vh 0.6vh;
+  background: #fffaf0;
+  box-shadow: 0 0.4vh 0.8vh rgb(60 40 30 / 0.35);
+  rotate: 2.4deg;
+}
+
+.taped img {
+  display: block;
+  width: 100%;
+  max-height: 26vh;
+  object-fit: contain;
+}
+
+.kraft button {
+  --sweep: -2.4vh -5vh -3.4vh -4.2vh;
+  --sweep-width: 58vh;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 45vh;
+  margin-bottom: 7.4vh;
+  text-align: left;
+  outline: 0;
+  color: var(--sea-deep);
+  transition: color 0.16s, translate 0.2s var(--lay);
+}
+
+.kraft button:focus {
+  color: #fdf3da;
+  translate: 0.6vh 0;
+}
+
+.kraft .painted {
+  height: calc(var(--h) * 0.052vh);
+  margin: 0 0 0.6vh -0.5vh;
+}
+
+.kraft small {
+  display: block;
+  max-width: 40vh;
+  font: 600 2.5vh / 1.15 Cabin, sans-serif;
+  color: #513527;
+  transition: color 0.16s;
+}
+
+.kraft button:focus small {
+  color: #f3f1de;
+}
+
+/* Ishbel's box of loan cards */
+#cards-dialog {
+  --u: min(1vh, 0.63vw);
+  width: calc(var(--u) * 158);
+  height: 100vh;
+}
+
+.crate {
+  position: absolute;
+  inset: auto 0 calc(var(--u) * -4);
+  height: calc(var(--u) * 101);
+  background: url("./art/ui-boite.webp") 50% 100% / 100% calc(var(--u) * 74) no-repeat;
+}
+
+.loan-card {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(var(--u) * 5);
+  width: calc(var(--u) * 116);
+  height: calc(var(--u) * 73);
+  margin-left: calc(var(--u) * -58);
+  font-size: calc(var(--u) * 2.5);
+  rotate: -1deg;
+}
+
+/* The next card is laid over the one you hold */
+.loan-card.next {
+  animation: laid 0.28s var(--lay);
+}
+
+/* Shadows are cast by a sheet behind the words: Chromium loses text inside a box that is filtered and moving */
+.loan-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./art/ui-fiche.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0 calc(var(--u) * 0.8) calc(var(--u) * 1.2) rgb(20 12 16 / 0.55));
+}
+
+.loan-card[data-card="sorti"]::before {
+  background-image: url("./art/ui-fiche-vieille.webp");
+}
+
+/* Tea, grease, paws, lamp oil: each card had its own life */
+.loan-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wear) 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+.loan-card header {
+  position: absolute;
+  inset: 3.6% 7% auto 3.4%;
+  display: flex;
+  align-items: baseline;
+  gap: 0 1.1em;
+  white-space: nowrap;
+}
+
+.loan-card small {
+  order: 3;
+  margin-left: auto;
+  font-size: 0.72em;
+  color: #7a5b50;
+}
+
+.loan-card h3 {
+  font: 400 2.5em/1 var(--hand);
+  color: #26364f;
+}
+
+.loan-card header b {
+  font: 400 1.6em/1 var(--hand);
+  color: var(--red);
+}
+
+.loan-card figure {
+  position: absolute;
+  left: 4%;
+  top: 19%;
+  width: 21%;
+  aspect-ratio: 0.95;
+  padding: 0.6em 0.6em 1.5em;
+  background: #fffaf0;
+  box-shadow: 0 0.15em 0.5em rgb(60 40 30 / 0.45);
+  rotate: -3deg;
+}
+
+.loan-card figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #9fb4b0 url("./art/ui-coup.webp") 0 0 / 180% 60%;
+  background-blend-mode: soft-light;
+}
+
+.loan-card .hand {
+  position: absolute;
+  left: 4.4%;
+  top: 55.6%;
+  width: 45%;
+  font: 400 1.6em/1.02 var(--hand);
+  color: #2c4668;
+}
+
+.loan-card ol {
+  position: absolute;
+  left: 51.6%;
+  right: 3.4%;
+  top: 19.6%;
+  list-style: none;
+}
+
+.loan-card li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: calc(var(--u) * 5.62);
+  padding: 0 0.4em 0.18em 0.7em;
+}
+
+.loan-card li span {
+  font: 400 calc(min(1.5, 34.5 / var(--len)) * 1em) / 1 var(--hand);
+  color: #26364f;
+  white-space: nowrap;
+}
+
+.loan-card .long {
+  align-items: center;
+}
+
+.loan-card .long span {
+  width: 60%;
+  font-size: 1.12em;
+  line-height: 0.86;
+  white-space: normal;
+}
+
+.loan-card time {
+  width: 33.5%;
+  font-size: 0.86em;
+  line-height: 1.2;
+  color: #4b4456;
+  white-space: nowrap;
+}
+
+/* Back on the shelf: one stroke through the line */
+.returned::after {
+  content: "";
+  position: absolute;
+  inset: auto 34% 0.62em 0;
+  height: 0.5em;
+  background: #26364f;
+  mask: url("./art/ui-trait.webp") 0 0 / 100% 100%;
+  opacity: 0.7;
+}
+
+.returned.long::after {
+  bottom: 1em;
+}
+
+.returned :is(span, time) {
+  opacity: 0.78;
+}
+
+/* Out since 1961. A line a year, not always the same pen. */
+.old time {
+  font: 400 1.4em/1 var(--hand);
+}
+
+.old li:nth-child(2n) :is(span, time) {
+  color: #5b4a3a;
+}
+
+.old li:nth-child(3n) :is(span, time) {
+  color: #35506e;
+}
+
+/* Your own loans: written by you, stamped by hand */
+.stamped time {
+  position: relative;
+  padding: 0.12em 0 0.12em 0.4em;
+  margin: 0 0 -0.2em;
+  font: 700 1.16em/1.2 Cabin, sans-serif;
+  color: #5a3a7c;
+  rotate: -5deg;
+  mask: url("./art/ui-encre.webp") 30% 40% / 190% 260%;
+}
+
+.fresh span {
+  animation: swept 0.55s 0.65s linear backwards;
+}
+
+.fresh time {
+  animation: said 0.1s 1.35s backwards;
+}
+
+.stamper {
+  position: absolute;
+  z-index: 3;
+  right: -1em;
+  bottom: -1.7em;
+  width: 9.5em;
+  animation: press 0.9s 0.99s both;
+}
+
+/* Set down, pressed at 1.35 s (cards.js plays the sound then), lifted off */
+@keyframes press {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.9rem);
+    animation-timing-function: var(--lay);
+  }
+  32% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  40%,
+  58% {
+    transform: none;
+    filter: brightness(0.8);
+    animation-timing-function: var(--lift);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+/* The others, standing in front of the one you hold */
+.tab {
+  outline: 0;
+  position: absolute;
+  z-index: 2;
+  left: 12.4%;
+  right: 12.4%;
+  top: calc(var(--u) * (74.4 + var(--row) * 6.6));
+  height: calc(var(--u) * 21);
+  background: url("./art/ui-intercalaire.webp") 0 0 / 100% 100%;
+}
+
+.tab span {
+  position: absolute;
+  z-index: -1;
+  color: #4a3a34;
+  font: 400 calc(var(--u) * 2.9) / calc(var(--u) * 4.4) var(--hand);
+  white-space: nowrap;
+  transition: translate 0.2s var(--lay);
+  left: calc(0.6% + var(--slot) * 82%);
+  top: calc(var(--u) * -4.2);
+  width: 17.4%;
+  height: calc(var(--u) * 5.6);
+  background: url("./art/ui-onglet.webp") 0 0 / 100% 100%;
+}
+
+.tab:hover span {
+  translate: 0 calc(var(--u) * -0.5);
+}
+
+.lip {
+  position: absolute;
+  z-index: 3;
+  inset: auto -1% 0;
+  height: calc(var(--u) * 19);
+  background: url("./art/ui-boite-bord.webp") 0 0 / 100% 100%;
+}
+
+/* The card, stamped as you hand the book over */
+#lent {
+  position: fixed;
+  z-index: 3;
+  right: 2.125rem;
+  bottom: 17rem;
+  width: 25rem;
+  --u: 0.375rem;
+  pointer-events: none;
+}
+
+.slip {
+  position: relative;
+  height: 8.25rem;
+  padding: 0.75rem 1.5rem;
+  isolation: isolate;
+  font-size: 0.875rem;
+  animation: laid 0.4s 0.2s var(--lay) backwards, gone 0.2s 3.4s var(--lift) forwards;
+}
+
+.slip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./art/ui-fiche-note.webp") 0 0 / 100% auto;
+  mask: linear-gradient(#000 88%, transparent);
+}
+
+.slip b {
+  font: 400 1.75rem/1 var(--hand);
+  color: var(--red);
+}
+
+.slip ol {
+  margin-top: 0.375rem;
+  list-style: none;
+}
+
+.slip li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 2.125rem;
+}
+
+.slip span {
+  font: 400 1.8125rem/2.25rem var(--hand);
+  color: #26364f;
+}
+
+/* ---------- Thumbs ---------- */
+#game-canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The wheel comes up where the left thumb lands, and turns with it */
+#stick {
+  position: fixed;
+  width: 9rem;
+  height: 9rem;
+  margin: -4.5rem;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+#stick.shown {
+  opacity: 0.86;
+}
+
+#stick::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+  background: url("./art/ui-rond.webp") 0 0 / 100% 100%;
+  opacity: 0.55;
+}
+
+#stick img {
+  width: 100%;
+  rotate: var(--turn);
+  translate: 0 calc(var(--y) * 0.35);
+}
+
+#stick.walking img {
+  content: url("./art/ui-bottes.webp");
+  width: 60%;
+  margin: 20%;
+  rotate: 0deg;
+  translate: var(--x) var(--y);
+}
+
+/* A luggage label with two strokes on it: what Escape does */
+#corner {
+  position: fixed;
+  z-index: 13;
+  right: max(0.75rem, env(safe-area-inset-right));
+  top: max(0.75rem, env(safe-area-inset-top));
+  width: 4rem;
+  height: 3rem;
+  background: url("./art/ui-volant.webp") 0 0 / 100% 100%;
+  rotate: 2deg;
+  display: none;
+}
+
+#corner::before {
+  content: "";
+  position: absolute;
+  inset: 0.95rem 1.25rem 0.95rem 2rem;
+  border-inline: 0.28rem solid var(--ink);
+}
+
+:is(#ring.open ~ *, .framing) #corner::before {
+  border-inline-color: var(--red);
+}
+
+[data-hands="touch"] #corner {
+  display: block;
+}
+
+[data-hands="touch"] kbd,
+[data-mode="title"] #corner,
+[data-mode="passage"] #corner,
+body:has(dialog[open]) #corner {
+  display: none;
+}
+
+[data-hands="touch"] #speech.shown:not(.written) {
+  pointer-events: auto;
+}
+
+[data-hands="pad"],
+[data-hands="pad"] * {
+  cursor: none !important;
+}
+
+body[data-mode="room"] #place,
+body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-name) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tool > img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+@media (max-width: 860px) {
+  #speech {
+    width: calc(100vw - 1.5rem);
+    bottom: 9.375rem;
+  }
+}
+
+/* A telephone on its side */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  #speech:not(.written) {
+    min-height: 0;
+    bottom: 0.75rem;
+    padding: 2.6rem 2rem 1.6rem 12.5rem;
+  }
+  #portrait {
+    width: 12rem;
+  }
+  #speaker {
+    left: 11.5rem;
+  }
+  #place {
+    top: 1rem;
+    font-size: 2.75rem;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .torn {
+    display: none;
+  }
+
+  .kraft {
+    right: -14vw;
+    width: 128vw;
+    padding: 15vh 0 0 19vw;
+  }
+
+  .kraft button {
+    --sweep: -1.8vh -5vw -2.4vh -4vw;
+    --sweep-width: 80vw;
+    width: 66vw;
+    margin-bottom: 6vh;
+  }
+
+  .kraft .painted {
+    height: calc(var(--h) * 0.077vw);
+  }
+
+  .kraft small {
+    max-width: 62vw;
+    font-size: max(14px, 1.9vh);
+  }
+
+  .rummaging #satchel {
+    opacity: 0;
+  }
+
+  #place,
+  #place.printed {
+    left: 0.75rem;
+    top: 4.25rem;
+    font-size: 2rem;
+  }
+
+  #place.printed {
+    min-width: 0;
+    padding: 1.1rem 6.5rem 1.2rem 2rem;
+  }
+}
+
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  #satchel {
+    width: 25vw;
+    max-width: 8rem;
+    height: auto;
+    bottom: -1rem;
+    right: 0.5rem;
+  }
+
+  #speech,
+  #speech.written {
+    bottom: min(28vw, 9.375rem);
+    width: calc(100vw - 1rem);
+    min-height: 0;
+    padding: 3rem 1.6rem 2rem;
+  }
+
+  #speech:not(.written) #words {
+    font-size: clamp(16px, 1.1rem, 22px);
+  }
+
+  #portrait {
+    width: min(30vw, 9rem);
+    left: 0;
+    bottom: calc(100% - 1.5rem);
+    z-index: -3;
+  }
+
+  #speaker {
+    left: 25%;
+  }
+
+  #speech kbd {
+    right: 0.6rem;
+  }
+
+  #speech.written {
+    padding: 0;
+    scale: 1;
+  }
+
+  #speech.written #words {
+    --line: 1.5rem;
+    padding: 2.8rem 1.25rem 3.2rem;
+    background-size: 100% 100%;
+    font-size: 1.5rem;
+  }
+
+  #speech.written #speaker {
+    left: 1.25rem;
+    top: 0.4rem;
+    font-size: 1.9rem;
+  }
+
+  #speech.written::after {
+    height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .stamper {
+    display: none;
+  }
+}

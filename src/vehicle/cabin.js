@@ -1,0 +1,363 @@
+import * as THREE from 'three';
+import { artTexture, paint, softBox } from '../world/paint.js';
+import { clamp, lerp, valueNoise2D } from '../world/noise.js';
+import { cutout as flatCard, kit, pipe } from './shell.js';
+
+// Ishbel's cab, after twenty-six years. Flat paintings set around the driver's eye, and solid things only where something has to move.
+export const CABIN_ART = [
+  'fiches', 'tampon', 'crayons', 'carte', 'carnet', 'photo', 'thermos', 'tasse', 'coquillage', 'laine', 'frere', 'hareng', 'vignette', 'marees', 'postale', 'nocturne', 'pare-soleil',
+  'retro', 'siege', 'livres', 'rideau', 'pommeau', 'tricot', 'vitre', 'fond', 'plancher', 'paroi', 'pare-brise', 'porte', 'tableau', 'cadrans',
+].map((name) => `van-${name}`);
+
+// A mass on a spring. Everything on the van that leans, bobs or swings is one of these.
+export const spring = (stiffness, damping) => ({
+  x: 0,
+  v: 0,
+  step(target, dt) {
+    this.v += ((target - this.x) * stiffness - this.v * damping) * dt;
+    return (this.x += this.v * dt);
+  },
+});
+
+const EYE = new THREE.Vector3(0.42, 1.8, -0.3);
+// Daylight that has bounced around the cab, then lamp light. One colour, shared by everything inside.
+const indoors = new THREE.Color();
+const inside = (options) => {
+  const mat = paint({ ...options, ...(options.map && { emissiveMap: options.map }) }, { brushed: false });
+  mat.defines.DRAWN = ''; // no grain in the shade, all this is an arm away
+  mat.emissive = indoors;
+  return mat;
+};
+const cutout = (name, w, side = THREE.DoubleSide) => {
+  const mesh = flatCard(name, w);
+  mesh.material = inside({ map: artTexture(name), alphaTest: 0.5, alphaToCoverage: true, side });
+  return mesh;
+};
+
+const SHELF = 1.453; // top of the dashboard
+const RIM = 0.235;
+const TILT = -0.65;
+const GLASS = 0.33; // slope of the windscreen
+
+// The dashboard in section, [height, depth]: shelf, lip, face
+const SECTION = [[1.455, -1.92], [SHELF, -1.5], [1.477, -1.468], [1.455, -1.425], [1.3, -1.38], [1.08, -1.365], [0.92, -1.42]];
+
+function dashboard() {
+  const at = [0];
+  for (let i = 1; i < SECTION.length; i++) at.push(at[i - 1] + Math.hypot(SECTION[i][0] - SECTION[i - 1][0], SECTION[i][1] - SECTION[i - 1][1]));
+  const g = new THREE.PlaneGeometry(1.97, 1, 10, SECTION.length - 1);
+  const { position: p, uv } = g.attributes;
+  for (let i = 0; i < p.count; i++) {
+    const row = Math.floor(i / 11);
+    const bow = 0.07 * p.getX(i) ** 2; // the ends come round towards you
+    p.setXYZ(i, p.getX(i), SECTION[row][0], SECTION[row][1] + bow);
+    uv.setY(i, 1 - at[row] / at.at(-1));
+  }
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, inside({ map: artTexture('van-tableau') }));
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+// Sleeve and mitten, pointing down +Z towards the elbow
+function arm(side) {
+  const g = new THREE.Group();
+  const wool = artTexture('van-tricot');
+  wool.wrapS = wool.wrapT = THREE.RepeatWrapping;
+  const cloth = (color, map) => Object.assign(inside({ ...(map && { map }), color }), { emissive: new THREE.Color() });
+  const stretch = (geo, u, v) => {
+    const { uv } = geo.attributes;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * u, uv.getY(i) * v);
+    return geo;
+  };
+  const mitten = cloth('#d9c69c', wool);
+  const cuffs = cloth('#c8553d', wool);
+  const sleeve = cloth('#2c5a76');
+  g.userData.wool = [mitten, cuffs, sleeve];
+  const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    m.receiveShadow = true;
+    g.add(m);
+  };
+  // The ribs run from the fingers to the wrist
+  add(stretch(new THREE.SphereGeometry(0.05, 20, 14).rotateX(Math.PI / 2).scale(0.96, 0.76, 1.2), 3, 1), mitten, 0, 0.006, 0.008);
+  add(stretch(new THREE.SphereGeometry(0.02, 14, 10).rotateX(Math.PI / 2).scale(1, 1, 2), 1, 0.6), mitten, -side * 0.045, 0.014, 0.012, 0, side * 0.42);
+  add(stretch(new THREE.CylinderGeometry(0.043, 0.046, 0.046, 20), 3, 0.4), cuffs, 0, 0.002, 0.082, Math.PI / 2);
+  const cuff = new THREE.LatheGeometry([[0.038, 0], [0.05, 0.004], [0.053, 0.03], [0.05, 0.052], [0.056, 0.12], [0.064, 0.3], [0.078, 0.62]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
+  add(cuff, sleeve, 0, 0, 0.088, Math.PI / 2);
+  return g;
+}
+
+export function createCabin(body) {
+  const cab = new THREE.Group(); // always there, you see it through the windows
+  const things = new THREE.Group(); // too small to see from the road
+  things.visible = false;
+  body.add(cab, things);
+
+  // Walls of the set
+  const flat = (name, w, [x, y, z], [rx, ry, rz] = [0, 0, 0], parent = cab) => {
+    const mesh = cutout(name, w, THREE.FrontSide);
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, rz);
+    parent.add(mesh);
+    return mesh;
+  };
+  flat('van-pare-brise', 1.98, [0, 1.825, -1.735], [GLASS, 0, 0]);
+  flat('van-porte', 1.4, [1.0, 1.75, -1.25], [0, -Math.PI / 2, 0]);
+  flat('van-porte', 1.4, [-1.0, 1.75, -1.25], [0, Math.PI / 2, 0]).scale.x = -1;
+  const backdrop = [flat('van-fond', 2.1, [0, 1.675, 2.27], [0, Math.PI, 0])];
+  cab.add(dashboard());
+  for (const s of [-1, 1]) flat('van-paroi', 0.62, [s * 0.985, 1.675, -0.32], [0, (-s * Math.PI) / 2, 0]);
+  // Shelves along both sides, painted already lit
+  const shelves = [-1, 1].map((s) => {
+    const mesh = flat('van-rayons', 2.8, [s * 0.965, 1.67, 1.09], [0, (-s * Math.PI) / 2, 0]);
+    mesh.scale.x = 0.82;
+    mesh.material = new THREE.MeshBasicMaterial({ map: artTexture('van-rayons') });
+    return mesh;
+  });
+  const curtains = [-1, 1].map((s) => {
+    const mesh = flat('van-rideau', 0.56, [s * 0.97, 2.4, -0.56], [0, s > 0 ? Math.PI : 0, 0]);
+    mesh.material.side = THREE.DoubleSide;
+    mesh.geometry.translate(0.2, -mesh.userData.height / 2, 0);
+    return mesh;
+  });
+
+  const wood = kit();
+  const planks = flat('van-plancher', 2.0, [0, 0.79, 0.9], [-Math.PI / 2, 0, 0]);
+  planks.scale.x = 0.88;
+  backdrop.push(planks, ...shelves);
+  wood.add(softBox(0.56, 0.42, 0.95, 0.1), '#4f4a45', [-0.06, 0.95, -0.98]); // engine cover between the seats
+  wood.add(pipe([[0.42, 1.36, -1.2], [0.42, 1.2, -1.4]], 0.03), '#3a3a40');
+  cab.add(wood.mesh(false));
+
+  // Standing things turn to the driver's eye. Their foot is the pivot, so they can slide and lean.
+  const loose = [];
+  const stand = (name, w, x, y, z, tilt = -0.06, weight = 1) => {
+    const mesh = cutout(`van-${name}`, w);
+    mesh.geometry.translate(0, mesh.userData.height / 2, 0);
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(tilt, Math.atan2(EYE.x - x, EYE.z - z), 0, 'YXZ');
+    things.add(mesh);
+    if (weight) loose.push({ mesh, x, z: mesh.rotation.z, weight });
+    return mesh;
+  };
+  const cards = stand('fiches', 0.26, -0.7, SHELF, -1.56, -0.04, 0.35);
+  stand('tampon', 0.155, -0.47, SHELF, -1.55, -0.04, 0.8);
+  stand('crayons', 0.082, -0.52, SHELF, -1.74, 0, 0.5);
+  const map = stand('carte', 0.215, -0.385, SHELF, -1.76, -0.16, 0.6);
+  const book = stand('carnet', 0.16, -0.135, SHELF, -1.57, -0.16);
+  stand('thermos', 0.1, -0.05, SHELF, -1.72, 0, 0.9);
+  stand('tasse', 0.112, 0.055, SHELF, -1.54, 0, 1.2);
+  stand('laine', 0.15, 0.17, SHELF - 0.004, -1.6, 0, 1);
+  const photo = stand('photo', 0.165, 0.76, SHELF, -1.57, -0.05);
+  stand('coquillage', 0.088, 0.885, SHELF, -1.55, -0.1, 0.8);
+  stand('livres', 0.31, -0.32, 1.14, -1.16, 0, 0.3);
+  const seat = stand('siege', 0.74, -0.62, 0.78, -0.78, 0, 0);
+  cab.add(seat);
+
+  // Dials. The left one is the speedometer, the only one in the game.
+  const hood = cutout('van-cadrans', 0.42);
+  hood.position.set(0.42, SHELF + 0.088, -1.475);
+  hood.rotation.x = -0.24;
+  cab.add(hood);
+  const needleMat = paint({ color: '#a33d34' }, { brushed: false });
+  const needles = [[204, 188, 0.076], [470, 198, 0.058]].map(([u, v, long]) => {
+    const needle = new THREE.Mesh(new THREE.PlaneGeometry(0.0045, long).translate(0, long * 0.34, 0), needleMat);
+    needle.position.set((u / 640 - 0.5) * 0.42, (0.5 - v / 330) * hood.userData.height, 0.003);
+    hood.add(needle);
+    return needle;
+  });
+  needles[1].rotation.z = -0.5; // three quarters of a tank
+
+  // Soft contact shadows under what stands on the shelf
+  const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: artTexture('van-lueur'), color: '#120c14', transparent: true, depthWrite: false }), loose.length + 1);
+  const m = new THREE.Matrix4();
+  loose.forEach(({ mesh, x }, i) => pool.setMatrixAt(i, m.makeScale(mesh.geometry.parameters.width * 1.7, 1, 0.16).setPosition(x, mesh.position.y + 0.003, mesh.position.z)));
+  pool.setMatrixAt(loose.length, m.makeScale(0.62, 1, 0.2).setPosition(0.42, SHELF + 0.004, -1.49));
+  things.add(pool);
+
+  // Overhead: visors with paper tucked behind, the mirror with a photograph
+  flat('van-pare-soleil', 0.62, [-0.5, 2.18, -1.545], [0.2, 0.1, 0.02], things);
+  flat('van-pare-soleil', 0.56, [0.56, 2.215, -1.555], [0.2, -0.03, -0.015], things);
+  const papers = [];
+  const pin = (name, w, x, y, z, turn, lift) => {
+    const mesh = cutout(`van-${name}`, w);
+    mesh.geometry.translate(0, -mesh.userData.height / 2, 0); // held by the top edge
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(0, Math.atan2(EYE.x - x, EYE.z - z), turn, 'YXZ');
+    things.add(mesh);
+    papers.push({ mesh, turn, lift });
+    return mesh;
+  };
+  pin('marees', 0.135, -0.66, 2.17, -1.47, 0.05, 1);
+  pin('postale', 0.17, -0.45, 2.13, -1.48, -0.07, 0.8);
+  pin('nocturne', 0.15, 0.72, 2.15, -1.49, 0.09, 0.8);
+  pin('frere', 0.098, -0.135, 2.09, -1.455, 0.09, 0.15);
+  pin('vignette', 0.075, -0.8, 1.64, -1.79, 0.1, 0);
+
+  const mirror = new THREE.Group();
+  mirror.position.set(0.06, 2.105, -1.44);
+  mirror.rotation.set(-0.16, Math.atan2(EYE.x - 0.06, EYE.z + 1.44), 0, 'YXZ');
+  const sky = new THREE.MeshBasicMaterial({ color: '#c9d2d0' });
+  const seen = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.045).translate(0, 0.008, -0.004), sky);
+  const silver = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34 / 3), new THREE.MeshBasicMaterial({ map: artTexture('van-retro'), alphaTest: 0.5, alphaToCoverage: true }));
+  mirror.add(silver, seen);
+  things.add(mirror);
+  const fish = pin('hareng', 0.15, 0.13, 2.06, -1.425, 0, 0);
+
+  // Glass: salt and dust in front, and the driver's pane that winds down
+  const dusty = (geo, opacity) => new THREE.Mesh(geo, paint({ map: artTexture('van-vitre'), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }, { brushed: false }));
+  const screen = dusty(new THREE.PlaneGeometry(1.9, 0.83), 0.7);
+  screen.position.set(0, 1.86, -1.745);
+  screen.rotation.x = GLASS;
+  const pane = dusty(new THREE.PlaneGeometry(0.84, 0.8), 0.55);
+  const { uv } = pane.geometry.attributes; // a corner of the picture the wipers do not reach
+  for (let i = 0; i < 4; i++) uv.setXY(i, 0.02 + uv.getX(i) * 0.16, 0.7 + uv.getY(i) * 0.28);
+  pane.position.set(1.02, 1.86, -0.97);
+  pane.rotation.y = -Math.PI / 2;
+  cab.add(screen, pane);
+
+  // Wheel, thin and too big, with tape where the hands go
+  const wheel = new THREE.Group();
+  wheel.position.set(0.42, 1.365, -1.2);
+  wheel.rotation.x = TILT;
+  const ring = kit().add(new THREE.TorusGeometry(RIM, 0.0105, 10, 64), '#2f2a2b').add(new THREE.SphereGeometry(0.046, 18, 10).scale(1, 1, 0.42), '#d8cba8');
+  ring.add(new THREE.TorusGeometry(0.047, 0.006, 8, 28), '#7a3a35');
+  for (const a of [0, 2.35, -2.35]) ring.add(pipe([[0, 0, -0.012], [Math.sin(a + Math.PI) * 0.13, Math.cos(a + Math.PI) * 0.13, -0.008], [Math.sin(a + Math.PI) * RIM, Math.cos(a + Math.PI) * RIM, 0]], 0.0062), '#8f8c80');
+  for (const a of [0.55, 2.1]) ring.add(new THREE.TorusGeometry(RIM, 0.0135, 8, 14, 0.5), '#6b4a38', [0, 0, 0], [0, 0, a]);
+  wheel.add(ring.mesh(false));
+  cab.add(wheel);
+
+  const hands = [-1, 1].map((side) => {
+    const g = arm(side);
+    things.add(g);
+    return { g, side, elbow: new THREE.Vector3(0.42 + side * 0.3, 1.13, -0.56) };
+  });
+
+  // Gear lever. Second sticks.
+  const lever = new THREE.Group();
+  lever.position.set(0.12, 0.86, -1.14);
+  const knob = new THREE.Vector3(-0.02, 0.54, 0.12);
+  lever.add(kit().add(pipe([[0, 0, 0], [0.02, 0.22, -0.02], [-0.02, 0.52, 0.115]], 0.009), '#8f8c80').add(new THREE.SphereGeometry(0.03, 16, 12), '#3a2f30', knob.toArray()).mesh(false));
+  const face = cutout('van-pommeau', 0.056);
+  face.position.copy(knob).addScaledVector(EYE.clone().sub(lever.position).sub(knob).normalize(), 0.0305);
+  face.rotation.set(-0.5, 0.4, 0, 'YXZ');
+  lever.add(face);
+  things.add(lever);
+
+  // What you can take, press or pull. A see-through corner of a painting is not a hit.
+  const touchables = [];
+  const unseen = new THREE.MeshBasicMaterial({ visible: false });
+  const touch = (object, name, act, hit, up = 0) => {
+    object.userData.touch = { name, act };
+    if (hit) object.add(new THREE.Mesh(new THREE.BoxGeometry(...hit).translate(0, up, 0), unseen));
+    else if (object.isMesh)
+      object.raycast = (ray, hits) => {
+        const found = [];
+        THREE.Mesh.prototype.raycast.call(object, ray, found);
+        const { data, width, height } = object.material.map.image;
+        hits.push(...found.filter(({ uv }) => data[(Math.floor(uv.y * (height - 1)) * width + Math.floor(uv.x * (width - 1))) * 4 + 3] > 90));
+      };
+    touchables.push(object);
+  };
+  touch(map, 'La carte', 'map');
+  touch(book, 'Le carnet', 'book');
+  touch(photo, 'L’appareil photo', 'photo');
+  touch(cards, 'Les fiches d’Ishbel', 'cards');
+  touch(wheel, 'Klaxonner', 'horn');
+
+  const wipers = [0.5, -0.36].map((x) => {
+    const g = new THREE.Group();
+    g.position.set(x, 1.455, -1.93);
+    g.rotation.x = GLASS;
+    g.add(kit().add(pipe([[0, 0, 0], [0.004, 0.2, 0.012], [0, 0.4, 0]], 0.007), '#4a4a50').add(softBox(0.016, 0.46, 0.014, 0.006), '#25252b', [0, 0.38, 0]).mesh(false));
+    cab.add(g);
+    touch(g, 'Les essuie-glaces', 'wipers', [0.09, 0.56, 0.05], 0.36);
+    return g;
+  });
+
+  const crank = new THREE.Group();
+  crank.position.set(0.965, 1.35, -1.36);
+  crank.add(kit().add(new THREE.CylinderGeometry(0.03, 0.034, 0.02, 14), '#a9a48f', [0.01, 0, 0], [0, 0, Math.PI / 2]).add(pipe([[-0.008, 0, 0], [-0.016, 0.045, 0.03], [-0.014, 0.085, 0.075]], 0.0085), '#a9a48f').add(new THREE.SphereGeometry(0.019, 12, 10), '#2f2a2b', [-0.034, 0.088, 0.078]).mesh(false));
+  touch(crank, 'La vitre', 'window', [0.1, 0.17, 0.18], 0.04);
+  cab.add(crank);
+
+  // ---- movement ----
+  const slide = spring(60, 9);
+  const dangle = spring(38, 1.1);
+  const GEARS = [[0, 0], [-1, 1], [-1, -1], [0, 1], [0, -1]]; // neutral, then 1 to 4 on the gate
+  let gear = 0;
+  let shift = 0; // 1 when the hand leaves the wheel, 0 when it is back
+  let open = 0;
+  const grip = new THREE.Vector3();
+  const reach = new THREE.Vector3();
+
+  function update(dt, clock, state, darkness) {
+    things.visible = state.inCab || state.braking; // on foot the handbrake is on, and you may look in
+    const speed = Math.abs(state.speed);
+    const pull = state.steerAngle * state.speed;
+    wheel.rotation.z = state.steerAngle * 2.1;
+    needles[0].rotation.z = 2.27 - Math.min(speed * 3.6, 60) * 0.0757 + Math.sin(clock * 31) * 0.008;
+
+    const wanted = speed < 0.3 ? 0 : [1, 2, 3, 4].find((g) => speed < g * 3.4 + (g < gear ? -0.6 : 0.2)) || 4;
+    if (wanted !== gear && shift <= 0) {
+      gear = wanted;
+      shift = 1;
+    }
+    shift = Math.max(0, shift - dt / (gear === 2 ? 1.5 : 0.85));
+    const away = Math.sin(clamp(shift, 0, 1) * Math.PI);
+    const [gx, gz] = GEARS[gear];
+    const catchy = gear === 2 && shift > 0.25 && shift < 0.6 ? Math.sin(clock * 60) * 0.02 : 0;
+    const k = 1 - Math.exp(-dt * 11);
+    lever.rotation.z = lerp(lever.rotation.z, -gx * 0.07, k) + catchy + Math.sin(clock * 47) * 0.0025;
+    lever.rotation.x = lerp(lever.rotation.x, -gz * 0.09, k);
+
+    if (!things.visible) return;
+
+    for (const { g, side, elbow } of hands) {
+      const a = side * 0.86 - wheel.rotation.z * 0.6;
+      grip.set(Math.sin(a) * RIM, Math.cos(a) * RIM, 0.012).applyEuler(wheel.rotation.clone().set(TILT, 0, 0)).add(wheel.position);
+      if (side < 0) grip.lerp(reach.copy(knob).applyEuler(lever.rotation).add(lever.position).add({ x: 0, y: 0.02, z: 0.01 }), THREE.MathUtils.smoothstep(away, 0.15, 0.85));
+      g.position.copy(grip);
+      for (const w of g.userData.wool) w.emissive.copy(indoors).multiply(w.color);
+      g.lookAt(reach.copy(elbow).applyMatrix4(things.matrixWorld)); // +Z towards the elbow
+    }
+
+    // Everything on the shelf slides a little out of the bend, and comes back
+    const s = slide.step(pull * 0.0045, dt);
+    const buzz = Math.sin(clock * 71) * (0.0005 + speed * 0.00006);
+    for (const { mesh, x, weight } of loose) {
+      mesh.position.x = x + clamp(s * weight, -0.035, 0.035) + buzz * weight;
+      mesh.rotation.z = -s * weight * 1.3;
+    }
+    fish.rotation.z = dangle.step(clamp(pull * 0.05, -0.45, 0.45) + Math.sin(clock * 1.1) * 0.02, dt);
+    fish.rotation.y = 0.35 + Math.sin(clock * 0.63) * 0.35;
+
+    // The window: the pane goes down, the wind comes in, paper lifts
+    open = lerp(open, state.windowOpen ? 1 : 0, 1 - Math.exp(-dt * 3));
+    pane.position.y = 1.86 - open * 0.7;
+    crank.rotation.x = open * 9;
+    const gust = (0.04 + open * (0.18 + speed * 0.022)) * (0.4 + valueNoise2D(clock * 1.7, 3));
+    papers.forEach(({ mesh, turn, lift }, i) => {
+      if (!lift) return;
+      const f = valueNoise2D(clock * (2 + open * 7), i * 9.1);
+      mesh.rotation.x = -gust * lift * (0.3 + f * 1.2);
+      mesh.rotation.z = turn + (f - 0.5) * gust * 0.4 * lift;
+    });
+    map.rotation.x = -0.16 - gust * 0.12 * valueNoise2D(clock * 5, 2);
+    curtains.forEach((c, i) => {
+      c.rotation.x = (i ? 1 : 0.3) * gust * 0.34 * Math.sin(clock * 2.3 + i) + state.suspRoll * 0.4;
+      c.scale.x = 1 + gust * 0.3 * Math.sin(clock * 3.1 + i);
+    });
+
+    indoors.setRGB(0.25 + darkness * 0.22, 0.22 + darkness * 0.05, 0.19 - darkness * 0.08);
+    // The shelves behind you, sliding across the mirror as the van leans
+    silver.material.color.setScalar(0.72 + darkness * 0.3);
+    seen.position.x = state.suspRoll * 0.05;
+    for (const w of shelves) w.material.color.setScalar(0.66 + darkness * 0.36);
+  }
+
+  return { touchables, wipers, sky, update, showRoom: (on) => backdrop.forEach((mesh) => (mesh.visible = !on)) };
+}

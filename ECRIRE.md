@@ -1,0 +1,72 @@
+# Écrire pour Lossay
+
+Tous les mots du jeu sont dans `src/story.js`, sauf les noms de lieux (`src/world/places.js`) et les trouvailles (`src/systems/finds.js`).
+
+## Comment le fichier marche
+
+- `ROUNDS` contient les trois mercredis. Chaque date a sa page de carnet, un mot d’Ishbel et une lettre à ouvrir une fois les trois visites faites. On peut rester sur l’île et reprendre la lettre dans la sacoche.
+- `CARDS` contient les fiches d’Ishbel. Elle n’a recopié que les prêts qui comptent. La dernière lettre ajoute `MY_CARD` dans la boîte.
+- `NOTES.places` contient les mots d’Ishbel au volant, `SIGHTS` les lectures en chemin et `BEACH` les pages écrites à la plage.
+
+## L’arrière du van et la fin
+
+- `ROOM` contient les noms des choses, ceux qui s’affichent quand on les montre.
+- `GIVEN` dit qui donne quoi, et quand. `morning` attend sur le lit au réveil. Le reste arrive à la fin d’une visite.
+- `ENDING.offer` est la proposition d’Ishbel, après sa dernière lettre. `stay` est la page du carnet si on garde les clés. `advice` contient les trois conseils au choix si on prend le ferry. Le conseil choisi reste sur la couverture quand elle se referme.
+
+Une nouvelle chose à poser demande un nom dans `ROOM`, une ligne dans `GIVEN`, un dessin `cadeau-<nom>` et sa taille dans `GIFTS`, en haut de `src/vehicle/room.js`.
+
+## Ce qu’on trouve en marchant
+
+- `VILLAGERS` : les gens qu’on trouve à l’intérieur, Una et Catriona. Pour chaque mercredi, `greet` est la première phrase, `asks` les questions qu’on peut poser (une seule fois chacune) et `lines` le reste de la conversation. Un mercredi vide `{}` veut dire que la personne n’est pas là.
+- `INSIDE` : les quatre endroits où l’on entre. Dans `what`, chaque chose a une phrase pour les trois mercredis, ou une phrase par mercredi. `null` veut dire qu’il n’y a rien à voir ce jour-là.
+- `LOOKS` : les choses à regarder dehors, sous 150 signes, car on les lit debout. Leur place est dans `src/world/outside.js`.
+- `LOST` : les objets perdus. `found` est ce que tu vois en le ramassant, `reply` ce que répond la personne quand tu le lui rends.
+- `KNOCKS` : une phrase par porte fermée jusqu’à Pâques.
+
+## Trois visites chez la même personne
+
+Dans `PEOPLE`, chaque personne a ses habitudes et ses propres souvenirs. On peut passer chez les trois dans n’importe quel ordre. La fonction `visit` choisit les répliques du jour.
+
+1. En octobre, la personne dit ses `greet` dans l’ordre. Tu lui tends un des trois livres de `offers`. Elle répond avec `on`. Le livre qu’elle te rend contient un `slip`, un papier oublié entre les pages.
+2. En janvier, `winter.returns` reprend un détail du livre choisi. La personne te demande un service dans `ask`. Chaque réponse de `choices` donne lieu à une réplique, `reply`, puis à un souvenir dans le carnet, `memory`.
+3. En avril, la première réplique vient du choix de janvier, dans `april`. Les adieux suivent dans `spring.goodbye`. Garde une petite chose à dire à qui s’attarde, dans les `lines` de la saison.
+
+En octobre, `sometimes` glisse une phrase entre deux répliques habituelles, une seule fois. La condition `when` peut être `rain`, `dusk`, une personne déjà vue (`iain`, `calum`, `effie`) ou un livre laissé à quelqu’un (`coeur`, `roses`…).
+
+Un nom entre accolades, comme `{voisin}`, est un lieu. Il s’affiche à la main, et l’entendre l’inscrit sur la carte.
+
+## Exemple : une phrase de plus pour Calum
+
+Tu as laissé la baleine à Effie, et Calum l’apprend. Dans `PEOPLE`, chez Calum, il a suffi d’une ligne dans `sometimes` :
+
+```js
+{ when: 'baleine', say: 'Effie a pris la baleine. Il y en a eu une vraie en 58, sur la plage. Dix-neuf mètres. Tout le monde est venu voir. Personne n’avait de corde.' },
+```
+
+Lance ensuite `node tools/story.mjs`. Il vérifie les parcours de chaque lecteur, la longueur des répliques, les noms de lieux et les dates des prêts. Pour entendre cette phrase, ouvre le jeu avec `npm run dev`, prête la baleine à Effie, puis reste bavarder avec Calum.
+
+## Les voix
+
+- **Iain** vend tout, même la pluie, et dit une phrase de trop.
+- **Calum** donne un chiffre pour ne pas donner de nouvelles. Ses émotions sont celles du chien.
+- **Effie** donne des ordres, se répète et parle de sucre dès qu’on approche de la mer.
+- **Ishbel** n’existe que par écrit. Elle est pratique, drôle au passage, et tendre quand elle ne fait pas attention.
+- **Una** compte en étagères. Elle plaisante au moment où quelqu’un d’autre soupirerait.
+- **Catriona** a dix ans et tient un registre. Elle est exacte, même sur ce qu’elle ne sait pas.
+- **Le carnet**, c’est toi : ce que tu as vu, sans commentaire. Les choses à regarder parlent avec cette voix-là.
+
+## Ce qu’on évite
+
+Personne ne dit ce qu’il ressent, et personne n’explique l’île. Si une phrase pourrait finir sur une carte postale, on la remplace par une marée, un gond ou un prix. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
+
+## Ce qu’on ne peut pas inventer à ta place
+
+Trois lignes suffisent, en français ou en anglais. Garde les mots exacts et les détails qui ne servent à rien.
+
+1. **Un souvenir de l’île.** Un endroit où tu as fait halte sans raison. Qu’est-ce qu’il y avait par terre, et qui est passé ?
+2. **Une vraie conversation** avec quelqu’un de là-bas, au comptoir ou au bord d’une route. Note ce qui a été dit, puis le moment où la personne a changé de sujet.
+3. **L’odeur d’un véhicule** où tu as passé des heures, chauffage allumé et manteau mouillé. Que reste-t-il dans la boîte à gants au bout de vingt-six ans ?
+4. **Quelqu’un qui t’a raconté deux fois la même histoire.** Qu’est-ce qui avait changé la deuxième fois, et qu’est-ce que tu as répondu ? Ce sera pour Effie.
+5. **Un livre que tu n’as jamais rendu**, ou qu’on ne t’a jamais rendu. Où est-il en ce moment ?
+6. **Un endroit où tu n’étais pas d’ici.** À quel détail as-tu compris que les gens s’étaient habitués à toi ?

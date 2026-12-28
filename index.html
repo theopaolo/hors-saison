@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hors-saison, sur l’île de Lossay</title>
+    <meta name="description" content="Trois mercredis à bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998." />
+    <meta name="theme-color" content="#17414a" />
+    <link rel="icon" href="/src/art/ui-icone.webp" />
+    <link rel="preload" as="image" href="/src/art/ui-couverture.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-mode="title">
+    <canvas id="game-canvas" class="asleep"></canvas>
+    <canvas id="last-shot" aria-hidden="true"></canvas>
+
+    <!-- The front board of a picture book, with a hole in it. It opens on the island. -->
+    <div id="title-screen">
+      <div class="cover">
+        <h1><span class="read">Hors-saison</span></h1>
+        <p>Ishbel savait déjà que j’aimais lire. Elle m’a demandé si j’avais le permis.</p>
+        <button id="start-btn" type="button" disabled>Prendre le volant<small>Lossay, le 15 octobre 1997</small></button>
+      </div>
+    </div>
+
+    <h2 id="place" aria-live="polite"></h2>
+    <button id="mark" type="button" tabindex="-1"><img alt="" /><kbd>Espace</kbd></button>
+    <p id="touch-name" aria-hidden="true"></p>
+    <p id="aside" role="status"></p>
+    <p id="status" class="read" role="status"></p>
+
+    <div id="speech" aria-live="polite">
+      <img id="portrait" alt="" />
+      <h3 id="speaker"></h3>
+      <p id="words"></p>
+      <kbd>Espace</kbd>
+    </div>
+
+    <div id="lent" aria-hidden="true"></div>
+
+    <button id="satchel" type="button" tabindex="-1" aria-label="Ouvrir la sacoche"><img alt="" data-art="ui-sacoche" /><kbd>Espace</kbd></button>
+
+    <button id="corner" type="button" tabindex="-1" aria-label="Pause"></button>
+
+    <div id="ring">
+      <p id="ring-name" role="status"></p>
+    </div>
+
+    <div id="viewfinder" aria-hidden="true"><i></i></div>
+    <figure id="print" aria-hidden="true"><img alt="" /></figure>
+    <div id="flash" aria-hidden="true"></div>
+
+    <dialog id="map-dialog" aria-label="Carte de l’île">
+      <div class="sheet">
+        <canvas id="map-canvas" width="1680" height="1060"></canvas>
+        <p class="cartouche"><b>Lossay</b>Outer Hebrides</p>
+        <div id="map-names"></div>
+      </div>
+    </dialog>
+
+    <dialog id="book-dialog" aria-label="Carnet">
+      <div class="book" aria-live="polite"><div class="page left"></div><div class="page right"></div></div>
+    </dialog>
+
+    <dialog id="cards-dialog" tabindex="-1" aria-label="Fiches d’Ishbel">
+      <div class="crate" aria-live="polite"></div>
+    </dialog>
+
+    <dialog id="card-dialog" aria-label="Trouvaille">
+      <div id="card-stage"></div>
+    </dialog>
+
+    <dialog id="letter-dialog" aria-labelledby="letter-title" aria-describedby="letter-body">
+      <h2 id="letter-title"></h2>
+      <p id="letter-body"></p>
+      <footer>
+        <button id="stay" type="button">Rester encore un peu</button>
+        <button id="advance" type="button"></button>
+      </footer>
+    </dialog>
+
+    <dialog id="pause-dialog" aria-label="Pause">
+      <article class="torn"></article>
+      <div class="kraft">
+        <button id="resume" type="button"></button>
+        <button id="sound" type="button"></button>
+        <button id="screen" type="button"></button>
+        <button id="keys" type="button"></button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
