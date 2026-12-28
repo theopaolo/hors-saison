@@ -45,9 +45,9 @@ const OYSTER = films('huitrier', {
 });
 const CRAB = films('crabe', { hides: 'enfoui 40', wakes: 'enfoui 3, . 6', threatens: 'pinces 9, . 2, pinces 7', runs: 'pas-1 1, pas-2 1', digs: '. 5, enfoui 12' });
 const OTTER = films('loutre', {
-  swims: 'nage 3, nage-2 3', runs: 'court-1 2, court-2 1, court-3 2, court-4 1', eats: ['mange 5, mange-2 3, mange 4, mange-2 3, mange 7', 'mange 9, mange-2 4, mange 6'], looks: 'debout 26', stands: '. 9', dives: 'nage-2 2',
+  swims: 'nage 2, nage-2 2', runs: 'court-1 2, court-2 1, court-3 2, court-4 1', eats: ['mange 5, mange-2 3, mange 4, mange-2 3, mange 7', 'mange 9, mange-2 4, mange 6'], looks: 'debout 26', stands: '. 9', dives: 'nage-2 2',
 });
-const RABBIT = films('lapin', { grazes: ['broute 9, broute-2 4, broute 7, broute-2 3, broute 12', 'broute 6, broute-2 4, broute 8, . 14', '. 20, broute 10, broute-2 4, broute 9'], hears: 'oreilles 14', bolts: 'bond-1 2, bond-2 2', peeps: '. 16' });
+const RABBIT = films('lapin', { grazes: ['broute 9, broute-2 4, broute 7, broute-2 3, broute 12', 'broute 6, broute-2 4, broute 8, . 14', '. 20, broute 10, broute-2 4, broute 9'], hears: 'oreilles 14', bolts: 'bond-1 2, bond-2 2', dives: ['bond-2 1', 'bond-1 1'], waits: '. 24', lingers: ['. 30', '. 90', '. 60'], peeps: 'oreilles 22', sits: '. 9' });
 const BIRDS = { goeland: bird('goeland'), corbeau: bird('corbeau') };
 
 // Each animal has a life: a story that hands out its next film whenever the last one ends, or as soon as "until" comes true.
@@ -61,7 +61,8 @@ export function createAnimals(scene, world) {
     const mesh = createCutout(who, tall);
     scene.add(mesh);
     const a = actor({
-      mesh, x, z, y: height(x, z) - 0.03, homeX: x, homeZ: z, flip: Math.random() < 0.5, frame: '',
+      mesh, x, z, sink: Math.min(0.03, tall * 0.04), y: height(x, z), // sink: how far its feet are in the ground, next to nothing for a crab
+      homeX: x, homeZ: z, flip: Math.random() < 0.5, frame: '',
       dist: Infinity, // how far you are
       until: null, stride: 0, wayX: 0, wayZ: 0, // metres walked at every new drawing, and where to
       hidden: false, flying: null, phase: Math.random() * 6.28, ...more,
@@ -69,7 +70,7 @@ export function createAnimals(scene, world) {
     a.life = life(a);
     play(a, a.life.next().value);
     a.left = calm ? Infinity : a.left * Math.random();
-    mesh.position.set(x, a.y, z);
+    mesh.position.set(x, (a.y -= a.sink), z);
     cast.push(a);
     return a;
   }
@@ -77,7 +78,9 @@ export function createAnimals(scene, world) {
   function head(a, x, z, stride) {
     const far = Math.hypot(x - a.x, z - a.z) || 1;
     [a.wayX, a.wayZ, a.stride] = [(x - a.x) / far, (z - a.z) / far, stride];
-    a.flip = a.wayX * right.x + a.wayZ * right.z < 0;
+    // Straight ahead or straight at you it keeps the side it has, or it would turn round at every step
+    const across = a.wayX * right.x + a.wayZ * right.z;
+    if (Math.abs(across) > 0.34) a.flip = across < 0;
   }
   const you = { x: 0, z: 0 };
   const facesYou = (a) => (you.x - a.x) * right.x + (you.z - a.z) * right.z < 0;
@@ -182,7 +185,7 @@ export function createAnimals(scene, world) {
         away = Math.hypot(you.x - a.homeX, you.z - a.homeZ) > 60 ? away + 1 : 0;
       }
       [a.x, a.z, a.afloat, a.hidden] = [a.homeX, a.homeZ, false, false];
-      a.y = height(a.x, a.z) - 0.03;
+      a.y = height(a.x, a.z) - a.sink;
     }
   }
 
@@ -265,18 +268,21 @@ export function createAnimals(scene, world) {
     }
   }
   function* crab(a) {
+    const home = (x, z) => height(x, z) > 0.1 && height(x, z) < 1.5;
     for (;;) {
-      a.until = () => a.dist < 3.2;
+      a.until = () => a.dist < 3.6;
       yield CRAB.hides;
-      if (a.dist > 3.2) continue;
+      if (a.dist > 3.6) continue;
       yield CRAB.wakes;
-      if (a.dist < 1.7) yield CRAB.threatens;
-      const way = (a.x - you.x) * right.x + (a.z - you.z) * right.z < 0 ? -1 : 1; // sideways, or it would not be one
-      for (let k = 0; k < 13; k++) {
-        head(a, a.x + right.x * way, a.z + right.z * way, 0.1);
-        if (height(a.x + a.wayX * 0.4, a.z + a.wayZ * 0.4) < 0.05) break;
+      if (a.dist < 2.6) yield CRAB.threatens;
+      // Sideways, or it would not be one: across the view, away from you, and along the water
+      let way = (a.x - you.x) * right.x + (a.z - you.z) * right.z < 0 ? -1 : 1;
+      if (!home(a.x + right.x * way * 1.5, a.z + right.z * way * 1.5)) way = -way;
+      for (let k = 0; k < 14 && home(a.x + right.x * way * 0.3, a.z + right.z * way * 0.3); k++) {
+        head(a, a.x + right.x * way, a.z + right.z * way, 0.11);
         yield CRAB.runs;
       }
+      a.stride = 0;
       yield CRAB.digs;
       a.until = () => a.dist > 6;
       yield CRAB.hides;
@@ -284,63 +290,106 @@ export function createAnimals(scene, world) {
   }
   // Fishes along the shore, brings it up on the stones, eats, and does not like to be watched
   function* otter(a) {
+    let [at, way] = [Math.floor(a.beat.length / 2), 1];
+    // Swims to a point of its beat, or to where its feet touch the ground
+    function* swim(x, z, until = -Infinity) {
+      for (let k = 0; k < 60 && Math.hypot(x - a.x, z - a.z) > 0.6 && height(a.x, a.z) < until; k++) {
+        head(a, x, z, 0.21);
+        if (Math.random() < 0.06 && a.dist < 90) surface.ring(a.x, a.z, 0.3);
+        yield OTTER.swims;
+      }
+    }
     for (;;) {
       a.afloat = true;
-      for (let k = 26 + Math.random() * 20; k > 0; k--) {
-        const t = wind.uTime.value * 0.05 + a.phase;
-        head(a, a.seaX + a.tx * Math.sin(t) * 26, a.seaZ + a.tz * Math.sin(t) * 26, 0.24);
-        if (Math.random() < 0.05 && a.dist < 90) surface.ring(a.x, a.z, 0.35);
-        yield OTTER.swims;
+      for (let k = 5 + Math.random() * 6; k > 0; k--) {
+        if (!a.beat[at + way]) way = -way;
+        at += way;
+        yield* swim(...a.beat[at], Infinity);
       }
-      if (a.dist < 16) continue;
-      while (Math.hypot(a.seaX - a.x, a.seaZ - a.z) > 1) {
-        head(a, a.seaX, a.seaZ, 0.24);
-        yield OTTER.swims;
+      if (a.dist < 14) continue;
+      while (at !== a.gate) {
+        at += Math.sign(a.gate - at);
+        yield* swim(...a.beat[at], Infinity);
       }
+      yield* swim(a.homeX, a.homeZ, -0.14);
       a.afloat = false;
       for (let k = 0; k < 40 && Math.hypot(a.homeX - a.x, a.homeZ - a.z) > 0.5; k++) {
-        head(a, a.homeX, a.homeZ, 0.22);
+        head(a, a.homeX, a.homeZ, 0.2);
         yield OTTER.runs;
       }
+      a.stride = 0;
+      a.met = false;
       for (let k = 7; k > 0 && a.dist > 7; k--) {
-        a.until = () => a.dist < 12 && !a.met;
+        a.until = () => a.dist < 7 || (a.dist < 14 && !a.met);
         yield oneOf(OTTER.eats);
-        if (a.dist < 12 && !a.met) yield OTTER.looks;
-        a.met = a.dist < 12;
+        if (a.dist > 14 || a.met) continue;
+        a.met = true;
+        a.until = () => a.dist < 6;
+        yield OTTER.looks;
       }
-      for (let k = 0; k < 40 && Math.hypot(a.seaX - a.x, a.seaZ - a.z) > 0.7 && height(a.x, a.z) > -0.35; k++) {
-        head(a, a.seaX, a.seaZ, 0.3);
+      for (let k = 0; k < 60 && height(a.x, a.z) > -0.16; k++) {
+        head(a, ...a.beat[a.gate], 0.3);
         yield OTTER.runs;
       }
       if (a.dist < 120) surface.ring(a.x, a.z, 0.8);
     }
   }
+  // One sees you, and all of them run. warren: { holes: [[x, z]], alarm: when somebody last ran }
   function* rabbit(a) {
+    const { warren } = a;
+    const now = () => wind.uTime.value;
+    const danger = () => a.dist < a.shy || now() - warren.alarm < 0.9;
+    const far = ([x, z]) => Math.hypot(x - a.x, z - a.z);
+    function* runs(x, z, stride) {
+      for (let k = 0; k < 40 && far([x, z]) > 0.35; k++) {
+        const bend = (k % 4 < 2 ? 0.2 : -0.2) * Math.min(1, far([x, z]) / 3);
+        const turn = Math.atan2(z - a.z, x - a.x) + bend;
+        head(a, a.x + Math.cos(turn), a.z + Math.sin(turn), Math.min(stride, far([x, z]) / 2));
+        yield RABBIT.bolts;
+      }
+      a.stride = 0;
+    }
+    // Into the ground, or out of it, in three drawings
+    const show = (sink) => {
+      a.sink = sink;
+      a.y = height(a.x, a.z) - sink;
+    };
     for (;;) {
-      a.until = () => a.dist < 11;
+      a.until = () => a.dist < 12 || danger();
       yield oneOf(RABBIT.grazes);
-      if (a.dist > 11) {
+      if (a.dist > 12 && !danger()) {
         if (Math.random() < 0.5) {
-          head(a, a.homeX + (Math.random() - 0.5) * 7, a.homeZ + (Math.random() - 0.5) * 7, 0.16);
+          head(a, a.homeX + (Math.random() - 0.5) * 6, a.homeZ + (Math.random() - 0.5) * 6, 0.16);
           yield RABBIT.bolts;
         }
         continue;
       }
-      a.until = () => a.dist < a.shy;
-      yield RABBIT.hears;
-      if (a.dist > a.shy) continue;
-      const turn = Math.atan2(a.z - you.z, a.x - you.x) + (Math.random() - 0.5) * 1.1;
-      for (let k = 0; k < 9; k++) {
-        head(a, a.x + Math.cos(turn + (k % 2 ? 0.3 : -0.3)), a.z + Math.sin(turn + (k % 2 ? 0.3 : -0.3)), 0.36);
-        yield RABBIT.bolts;
+      if (!danger()) {
+        a.until = danger;
+        yield RABBIT.hears;
+        if (!danger()) continue;
       }
-      a.hidden = true; // there is always a hole
-      while (a.dist < 20) yield RABBIT.peeps;
-      yield RABBIT.peeps;
-      [a.x, a.z, a.hidden] = [a.homeX, a.homeZ, false];
-      a.y = height(a.x, a.z) - 0.03;
-      a.mesh.position.set(a.x, a.y, a.z);
-      yield RABBIT.hears;
+      if (a.dist < a.shy) warren.alarm = now();
+      // The nearest hole that is not behind you
+      const past = ([x, z]) => ((x - a.x) * (you.x - a.x) + (z - a.z) * (you.z - a.z) > 0 ? 9 : 0);
+      const hole = [...warren.holes].sort((p, q) => far(p) + past(p) - far(q) - past(q))[0];
+      yield* runs(...hole, 0.66);
+      for (const deep of [0.14, 0.28, 0.42]) {
+        show(deep);
+        yield deep === 0.28 ? RABBIT.dives[1] : RABBIT.dives[0];
+      }
+      a.hidden = true;
+      do yield RABBIT.waits; while (a.dist < 15);
+      yield oneOf(RABBIT.lingers);
+      if (a.dist < 15) continue;
+      a.hidden = false;
+      for (const [deep, look] of [[0.34, RABBIT.peeps], [0.18, RABBIT.sits], [0.02, RABBIT.hears]]) {
+        show(deep);
+        a.until = () => a.dist < 10;
+        yield look;
+      }
+      show(0.02);
+      yield* runs(a.homeX, a.homeZ, 0.3);
     }
   }
 
@@ -470,7 +519,7 @@ export function createAnimals(scene, world) {
         if (a.stride) {
           a.x += a.wayX * a.stride;
           a.z += a.wayZ * a.stride;
-          a.y = (a.perch ? world.standAt(a.x, a.z) : height(a.x, a.z)) - 0.03;
+          a.y = (a.perch ? world.standAt(a.x, a.z) : height(a.x, a.z)) - a.sink;
         }
         if (!a.flying) mesh.position.set(a.x, a.y, a.z);
       }
@@ -480,7 +529,7 @@ export function createAnimals(scene, world) {
         play(a, a.life.next().value);
         if (calm) a.left = Infinity;
       }
-      if (a.afloat) mesh.position.set(a.x, Math.sin(now * 1.1 + a.phase) * 0.05 - (a.draught ?? 0.1), a.z);
+      if (a.afloat) mesh.position.set(a.x, surface.level(a.x, a.z) + Math.sin(now * 1.1 + a.phase) * 0.03 - (a.draught ?? 0.1), a.z);
       mesh.show(frame, a.flip);
       if (calm && !a.flying) mesh.scale.y *= 1 + Math.sin(now * 1.5 + a.phase) * 0.01;
       mesh.visible = !a.hidden;
@@ -525,10 +574,28 @@ export function createAnimals(scene, world) {
       return hire('huitrier', 0.4, x, z, oystercatcher, { ...flight(), other, nestX: x, nestZ: z });
     },
     crab: (x, z) => hire('crabe-enfoui', 0.23, x, z, crab),
-    rabbit: (x, z) => hire('lapin', 0.5, x, z, rabbit, { shy: 5 + Math.random() * 3 }),
+    rabbit: (x, z, warren) => hire('lapin', 0.5, x, z, rabbit, { warren, shy: 6 + Math.random() * 2.5 }),
+    // Its beat: points along the shore, a few metres out, where the water is deep enough to swim and there is no rock in the way
     otter(x, z) {
       const { sx, sz, tx, tz } = shoreway(x, z);
-      return hire('loutre', 0.62, x, z, otter, { tx, tz, seaX: x + sx * 11, seaZ: z + sz * 11, draught: 0.02 });
+      const out = (along) => {
+        for (let o = 2; o < 30; o += 1) {
+          const [px, pz] = [x + tx * along + sx * o, z + tz * along + sz * o];
+          if (height(px, pz) < -0.9) return [px, pz];
+        }
+        return null;
+      };
+      const beat = [out(0)];
+      for (const way of [-1, 1]) {
+        for (let along = 3; along < 34; along += 3) {
+          const [p, last] = [out(along * way), way < 0 ? beat[0] : beat.at(-1)];
+          if (!p || Math.hypot(p[0] - last[0], p[1] - last[1]) > 7) break;
+          if (way < 0) beat.unshift(p);
+          else beat.push(p);
+        }
+      }
+      const gate = beat.reduce((best, p, i) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(beat[best][0] - x, beat[best][1] - z) ? i : best), 0);
+      return hire('loutre', 0.62, x, z, otter, { beat, gate, draught: 0.02 });
     },
     update,
     cow: (who, x, z, flip, sleepy = false) => hire(who, 1.75, x, z, cow, { who, flip, sleepy }),

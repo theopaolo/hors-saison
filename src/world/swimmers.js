@@ -15,7 +15,7 @@ const HAUNTS = [
   [110, 303, 4], // round the skerry
 ];
 const SHOAL = 9;
-export const surface = { ring() {} }; // for whoever else goes in or comes up, see animals.js
+export const surface = { ring() {}, level: () => 0 }; // for whoever else goes in or comes up, see animals.js
 
 // A body turned on a lathe along z, nose at -z. ribs: [z, radius]. flat: how much wider than tall.
 const body = (ribs, sides, flat) => new THREE.LatheGeometry(ribs.map(([z, r]) => new THREE.Vector2(r, z)), sides).rotateX(Math.PI / 2).scale(flat, 1, 1).toNonIndexed();
@@ -52,8 +52,8 @@ function shoal(geo, color, count, bend, beat) {
   return mesh;
 }
 
-export function createSwimmers(scene, world, ring) {
-  surface.ring = ring;
+export function createSwimmers(scene, world, ring, level) {
+  Object.assign(surface, { ring, level });
   const seals = shoal(seal(), '#1d2539', HAUNTS.length * 2, 0.1, 2.6);
   const fishes = shoal(fish(), '#1b2b3a', HAUNTS.length * SHOAL, 0.12, 9);
   scene.add(seals, fishes);

@@ -150,7 +150,7 @@ export function createSkyAndWater(scene, world) {
   scene.add(skyMesh);
 
   const sea = createWater(scene, world, skyUniforms);
-  const swim = createSwimmers(scene, world, sea.ring);
+  const swim = createSwimmers(scene, world, sea.ring, sea.levelAt);
 
   const a = air.uAir.value;
 

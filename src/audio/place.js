@@ -1,4 +1,4 @@
-import { clamp, lerp, smoothstep } from '../world/noise.js';
+import { airNoise as noise, clamp, lerp, smoothstep } from '../world/noise.js';
 import { fromMap } from '../world/island.js';
 import { PLACES } from '../world/places.js';
 import { gustAt } from '../world/acting.js';
@@ -12,20 +12,6 @@ const some = (a, b) => a + Math.random() * (b - a);
 const spot = (id) => PLACES.find((p) => p.id === id);
 const far = (a, x, z) => Math.hypot(a.x - x, a.z - z);
 
-// airNoise() of render/air.js, for whatever has to happen when the picture shows it
-const fract = (v) => v - Math.floor(v);
-function hash(x, y) {
-  let [a, b] = [fract(x * 0.1031), fract(y * 0.103)];
-  const d = a * (b + 33.33) + b * (a + 33.33);
-  [a, b] = [a + d, b + d];
-  return fract((a + b) * a * 7.13);
-}
-function noise(x, y) {
-  const [i, j] = [Math.floor(x), Math.floor(y)];
-  let [u, v] = [x - i, y - j];
-  [u, v] = [u * u * (3 - 2 * u), v * v * (3 - 2 * v)];
-  return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v);
-}
 // breaker() of world/water.js: how many waves have come down here since the beginning, and how high the last one stood. off: metres from the land
 const surge = (x, z, t, off) => t * 0.125 + off / 21 + noise(x * 0.013, z * 0.013) * 1.5 + noise(x * 0.06, z * 0.06) * 0.16;
 const crest = (x, z, id) => 0.35 + 0.65 * smoothstep(0.2, 0.6, noise(x * 0.017 + id * 5.7, z * 0.017 + id * 5.7));

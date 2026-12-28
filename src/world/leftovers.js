@@ -349,6 +349,13 @@ export const vertebra = (s = 1) => {
   ];
 };
 export const rib = (r = 1.3) => piece(new THREE.TorusGeometry(r, 0.06, 7, 16, 1.9).rotateZ(0.35), PLAIN, '#e4d9c1', { smooth: true, dark: (_, y) => (y < 0.15 ? 0.5 : 0) });
+// Where rabbits go: a dark mouth that looks up at you from any side, a low bank behind it, and the earth they threw out
+export const burrow = () => [
+  piece(new THREE.SphereGeometry(0.36, 12, 5, 0, 7, 0, 1.4).scale(1.05, 0.36, 0.62).translate(0, -0.03, -0.2), PEAT, '#6b5442'),
+  piece(new THREE.CircleGeometry(0.19, 14).scale(1.15, 0.85, 1).rotateX(-1.1).translate(0, 0.075, 0.03), PLAIN, '#120f14'),
+  piece(new THREE.SphereGeometry(0.38, 11, 4, 0, 7, 0, 1.3).scale(1.05, 0.13, 0.8).translate(0.05, -0.02, 0.44), PEAT, '#8d7257'),
+  ...[[-0.36, 0.42], [0.42, 0.62], [0.12, 0.84], [-0.2, 0.72], [0.36, 0.16]].map(([x, z], i) => piece(new THREE.DodecahedronGeometry(0.035 + (i % 3) * 0.012).scale(1.2, 0.7, 1).translate(x, 0.015, z), PEAT, '#8d7257')),
+];
 // Knitted for a small hand
 export const mitten = () => [piece(softBox(0.12, 0.2, 0.09, 0.04).translate(0, 0.1, 0), PLAIN, '#e8dfcc'), piece(softBox(0.05, 0.1, 0.05, 0.02).rotateZ(-0.5).translate(0.085, 0.09, 0), PLAIN, '#e8dfcc'), piece(box(0.125, 0.05, 0.095).translate(0, 0.0, 0), PLAIN, '#a8393a'), piece(box(0.124, 0.02, 0.094).translate(0, 0.12, 0), PLAIN, '#a8393a')];
 export const barkBoat = (ink) => [piece(new THREE.OctahedronGeometry(1).scale(0.12, 0.03, 0.045).translate(0, 0.02, 0), WOOD, '#5b4632'), piece(box(0.006, 0.12, 0.006).translate(0, 0.08, 0), WOOD, '#8a6a4c'), piece(quads([[[0.005, 0.05, 0], [0.08, 0.05, 0], [0.006, 0.14, 0], [0.005, 0.14, 0]], [[0.08, 0.05, 0], [0.005, 0.05, 0], [0.005, 0.14, 0], [0.006, 0.14, 0]]]), PLAIN, ink)];

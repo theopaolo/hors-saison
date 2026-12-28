@@ -73,3 +73,18 @@ export function seededRandom(seed) {
     return s / 4294967296;
   };
 }
+
+// airNoise() of render/air.js, for whatever has to happen when the picture shows it
+const fract = (v) => v - Math.floor(v);
+function airHash(x, y) {
+  let [a, b] = [fract(x * 0.1031), fract(y * 0.103)];
+  const d = a * (b + 33.33) + b * (a + 33.33);
+  [a, b] = [a + d, b + d];
+  return fract((a + b) * a * 7.13);
+}
+export function airNoise(x, y) {
+  const [i, j] = [Math.floor(x), Math.floor(y)];
+  let [u, v] = [x - i, y - j];
+  [u, v] = [u * u * (3 - 2 * u), v * v * (3 - 2 * v)];
+  return lerp(lerp(airHash(i, j), airHash(i + 1, j), u), lerp(airHash(i, j + 1), airHash(i + 1, j + 1), u), v);
+}

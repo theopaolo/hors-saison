@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as build from './builders.js';
 import { createShelter } from './flora.js';
+import { burrow } from './leftovers.js';
+import { wornMesh } from './worn.js';
 import { createTraces } from './traces.js';
 import { createRocks, driftwood } from './rocks.js';
 import { PEOPLE, SIGHTS } from '../story.js';
@@ -509,7 +511,16 @@ export function createWorldProps(scene, world, sky) {
   colony(animals.crab, 4, 380, 281, 80, 5, shore(0.12, 0.6));
   animals.otter(...settle(...fromMap(840, 422), shore(0.25, 0.6), 90));
   const lawn = (y, x, z) => y > 2.5 && world.getTerrainNormal(x, z).y > 0.95 && world.coverAt(x, z).moor < 0.4 && !world.blockedBy(x, z, 1);
-  for (const [n, u, v, reach] of [[6, 806, 381, 34], [5, 399, 298, 30], [4, 214, 321, 26], [5, 548, 470, 30]]) colony(animals.rabbit, n, u, v, reach, 1.6, lawn);
+  for (const [n, u, v, reach] of [[6, 806, 381, 34], [5, 399, 298, 30], [4, 214, 321, 26], [5, 548, 470, 30]]) {
+    const warren = { holes: [], alarm: -99 };
+    colony((x, z) => {
+      const n = world.getTerrainNormal(x, z);
+      warren.holes.push([x, z]);
+      place(wornMesh(burrow(), world.land), x, z, Math.atan2(n.x, n.z)); // the mouth looks down the slope
+      world.bare(x, z, 1.3, 0.75);
+    }, 3, u, v, reach * 0.6, 0, (y, x, z) => lawn(y, x, z) && warren.holes.every((h) => Math.hypot(h[0] - x, h[1] - z) > 6));
+    colony((x, z) => animals.rabbit(x, z, warren), n, u, v, reach, 1.6, (y, x, z) => lawn(y, x, z) && warren.holes.some((h) => Math.hypot(h[0] - x, h[1] - z) < 10) && warren.holes.every((h) => Math.hypot(h[0] - x, h[1] - z) > 1.5));
+  }
 
   // Most gulls stay up there. A few have a place of their own: the edge of the jetty, the foot of the lighthouse, and the roof of a van that has stopped.
   for (let i = 0; i < 9; i++) {

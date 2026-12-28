@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { LAND_GLSL } from './island.js';
+import { airNoise, lerp, smoothstep } from './noise.js';
 import { CLOUD_GLSL, wind } from './paint.js';
 import { air, AIR_GLSL } from '../render/air.js';
 import seaUrl from '../render/sea.webp';
@@ -274,6 +275,7 @@ function shoreMap({ data: heights, width: w, height: h }, cell) {
   const tex = new THREE.DataTexture(half, w, h, THREE.RGFormat, THREE.HalfFloatType);
   tex.magFilter = tex.minFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
+  tex.userData.off = off;
   return tex;
 }
 
@@ -299,6 +301,35 @@ export function createWater(scene, world, sky) {
     mesh.frustumCulled = false;
     scene.add(mesh);
   }
+  // seaAt() of WAVES_GLSL near the eye, for whatever floats: the same words, so that it rides the waves you see
+  const { off } = uniforms.uShore.value.userData;
+  const { width: w, height: h } = uniforms.uShore.value.image;
+  const stand = (f) => Math.max((Math.max(f - 0.7, 0) / 0.3) ** 1.7, Math.max(1 - f / 0.66, 0) ** 1.7);
+  const wave = (at) => at - Math.floor(at);
+  function levelAt(x, z) {
+    const a = air.uAir.value;
+    const [t, high, now] = [a[15], a[27], wind.uTime.value];
+    const storm = smoothstep(0.55, 1.05, high);
+    let y = (Math.sin(x * 0.042 + t * 1.12 + z * 0.022) * 0.55 + Math.cos(z * 0.058 - t * 0.9 + x * 0.018) * 0.38) * high * 0.22;
+    const [gx, gz] = [Math.min(Math.max((x + ((w - 1) * 4) / 2) / 4, 0), w - 1.001), Math.min(Math.max((z + 1325) / 4, 0), h - 1.001)];
+    const [i, u, v] = [Math.floor(gz) * w + Math.floor(gx), gx % 1, gz % 1];
+    const land = lerp(lerp(off[i], off[i + 1], u), lerp(off[i + w], off[i + w + 1], u), v);
+    const deep = world.getTerrainHeight(x, z);
+    const far = smoothstep(8, 40, land) * smoothstep(-1.5, -4.5, deep);
+    if (far > 0) {
+      const [qx, qy] = [(z * 0.62 - x * 0.785) / 34, (x * 0.62 + z * 0.785) / 34];
+      const at = (now * 0.9) / Math.sqrt(34) - qy - airNoise(qx * 0.5, qy * 0.35) * 2 - airNoise(qx * 1.9 + 9, qy * 1.1 + 9) * 0.35;
+      const id = Math.floor(at + 0.32);
+      y += (stand(wave(at)) - 0.25) * smoothstep(0.25, 0.72, airNoise(qx * 0.7 + id * 7.3, id * 3.1 + now * 0.03)) * far * lerp(0.16, 2.3, storm);
+    }
+    const near = smoothstep(-7, -2.4, deep) * smoothstep(1, 9, land);
+    if (near > 0) {
+      const at = now * 0.125 + land / 21 + airNoise(x * 0.013, z * 0.013) * 1.5 + airNoise(x * 0.06, z * 0.06) * 0.16;
+      const id = Math.floor(at + 0.32);
+      y += stand(wave(at)) * (0.35 + 0.65 * smoothstep(0.2, 0.6, airNoise(x * 0.017 + id * 5.7, z * 0.017 + id * 5.7))) * near * lerp(0.85, 1.4, storm);
+    }
+    return y;
+  }
   let next = 0;
-  return { uniforms, ring: (x, z, strength) => uniforms.uRings.value[next++ % 8].set(x, z, wind.uTime.value, strength) };
+  return { uniforms, levelAt, ring: (x, z, strength) => uniforms.uRings.value[next++ % 8].set(x, z, wind.uTime.value, strength) };
 }
