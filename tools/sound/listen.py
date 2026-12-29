@@ -2,7 +2,7 @@
 
     uv run --with numpy --with scipy --with soundfile tools/sound/listen.py [<out folder>] [ground round ... | page]
 
-Writes tools/ecoute/index.html, which opens by itself, from the dev server at /tools/ecoute/, or on GitHub Pages after a push to main (.github/workflows/ecoute.yml). For each piece: the music, the island under it
+Writes tools/ecoute/index.html, which opens by itself, from the dev server at /tools/ecoute/, or on GitHub Pages after a push to main (tools/site.mjs). For each piece: the music, the island under it
 on a track of its own (the recordings of src/sound, so what you hear is what the game has), pictures from <out folder>/pictures
 (stills of film/hors-saison.mp4, and shots of the game taken with window.hs),
 and the tune in notation, set by abcjs from the same ABC the players read. With names, only those are rendered again. With the word page, none: only the text, the notation and the layout.

@@ -1,17 +1,17 @@
 @font-face {
   font-family: Cabin;
-  src: url("/src/fonts/cabin.woff2");
+  src: url("../../src/fonts/cabin.woff2");
   font-weight: 400 700;
 }
 @font-face {
   font-family: Cabin;
-  src: url("/src/fonts/cabin-italic.woff2");
+  src: url("../../src/fonts/cabin-italic.woff2");
   font-weight: 400 700;
   font-style: italic;
 }
 @font-face {
   font-family: "Reenie Beanie";
-  src: url("/src/fonts/reenie-beanie.woff2");
+  src: url("../../src/fonts/reenie-beanie.woff2");
 }
 
 /* Three distances: 6 inside a group, 14 between groups, 28 between sections. One margin of 20. */
@@ -39,6 +39,10 @@
 }
 [hidden] {
   display: none !important;
+}
+/* Online, nothing can be changed */
+[data-lecture] :is(#undo, #check, .subject.none, .gestures, #panel .row, #panel section:has(> .field > textarea:placeholder-shown)) {
+  display: none;
 }
 html,
 body {

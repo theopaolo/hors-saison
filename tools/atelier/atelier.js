@@ -1,6 +1,8 @@
 // The page of the atelier. It holds no text of its own: everything shown comes from /api/state, everything changed goes back to src/.
 const $ = (id) => document.getElementById(id);
-const art = (name) => `/src/art/${name}.webp`;
+const src = (file) => new URL(`../../src/${file}`, import.meta.url).href;
+const art = (name) => src(`art/${name}.webp`);
+const READING = 'lecture' in document.documentElement.dataset; // online, there is no server to write with: tools/site.mjs
 function h(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props ?? {})) {
@@ -166,6 +168,7 @@ function toast(text, bad) {
   toasting = setTimeout(() => ($('toast').className = ''), bad ? 7000 : 2200);
 }
 async function post(act, body, done) {
+  if (READING) return false;
   try {
     const answer = await fetch(`/api/${act}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const next = await answer.json();
@@ -234,7 +237,7 @@ const field = (label, control) => h('label', { class: 'field' }, h('span', {}, l
 
 function opinion(key) {
   const note = S.notes[key] ?? {};
-  const words = h('textarea', { rows: 2, value: note.note ?? '', placeholder: 'Ce qui cloche, une idée, une question', onchange: () => post('note', { key, state: S.notes[key]?.state, note: words.value }, 'Note gardée') });
+  const words = h('textarea', { rows: 2, value: note.note ?? '', readOnly: READING, placeholder: 'Ce qui cloche, une idée, une question', onchange: () => post('note', { key, state: S.notes[key]?.state, note: words.value }, 'Note gardée') });
   const mark = (state, label) => h('button', { type: 'button', class: state, 'aria-pressed': String(note.state === state), onclick: () => post('note', { key, state: S.notes[key]?.state === state ? null : state, note: words.value }) }, label);
   return h('section', {}, h('div', { class: 'row' }, mark('revoir', 'À revoir'), mark('ok', 'Validé')), field('Note', words));
 }
@@ -256,8 +259,8 @@ function fill() {
   const { leaf } = entry;
   selected = { path: leaf.path, fr: leaf.fr };
   const draft = drafts.get(leaf.path);
-  const fr = h('textarea', { rows: 3, value: draft?.fr ?? leaf.fr.trim(), lang: 'fr', readOnly: !!leaf.locked });
-  const en = h('textarea', { rows: 3, value: draft?.en ?? (leaf.en ?? '').trim(), lang: 'en', readOnly: !!leaf.locked });
+  const fr = h('textarea', { rows: 3, value: draft?.fr ?? leaf.fr.trim(), lang: 'fr', readOnly: READING || !!leaf.locked });
+  const en = h('textarea', { rows: 3, value: draft?.en ?? (leaf.en ?? '').trim(), lang: 'en', readOnly: READING || !!leaf.locked });
   const count = h('small', { class: 'count' });
   const list = h('ul', { class: 'faults' });
   const save = h('button', { type: 'button', class: 'main', onclick: store }, 'Enregistrer');
@@ -300,7 +303,7 @@ function fill() {
     leaf.locked && h('p', { class: 'cond' }, 'Ce texte contient du code. Il se change dans le fichier.'),
     h('section', {},
       field(h('span', { class: 'head' }, 'Français', count), fr),
-      entry.limit === 220 && !leaf.locked && lieu,
+      entry.limit === 220 && !leaf.locked && !READING && lieu,
       field('Anglais', en), list,
       !leaf.locked && h('div', { class: 'row' }, save, reset)),
     momentOf(leaf), gestures(leaf),
@@ -311,7 +314,7 @@ function fill() {
 }
 
 const MOMENTS = () => [...Object.keys(WHENS), ...S.tables.PEOPLE.map((p) => plain(p.id)), ...Object.keys(S.tables.BOOKS)];
-const momentSelect = (value, onchange) => h('select', { onchange }, MOMENTS().map((id) => h('option', { value: id, selected: id === value }, whenOf(id))));
+const momentSelect = (value, onchange) => h('select', { onchange, disabled: READING }, MOMENTS().map((id) => h('option', { value: id, selected: id === value }, whenOf(id))));
 function momentOf(leaf) {
   if (!leaf.list?.keys?.includes('when')) return null;
   const [, i, k] = leaf.path.match(/^PEOPLE\.(\d+)\.sometimes\.(\d+)/);
@@ -749,7 +752,7 @@ function carte(here) {
       show(t.id);
     };
     act(g, open);
-    if (t.find) {
+    if (t.find && !READING) {
       g.onpointerdown = (e) => {
         e.stopPropagation();
         g.setPointerCapture(e.pointerId);
@@ -1017,7 +1020,7 @@ window.addEventListener('beforeunload', (e) => { if (drafts.size) e.preventDefau
 
 // Somebody else may have written in src/ while this page was in the background
 async function refresh() {
-  const answer = await fetch('/api/state');
+  const answer = await fetch(READING ? 'state.json' : '/api/state');
   const text = await answer.text();
   if (!answer.ok) throw new Error(JSON.parse(text).error);
   if (text !== refresh.last) take(JSON.parse(text));
@@ -1025,7 +1028,7 @@ async function refresh() {
 }
 window.addEventListener('focus', () => refresh().catch(() => toast('L’atelier ne répond plus. Relance npm run atelier.', true)));
 try {
-  roads = await (await fetch('/src/island/roads.json')).json();
+  roads = await (await fetch(src('island/roads.json'))).json();
   await refresh();
 } catch (error) {
   $('view').append(h('p', { class: 'cond bad' }, `Les textes n’ont pas pu être lus. ${error.message}`));
