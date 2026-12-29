@@ -1,6 +1,7 @@
 import { tr } from '../language.js';
 import { artUrl } from '../world/paint.js';
 import { $, el } from '../ui/dom.js';
+import { readable } from './pad.js';
 
 // A gamepad, a mouse that drags, or thumbs on glass. The keyboard is in main.js.
 // Whatever moves you ends up in input.x and input.y, from -1 to 1, y going forward.
@@ -73,7 +74,7 @@ export function createHands(canvas, input, to) {
   };
 
   function readPad(dt) {
-    const pad = [...(navigator.getGamepads?.() || [])].find((p) => p?.connected && p.axes.length >= 4);
+    const pad = readable(navigator.getGamepads?.() || []);
     if (!pad) return [0, 0];
     const now = pad.buttons.map((b) => b.pressed);
     const [x, y] = soft(pad.axes[0], pad.axes[1]);
