@@ -506,6 +506,7 @@ export function createAnimals(scene, world) {
     van.yaw = car.yaw;
     const now = wind.uTime.value;
     for (const a of cast) {
+      if (a.guided) continue; // Roy is out with you
       const { mesh } = a;
       a.dist = Math.hypot(player.x - a.x, player.z - a.z);
       if (Math.hypot(camera.position.x - a.x, camera.position.z - a.z) > FAR && !a.follows) {
@@ -599,7 +600,10 @@ export function createAnimals(scene, world) {
     },
     update,
     cow: (who, x, z, flip, sleepy = false) => hire(who, 1.75, x, z, cow, { who, flip, sleepy }),
-    dog: (x, z) => hire('chien', 0.72, x, z, dog, { flip: false }),
+    dog(x, z) {
+      this.roy = hire('chien', 0.72, x, z, dog, { flip: false, right });
+      return this.roy;
+    },
     puffin: (x, z) => hire('macareux', 0.56 + Math.random() * 0.12, x, z, puffin),
     seal(x, z) {
       const [seaX, seaZ] = seaFrom(x, z);

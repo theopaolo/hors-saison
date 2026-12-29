@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, lerp } from '../world/noise.js';
+import { artTexture } from '../world/paint.js';
 import { createCabin, spring } from './cabin.js';
 import { createExhaust, createVanModel } from './van.js';
 
@@ -9,6 +10,9 @@ const WIPER_REST = -1.38;
 export function createVan(scene, world, start) {
   const { root, body: bodyGroup, step, ladder, tarp, lamp, wheels, home, lining, headGlass, tailGlass, halo } = createVanModel();
   const cabin = createCabin(bodyGroup);
+  let thermos;
+  bodyGroup.traverse((o) => { if (o.material?.map === artTexture('van-thermos')) thermos = o; });
+  const tip = spring(140, 8);
   const behind = [...home, halo, lamp]; // for whoever looks in from the road
   const exhaust = createExhaust(scene);
 
@@ -66,11 +70,17 @@ export function createVan(scene, world, start) {
   let darkness = 0;
   let lived = 1;
   let held = false; // something was in the way a moment ago
+  let flashLeft = 0;
 
-  function setHeadlights(on) {
-    state.headlights = on;
-    headGlass.color.set(on ? '#fff3d2' : '#a9a89c');
-    for (const light of headlights) light.intensity = on ? 30 : 0;
+  function headlightsAtRest() {
+    headGlass.color.set(state.headlights ? '#fff3d2' : '#a9a89c');
+    for (const light of headlights) light.intensity = state.headlights ? 30 : 0;
+  }
+
+  function flash() {
+    flashLeft = 0.32;
+    headGlass.color.setRGB(2, 1.9, 1.6);
+    for (const light of headlights) light.intensity = 115;
   }
 
   function cycleWipers() {
@@ -79,16 +89,22 @@ export function createVan(scene, world, start) {
 
   // Wipers and lamps follow the weather. They only move when the weather changes, so what you set by hand stays.
   let wet = 0;
-  let dim = false;
   function followWeather(rain, dark) {
     darkness = dark;
     const nowWet = rain > 0.55 ? 2 : rain > 0.12 ? 1 : 0;
     const nowDim = dark > 0.5 && !state.asleep;
     if (nowWet !== wet) state.wipersMode = wet = nowWet;
-    if (nowDim !== dim) setHeadlights((dim = nowDim));
+    if (nowDim !== state.headlights) {
+      state.headlights = nowDim;
+      if (!flashLeft) headlightsAtRest();
+    }
   }
 
   function update(dt, input, sheepList, trafficPos = null) {
+    if (flashLeft > 0) {
+      flashLeft = Math.max(0, flashLeft - dt);
+      if (!flashLeft) headlightsAtRest();
+    }
     // Unhurried handling
     const maxForward = state.onRoad ? 15.8 : 10.5; // ~57 km/h on tarmac, ~38 km/h on moorland
     const maxReverse = -5.5;
@@ -163,8 +179,14 @@ export function createVan(scene, world, start) {
       return d < r && d < Math.hypot(state.position.x - p.x, state.position.z - p.z);
     };
     const closer = (s) => world.offSolid(s, nextX, nextZ) < world.offSolid(s, state.position.x, state.position.z);
-    const blocked = world.blockedBy(nextX, nextZ, 1, closer) || sheepList.some((sh) => hits(sh, 2.25)) || (trafficPos && hits(trafficPos, 3.4));
+    const solid = world.blockedBy(nextX, nextZ, 1, closer);
+    const blocked = solid || sheepList.some((sh) => hits(sh, 2.25)) || (trafficPos && hits(trafficPos, 3.4));
 
+    state.bump = !held && solid?.climb && Math.abs(state.speed) > 0.8 ? Math.min(1, Math.abs(state.speed) / 8) : 0;
+    if (state.bump) {
+      tip.v += Math.sign(state.speed) * state.bump * 2.4;
+      nod.v -= Math.sign(state.speed) * state.bump * 0.32;
+    }
     held = blocked || tooWet || tooSteep || outOfBounds;
     if (held) {
       state.speed *= -0.15;
@@ -256,6 +278,7 @@ export function createVan(scene, world, start) {
 
     cabin.sky.color.copy(scene.fog.color);
     cabin.update(dt, clock, state, darkness);
+    if (thermos) thermos.rotation.x = tip.step(0, dt);
     state.inCab = false; // the camera says so every frame it is inside
 
     // Animate windshield wipers
@@ -291,6 +314,7 @@ export function createVan(scene, world, start) {
     bodyGroup,
     state,
     cycleWipers,
+    flash,
     followWeather,
     touchables: cabin.touchables,
     // From inside, the back of the van is a real room (room.js), and the picture of one is put away
@@ -298,7 +322,7 @@ export function createVan(scene, world, start) {
     showRoom(on, back) {
       for (const mesh of behind) mesh.visible = !on;
       lining.visible = !back;
-      cabin.showRoom(on);
+      cabin.showRoom(on, back);
     },
     update,
   };

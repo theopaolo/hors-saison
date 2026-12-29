@@ -63,6 +63,21 @@ export const MARKS_GLSL = /* glsl */ `
   vec4 page = vec4(0.0); // colours times their cover
   void lay(vec3 ink, float k) { page = vec4(ink * k, k) + page * (1.0 - k); }`;
 
+// What a boot, a bird or a seal does to the surface: a few crests that run out from it, the first one wide and the next ones closer and closer.
+// at: x, z, when, how strong. pixel: metres, 0 where it does not matter. Far away or seen flat, big rings are drawn a little larger and their crests wider, like the waves, and small ones are lost.
+// Gives how the water leans at p (xy), how high it stands (z), and how freshly it was stirred there (w).
+export const RIPPLE_GLSL = /* glsl */ `
+  vec4 ripple(vec2 p, vec4 at, float now, float pixel) {
+    float age = now - at.z, life = 2.2 + at.w * 3.5, own = 0.15 + at.w * 0.5, big = clamp(pixel * 1.3, 1.0, 1.8), size = max(own, min(pixel / big * 2.5, 4.0));
+    vec2 d = (p - at.xy) / big;
+    float r = length(d), front = age * (0.26 + at.w * 0.6) + 0.1;
+    if (age < 0.0 || age > life || r > front + size) return vec4(0.0);
+    float left = 1.0 - age / life, x = (front - r) / size;
+    float high = smoothstep(-0.5, 0.15, x) * exp(-max(x, 0.0) * mix(1.0, 0.45, left)) * left * sqrt(left) / sqrt(0.7 + r * 1.5) * (0.35 + at.w * 1.2) * smoothstep(9.0, 5.0, size / own);
+    float turn = 6.2832 * x * (1.0 + max(x, 0.0) * 0.14);
+    return vec4(d / max(r, 0.01) * sin(turn) * high, cos(turn) * high, smoothstep(0.2 + age * 0.2, 0.05, r) * left * left * (0.6 + at.w));
+  }`;
+
 const WATER_VERTEX = /* glsl */ `
   varying vec3 vWorldPos;
   ${WAVES_GLSL}
@@ -72,8 +87,12 @@ const WATER_VERTEX = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * vec4(vWorldPos, 1.0);
   }`;
 
+const RINGS = 24; // a run through the shallows leaves four a second
 const WATER_FRAGMENT = /* glsl */ `
-  uniform vec4 uRings[8]; // where something came up: x, z, when, how strong
+  #define RINGS ${RINGS}
+  uniform vec4 uRings[RINGS]; // where something came up: x, z, when, how strong
+  uniform float uStirred; // when the last one did
+  ${RIPPLE_GLSL}
   varying vec3 vWorldPos;
   ${WAVES_GLSL}
   ${CLOUD_GLSL.replace('float uTime, ', 'float ')}
@@ -120,6 +139,16 @@ const WATER_FRAGMENT = /* glsl */ `
     float patches = mix(1.0, mix(0.54, 1.27, smoothstep(0.44, 0.62, pNoise((mat2(0.62, -0.785, 0.785, 0.62) * below - vec2(uTime * (1.6 + uWind * 5.0), 0.0)) * vec2(0.0034, 0.0062)))), uCloudShade); // cloudShade(), short
     lay(uAir[7].rgb * 0.7, clamp(1.0 - patches, 0.0, 1.0) * smoothstep(0.5, 4.0, depth));
 
+    // No ring is a perfect circle: the sea under it moves
+    vec4 stir = vec4(0.0);
+    bool stirred = uTime - uStirred < 6.0;
+    float fine = smoothstep(0.4, 0.05, pixel); // the small irregularities are lost far away
+    if (stirred) {
+      vec2 at = p + (vec2(soft(p * 0.9), soft(p.yx * 0.9 + 5.0)) - 0.5) * 0.3 * fine;
+      float wide = max(length(dx), length(dy));
+      for (int i = 0; i < RINGS; i++) stir += ripple(at, uRings[i], uTime, wide);
+    }
+
     // Waves
     vec2 here = which(land);
     vec4 wave = vec4(0.0), surf = vec4(0.0);
@@ -154,19 +183,19 @@ const WATER_FRAGMENT = /* glsl */ `
     float line = cut(marks(p, mat2(0.94, 0.34, -0.34, 0.94) * 0.12, uTime * vec2(0.003, 0.008), oct + 0.5).r - 0.99 + mood * 0.42);
     lay(mix(sky, uCloudLight, 0.4), line * mix(0.42, 0.1, calm));
 
+    if (stirred) {
+      // Two strokes for each crest, thick in the middle and thin at the ends: dark where it leans to you, light on its back
+      float side = dot(stir.xy, normalize(normalize(view.xz) - to * 0.5));
+      float frayed = ((soft(p * 1.7 + 3.0) - 0.5) * 0.09 + (marks(p, mat2(0.94, 0.34, -0.34, 0.94) * 0.3, vec2(0.0), oct).r - 0.5) * 0.07) * fine;
+      vec3 crest = foamInk(clamp(patches, 0.0, 1.0));
+      lay(uAir[7].rgb * 0.6, cut(side - 0.09 - frayed) * 0.36);
+      lay(crest, cut(-side - 0.1 - frayed) * 0.36);
+      lay(crest, cut(-side - 0.2 - frayed) * 0.85);
+    }
+
     #ifndef FAR
-      float ring = 0.0;
-      for (int i = 0; i < 8; i++) {
-        float age = uTime - uRings[i].z;
-        if (age > 6.0) continue;
-        float off = length(p - uRings[i].xy) + (mood - 0.5) * 0.3;
-        // Two circles, the second one late
-        vec2 r = abs(off - max(vec2(age, age - 1.1), 0.0) * 0.55 - 0.12);
-        vec2 wide = uRings[i].w * vec2(0.035, 0.02) * clamp(1.0 - age / 6.0, 0.0, 1.0);
-        vec2 on = clamp((wide - r) / pixel + 0.5, 0.0, 1.0) * step(0.001, wide) * step(vec2(0.0, 1.1), vec2(age));
-        ring = max(ring, max(on.x, on.y));
-      }
       // Rain
+      float ring = 0.0;
       if (storm > 0.0 && pixel < 0.06) {
         vec2 id = floor(p * 1.1);
         float h = airHash(id + 3.0), t = fract(uTime * (0.7 + h * 0.5) + h * 9.0);
@@ -185,6 +214,8 @@ const WATER_FRAGMENT = /* glsl */ `
     float torn = max(surf.w * mix(mix(0.1, 0.4, storm), 0.55, smoothstep(27.0, 13.0, land.x)), wave.w * mix(0.25, 0.62, storm));
     float f = -1.0;
     if (want > 0.01) f = want - 1.0 + marks(p, mat2(0.1), vec2(sin(uTime * 0.2), cos(uTime * 0.17)) * 0.012, oct).g;
+    // Where it was stirred, lace that drifts apart
+    if (stir.w > 0.01) f = max(f, min(stir.w * 0.95 + max(stir.z, 0.0) * 0.5, 0.7) - 1.0 + marks(p, mat2(0.42, 0.1, -0.1, 0.42), vec2(sin(uTime * 0.2), cos(uTime * 0.17)) * 0.012, oct).g);
     if (torn > 0.01) {
       // Small sharp pieces, stretched down the wave
       mat2 m = mat2(-0.785, 0.62 * 0.5, 0.62, 0.785 * 0.5) * 0.25;
@@ -288,7 +319,7 @@ export function createWater(scene, world, sky) {
   const { uZenith, uHorizon, uCloudLight, uSunColor, uSunDir, uSunStrength } = sky;
   const uniforms = {
     ...air, ...world.land, ...wind, uZenith, uHorizon, uCloudLight, uSunColor, uSunDir, uSunStrength, uSea: { value: sea },
-    uShore: { value: shoreMap(world.land.uHeight.value.image, 4) }, uRings: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)) },
+    uShore: { value: shoreMap(world.land.uHeight.value.image, 4) }, uRings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -99, 0)) }, uStirred: { value: -99 },
   };
   const geo = net();
   const shaders = { vertexShader: WATER_VERTEX, fragmentShader: WATER_FRAGMENT, uniforms };
@@ -331,5 +362,7 @@ export function createWater(scene, world, sky) {
     return y;
   }
   let next = 0;
-  return { uniforms, levelAt, ring: (x, z, strength) => uniforms.uRings.value[next++ % 8].set(x, z, wind.uTime.value, strength) };
+  return { uniforms, levelAt, ring(x, z, strength) {
+    uniforms.uRings.value[next++ % RINGS].set(x, z, (uniforms.uStirred.value = wind.uTime.value), strength);
+  } };
 }

@@ -73,6 +73,8 @@ CHUNK.lights_toon_pars_fragment = CHUNK.lights_toon_pars_fragment.replace(
     return vec3(texture2D(gradientMap, vec2(x + (crayon - 0.5) * 0.2 * bend, 0.5)).r);
   }`
 );
+// A drawing right in front of a lamp takes no more of it than one seven metres away. Past that it is whiter than paper, and view.js makes it glow.
+const CAPPED = '\n#ifdef DRAWN\n directLight.color *= min( 1.0, 6.0 / max( directLight.color.r, 0.001 ) );\n#endif';
 CHUNK.lights_fragment_begin = CHUNK.lights_fragment_begin.replace(/\? getShadow\( directional(.*?) \) : 1\.0;/, (_, rest) => `? TOON_SHADOW( getShadow( directional${rest} ) ) : 1.0;`)
   .replace(/^/, `
 #ifdef TOON
@@ -92,7 +94,8 @@ CHUNK.lights_fragment_begin = CHUNK.lights_fragment_begin.replace(/\? getShadow\
   .replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', `getSpotLightInfo( spotLight, geometryPosition, directLight );
 		#ifdef TOON
 			directLight.color *= smoothstep( -0.45, 0.35, getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, dot( directLight.direction, spotLight.direction ) ) - 0.6 * crayon );
-		#endif`);
+		#endif${CAPPED}`)
+  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', (info) => info + CAPPED);
 
 // Cloud shadows drifting over the land, plus the noise they are made of
 export const CLOUD_GLSL = /* glsl */ `
@@ -323,6 +326,7 @@ export function cutoutMaterial(name, sway = 0, place = null) {
 
 // Unit cards standing on y = 0. The flipped one mirrors the drawing.
 export const card = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+card.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, 0), 1.2); // it turns to the lens and leans, always inside this
 const cardFlipped = card.clone();
 cardFlipped.attributes.uv = card.attributes.uv.clone();
 for (let i = 0; i < 4; i++) cardFlipped.attributes.uv.setX(i, 1 - card.attributes.uv.getX(i));
@@ -333,7 +337,6 @@ const standing = []; // every cutout, for the shade under their feet
 export function createCutout(name, height) {
   const mesh = new THREE.Mesh(card);
   mesh.castShadow = true;
-  mesh.frustumCulled = false;
   let shown = null;
   mesh.show = (frame, flip = false) => {
     if (frame !== shown) {

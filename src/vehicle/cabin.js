@@ -109,7 +109,11 @@ export function createCabin(body) {
   flat('van-porte', 1.4, [-1.0, 1.75, -1.25], [0, Math.PI / 2, 0]).scale.x = -1;
   const backdrop = [flat('van-fond', 2.1, [0, 1.675, 2.27], [0, Math.PI, 0])];
   cab.add(dashboard());
-  for (const s of [-1, 1]) flat('van-paroi', 0.62, [s * 0.985, 1.675, -0.32], [0, (-s * Math.PI) / 2, 0]);
+  for (const s of [-1, 1]) {
+    // It ends just behind the wall of the room, or it shows in the window of the side door
+    const { position: p, uv } = flat('van-paroi', 0.62, [s * 0.985, 1.675, -0.32], [0, (-s * Math.PI) / 2, 0]).geometry.attributes;
+    for (let i = 0; i < 4; i++) if (p.getX(i) * s > 0) p.setX(i, s * 0.14), uv.setX(i, 0.5 + (s * 0.14) / 0.62);
+  }
   // Shelves along both sides, painted already lit
   const shelves = [-1, 1].map((s) => {
     const mesh = flat('van-rayons', 2.8, [s * 0.965, 1.67, 1.09], [0, (-s * Math.PI) / 2, 0]);
@@ -317,6 +321,7 @@ export function createCabin(body) {
     if (!things.visible) return;
 
     for (const { g, side, elbow } of hands) {
+      g.visible = state.inCab; // nobody at the wheel, no arms
       const a = side * 0.86 - wheel.rotation.z * 0.6;
       grip.set(Math.sin(a) * RIM, Math.cos(a) * RIM, 0.012).applyEuler(wheel.rotation.clone().set(TILT, 0, 0)).add(wheel.position);
       if (side < 0) grip.lerp(reach.copy(knob).applyEuler(lever.rotation).add(lever.position).add({ x: 0, y: 0.02, z: 0.01 }), THREE.MathUtils.smoothstep(away, 0.15, 0.85));
@@ -359,5 +364,9 @@ export function createCabin(body) {
     for (const w of shelves) w.material.color.setScalar(0.66 + darkness * 0.36);
   }
 
-  return { touchables, wipers, sky, update, showRoom: (on) => backdrop.forEach((mesh) => (mesh.visible = !on)) };
+  return { touchables, wipers, sky, update, showRoom(on, back) {
+      for (const mesh of backdrop) mesh.visible = !on;
+      cab.visible = !back;
+      if (back) things.visible = false;
+    } };
 }

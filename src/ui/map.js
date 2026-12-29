@@ -10,7 +10,7 @@ const PALE = '#e9e6dc';
 const PENCIL = '#ff7a4d';
 
 // Ishbel has circled the three doors of this round
-export function createMap(world, people, finds, names) {
+export function createMap(world, people, finds, names, journal, rooms) {
   const dialog = $('map-dialog');
   const canvas = $('map-canvas');
   const K = canvas.width / VIEW.w;
@@ -70,15 +70,20 @@ export function createMap(world, people, finds, names) {
     // Two loose turns of pencil, then a stroke through once it is done
     ctx.strokeStyle = PENCIL;
     ctx.lineWidth = 1.7 * K;
-    people.forEach((p, i) => {
-      const [mx, my] = at(p.position.x, p.position.z);
+    const stops = journal.stage === 'stay' ? [] : ['thursday','november'].includes(journal.stage)
+      ? [people.find(p => p.id === 'calum')] : people;
+    stops.forEach((p, i) => {
+      const beach = journal.stage === 'thursday' && journal.roy.joined && journal.roy.mode === 'beach';
+      const door = beach ? PLACES.find(p => p.id === 'vaches') : journal.stage === 'january' && p.id === 'iain' ? rooms.rooms.attente.door
+        : journal.stage === 'november' && journal.collected ? rooms.rooms.allume.door : p.position;
+      const [mx, my] = at(door.x, door.z);
       ctx.beginPath();
       for (let a = 0; a < 12.2; a += 0.2) {
         const r = 1 + Math.sin(a * 1.7 + i) * 0.05 + a * 0.01;
         ctx.lineTo(mx + Math.cos(a - 2) * 15 * K * r, my + Math.sin(a - 2) * 12.5 * K * r);
       }
       ctx.stroke();
-      if (!p.served) return;
+      if (!(beach ? journal.roy.pebble : journal.stage === 'thursday' ? journal.roy.joined : journal.stage === 'november' ? journal.reserved : p.served)) return;
       ctx.beginPath();
       ctx.moveTo(mx - 13 * K, my + 11 * K);
       ctx.quadraticCurveTo(mx, my, mx + 17 * K, my - 14 * K);

@@ -102,6 +102,9 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
     autoCycleTimer = 0;
   }
 
+  // You slept a little: the next one is already there
+  const skip = () => show(WEATHER_PRESETS[Math.min(targetIndex + 1, WEATHER_PRESETS.length - 1)].id);
+
   function update(dt, carPos, cameraMode, _wipersMode, wiperSwipeTriggered) {
     autoCycleTimer += dt;
     if (!posed && autoCycleTimer >= AUTO_CYCLE_SECONDS && targetIndex < WEATHER_PRESETS.length - 1) {
@@ -159,8 +162,14 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
     get wet() {
       return wet;
     },
+    snapshot: () => ({ id: WEATHER_PRESETS[targetIndex].id, time: Math.floor(autoCycleTimer) }),
+    restore(saved, fallback) {
+      show(WEATHER_PRESETS.some(w => w.id === saved?.id) ? saved.id : fallback);
+      autoCycleTimer = saved?.time || 0;
+    },
     toward,
     show,
+    skip,
     update,
   };
 }

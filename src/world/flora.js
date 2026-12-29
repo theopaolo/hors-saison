@@ -3,6 +3,13 @@ import { seededRandom } from './noise.js';
 import { LAND_GLSL } from './island.js';
 import { artTexture, card, CLOUD_GLSL, cutoutMaterial, DRY_EDGE, MELT, paint, SOFT, wind } from './paint.js';
 
+// Many plants are beside or behind the lens. Their vertices stop here, before the dear part: reading the land.
+// reach: metres it may stand up or lean out from its root
+export const OUT = 'gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return;';
+export const outside = (reach) => /* glsl */ `
+  vec4 onScreen = projectionMatrix * viewMatrix * vec4(root.x, ground, root.y, 1.0);
+  if (any(greaterThan(abs(onScreen.xy), onScreen.w + ${reach.toFixed(1)} * vec2(projectionMatrix[0][0], projectionMatrix[1][1])))) { ${OUT} }`;
+
 // Everything here lives on a square that follows the camera and wraps around, so the whole
 // island is covered with a fixed number of plants and nothing is rebuilt on the CPU.
 // A plant keeps its size and its side wherever you look from. With the distance they only become fewer: each one melts away at its own,
@@ -17,12 +24,14 @@ const wrap = (span, ahead) => /* glsl */ `
   vec2 root = aSeed.xy;
   float far = distance(root, cameraPosition.xz), last = mix(170.0, 300.0, aSeed.w);`}
   vShown = smoothstep(last, last * 0.86, far) * smoothstep(0.9, 2.0, far); // and nothing brushes the lens
+  if (vShown <= 0.0) { ${OUT} }
+  float ground = landHeight(root);
+  ${outside(4)}
   vec3 cover = textureLod(uCover, gridUv(root), 0.0).rgb;
   vec4 linesHere = textureLod(uLines, linesUv(root), 0.0); // the fourth is 0 around houses
   vec2 lines = linesHere.xy * 16.0;
   vec4 reliefHere = textureLod(uRelief, gridUv(root), 0.0);
   float flatness = landNormal(reliefHere).y;
-  float ground = landHeight(root);
   vec3 midBrush = textureLod(uBrush, mat2(0.8, 0.6, -0.6, 0.8) * root * 0.031, 0.0).rgb;
   vec3 farBrush = textureLod(uBrush, mat2(0.6, -0.8, 0.8, 0.6) * root * 0.0045, 0.0).rgb;
   float moor = smoothstep(0.32, 0.62, cover.g + (midBrush.b - 0.5) * 0.7 + (farBrush.b - 0.5) * 0.5);`;
@@ -61,6 +70,8 @@ const SPECIES = [
 ];
 
 export function createFlora(scene, world) {
+  const winter = world.land.uWinter = { value: 0 };
+  const gorse = [];
   const autumn = []; // gone by January
   for (const [i, sp] of SPECIES.entries()) {
     const place = {
@@ -94,6 +105,8 @@ export function createFlora(scene, world) {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = sp.name;
     if (sp.autumn) autumn.push(mesh);
+    if (sp.name === 'ajonc') gorse.push(mat);
+    if (sp.shore) mesh.userData.shore = { under: sp.name === 'oyat' ? 9 : 2.4, within: sp.span * 0.64 };
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     scene.add(mesh);
@@ -101,8 +114,13 @@ export function createFlora(scene, world) {
   scene.add(createGrass(world, { count: 30000, span: 44, size: 0.8, carpet: true })); // the turf at your feet
   scene.add(createGrass(world, { count: 38000, span: 112, size: 1 }));
   scene.add(createGrass(world, { count: 9000, span: 175, size: 1.65 }));
-  scene.add(createPlantation(world));
-  return { season: (round) => autumn.forEach((m) => (m.visible = round === 0)) };
+  scene.add(...createPlantation(world));
+  function season(round) {
+    winter.value = round === 1 ? 1 : 0;
+    for (const mesh of autumn) mesh.visible = round === 0;
+    for (const mat of gorse) mat.color.set(round === 2 ? '#fff4af' : '#9fa9a4');
+  }
+  return { season };
 }
 
 // Painted tufts. The drawing is grey, the land under it gives the colour.
@@ -118,7 +136,7 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
   mat.customProgramCacheKey = () => `grass${span}`;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, wind, world.land);
-    shader.vertexShader = `attribute vec4 aSeed;\nvarying vec3 vFoot;\nvarying vec3 vTip;\nvarying float vUp;\nvarying float vShown;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${shader.vertexShader}`
+    shader.vertexShader = `uniform float uWinter; attribute vec4 aSeed;\nvarying vec3 vFoot;\nvarying vec3 vTip;\nvarying float vUp;\nvarying float vShown;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${shader.vertexShader}`
       .replace('#include <defaultnormal_vertex>', `${wrap(span, 0.3)}\nvec3 transformedNormal = mat3(viewMatrix) * landNormal(reliefHere);`)
       .replace(
         '#include <project_vertex>',
@@ -135,6 +153,8 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
         float wave = sin(uTime * 2.3 + root.x * 0.5 + aSeed.z * 6.3) * (0.2 + gust * 0.34) + gust * 1.25;
         vec3 push = vec3(0.92, 0.0, 0.38) * wave * (0.2 + uWind * 0.85) * tall * position.y * position.y;
         vec3 trod = pressed(root);
+        trod.x += 0.46 * uWinter;
+        trod.z *= 1.0 - 0.38 * uWinter;
         push += vec3(trod.x, 0.0, trod.y) * position.y * tall;
         vec4 grassWorld = vec4(vec3(root.x, ground - 0.04, root.y) + cardRight * position.x * wide + push, 1.0);
         grassWorld.y += position.y * tall * trod.z * (1.0 - 0.3 * gust * uWind);
@@ -144,6 +164,7 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
         float dry = bleach(root);
         vFoot = turf(moor, dry, tone * 0.8, 0.5) * light;
         vTip = turf(moor, dry, min(tone + 0.32, 1.0), 0.5) * light * (1.0 + gust * (0.35 + uWind * 0.45));
+        vTip = mix(vTip, vec3(0.69, 0.61, 0.43) * light, uWinter * 0.55);
         vUp = position.y;
         vec4 mvPosition = viewMatrix * grassWorld;
         gl_Position = projectionMatrix * mvPosition;`
@@ -189,7 +210,7 @@ export function createShelter(world, tufts, plants) {
 // The Dark Mile: planted spruce in rows, all the same age. The only wood on the island.
 function createPlantation(world) {
   const rand = seededRandom(7717);
-  const spots = [];
+  let spots = [];
   const plant = (x, z) => {
     const rq = world.queryRoad(x, z);
     if (rq.dist < rq.width + 3.2) return;
@@ -203,6 +224,8 @@ function createPlantation(world) {
       if (world.coverAt(px, pz).wood > 0.5) plant(px, pz);
     }
   }
+  const woods = [spots];
+  woods.push((spots = []));
   // It has spread down both sides of the last stretch of road
   const end = world.roadNear(700, 262);
   const run = world.roadRuns.find((r) => r.at(-1) === end || r[0] === end);
@@ -228,6 +251,10 @@ function createPlantation(world) {
       vec3 seen = (viewMatrix * vec4(cardOrigin, 1.0)).xyz;
       vShown = (1.0 - smoothstep(9.0, 6.0, -seen.z) * smoothstep(2.4, 1.2, abs(seen.x))) * smoothstep(3.0, 6.0, -seen.z + step(-seen.z, 0.0) * 9.0);`,
   });
+  return woods.map((trees) => standTogether(trees, mat));
+}
+
+function standTogether(spots, mat) {
   const mesh = new THREE.InstancedMesh(card, mat, spots.length);
   mesh.name = 'epicea';
   const m = new THREE.Matrix4();
@@ -243,6 +270,7 @@ function createPlantation(world) {
   };
   mesh.customDepthMaterial = mat.userData.depth;
   mesh.castShadow = true;
-  mesh.frustumCulled = false;
+  spots.forEach(([x, y, z, h], i) => mesh.setMatrixAt(i, m.makeScale(h * mat.userData.aspect, h, 1).setPosition(x, y - 0.2, z)));
+  mesh.computeBoundingSphere();
   return mesh;
 }

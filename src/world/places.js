@@ -1,3 +1,4 @@
+import { localise } from '../language.js';
 import { fromMap } from './island.js';
 
 // Every place on Lossay has two names. "printed" comes from the official map, "local" is what people say.
@@ -48,7 +49,7 @@ export function createNames() {
   const unwritten = new Set(); // learned since the map was last open
 
   return {
-    unwritten,
+    known, unwritten,
     knows: (id) => known.has(id),
     local: (id) => byId[id].local,
     // What you would call it today
@@ -61,3 +62,5 @@ export function createNames() {
     },
   };
 }
+
+localise({ PLACES });

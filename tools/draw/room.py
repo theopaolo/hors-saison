@@ -244,6 +244,47 @@ def una_blanket():
     save(c, "chambre-couverture", True)
 
 
+def drawn_curtain():
+    """Between the seats and the bed, 1.92 m wide, from the floor to the roof. Same cloth as the two in the cab."""
+    c = Fig(768, 740, 103)
+    red, dark, pale = "#8b5049", "#5a343b", "#a97262"
+    rod = 136
+    c.flat(rect(-5, -5, 780, 750), red)
+    # Each fold: a crest that catches the lamp, and the hollow after it
+    x, crests = -30, []
+    while x < 780:
+        wide = c.rng.uniform(52, 92)
+        crests.append((x, wide))
+        x += wide
+    for i, (x, wide) in enumerate(crests):
+        s = [c.rng.uniform(-7, 7) for _ in range(3)]
+        crest = [(x, rod), (x + s[0], 300), (x + s[1], 520), (x + s[2], 760)]
+        curl(c, crest, wide * 0.7, dark, 0.85, 0.3)
+        curl(c, crest, -wide * 0.24, pale, 0.75, 0.6)
+    # small flowers, washed many times. None in the hollows.
+    for x, wide in crests:
+        for y in np.arange(rod + 40, 720, 150):
+            u, v = x + wide * c.rng.uniform(0.6, 0.84), y + c.rng.uniform(-60, 60)
+            for k in range(3):
+                a = k * 2.1 + c.rng.uniform(0, 1)
+                c.flat(ellipse(u + math.cos(a) * 3.6, v + math.sin(a) * 3.6, 2.7, 2.3), "#ecd6b4", 0.9)
+    c.flat(rect(-5, 706, 780, 709), dark, 0.7)
+    c.flat(rect(-5, 728, 780, 745), DUSK, 0.45)
+    # the boards above it, under the curve of the roof
+    head = rect(-5, -5, 780, rod - 12)
+    sheet(c, head, WOOD, ((420, 30), (1, 0.3), 320, WOOD_SHADE, 0.75), grain=False)
+    seams(c, range(26, 768, 56), 0, rod - 12)
+    c.flat(rect(-5, rod - 34, 780, rod - 8), FRAME)
+    c.flat(rect(-5, rod - 34, 780, rod - 30), "#a67f55")
+    c.flat(rect(-5, rod - 8, 780, rod + 8), DUSK, 0.5)
+    c.flat(rect(-5, rod - 2, 780, rod + 5), BRASS[1])
+    c.flat(rect(-5, rod - 2, 780, rod), BRASS[2])
+    for x, wide in crests:
+        c.c.drawPath(ellipse(x + 6, rod + 5, 6, 10), stroked(3, BRASS[0]))
+    glow(c, 384, 60, 560, "#ffb04a", 0.12)
+    save(c, "chambre-rideau")
+
+
 # ---- furniture ----
 def ceiling():
     c = Fig(760, 1000, 82)
@@ -1070,7 +1111,7 @@ def ishbel_cup():
 
 ART = {"chambre-mur-comptoir": wall_counter, "chambre-mur-livres": wall_books, "chambre-drap": ishbel_blanket, "chambre-couverture": una_blanket,
        "cadeau-lampe": lamp, "cadeau-lampe-allumee": lambda: lamp(True), "cadeau-figure": carved_figure, "chambre-cles": van_keys,
-       "chambre-plafond": ceiling, "chambre-tiroirs": drawers, "chambre-comptoir": counter_top, "chambre-oreiller": pillow, "chambre-livres-1": lambda: cluster(1), "chambre-livres-2": lambda: cluster(2),
+       "chambre-plafond": ceiling, "chambre-rideau": drawn_curtain, "chambre-tiroirs": drawers, "chambre-comptoir": counter_top, "chambre-oreiller": pillow, "chambre-livres-1": lambda: cluster(1), "chambre-livres-2": lambda: cluster(2),
        "chambre-livres-3": lambda: cluster(3), "chambre-pile": pile, "chambre-bouilloire": kettle, "chambre-caisse": fish_crate,
        "cadeau-couverture": folded_blanket, "cadeau-linaigrette": bog_cotton, "cadeau-jumelles": binoculars, "cadeau-tableau": effie_seascape, "cadeau-photo": old_photograph,
        "cadeau-echarpe": folded_scarf, "cadeau-echarpe-pendue": hung_scarf, "cadeau-tasse": own_cup, "cadeau-tasse-ishbel": ishbel_cup}

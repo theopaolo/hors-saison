@@ -306,5 +306,12 @@ export function createParticles(scene, world, chimneys) {
     from.needsUpdate = go.needsUpdate = true;
   }
 
-  return { update };
+  function shop(open) {
+    const index = chimneys.findIndex(c => c.shop);
+    if (index < 0) return;
+    const points = smoke.geometry.attributes.aSpot;
+    for (let i = 0; i < PUFFS; i++) points.setY(index * PUFFS + i, open ? chimneys[index].y : -100);
+    points.needsUpdate = true;
+  }
+  return { update, shop };
 }

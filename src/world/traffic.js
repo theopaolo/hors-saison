@@ -165,7 +165,7 @@ export function createLocalTraffic(scene, world) {
     }
 
     // Polite two-blink headlight flash greeting!
-    const flashing = state.flashTimer > 0 && (Math.floor(state.flashTimer * 6) % 2 === 0);
+    const flashing = state.flashTimer > 0.78 || (state.flashTimer > 0.18 && state.flashTimer < 0.5);
     for (const b of bulbs) {
       b.material = flashing ? bulbFlashMat : bulbNormalMat;
     }
@@ -177,6 +177,14 @@ export function createLocalTraffic(scene, world) {
 
   return {
     state,
+    answer({ position, yaw }) {
+      const dx = state.position.x - position.x;
+      const dz = state.position.z - position.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 48 || dx * Math.sin(yaw) + dz * Math.cos(yaw) > -d * 0.55 || dx * fwd.x + dz * fwd.z > 3) return;
+      if (state.waveCooldown < 29.5) state.flashTimer = 1.1;
+      state.waveCooldown = 34;
+    },
     update,
   };
 }

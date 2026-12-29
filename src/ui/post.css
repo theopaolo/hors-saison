@@ -1,0 +1,222 @@
+#post-dialog {
+  --line: calc(2rem * var(--reading) * var(--pen));
+  --lean: 2deg;
+  width: min(94vw, 58rem);
+  max-height: 94dvh;
+  font-size: calc(1.125rem * var(--reading));
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.post-letter {
+  background: url("../art/ui-marge.webp") center / 100% 100%;
+  box-shadow: 0 0.75rem 1.5rem #08142066;
+}
+
+.post-letter article {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr;
+  gap: 1.5rem 2rem;
+  padding: min(3.5rem, 6vw) min(4rem, 6vw) 1.5rem;
+}
+
+.post-words,
+.post-paper {
+  font: 400 var(--line) / 1.12 var(--hand);
+  color: #2c4668;
+}
+
+.post-words time {
+  display: block;
+  margin-bottom: 1.6em;
+  font: italic 0.98rem/1.3 Cabin, sans-serif;
+  color: #68594f;
+}
+
+.post-words h2,
+.post-paper h3 {
+  font: inherit;
+  font-size: 1.2em;
+  color: var(--red);
+  margin-bottom: 0.5em;
+}
+
+.post-insert {
+  align-self: center;
+  text-align: center;
+}
+
+#post-dialog figure {
+  width: 100%;
+  text-align: center;
+}
+
+#post-dialog figure img {
+  display: block;
+  width: 100%;
+  max-height: 35vh;
+  object-fit: contain;
+}
+
+.post-object figcaption {
+  margin-top: 0.6em;
+  color: var(--sea-deep);
+}
+
+.post-insert button {
+  margin-top: 1.2rem;
+  font-size: 0.95em;
+}
+
+.post-strip,
+#post-dialog footer {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.8rem;
+}
+
+.post-strip {
+  overflow: auto;
+  padding: 1rem 0.5rem;
+  border-block: 1px solid #78533455;
+  scrollbar-width: thin;
+}
+
+.post-strip:empty { display: none; }
+.post-strip:focus-visible { outline-color: var(--sea-deep); }
+
+.post-strip button {
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 3 / 2;
+  padding: 0.22rem;
+  background: #fffaf0;
+  box-shadow: 0 0.15rem 0.3rem #38231455;
+  transition: translate 0.2s var(--lay);
+}
+
+.post-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.post-strip button[aria-pressed="true"] {
+  box-shadow: 0 0 0 0.16rem var(--red);
+  translate: 0 -0.25rem;
+}
+
+#post-dialog footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+#post-dialog button {
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--sea-deep);
+}
+
+#post-dialog button:is(:hover, :focus) {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  outline-color: currentColor;
+}
+
+#post-dialog button[aria-disabled="true"] {
+  color: #68594f;
+  font-style: italic;
+  text-decoration: none;
+}
+
+.post-credits::backdrop {
+  background: #102932f5;
+}
+
+#post-dialog.post-credits {
+  color: var(--paper);
+  scrollbar-color: var(--paper) transparent;
+}
+
+.post-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4rem;
+  min-height: 70dvh;
+  padding: 2rem;
+}
+
+.post-stage > * {
+  animation: laid 0.55s var(--lay);
+}
+
+.post-stage .photo {
+  --lean: -3deg;
+  color: var(--ink);
+}
+
+.post-paper {
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 1.5rem;
+  background: url("../art/ui-papier.webp");
+  font-size: calc(0.85 * var(--line));
+  white-space: pre-line;
+  rotate: -2deg;
+}
+
+.post-sketch {
+  width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+}
+
+.post-credit h2 {
+  font-size: 1em;
+  font-weight: 400;
+  color: #b8d5ca;
+}
+
+.post-credit p {
+  margin: 0.4em 0;
+  font-size: 1.9em;
+  line-height: 1.15;
+}
+
+.post-last {
+  grid-column: 1 / -1;
+  text-align: center;
+  text-wrap: balance;
+  font: 400 calc(1.4 * var(--line)) / 1.15 var(--hand);
+}
+
+#post-dialog.post-credits footer {
+  justify-content: center;
+  gap: 2rem;
+}
+
+#post-dialog.post-credits button { color: inherit; }
+
+@media (max-width: 700px) {
+  .post-letter article,
+  .post-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  .post-words time { margin-bottom: 0.75em; }
+  .post-insert { width: min(100%, 16rem); justify-self: center; }
+  #post-dialog .post-insert img { max-height: 18dvh; }
+  .post-strip button { width: 4.5rem; }
+  .post-paper, .post-sketch { max-height: 42dvh; }
+  .post-credit { text-align: center; }
+}
+
+@media (max-width: 700px) {
+  .post-paper { font-size: calc(1.6rem * var(--pen)); line-height: 1.15; }
+  .post-paper h3 { margin-bottom: 0.3em; }
+  .post-credit p { font-size: 1.4em; }
+}

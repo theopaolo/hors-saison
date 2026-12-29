@@ -187,10 +187,13 @@ export function createExhaust(scene) {
   geo.setAttribute('grow', grow);
   const mat = new THREE.PointsMaterial({ map: artTexture('van-fumee'), transparent: true, depthWrite: false, vertexColors: true });
   mat.onBeforeCompile = (shader) => {
-    shader.vertexShader = `attribute float grow;\n${shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = grow;')}`;
+    shader.vertexShader = `attribute float grow;\n${shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = grow * size;')}`;
   };
   const cloud = new THREE.Points(geo, mat);
   cloud.frustumCulled = false;
+  // three counts in pixels of the page and multiplies size by the canvas's own. The scene has fewer.
+  const port = new THREE.Vector4();
+  cloud.onBeforeRender = (renderer) => (mat.size = renderer.getCurrentViewport(port).w / renderer.domElement.height / 1.5); // 1.5: the canvas the puffs were drawn on
   scene.add(cloud);
 
   const puffs = Array.from({ length: N }, () => ({ age: 9, life: 1, v: new THREE.Vector3(), p: new THREE.Vector3(), big: 1, dark: 1, thin: 0 }));

@@ -84,7 +84,8 @@ export function createLamps(points, sky) {
         vec4 seen = viewMatrix * vec4(position, 1.0);
         vRay = position - cameraPosition;
         vMuch = smoothstep(130.0, 260.0, -seen.z);
-        gl_PointSize = clamp(1.6 / (uFine * -seen.z), 4.0, 9.0) * 2.0;
+        float rows = 2.0 / (uFine * projectionMatrix[1][1]), k = max(rows / 1473.0, 0.75); // drawn on a picture of 1473 rows
+        gl_PointSize = clamp(1.6 / (uFine * -seen.z), 4.0 * k, 9.0 * k) * 2.0;
         gl_Position = projectionMatrix * seen;
       }`,
     fragmentShader: /* glsl */ `

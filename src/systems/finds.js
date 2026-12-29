@@ -1,3 +1,4 @@
+import { localise } from '../language.js';
 import * as THREE from 'three';
 import { fromMap } from '../world/island.js';
 import { createCutout } from '../world/paint.js';
@@ -68,3 +69,5 @@ export function createFinds(scene, world, settle) {
 
   return { items, update, take, nearest };
 }
+
+localise({ FAMILIES, FINDS });

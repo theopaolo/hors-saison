@@ -1,3 +1,4 @@
+import { tr } from '../language.js';
 import { artUrl } from '../world/paint.js';
 import { $, el } from '../ui/dom.js';
 
@@ -5,7 +6,7 @@ import { $, el } from '../ui/dom.js';
 // Whatever moves you ends up in input.x and input.y, from -1 to 1, y going forward.
 const REACH = 58; // pixels from the middle of the thumb stick to full speed
 const DEAD = 0.18;
-const LABEL = { keys: 'Espace', pad: 'A' };
+const LABEL = { keys: tr('Espace'), pad: 'A' };
 
 export const looking = { held: false }; // somebody is dragging the view: the cameras wait before they come back to the road
 

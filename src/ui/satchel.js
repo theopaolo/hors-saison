@@ -1,3 +1,4 @@
+import { tr } from '../language.js';
 import { artUrl } from '../world/paint.js';
 import { $, centreOf, el } from './dom.js';
 
@@ -43,7 +44,8 @@ export function createSatchel({ contents, centre, onToggle, onPick }) {
     const label = things.length === 3 ? 0.66 : 0.24;
     root.style.cssText = `--x:${mid.x}px;--y:${mid.y}px;--radius:${radius}px;--name:${label}`;
     root.querySelectorAll('.tool').forEach((n) => n.remove());
-    tools = things.map((t, i, all) => {
+    tools = things.map((item, i, all) => {
+      const t = { ...item, name: tr(item.name) };
       const node = el('button', { type: 'button', className: 'tool', tabIndex: -1 }, t.art.startsWith('livre-') ? book(t) : el('img', { src: artUrl(t.art), alt: pair ? '' : t.name }));
       if (pair) node.append(el('span', { className: 'answer', textContent: t.name }));
       const angle = -90 + (i * 360) / all.length;

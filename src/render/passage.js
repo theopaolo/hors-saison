@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep } from '../world/noise.js';
-import { fromMap } from '../world/island.js';
+import { calm } from '../world/acting.js';
+import { piece } from '../world/builders.js';
+import { IRON, WOOD, wornMesh } from '../world/worn.js';
 import { artTexture } from '../world/paint.js';
 
 // Two shots without you in them. The night from a hill: whose windows are lit, and whether yours is one of them.
 // And the island from the water, going away.
 const HILL = 13.5; // seconds
 const SEA = 34;
-const PIER = fromMap(846, 412);
 
 export function createPassage({ scene, camera, world, props, car, weather }) {
   // Your lamp on the night air, from whichever side you see the van
@@ -15,6 +16,15 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
   glow.scale.setScalar(5.2);
   glow.visible = false;
   scene.add(glow);
+  const rail = wornMesh([
+    piece(new THREE.CylinderGeometry(0.038, 0.038, 6, 12).rotateZ(Math.PI / 2), WOOD, '#ab5b36'),
+    piece(new THREE.CylinderGeometry(0.016, 0.016, 6, 8).rotateZ(Math.PI / 2).translate(0, -0.21, 0), IRON, '#d8d2ba'),
+    ...[-1.3, 0.68, 2.66].map((x) => piece(new THREE.CylinderGeometry(0.028, 0.035, 1, 8).translate(x, -0.5, 0), IRON, '#e8dfcc')),
+  ], world.land);
+  rail.visible = rail.castShadow = false;
+  scene.add(rail);
+  const iain = props.people.find((p) => p.id === 'iain');
+  const quay = iain.mesh.position.clone();
   const state = { shot: null, at: 0 }; // shot: 'hill' or 'sea'
   const [from, to, aim, eye] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   let nights = [];
@@ -72,18 +82,14 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
 
   // Off the end of the pier, backwards over the water
   function sea(onDone) {
-    const [px, pz] = PIER;
-    const inland = car.state.position.clone().sub(eye.set(px, 0, pz)).setY(0);
-    let out = null;
-    for (let a = 0; a < Math.PI * 2; a += 0.1) {
-      let wet = 0;
-      for (let d = 40; d < 420; d += 20) if (ground(px + Math.sin(a) * d, pz + Math.cos(a) * d) < -0.5) wet++;
-      const away = -(Math.sin(a) * inland.x + Math.cos(a) * inland.z) / (inland.length() || 1);
-      if (!out || wet + away * 2 > out.score) out = { score: wet + away * 2, a };
-    }
-    from.set(px + Math.sin(out.a) * 46, 4.6, pz + Math.cos(out.a) * 46);
-    to.set(px + Math.sin(out.a) * 330, 9, pz + Math.cos(out.a) * 330);
-    aim.set(px - Math.sin(out.a) * 60, 9, pz - Math.cos(out.a) * 60);
+    const pier = props.gangway;
+    const out = eye.subVectors(pier, props.start.position).setY(0).normalize();
+    from.copy(pier).addScaledVector(out, 13).setY(pier.y + 2.4);
+    to.copy(pier).addScaledVector(out, 304).setY(9);
+    aim.copy(pier).setY(pier.y + 1.4);
+    iain.mesh.position.set(pier.x - out.z * 2.75, pier.y, pier.z + out.x * 2.75);
+    iain.farewell = 'iain-3';
+    rail.visible = true;
     nights = [[9, 'night']];
     begin('sea', SEA, onDone);
     weather.show('dusk');
@@ -109,7 +115,7 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
     glow.material.opacity = 0.62 * weather.current.darkness;
     while (nights.length && state.at > nights[0][0]) weather.toward(nights.shift()[1]);
     const k = clamp(state.at / state.long, 0, 1);
-    const swell = state.shot === 'sea' ? 1 : 0;
+    const swell = state.shot === 'sea' && !calm ? 1 : 0;
     camera.position.lerpVectors(from, to, state.shot === 'sea' ? k * k * (1.6 - 0.6 * k) : k);
     camera.position.y += swell * (Math.sin(clock * 0.9) * 0.22 + Math.sin(clock * 0.53 + 1) * 0.16);
     const fov = state.shot === 'sea' ? lerp(38, 31, k) : 31;
@@ -118,10 +124,24 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
       camera.updateProjectionMatrix();
     }
     camera.lookAt(aim);
-    if (swell) camera.rotateZ(Math.sin(clock * 0.7) * 0.007);
+    if (rail.visible) {
+      if (swell) camera.rotateZ(Math.sin(clock * 0.7) * 0.007);
+      rail.quaternion.copy(camera.quaternion);
+      rail.position.copy(camera.position);
+      rail.translateZ(-2).translateY(-0.435 + swell * Math.sin(clock * 34) * 0.0025);
+      rail.rotateY(-0.18);
+      const wave = state.at - 3.2;
+      if (wave > 0) iain.farewell = !calm && wave < 3 && Math.sin(wave * 9) > 0 ? 'iain-salut-2' : 'iain-salut';
+    }
     if (state.at >= state.long && done) finish();
     return state.shot === 'hill' && state.at > 5 ? 7 : 1;
   }
 
-  return { state, hill, sea, update, finish, end: () => (glow.visible = !!(state.shot = null)) };
+  function end() {
+    state.shot = null;
+    glow.visible = rail.visible = false;
+    iain.mesh.position.copy(quay);
+    iain.farewell = null;
+  }
+  return { state, hill, sea, update, finish, end };
 }

@@ -957,6 +957,7 @@ for suffix, how in {"-1-2": dict(pose=1.5), "-2-3": dict(pose=2.5), "-3-cligne":
 # From the side it is above 0 when it blows to the back of whoever walks.
 COAT = ("#3e7899", "#24506c", "#acced2", "#163449")  # ink, shade, light, the inside of a fold
 CORAL = ("#d9604f", "#a33f45", "#f2a084")
+SCARF = ("#b8574b", "#883a40", "#cf8570")  # the same wool, duller: the game warms and saturates it
 CAP = ("#c3ab80", "#9a805f", "#e9d9b4")
 CANVAS = ("#c6ac7e", "#a08562", "#ead9b2", "#5b4236")
 TROUSERS = ("#353a4b", "#222531", "#687082")
@@ -1077,18 +1078,27 @@ def nape(c, x, y):
 
 
 def scarf(c, x, y, w=52, wind=0, hang=1):
-    """The only warm thing on them. (x, y): the nape. Its end hangs on the side hang, or flies where the wind goes."""
+    """The only warm thing on them. (x, y): the nape. Its end hangs on the side hang, or leans where the wind goes. Wool is heavy: it lifts late, and its tip droops."""
     c.fresh("scarf")
     side = hang if abs(wind) < 0.3 else math.copysign(1, wind)
-    k = wind * side
-    a = math.radians(74 - 66 * min(1, k / 0.5) - 16 * max(0, k - 0.5))
-    long, dx, dy = 84 + 20 * k, side * math.cos(a), math.sin(a)
-    at = lambda u, v, *r: (x + side * (w - 32) + dx * long * u - side * dy * v, y + 12 + dy * long * u + side * dx * v, *r)
-    with c.cut([at(0, -13), at(0.52, -16, 8), at(1, -5, 4), at(0.72, 11, 6), at(0, 14)], CORAL[1], 1.2):
-        c.facet([at(0, -30), at(1.3, -40), at(1.3, -6), at(0.52, -2), at(0, 2)], 90, CORAL[0])
-    with c.cut([(x + 10 - w, y - 14, 10), (x, y - 8, 40), (x + w - 10, y - 14, 10), (x + w + 3, y + 18, 12), (x, y + 31, 50), (x - w - 3, y + 18, 12)], CORAL[0], 1.6):
-        c.facet([(x + 12, y - 20), (x + 80, y - 20), (x + 80, y + 40), (x + 4, y + 40)], 0, CORAL[1], 130)
-        c.facet([(x - 80, y - 20), (x + 20 - w, y - 20), (x + 22 - w, y + 40), (x - 80, y + 40)], 0, CORAL[2])
+    k = max(0, wind * side)
+    a, droop = 86 - 62 * min(1, k / 1.45) ** 0.8, 26 * min(1, k)
+    line = [(x + side * (w - 32), y + 10)]
+    for turn, long in ((a, 62), (min(90, a + droop * 0.6), 46), (min(90, a + droop), 40)):
+        line.append((line[-1][0] + side * math.cos(math.radians(turn)) * long, line[-1][1] + math.sin(math.radians(turn)) * long))
+    (ux, uy), (tx, ty) = line[-2], line[-1]
+    dx, dy = (tx - ux) / 40, (ty - uy) / 40
+    for i in range(5):  # the fringe first, the knitting covers its knots
+        v, r = -12 + i * 6, c.rng.uniform(13, 18)
+        c.facet([(tx - dy * v - dx * 3 - dy * 2, ty + dx * v - dy * 3 + dx * 2), (tx - dy * v - dx * 3 + dy * 2, ty + dx * v - dy * 3 - dx * 2), (tx - dy * v + dx * r + dy * 1.4, ty + dx * v + dy * r - dx * 1.4), (tx - dy * v + dx * r - dy * 1.4, ty + dx * v + dy * r + dx * 1.4)], 0, SCARF[1])
+    with c.cut(sleeve(line, [24, 28, 31, 31], (4, 40, 3)), SCARF[0], 1.2):
+        for off, ink in ((9, SCARF[1]), (-14, SCARF[2])):  # shade on the right of it, light on the left
+            v = off * (1 if side * dy >= 0 or abs(dy) > 0.5 else side)
+            c.facet(sleeve([(px + v, py + abs(off) * 0.4 * (k > 0.3) * (1 if off > 0 else -1)) for px, py in line], [13, 13, 14, 14] if off > 0 else [6, 6, 6, 6], (2, 40, 2)), 0, ink)
+        c.facet([(tx - dx * 15 + dy * 30, ty - dy * 15 - dx * 30), (tx - dx * 10 + dy * 30, ty - dy * 10 - dx * 30), (tx - dx * 10 - dy * 30, ty - dy * 10 + dx * 30), (tx - dx * 15 - dy * 30, ty - dy * 15 + dx * 30)], 0, SCARF[1])
+    with c.cut([(x + 10 - w, y - 14, 10), (x, y - 8, 40), (x + w - 10, y - 14, 10), (x + w + 3, y + 18, 12), (x, y + 31, 50), (x - w - 3, y + 18, 12)], SCARF[0], 1.6):
+        c.facet([(x + 12, y - 20), (x + 80, y - 20), (x + 80, y + 40), (x + 4, y + 40)], 0, SCARF[1], 130)
+        c.facet([(x - 80, y - 20), (x + 20 - w, y - 20), (x + 22 - w, y + 40), (x - 80, y + 40)], 0, SCARF[2])
 
 
 def hem(wind, swing=0, fill=0):

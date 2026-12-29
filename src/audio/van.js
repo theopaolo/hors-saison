@@ -62,7 +62,7 @@ export function createVanSound(mixer, world) {
       const side = new StereoPannerNode(ctx);
       const beat = new GainNode(ctx); // for the one it misses
       split.connect(wall, output);
-      wall.connect(body).connect(level).connect(beat).connect(side).connect(buses.van.in);
+      wall.connect(body).connect(level).connect(beat).connect(side).connect(buses.engine.in);
       return { wall, body, level, beat, side };
     };
     const pipe = strip(0, 112);
@@ -160,11 +160,11 @@ export function createVanSound(mixer, world) {
       if (to !== gear) {
         gear = to;
         shifting = 0.42;
-        mixer.play('van/shift', { gain: inCab ? 1.4 : 0.6, rate: 0.95 + Math.random() * 0.1, pan: -0.12 });
+        mixer.play('van/shift', { bus: 'engine', gain: inCab ? 1.4 : 0.6, rate: 0.95 + Math.random() * 0.1, pan: -0.12 });
         // "La seconde accroche aussi."
         if (gear === 1 && mixer.now - ground > 80) {
           ground = mixer.now;
-          mixer.play('van/grind', { gain: inCab ? 0.5 : 0.25, at: mixer.now + 0.14, rate: 0.95 + Math.random() * 0.15 });
+          mixer.play('van/grind', { bus: 'engine', gain: inCab ? 0.5 : 0.25, at: mixer.now + 0.14, rate: 0.95 + Math.random() * 0.15 });
         }
       }
       neutral = false;
@@ -203,7 +203,7 @@ export function createVanSound(mixer, world) {
   function chirp() {
     if (heat > 0.55 || mixer.now - chirped < 9) return;
     chirped = mixer.now;
-    mixer.play('van/belt', { into: mixer.buses.van.in, gain: (inCab ? 0.28 : 0.26 * loudness) * (1 - heat) * (1 + damp), rate: 0.82 + rpm / 6000 + Math.random() * 0.06, pan: 0 });
+    mixer.play('van/belt', { bus: 'engine', gain: (inCab ? 0.28 : 0.26 * loudness) * (1 - heat) * (1 + damp), rate: 0.82 + rpm / 6000 + Math.random() * 0.06, pan: 0 });
   }
   let loudness = 1; // how much of the van reaches you
 
@@ -258,12 +258,12 @@ export function createVanSound(mixer, world) {
   }
 
   // Something that rolls along with you starts when it is needed and stops when it has been silent for a while
-  function keep(name, level, { rate = 1, over = 0.25 } = {}) {
+  function keep(name, level, { rate = 1, over = 0.25, bus = 'van' } = {}) {
     if (bed[name]?.lost > mixer.now) return;
     if (bed[name]?.lost) delete bed[name];
     const on = bed[name];
     if (level > 0.003) {
-      const b = on || (bed[name] = mixer.play(name, { into: mixer.buses.van.in, loop: true, gain: 0, rate, offset: Math.random() * 2 }));
+      const b = on || (bed[name] = mixer.play(name, { into: mixer.buses[bus].in, loop: true, gain: 0, rate, offset: Math.random() * 2 }));
       b.quiet = 0;
       mixer.glide(b.gain, level, over);
       mixer.glide(b.rate, rate, over);
@@ -326,7 +326,7 @@ export function createVanSound(mixer, world) {
     keep('van/rough', state.onRoad ? 0 : near * 0.55 * Math.sqrt(pace), { rate: 0.75 + pace * 0.4 });
     keep('van/spray', wet > 0.15 && state.onRoad ? near * 0.32 * wet * pace ** 1.5 : 0, { rate: 0.85 + pace * 0.3 });
     const sings = [1, 0.8, 0.4, 0.2][gear] * (0.25 + 0.75 * pull);
-    keep('van/whine', turning && shifting <= 0 ? near * 0.05 * sings * clamp(rolling / 3, 0, 1) : 0, { rate: (rpm / 1700) * [1.25, 1, 0.82, 0.72][gear], over: 0.12 });
+    keep('van/whine', turning && shifting <= 0 ? near * 0.05 * sings * clamp(rolling / 3, 0, 1) : 0, { bus: 'engine', rate: (rpm / 1700) * [1.25, 1, 0.82, 0.72][gear], over: 0.12 });
 
     // In the cab: shelves, books, a tin. Each bump lets them go, then they settle.
     const shaken = inside ? clamp((state.jolt || 0) - 0.05, 0, 0.6) * clamp(rolling, 0, 1) : 0;
@@ -366,7 +366,7 @@ export function createVanSound(mixer, world) {
     if (!turning && cold < 90 && nextTick < 0) {
       nextTick = 0.25 + Math.random() * (0.8 + cold * 0.09);
       const heard = inside ? 0.5 : clamp(1 - at.d / 14, 0, 1) * 0.8;
-      if (heard > 0.05) mixer.play('van/tick', { gain: heard * (0.5 + Math.random() * 0.7), rate: 0.8 + Math.random() * 0.45, pan: inside ? 0 : at.pan });
+      if (heard > 0.05) mixer.play('van/tick', { bus: 'engine', gain: heard * (0.5 + Math.random() * 0.7), rate: 0.8 + Math.random() * 0.45, pan: inside ? 0 : at.pan });
     }
   }
 

@@ -1,0 +1,288 @@
+#scenes {
+  --h: min(39rem, 66vw);
+  width: min(64rem, 94vw);
+  max-height: 97dvh;
+  padding: 1.4rem 0 0.4rem;
+  gap: 1.7rem;
+  perspective: 150rem;
+  font-size: calc(1.125rem * var(--reading));
+}
+
+#scenes[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#scenes nav {
+  display: flex;
+  flex: none;
+  gap: 0.7rem;
+  overflow: auto;
+  padding: 0.9rem 0.5rem 0.5rem;
+  margin: -1.3rem 0 -0.5rem;
+  scrollbar-width: thin;
+}
+
+#scenes nav:empty {
+  display: none;
+}
+
+#scenes nav button {
+  position: relative;
+  flex: none;
+  transition: translate 0.2s var(--lay);
+}
+
+#scenes nav button:first-child { margin-left: auto; }
+#scenes nav button:last-child { margin-right: auto; }
+
+#scenes nav img {
+  display: block;
+  height: clamp(44px, 10vh, 5.5rem);
+  box-shadow: 0 0.2rem 0.35rem #08142080;
+}
+
+#scenes nav .offer::after {
+  content: "";
+  position: absolute;
+  inset: -0.18rem 12% auto auto;
+  width: 18%;
+  height: 35%;
+  background: #c04437;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+#scenes nav button:is(:hover, :focus, [aria-pressed="true"]) {
+  translate: 0 -0.45rem;
+}
+
+#scenes nav [aria-pressed="true"] {
+  box-shadow: 0 0 0 0.18rem var(--paper);
+}
+
+#scenes .book {
+  width: 100%;
+  min-height: 0;
+}
+
+#scenes .page {
+  flex-flow: column nowrap;
+  justify-content: safe center;
+  gap: 0.85rem;
+  padding: min(2.5rem, 4vh) min(3.4rem, 4vw);
+  overflow: auto;
+  background: url("../art/ui-papier.webp");
+  scrollbar-width: thin;
+  text-wrap: pretty;
+}
+
+#scenes .page > * {
+  flex: none;
+}
+
+#scenes .page > img {
+  align-self: center;
+  width: 100%;
+  object-fit: contain;
+}
+
+#scenes .jacket {
+  height: 94%;
+  rotate: -2deg;
+  filter: drop-shadow(0.2rem 0.4rem 0.4rem #38231466);
+}
+
+#scenes .plate { height: 38%; }
+#scenes .effie { height: 65%; }
+#scenes .iain { height: 48%; }
+
+#scenes h2 {
+  font-size: 1.7em;
+  line-height: 1.08;
+  color: var(--sea-deep);
+  text-wrap: balance;
+}
+
+#scenes em {
+  margin-top: -0.5rem;
+  color: var(--red);
+}
+
+#scenes small,
+#scenes .sound {
+  color: #66544d;
+  text-align: center;
+}
+
+#scenes small:first-child,
+#scenes .page:has(> small:first-child) > :last-child { margin-bottom: auto; }
+#scenes small:last-child,
+#scenes .page:has(> small:last-child) > :first-child { margin-top: auto; }
+
+#scenes aside {
+  margin-top: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #815e444d;
+  font-size: 0.95em;
+  color: var(--sea-deep);
+}
+
+#scenes aside img {
+  float: left;
+  width: 24%;
+  margin: 0 0.8rem 0.3rem 0;
+}
+
+#scenes .voice,
+#scenes .pencil {
+  font: 400 calc(1.7em * var(--pen)) / 1.1 var(--hand);
+  color: #2c4668;
+  text-align: center;
+}
+
+#scenes .pencil {
+  margin-top: 1rem;
+  rotate: -2deg;
+  color: var(--red);
+}
+
+#scenes .imprint {
+  align-self: flex-end;
+  padding: 0.15em 0.6em;
+  border: 0.12em solid;
+  color: #5a3a7c;
+  rotate: -6deg;
+  mask: url("../art/ui-encre.webp") 30% 40% / 190% 260%;
+  animation: laid 0.18s var(--lay);
+}
+
+#scenes .dogear::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 3rem;
+  aspect-ratio: 1;
+  background: linear-gradient(45deg, transparent 48%, #a28b67 50%, #eadab7 55%, #cbb588);
+}
+
+#scenes .match,
+#scenes .knife {
+  align-self: center;
+  width: 40%;
+  height: 0.35rem;
+  margin: 2rem 0;
+  background: #dcad6d;
+  box-shadow: 0 0.15rem 0.18rem #593d2e66;
+  rotate: -12deg;
+}
+
+#scenes .match::before {
+  content: "";
+  display: block;
+  width: 0.95rem;
+  height: 0.58rem;
+  translate: 0 -0.12rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+#scenes .knife {
+  width: 90%;
+  height: 1.5rem;
+  border-radius: 60% 5% 8% 20%;
+  background: linear-gradient(90deg, transparent 62%, #784432 62%), linear-gradient(#8d979c, #e2e4de 85%, #809192);
+  rotate: 9deg;
+}
+
+#scenes .cassette {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  align-self: center;
+  width: min(100%, 21rem);
+  aspect-ratio: 1.6;
+  padding: 4% 5% 11%;
+  background: linear-gradient(#eee0bf 0 38%, #b44b3b 38% 46%, #232c35 46% 82%, #485258 82%);
+  border: 0.65rem solid #313741;
+  border-radius: 0.4rem;
+  box-shadow: 0 0.3rem 0.4rem #39271755;
+  rotate: 3deg;
+}
+
+#scenes .cassette span {
+  grid-column: 1 / -1;
+  font: 400 calc(1.8rem * var(--pen)) / 1 var(--hand);
+  color: #2c4668;
+}
+
+#scenes .cassette i {
+  width: 30%;
+  aspect-ratio: 1;
+  border: 0.4rem dashed #eee0bf;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.2rem #a39885;
+}
+
+#scenes .rolling i { animation: reel 2s linear infinite; }
+@keyframes reel { to { rotate: 1turn; } }
+
+#scenes footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.65rem;
+}
+
+#scenes footer button {
+  min-height: 44px;
+  padding: 0.5em 1.2em;
+  font-weight: 600;
+  color: var(--ink);
+  background: url("../art/ui-marge.webp") center / 100% 100%;
+}
+
+#scenes footer button:is(:focus, :hover) {
+  color: var(--paper);
+  background-color: var(--sea-deep);
+  background-blend-mode: multiply;
+}
+
+#scenes .record::before {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  aspect-ratio: 1;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: #d14335;
+}
+
+@media (max-height: 520px), (max-width: 700px) {
+  #scenes { gap: 0.9rem; padding: 0.8rem 0 0; font-size: calc(1rem * var(--reading)); }
+  #scenes nav { margin-top: -0.8rem; }
+  #scenes nav img { height: clamp(44px, 8vh, 4rem); }
+  #scenes .book::before { inset: -0.6rem; }
+  #scenes footer { gap: 0.2rem; }
+  #scenes footer button { padding: 0.25em 0.65em; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  #scenes { --h: 72dvh; }
+  #scenes .book {
+    flex-direction: column;
+    overflow: auto;
+    background: url("../art/ui-papier.webp");
+  }
+  #scenes .book::before,
+  #scenes .leaf { display: none; }
+  #scenes .page {
+    flex: auto;
+    padding: 1rem 1.4rem;
+    background: none;
+    overflow: visible;
+  }
+  #scenes .left:has(.jacket) { flex: none; padding-bottom: 0; }
+  #scenes .page > img { height: 18dvh; }
+  #scenes .page::before { background: none; }
+}

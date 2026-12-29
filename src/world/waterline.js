@@ -123,7 +123,7 @@ export function createWaterline(scene, world, sea) {
   const deck = new THREE.BufferGeometry().setAttribute('position', jetty.geometry.attributes.position).setIndex(jetty.geometry.index || Array.from({ length: jetty.geometry.attributes.position.count }, (_, i) => i));
   shapes.set('jetty', { geo: deck, at: [jetty.matrixWorld] });
 
-  const [pos, band, index, standing] = [[], [], [], []];
+  const [standing, strips] = [[], []];
   for (const { geo, at } of shapes.values()) {
     const [{ array: xyz }, { array: tri }] = [geo.attributes.position, geo.index];
     for (const m of at) {
@@ -139,6 +139,7 @@ export function createWaterline(scene, world, sea) {
       }
       if (cut.length < 6) continue;
       standing.push([geo, m]);
+      const [pos, band, index] = [[], [], []];
       const hull = around(cut);
       const [cx, cz] = [0, 1].map((k) => hull.reduce((sum, p) => sum + p[k], 0) / hull.length);
       const size = Math.max(...hull.map((p) => Math.hypot(p[0] - cx, p[1] - cz)));
@@ -176,6 +177,10 @@ export function createWaterline(scene, world, sea) {
         }
       });
       join(last, first);
+      const strip = new THREE.BufferGeometry();
+      strip.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      strip.setAttribute('band', new THREE.Float32BufferAttribute(band, 4));
+      strips.push(strip.setIndex(index));
     }
   }
 
@@ -190,14 +195,14 @@ export function createWaterline(scene, world, sea) {
   mirror.colorTexture = null; // see rocks.js
   mirror.renderOrder = 1.6;
 
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('band', new THREE.Float32BufferAttribute(band, 4));
-  geo.setIndex(index);
-  const rings = new THREE.Mesh(geo, new THREE.ShaderMaterial({ ...lying, vertexShader: RING_VERTEX, fragmentShader: RING_FRAGMENT, blendSrc: THREE.OneFactor }));
+  // One batch too, so that only the rings in view are drawn. They are where they should be already.
+  const rings = new THREE.BatchedMesh(strips.length, strips.reduce((n, g) => n + g.attributes.position.count, 0), strips.reduce((n, g) => n + g.index.count, 0), new THREE.ShaderMaterial({ ...lying, vertexShader: RING_VERTEX, fragmentShader: RING_FRAGMENT, blendSrc: THREE.OneFactor }));
+  for (const strip of strips) rings.addInstance(rings.addGeometry(strip));
+  rings.colorTexture = null;
   rings.renderOrder = 1.7;
   for (const mesh of [mirror, rings]) {
-    mesh.frustumCulled = false;
+    mesh.frustumCulled = false; // each one is tested on its own
+    mesh.sortObjects = false;
     scene.add(mesh);
   }
 }

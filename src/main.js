@@ -1,3 +1,10 @@
+import { say as t, tr } from './language.js';
+import { newJournal } from './systems/journey.js';
+import { openAlbum } from './systems/save.js';
+import { createScenes } from './ui/scenes.js';
+import { createPost } from './ui/post.js';
+import { createRoy } from './systems/roy.js';
+import { createSeasons } from './world/seasons.js';
 import * as THREE from 'three';
 import { loadIsland } from './world/island.js';
 import { createHorizon, createSkyAndWater } from './world/skyAndWater.js';
@@ -32,16 +39,34 @@ import { createSatchel } from './ui/satchel.js';
 import './ui/speech.js';
 import { createCameraMode } from './ui/viewfinder.js';
 import { createView } from './render/view.js';
+import { beatOf, createPace } from './render/pace.js';
 import { createParticles } from './render/particles.js';
 import { createPassage } from './render/passage.js';
 import { createTracks } from './render/tracks.js';
+import { createUnseen } from './render/unseen.js';
 import { createSplashes } from './render/splashes.js';
 
 // The cover first: everything below keeps the page busy for a while
+const albumReady = openAlbum().catch(error => { console.warn('Lossay', error); });
+document.title = tr(document.title);
+const description = document.querySelector('meta[name=description]');
+description.content = tr(description.content);
+for (const node of document.querySelectorAll('kbd, .cover p, .cover h1 span, #start-btn, #start-btn small')) {
+  node.firstChild.data = tr(node.firstChild.data);
+}
+for (const node of document.querySelectorAll('[aria-label]')) node.ariaLabel = tr(node.ariaLabel);
 const board = new Image();
 board.src = artUrl('ui-couverture');
 await board.decode().catch(() => {});
 await new Promise((seen) => requestAnimationFrame(() => setTimeout(seen)));
+
+// How fast this screen is, felt while the game loads
+let pace = null;
+const beats = [];
+requestAnimationFrame(function feel(t) {
+  beats.push(t);
+  if (!pace) requestAnimationFrame(feel);
+});
 
 // 1. Renderer & Scene setup
 const canvas = document.getElementById('game-canvas');
@@ -108,13 +133,20 @@ scene.traverse((o) => { // a lamp that disappears would have every shader built 
   while (o.parent !== scene) o = o.parent;
   rooms.keep(o);
 });
-rooms.keep(sunLight.target, foot.scarf.mesh, splashes.mesh);
+rooms.keep(sunLight.target, splashes.mesh);
+const leaveOut = createUnseen(scene, world, camera);
 const passage = createPassage({ scene, camera, world, props, car, weather });
+const album = await albumReady;
+const saved = album?.saved;
+const journal = album?.journal || newJournal();
 const notebook = createNotebook(audio);
 const names = createNames();
-const map = createMap(world, props.people, finds, names);
+const map = createMap(world, props.people, finds, names, journal, rooms);
 const cards = createCards(names, audio, props.people);
-const pause = createPause({ audio, notebook, names, here: () => currentPlace() });
+const pause = createPause({ audio, notebook, names, here: () => currentPlace(), journal,
+  onReset: restart, onLanguage: switchLanguage, onQuality: resize });
+const scenes = createScenes({audio, journal, settings:pause.settings});
+const post = createPost({audio, journal, notebook, room, settings:pause.settings});
 
 // 3. One key and a mouse
 for (const img of document.querySelectorAll('img[data-art]')) img.src = artUrl(img.dataset.art);
@@ -124,7 +156,7 @@ let gameStarted = false;
 let parked = null; // what you get up for, once the van has stopped
 const input = { forward: false, backward: false, left: false, right: false, handbrake: false, sprint: false, x: 0, y: 0 }; // hands.js works out x and y
 const letter = $('letter-dialog');
-const dialogs = [notebook.cardDialog, notebook.dialog, map.dialog, cards.dialog, pause.dialog, letter];
+const dialogs = [notebook.cardDialog, notebook.dialog, map.dialog, cards.dialog, pause.dialog, letter, post.dialog, scenes.dialog];
 const isReading = () => dialogs.some((d) => d.open);
 
 // In the van and out of the weather, at the wheel or in the back
@@ -133,12 +165,34 @@ const getPlayerPosition = () => (foot.state.active ? foot.state.position : car.s
 const onIsland = () => foot.state.room?.door || getPlayerPosition(); // a room stands somewhere else: for the island you are at its door
 const currentPlace = () => placeAt(onIsland().x, onIsland().z);
 
-notebook.add({ type: 'note', title: ROUNDS[0].title, body: ROUNDS[0].body });
+if (saved) {
+  for (const entry of album.entries) {
+    if (entry.type === 'find') {
+      entry.item = finds.items.find(item => item.id === entry.id);
+      if (!entry.item) continue;
+      finds.take(entry.item);
+    }
+    notebook.entries.push(entry);
+  }
+  for (const id of saved.names) names.known.add(id);
+  Object.assign(cards.lent, saved.lent);
+  if (journal.mine) cards.fileMine();
+  if (journal.reserved && ['april','stay'].includes(journal.stage)) cards.returnUna();
+  for (const thing of saved.things) {
+    room.put(thing.id, thing.spot);
+    if (thing.lit) room.light(true);
+  }
+  const print = album.entries[journal.pinned];
+  if (print?.dataUrl) {
+    journal.pinned = notebook.entries.indexOf(print);
+    room.pin(print.dataUrl);
+  }
+} else notebook.add({ type: 'note', title: ROUNDS[0].title, body: ROUNDS[0].body });
 
 const take = {
   map(from) {
     audio.hand('map');
-    map.open(from, car.state.position, foot.state.active && foot.state.position);
+    map.open(from, car.state.position, foot.state.active && onIsland());
   },
   book(from) {
     audio.hand('page');
@@ -149,8 +203,20 @@ const take = {
     audio.hand('box');
     cards.open(from, CARDS.find((c) => c.place && c.place === here?.id)?.id);
   },
+  shelf: () => scenes.openShelf({returned:journal.returned}),
+  flash() {
+    car.flash();
+    audio.hand('switch');
+    traffic.answer(car.state);
+  },
   horn() {
     audio.playHorn();
+    traffic.answer(car.state);
+    if (journal.stage === 'april' && currentPlace()?.id === 'compagnie' && props.people.find(p => p.id === 'effie').served && !journal.horn) {
+      journal.horn = true;
+      audio.mixer.play('van/horn',{gain:0.12,rate:0.94,at:audio.mixer.now+0.78,tone:700});
+      narrative.note('chapel', {title:names.of(currentPlace()), body:t('En octobre, j’avais coupé le moteur pour ne pas le réveiller.', 'In October I turned the engine off so I wouldn’t wake him.')});
+    }
     props.hail();
     if (sheep.nudgeWithHorn(car.state.position)) narrative.announce(ASIDES.horn);
   },
@@ -184,6 +250,7 @@ function sit() {
   foot.sit();
   audio.cue('sit');
   if (face) watched = true;
+  narrative.once('bench', () => narrative.aside(t('Assis, le temps passe huit fois plus vite.', 'Time passes eight times faster while you sit.')));
 }
 
 const eye = new THREE.Vector3();
@@ -192,16 +259,20 @@ const satchel = createSatchel({
     { art: 'ui-carte', name: 'la carte', run: take.map },
     { art: 'ui-fiches', name: 'les fiches d’Ishbel', run: take.cards },
     ...home.contents(),
+    ...(journal.tape ? [{art:'portrait-iain-2', name:t('Écouter la face B', 'Play side B'), run:scenes.listen}] : []),
+    ...(extraAction() ? [extraAction()] : []),
     ...narrative.carried(),
     ...(foot.state.active ? [] : room.state.active ? [{ art: 'ui-roue', name: 'reprendre le volant', run: take.seat }] : [
+      { art: 'van-phare', name:t('Appel de phares', 'Flash headlights'), run:take.flash },
       { art: 'ui-klaxon', name: 'klaxonner', run: take.horn },
       { art: 'ui-roue', name: cameraRig.getMode() === 'cockpit' ? 'voir la route de loin' : 's’asseoir au volant', run: take.seat },
-      ...(narrative.complete && narrative.next ? [] : [{ art: 'chambre-oreiller', name: 'passer à l’arrière', run: take.back }]), // the letter leads there too
+      ...(!home.canSleep() ? [{ art: 'chambre-oreiller', name: 'passer à l’arrière', run: take.back }] : []),
     ]),
+    { art: 'chambre-pile', name:t('le rayon', 'the bookshelf'), run:take.shelf },
     { art: 'ui-carnet', name: 'le carnet', run: take.book },
     ...(foot.state.room ? [] : foot.state.active ? [{ art: 'ui-thermos', name: 's’asseoir un moment', run: take.sit }] : [{ art: 'ui-bottes', name: 'descendre à pied', run: take.leave }]),
     { art: 'ui-photo', name: 'l’appareil photo', run: take.photo },
-    ...(narrative.complete && narrative.next ? [{ art: 'signe-lettre', name: 'le mot d’Ishbel', run: readLetter }] : []),
+    ...(needsLetter() && !foot.state.active ? [{ art: 'signe-lettre', name: 'le mot d’Ishbel', run: readLetter }] : []),
   ],
   // Things come out around you
   centre() {
@@ -220,85 +291,229 @@ const satchel = createSatchel({
   onPick: () => audio.hand('touch'),
 });
 
-const narrative = createNarrative(props, finds, notebook, names, cards, satchel, audio, weather.current, rooms, foot, flora.season);
+const narrative = createNarrative(props, finds, notebook, names, cards, satchel, audio, weather.current, rooms, foot, (round, stage) => { flora.season(round); particles.shop(stage !== 'april'); },
+  {journal, scenes, settings:pause.settings, ready:() => roy.ready, checkpoint});
+const roy = createRoy({scene, world, car, foot, props, audio, narrative, journal, camera, cameraRig, room});
+const seasons = createSeasons({scene, world, car, foot, props, rooms, weather, room, passage, journal, narrative});
+narrative.restore(saved?.visits);
 foot.state.onDeep = () => narrative.once('deep', () => narrative.aside(ASIDES.deep));
-const viewfinder = createCameraMode({ renderer, view, camera, audio, notebook, narrative });
+const viewfinder = createCameraMode({ renderer, view, camera, audio, notebook, narrative, checkpoint });
 
 let lastLetter;
+const needsLetter = () => narrative.complete && narrative.day.letter && !journal.end &&
+  (!journal.mail[journal.stage] || (journal.stage === 'october' && journal.november === undefined));
 function readLetter() {
   const { day, next } = narrative;
   lastLetter = day;
   $('satchel').classList.remove('mail');
-  if (!next) cards.fileMine();
-  narrative.note(`letter_${day.date}`, day.letter);
+  if (!next) {
+    cards.fileMine();
+    journal.mine = true;
+  }
+  narrative.note('letter_' + journal.stage, day.letter);
   $('letter-title').textContent = day.letter.title;
   $('letter-body').textContent = day.letter.body;
-  $('advance').textContent = !next ? 'Voir ma fiche' : room.state.active ? 'Dormir' : 'Passer à l’arrière';
-  $('stay').textContent = next ? 'Rester encore un peu' : 'Replier le mot';
+  $('advance').textContent = !next ? tr('Voir ma fiche') : journal.mail[journal.stage]
+    ? t('Choisir la prochaine tournée', 'Choose the next round') : t('Écrire à Ishbel', 'Write to Ishbel');
+  $('stay').textContent = tr(next ? 'Rester encore un peu' : 'Replier le mot');
   audio.hand('page');
   letter.showModal();
 }
-
-function nextRound() {
-  if (!narrative.complete || !narrative.next) return;
-  letter.close();
-  if (room.state.active) home.sleep();
-  else take.back();
+function posted() {
+  const retire = () => {
+    checkpoint();
+    if (!room.state.active) take.back();
+    else narrative.aside(t('L’oreiller est prêt.', 'Your pillow’s waiting.'));
+  };
+  if (journal.stage !== 'october') return retire();
+  satchel.open([
+    {art:'portrait-una',name:t('Le détour de novembre pour Una', 'Una’s November reservation'),run() { journal.november = true; retire(); }},
+    {art:'chambre-oreiller',name:t('Revenir en janvier', 'Come back in January'),run() { journal.november = false; retire(); }},
+  ]);
 }
 $('stay').addEventListener('click', () => letter.close());
 $('advance').addEventListener('click', () => {
-  if (narrative.next) return nextRound();
   const from = centreOf($('advance'));
   letter.close();
+  if (narrative.next) return journal.mail[journal.stage] ? posted() : post.write(posted);
   audio.hand('box');
   cards.open(from, 'me');
 });
 
 const home = createHome({
-  room, passage, car, foot, people: props.people, narrative, cards, satchel, audio, weather, take, closeBook,
+  room, passage, car, foot, journal, checkpoint, people: props.people, narrative, cards, satchel, audio, weather, take, closeBook,
   here: currentPlace,
   // Nothing in your hands and nobody talking
   idle: () => gameStarted && !foot.state.active && !passage.state.shot && !isReading() && !satchel.isOpen && !viewfinder.isRaised && lastLetter === narrative.day && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown'),
 });
 
-// The cover closes over the last picture, with a last line where Ishbel's was
-let over = false;
+function extraAction() {
+  const pos = foot.state.position;
+  if (!foot.state.active || foot.state.room || foot.state.seated) return;
+  if (journal.end === 'ticket' && pos.distanceTo(props.gangway) < 4) {
+    return {art:'objet-billet',name:t('Monter à bord','Board the ferry'),run:home.board};
+  }
+  if (journal.stage === 'april' && !journal.paper && pos.distanceTo(props.landmarks.find(l => l.id === 'lighthouse').position) < 6) {
+    return {art:'signe-lettre',name:t('Descendre le journal à Effie', 'Take Effie her paper'),run() {
+      journal.paper = 'carried';
+      audio.hand('fold');
+      narrative.aside(t('Sur le pli, « pour Effie ».', 'On the fold, “For Effie”.'));
+    }};
+  }
+  if (!journal.called && pos.distanceTo(props.phone) < 5) {
+    return {art:'signe-parole',name:t('Appeler le continent','Ring the mainland'),run() {
+      journal.called = true;
+      audio.hand('switch');
+      const body = t('J’ai pris les places du bord. Tu te lèves toujours avant la fin pour voir qui a fait la musique.', 'I got us aisle seats. You always get up before the end to see who did the music.');
+      narrative.aside(body, 8200);
+      narrative.note('phone',{title:names.local('bureau'),body});
+    }};
+  }
+  return roy.action();
+}
+$('extra').onclick = () => act();
+
+let saving, warned = false;
+function saveFailed() {
+  if (warned) return false;
+  warned = true;
+  narrative.aside(t('Sauvegarde indisponible. Garde cette fenêtre ouverte.', 'Saving is unavailable. Keep this window open.'),10000);
+  return false;
+}
+function checkpoint(immediate = false) {
+  clearTimeout(saving);
+  if (immediate) return saveNow();
+  saving = setTimeout(saveNow, 50);
+}
+// False if the game could not be written
+async function saveNow() {
+  if (!gameStarted || (journal.finished && over) || (!journal.finished && (home.dozing || passage.state.shot || journal.end === 'aboard'))) return true;
+  if (!album) return saveFailed();
+  const walker = foot.state;
+  const van = car.state;
+  try {
+    await album.save({
+      car:{xyz:van.position.toArray(),yaw:van.yaw, windowOpen:van.windowOpen, wipersMode:van.wipersMode},
+      back:room.state.active, lying:room.state.lying, cockpit:cameraRig.getMode() === 'cockpit',
+      walker:walker.active && {xyz:walker.position.toArray(),yaw:walker.yaw,door:walker.room?.id},
+      visits:narrative.snapshot(), weather:weather.snapshot(), names:[...names.known], lent:cards.lent,
+      things:room.things.map(({id,spot,lit,wasAt}) => ({id,spot:room.held?.id === id ? wasAt : spot,lit})),
+    },notebook);
+    warned = false;
+    return true;
+  } catch (error) {
+    console.warn(error);
+    return saveFailed();
+  }
+}
+setInterval(saveNow, 2000);
+window.addEventListener('pagehide',saveNow);
+document.addEventListener('visibilitychange',() => { if (document.hidden) saveNow(); });
+async function restart() {
+  try {
+    await album?.clear();
+    location.reload();
+  } catch { refused(); }
+}
+// Asked for by hand: say why nothing happens, where it can be read
+function refused() {
+  pause.dialog.close();
+  warned = false;
+  saveFailed();
+}
+async function switchLanguage(lang) {
+  if (!await saveNow()) return refused();
+  const url = new URL(location.href);
+  url.searchParams.set('lang',lang);
+  try { localStorage.setItem('lossay.language',lang); } catch {}
+  location.replace(url);
+}
+$('language').textContent = t('English','Français');
+$('language').onclick = () => switchLanguage(t('en','fr'));
+$('restart').textContent = t('Recommencer','Start again');
+$('restart').onclick = () => pause.open(narrative.day.title, 'erase');
+$('options').textContent = t('Réglages','Settings');
+$('options').onclick = () => pause.open(narrative.day.title, 'settings');
+$('options').hidden = false;
+$('reread').textContent = t('Relire les dialogues','Dialogue history');
+$('reread').onclick = () => pause.open(narrative.day.title, 'history');
+
+let over = !!journal.finished;
+function coverLabel() {
+  const btn = $('start-btn');
+  if (over) {
+    document.querySelector('.cover p').textContent = journal.finished;
+    btn.firstChild.data = t('Mon carnet', 'My notebook');
+    btn.querySelector('small').textContent = t('Feuilleter les souvenirs','Look through the album');
+    $('restart').hidden = $('reread').hidden = false;
+  } else if (saved) {
+    btn.firstChild.data = t('Continuer','Continue');
+    btn.querySelector('small').textContent = narrative.day.date;
+  }
+}
+coverLabel();
 function closeBook(line) {
-  over = true;
-  document.querySelector('.cover p').textContent = line;
-  document.body.dataset.mode = 'title';
-  $('title-screen').classList.remove('gone');
+  journal.finished = line;
+  saveNow();
+  post.credits(line, () => {
+    over = true;
+    gameStarted = false;
+    passage.end();
+    coverLabel();
+    document.body.dataset.mode = 'title';
+    $('title-screen').classList.remove('gone');
+  });
 }
 
 // Space uses what is in front of you. With nothing in reach, it opens the satchel.
 let heldSince = 0;
 function act() {
-  if (over) return location.reload();
+  if (scenes.dialog.open) return scenes.confirm();
+  if (post.dialog.open) return post.confirm();
   if (passage.state.shot) return passage.state.at > 2 && passage.finish();
   if (notebook.cardDialog.open) return notebook.cardDialog.close();
   const reading = dialogs.find((d) => d.open);
   if (reading) return reading.close();
   if (viewfinder.isRaised) return viewfinder.shoot();
   if (satchel.isOpen) return satchel.confirm();
+  if (narrative.dismiss()) return;
   if (foot.state.seated) {
     audio.cue('stand');
     return foot.standUp();
   }
+  const extra = extraAction();
+  if (extra) return extra.run();
   if (room.state.active ? home.use(room.touched, labelAt()) : narrative.use()) return;
   heldSince = performance.now();
   satchel.open();
 }
 
 function handleStartGame() {
-  if (over) return location.reload();
+  if (over) return take.book(centreOf($('start-btn')));
   if (gameStarted) return;
   gameStarted = true;
-  weather.show(narrative.day.weather);
+  document.body.dataset.mode = 'drive';
+  weather.restore(saved?.weather,narrative.day.weather);
+  if (saved) {
+    const {xyz,yaw,windowOpen,wipersMode} = saved.car;
+    car.state.position.fromArray(xyz);
+    Object.assign(car.state,{yaw,windowOpen,wipersMode});
+    car.root.position.copy(car.state.position);
+    if (saved.cockpit !== (cameraRig.getMode() === 'cockpit')) cameraRig.toggleMode();
+    if (saved.walker) {
+      foot.enterFromCar(car.state);
+      if (saved.walker.door) rooms.enter(saved.walker.door,foot);
+      foot.state.position.fromArray(saved.walker.xyz);
+      foot.state.yaw = foot.state.camYaw = saved.walker.yaw;
+    } else if (saved.back) room.enter(saved.lying);
+  }
+  checkpoint();
   $('title-screen').classList.add('gone');
   audio.start();
   audio.cue('start');
-  setTimeout(() => narrative.day === ROUNDS[0] && narrative.start(), 7000);
-  setTimeout(() => !document.body.classList.contains('learned') && !foot.state.active && !input.y && Math.abs(car.state.speed) < 1 && narrative.aside(ASIDES.drive[hands.using]), 10000);
+  const fresh = !journal.history.length; // a game you left before anybody spoke still opens with her card
+  if (fresh) setTimeout(() => narrative.day === ROUNDS[0] && !journal.history.length && narrative.start(), 7000);
+  if (fresh) setTimeout(() => !document.body.classList.contains('learned') && !foot.state.active && !input.y && Math.abs(car.state.speed) < 1 && narrative.aside(ASIDES.drive[hands.using]), 10000);
 }
 
 // Behind the shoulder of whoever looks at the cover
@@ -331,7 +546,7 @@ $('satchel').addEventListener('click', (e) => {
 });
 window.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  if (!gameStarted || isReading() || passage.state.shot || hands.using === 'touch') return;
+  if (!gameStarted || isReading() || passage.state.shot || home.dozing || hands.using === 'touch') return;
   if (viewfinder.isRaised) viewfinder.lower();
   else if (satchel.isOpen) satchel.close();
   else if (room.held) room.drop(room.held.wasAt);
@@ -348,7 +563,12 @@ const HELD = {
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
-  if (!gameStarted) {
+  if (!gameStarted && !isReading()) {
+    if (key === 'escape') {
+      e.preventDefault();
+      return back(true);
+    }
+    if (e.target.closest('button')) return;
     if (key === ' ' || key === 'enter') handleStartGame();
     return;
   }
@@ -363,6 +583,18 @@ window.addEventListener('keydown', (e) => {
     if (isReading()) return; // dialogs close themselves
     e.preventDefault(); // or the pause menu closes on the key press that opened it
     back(true);
+    return;
+  }
+  const shortcut = pause.shortcut(key);
+  if (shortcut && !isReading() && !satchel.isOpen && !passage.state.shot && !home.dozing && !room.held) {
+    if (e.repeat || (viewfinder.isRaised && shortcut !== 'photo')) return;
+    e.preventDefault();
+    if (shortcut === 'photo' && viewfinder.isRaised) return viewfinder.lower();
+    if (foot.state.active && ['horn','seat','leave','flash'].includes(shortcut)) {
+      if (shortcut === 'leave' && !foot.state.room && foot.state.position.distanceTo(car.state.position) < 4) foot.exitToCar();
+      return;
+    }
+    take[shortcut]({x:innerWidth/2,y:innerHeight/2});
     return;
   }
   const dir = HELD[key];
@@ -380,13 +612,16 @@ function back(menu) {
   else if (viewfinder.isRaised) viewfinder.lower();
   else if (room.held) room.drop(room.held.wasAt);
   else if (room.state.lying && !home.dozing) room.lie(false);
-  else if (menu && gameStarted && !passage.state.shot && !over) pause.open(narrative.day.title);
+  else if (menu && !gameStarted) pause.open(narrative.day.title, 'settings');
+  else if (menu && !passage.state.shot && !over) pause.open(narrative.day.title);
 }
 // Nothing open and nothing to choose from: sticks and arrows move you
 const free = () => gameStarted && !isReading() && !satchel.isOpen && !room.state.active && !passage.state.shot;
 let pointed = false; // in the back of the van: by the pointer, or by keys and stick
 function choose(dir) {
-  if (pause.dialog.open) pause.step(dir);
+  if (scenes.dialog.open) scenes.step(dir);
+  else if (post.dialog.open) post.step(dir);
+  else if (pause.dialog.open) pause.step(dir);
   else if (letter.open) (document.activeElement === $('stay') ? $('advance') : $('stay')).focus();
   else if (satchel.isOpen) satchel.step(dir);
   else if (cards.dialog.open) cards.turn(dir);
@@ -403,12 +638,12 @@ const hands = createHands(canvas, input, {
   free,
   walking: () => foot.state.active,
   act() {
-    if (!gameStarted) handleStartGame();
+    if (!gameStarted && !isReading()) handleStartGame();
     else if (pause.dialog.open || letter.open) document.activeElement.click();
     else act();
   },
   back,
-  satchel: () => gameStarted && !isReading() && !passage.state.shot && !viewfinder.isRaised && (satchel.isOpen ? satchel.close() : satchel.open()),
+  satchel: () => gameStarted && !isReading() && !passage.state.shot && !home.dozing && !viewfinder.isRaised && (satchel.isOpen ? satchel.close() : satchel.open()),
   seat: () => free() && !foot.state.active && cameraRig.toggleMode(),
   horn: () => free() && !foot.state.active && take.horn(),
   step: choose,
@@ -426,6 +661,7 @@ const hands = createHands(canvas, input, {
   },
 });
 $('speech').addEventListener('click', act);
+$('aside').addEventListener('click', act); // only when it waits for you, see .manual
 $('corner').addEventListener('click', () => back(true));
 window.addEventListener('keyup', (e) => {
   const key = e.key.toLowerCase();
@@ -492,7 +728,7 @@ function labelAt() {
 function feelRoom() {
   const reach = !satchel.isOpen && !isReading() && !room.state.lying;
   if (reach && pointed) room.point(pointer.x, pointer.y, hands.using === 'touch');
-  const name = (reach && room.touched?.name) || '';
+  const name = tr((reach && room.touched?.name) || '');
   if ($('touch-name').textContent !== name) $('touch-name').textContent = name;
   const { x, y } = labelAt();
   $('touch-name').style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
@@ -509,7 +745,7 @@ function feelDashboard(dt) {
   }
   if (hit !== touched) {
     touched = hit || null;
-    $('touch-name').textContent = touched ? touched.userData.touch.name : '';
+    $('touch-name').textContent = touched ? tr(touched.userData.touch.name) : '';
   }
   const k = Math.min(1, dt * 14);
   for (const t of car.touchables) t.scale.setScalar(t.scale.x + ((t === touched ? 1.04 : 1) - t.scale.x) * k);
@@ -546,6 +782,8 @@ function changeShot() {
   opening = shot === 'title';
   stroll = opening ? 7.5 : 1.3;
   shot = next;
+  if (next === 'cockpit' && hands.using !== 'pad') narrative.once('dash', () =>
+    narrative.aside(t('Sur le tableau de bord, touche la carte, le volant ou la manivelle.', 'Try the map, the wheel or the window handle on the dashboard.')));
   if (next === 'exterior' || next === 'cockpit') cameraRig.settle(); // from the everyday shot, then the picture composes itself
   left.position.subVectors(camera.position, getPlayerPosition());
   left.quaternion.copy(camera.quaternion);
@@ -570,41 +808,27 @@ function walkOver(dt) {
 }
 
 const MOST = matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a telephone has small pixels and a small card
-let ratio = MOST;
+const LEAST = 0.7;
+// Pixels of the world to a CSS pixel, on a canvas that has most. Three quarters pass for all of them under the grain, but never less than one: where pixels are large, it would show.
+const dense = (most) => Math.max(most * 0.75, Math.min(most, 1));
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   // Upright on a telephone, the lens opens: every shot was composed for a wide picture
   camera.zoom = camera.userData.zoom = THREE.MathUtils.clamp(camera.aspect / 1.15, 0.52, 1);
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
+  const most = Math.min(devicePixelRatio, MOST);
+  renderer.setPixelRatio(most);
   renderer.setSize(window.innerWidth, window.innerHeight);
-  view.resize();
+  const quality = pause.settings.quality;
+  view.resize(quality === 'high' ? 1 : quality === 'low' ? LEAST / most : dense(most) * (pace?.share ?? 1) / most);
 }
 window.addEventListener('resize', resize);
 resize(); // it may have changed during the loading
 
-// A slow machine paints fewer pixels, step by step, and the picture settles there.
-// If the last step was no faster than the first, pixels were not the trouble (a screen held at 30, a busy processor): it gets them all back.
-const LEAST = 0.7;
-let slow = 0;
-let took = 0; // seconds a frame, lately
-let first = 0; // the same, with every pixel
-let settled = false;
-function easeOff(frame) {
-  took += (Math.min(frame, 0.2) - took) * 0.05;
-  slow = Math.max(0, slow + (took > 0.019 ? 1 : -1)); // the average: a screen that shows every other frame twice is slow too
-  if (slow < 60 || settled) return;
-  slow = 0;
-  first ||= took;
-  settled = ratio <= LEAST;
-  if (settled && took < first * 0.9) return;
-  ratio = settled ? MOST : Math.max(LEAST, renderer.getPixelRatio() * 0.8);
-  resize();
-}
-
 // 4. Main Animation Loop
 const clock = new THREE.Clock();
 let elapsed = 0;
+let painted = 0; // when the last picture was
 let lookTimer = -2.6; // the pier first, then its name
 let place = null;
 let here = null;
@@ -613,10 +837,12 @@ const PARKED = { handbrake: true };
 let flow = 1; // the world nearly stops while you rummage in the satchel
 let going = 1; // and you stop while you read. Both ease, or the road would jerk.
 
-function animate() {
+function animate(now = 0) {
   requestAnimationFrame(animate);
+  if (now - painted < (pace?.hold ?? 0)) return;
+  painted = now;
   const frame = clock.getDelta();
-  if (!CAST.length) easeOff(frame);
+  if (!CAST.length) (pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize)).feel(frame);
   else renderer.initTexture(artTexture(CAST.pop())); // one a frame, behind the title, or a new pose costs a couple of milliseconds the first time
   const soft = 1 - Math.exp(-frame * 14);
   flow += ((satchel.isOpen ? 0.1 : 1) - flow) * soft;
@@ -651,6 +877,7 @@ function animate() {
         parked = null;
       } else cameraRig.update(mine);
     }
+    if (car.state.bump) audio.hand('books',{gain:0.22 + car.state.bump * 0.65, rate:0.65});
     walkOver(Math.min(frame, 0.05));
   } else if (!gameStarted) {
     // Title: the car waits on the pier road, the island behind it
@@ -677,6 +904,7 @@ function animate() {
   car.showRoom(inside(), room.state.active);
   room.update(dt, elapsed, weather.current, inside());
   home.update(mine);
+  if (gameStarted && !isReading()) seasons.update(mine);
 
   skyAndWater.update(dt, elapsed, camera.position, weather.current.wind);
   particles.update(dt, elapsed, weather.current, car.state);
@@ -684,6 +912,7 @@ function animate() {
   wind.uPress.value[0].set(car.state.position.x, car.state.position.z, 2.6, 0);
   wind.uPress.value[1].set(foot.state.position.x, foot.state.position.z, foot.state.active ? 0.9 : 0, 0);
   props.update(dt, elapsed, weather.current.wind, weather.current.darkness, camera, activePos, car.state);
+  if (gameStarted && !isReading()) roy.update(mine);
   finds.update(elapsed);
   rooms.update(dt, foot.state.position, narrative.speaker);
   rooms.light(weather.current, sunLight, hemiLight, props.lighthouse.userData.light, elapsed);
@@ -704,7 +933,7 @@ function animate() {
     if (gameStarted) narrative.once('first_sheep', () => narrative.announce(ASIDES.sheep));
   });
 
-  audio.update(dt, elapsed, car.state, weather.current, inside() ? 'cockpit' : 'exterior', foot.state, world.getTerrainHeight(activePos.x, activePos.z), { place: here?.id, room: rooms.active, person: narrative.speaker, reading: isReading(), rummaging: satchel.isOpen, traffic: traffic.state });
+  audio.update(dt, elapsed, car.state, weather.current, inside() ? 'cockpit' : 'exterior', foot.state, world.getTerrainHeight(activePos.x, activePos.z), { place: here?.id, room: rooms.active, person: narrative.speaker, reading: isReading() || home.dozing, rummaging: satchel.isOpen, traffic: traffic.state });
   if (gameStarted) {
     if (input.y || satchel.isOpen || foot.state.active) lookTimer = Math.max(lookTimer, 0); // you did not wait for the end of the opening
     lookTimer += dt;
@@ -719,7 +948,12 @@ function animate() {
       home.tick();
       if (!isReading() && !satchel.isOpen && !viewfinder.isRaised && !passage.state.shot) {
         if (!room.state.active) narrative.look(activePos, foot, car.state, sit);
-        if (narrative.complete && lastLetter !== narrative.day && !foot.state.active && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown')) {
+        const special = extraAction();
+        const action = special || (narrative.action?.run && foot.state.active && !foot.state.seated && narrative.action);
+        $('extra').hidden = !action || room.state.active;
+        $('mark').classList.toggle('covered', !!special);
+        if (action) $('extra').textContent = (hands.using === 'keys' ? tr('Espace') + ' · ' : '') + tr(action.name);
+        if (needsLetter() && lastLetter !== narrative.day && !foot.state.active && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown')) {
           readLetter();
         }
       }
@@ -736,10 +970,11 @@ function animate() {
   view.setMood(weather.current, weather.wet, room.state.active ? 2.8 : 2.4);
   lookAtWhatMatters();
   foot.walker.visible = foot.state.active && !viewfinder.isRaised; // you are the one holding the camera
+  leaveOut();
   view.render(dt);
 }
 
 // Handle for the browser console
-if (import.meta.env.DEV) window.hs = { cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
+if (import.meta.env.DEV) window.hs = { journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
 
 animate();

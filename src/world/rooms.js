@@ -57,7 +57,7 @@ const PANE = {
   fragmentShader: /* glsl */ `
     varying vec2 vAt;
     uniform vec3 uZenith, uHorizon;
-    uniform float uTime, uRain, uDark, uKind;
+    uniform float uTime, uRain, uVoisin, uKind;
     ${AIR_GLSL}
     void main() {
       vec2 p = vAt;
@@ -74,8 +74,7 @@ const PANE = {
         c = mix(c, uHorizon, step(p.y, line) * step(0.7, airNoise(vec2(p.x * 22.0, p.y * 90.0 - uTime * 0.4))) * 0.4);
         float rock = 0.055 - abs(p.x - 0.68) * 0.9 + airNoise(p.xx * 40.0) * 0.02;
         c = mix(c, uAir[7].rgb * 0.55 + uHorizon * 0.1, step(line, p.y) * step(p.y - line, rock));
-        float lit = smoothstep(0.55, 0.9, uDark) * step(0.72, sin(uTime * 0.11));
-        c += vec3(1.0, 0.62, 0.22) * smoothstep(0.014, 0.0, length((p - vec2(0.68, line + 0.062)) * vec2(1.0, 0.8))) * lit * 2.0;
+        c += vec3(1.0, 0.62, 0.22) * smoothstep(0.022, 0.0, length((p - vec2(0.68, line + 0.062)) * vec2(1.0, 0.8))) * uVoisin * 2.0;
       } else { // a hill and a wall
         float hill = line + 0.2 * sin(p.x * 2.4 + uKind * 2.0) + airNoise(p.xx * 6.0 + uKind) * 0.06;
         c = mix(c, mix(uAir[1].rgb, uZenith, 0.3) * vec3(0.55, 0.62, 0.5), smoothstep(hill + 0.006, hill, p.y));
@@ -88,7 +87,7 @@ const PANE = {
 };
 
 export function createRooms(scene, world, sky, props) {
-  const view = { ...air, uZenith: sky.uZenith, uHorizon: sky.uHorizon, uTime: { value: 0 }, uRain: { value: 0 }, uDark: { value: 0 } };
+  const view = { ...air, uZenith: sky.uZenith, uHorizon: sky.uHorizon, uTime: { value: 0 }, uRain: { value: 0 }, uVoisin: { value: 0 } };
   const rooms = {};
 
   // One set. walls(back width, height at x), sets: pieces by round, people, look: spots by name
@@ -231,10 +230,37 @@ export function createRooms(scene, world, sky, props) {
       hang(f.flat('objet-flotteur', 0.26, 2.05, 0.74, 0.5, { on: 'floor' }));
       hang(f.flat('van-crayons', 0.13, -1.12, 0.46, -1.3, { on: 'floor' }));
       hang(f.flat('van-lampe', 0.26, 0.15, 2.22, -0.12));
+      // Iain's recorder, wrapped in the tea towel.
+      room.recorder = add([
+        b(0.34, 0.13, 0.13, 1.13, 0.91, -0.77, '#d6d2b4', PLAIN),
+        b(0.29, 0.17, 0.14, 1.13, 0.96, -0.76, '#303744', PLAIN),
+        b(0.14, 0.08, 0.01, 1.1, 1, -0.685, '#a3a39b', PLAIN),
+        ...[1.07, 1.13].map((x) => piece(new THREE.CircleGeometry(0.018, 8).translate(x, 1.04, -0.676), PLAIN, '#262731')),
+        b(0.035, 0.02, 0.04, 1.22, 1.13, -0.73, '#c14938', PLAIN),
+      ], 'january');
+      // The postman faces the wall to sort his letters on the end of the bench.
+      const cut = (ink, z, points) => piece(new THREE.ShapeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)))).translate(-1.64, 0, z), PLAIN, ink);
+      add([
+        cut('#333344', -0.84, [[-0.18, 0], [-0.23, 0.86], [0.2, 0.84], [0.22, 0.03], [0.05, 0], [0, 0.63], [-0.04, 0.02]]),
+        cut('#bd8062', -0.83, [[-0.03, 1.33], [-0.06, 1.64], [0.19, 1.63], [0.21, 1.48], [0.25, 1.41], [0.17, 1.4], [0.12, 1.3]]),
+        cut('#685850', -0.82, [[-0.06, 1.38], [-0.1, 1.59], [0.17, 1.59], [0.12, 1.47], [0.05, 1.47], [0.04, 1.38]]),
+        cut('#293e58', -0.81, [[-0.09, 1.51], [-0.15, 1.67], [0.04, 1.73], [0.23, 1.66], [0.2, 1.59], [0.34, 1.51]]),
+        cut('#415573', -0.8, [[-0.24, 0.66], [-0.3, 1.16], [-0.23, 1.31], [-0.02, 1.4], [0.22, 1.31], [0.34, 1.1], [0.43, 0.83], [0.28, 0.78], [0.22, 0.66]]),
+        cut('#263951', -0.79, [[-0.33, 0.82], [-0.31, 1.21], [-0.22, 1.29], [-0.14, 1.12], [-0.19, 0.79]]),
+        cut('#73312e', -0.78, [[-0.24, 1.31], [-0.18, 1.33], [0.25, 0.78], [0.18, 0.74]]),
+        b(0.36, 0.24, 0.11, -1.47, 0.6, -0.73, '#ae4238', PLAIN),
+        b(0.37, 0.1, 0.12, -1.47, 0.76, -0.72, '#c45441', PLAIN),
+        ...[0, 1, 2].map((i) => b(0.26, 0.03, 0.16, -0.73 + i * 0.015, 0.46 + i * 0.03, -1.35, i === 1 ? '#b49566' : '#f2e8c7', PLAIN)),
+      ], 'january');
+      room.letter = hang(f.flat('van-postale', 0.21, -1.2, 0.79, -0.85, { tilt: -0.2 }), 'january');
+      room.torch = hang(f.flat('objet-torche', 0.25, -0.74, 0.46, -1.23, { on: 'floor', tilt: -0.65 }));
     },
     folk: [{
       id: 'catriona', tall: 1.45, x: -0.35, z: -1.13, talk: -0.75,
       poses: { still: 'catriona', idle: says('catriona', '. 46, cligne 1, . 20', 'ecrit 8, ecrit-2 5, ecrit 9, ecrit-2 4, ecrit 12, . 20', '. 14, jumelles 60, jumelles-2 14, ecrit 10, ecrit-2 5, ecrit 12'), near: says('catriona', 'face 40, . 12', 'ecrit 9, ecrit-2 5, ecrit 6, face 24'), talks: says('catriona', 'parle 5, parle-2 5, face 6', 'parle 4, face 4, parle-2 6, face 5') },
+    }, {
+      id: 'iain', tall: 1.86, x: 1.12, z: -0.94, talk: -0.42, stage: 'january',
+      poses: { still: 'iain-5', idle: says('iain', '5 36, passe 2, 5 19'), near: says('iain', '5 32, passe 2, 5 18'), talks: says('iain', '5 9, passe 3, 5 14') },
     }],
   });
 
@@ -276,6 +302,7 @@ export function createRooms(scene, world, sky, props) {
       for (const r of [0, 1]) hang(f.flat('van-carte', 0.6, -1.42, 1.72, -2.16), r);
       hang(f.flat('van-lampe', 0.42, 1.25, 2.36, -0.32));
       hang(f.flat('ui-feuillet', 0.2, 1.45, 0.925, -0.2, { on: 'floor', tilt: 0.05 }), 2);
+      add([b(0.22, 0.018, 0.018, 1.2, 0.925, -0.08, '#da9636', PLAIN), b(0.024, 0.018, 0.018, 1.32, 0.925, -0.08, '#ac473e', PLAIN)], 'stay');
       room.cat = [-2.58, 0.55, -1.08];
       room.bell = true;
     },
@@ -316,6 +343,8 @@ export function createRooms(scene, world, sky, props) {
       hang(f.flat('van-laine', 0.24, -1.75, 0.72, -1.62, { on: 'floor' }));
       hang(f.flat('cadeau-echarpe-pendue', 0.2, -2.35, 1.3, -1.9), 1);
       hang(f.flat('livre-convois', 0.24, 2.45, 0.74, 0.42, { on: 'floor' }), 0);
+      add(f.cup(2, 0.74, 0.46, '#2f6a68', true), 'stay');
+      room.specs = hang(f.flat('objet-lunettes', 0.24, 1.8, 0.755, 0.51, {on:'floor'}));
     },
     folk: [{
       id: 'effie', tall: 1.45, x: 0.1, z: -0.65, talk: 0.15,
@@ -350,6 +379,10 @@ export function createRooms(scene, world, sky, props) {
       ]);
       add([piece(quads([[[-2.33, 0.98, -1.9], [-2.27, 0.98, -1.9], [-2.28, 1.62, -1.9], [-2.32, 1.62, -1.9]]]), PLAIN, '#35506e')], 1);
       add([piece(quads([[[-2.33, 0.98, -1.9], [-2.27, 0.98, -1.9], [-2.28, 1.62, -1.9], [-2.32, 1.62, -1.9]]]), PLAIN, '#35506e'), ...f.cup(1.2, 0.74, -0.72, '#2f6a68', true)], 2);
+      room.secateurs = add([
+        ...[-1,1].map(side => piece(box(0.028,0.022,0.17).rotateY(0.24 * side).translate(0.62 + side * 0.027,0.775,-0.87), PLAIN, '#ac4432')),
+        piece(box(0.046,0.02,0.11).translate(0.62,0.777,-1.0), PLAIN, '#776f62'),
+      ]);
       hang(f.flat('chambre-bouilloire', 0.32, -0.76, 0.91, -1.6, { on: 'floor' }));
       hang(f.flat('van-laine', 0.34, 1.85, 0.16, 0.72, { on: 'floor' }));
       hang(f.flat('van-postale', 0.3, -1.45, 1.62, -1.84, { on: 'floor' }));
@@ -369,6 +402,7 @@ export function createRooms(scene, world, sky, props) {
   const put = new Map(); // what of the island was visible
   const keep = new Set();
   let round = 0;
+  let stage = 'october';
   let swayed = 0;
 
   // Where each door is on the island, and which way you look when you come out of it. turn: of the house, its front looks along -z.
@@ -380,17 +414,16 @@ export function createRooms(scene, world, sky, props) {
   }
 
   function dress(room) {
-    for (const o of room.root.children) if (o.userData.round !== undefined && o.userData.round !== null) o.visible = o.userData.round === round;
+    for (const o of room.root.children) if (o.userData.round != null) o.visible = o.userData.round === round || o.userData.round === stage;
     for (const who of room.folk) {
       const here = VILLAGERS.find((v) => v.id === who.id)?.rounds[round];
-      who.away = !!here && !here.greet;
+      who.away = who.stage ? who.stage !== stage : !!here && !here.greet;
       const now = who.again?.round === round ? { ...who, ...who.again } : who;
       who.acts = now.poses;
       who.mesh.position.set(now.x, who.y || 0, now.z).add(room.root.position);
       who.position.set(now.x, 0, now.talk).add(room.root.position);
       who.film = null;
       who.mesh.visible = !who.away;
-      room.now = now;
     }
   }
 
@@ -441,7 +474,12 @@ export function createRooms(scene, world, sky, props) {
   function light(now, sun, hemi, lamp, elapsed) {
     view.uTime.value = elapsed;
     view.uRain.value = now.rain;
-    view.uDark.value = now.darkness;
+    if (active === rooms.attente && stage === 'january' && !calm) {
+      const sorted = Math.sin(elapsed * 2.1);
+      active.letter.position.y = 0.75 + sorted * 0.09;
+      active.letter.rotation.z = -0.3 + sorted * 0.24;
+      active.recorder.rotation.z = 0.012 * Math.sin(elapsed * 5);
+    }
     const reachOf = active ? 6 : 70;
     if (sun.shadow.camera.right !== reachOf) {
       Object.assign(sun.shadow.camera, { left: -reachOf, right: reachOf, top: reachOf, bottom: -reachOf });
@@ -496,6 +534,9 @@ export function createRooms(scene, world, sky, props) {
   return {
     rooms, door, enter, leave, frame, light, update,
     keep: (...list) => list.forEach((o) => keep.add(o)),
+    set voisin(value) { view.uVoisin.value = value; },
+    set stage(id) { stage = id; if (active) dress(active); },
+    get stage() { return stage; },
     set round(n) { round = n; if (active) dress(active); },
     get round() { return round; },
     get active() { return active; },

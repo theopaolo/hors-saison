@@ -4,7 +4,6 @@ import { actor, calm, film, gustAt, oneOf, play, shoot, SHOT } from '../world/ac
 import { artTexture, createCutout, wind } from '../world/paint.js';
 import { placeAt } from '../world/places.js';
 import { looking } from './hands.js';
-import { createScarf } from './scarf.js';
 
 const HEIGHT = 1.84; // the card, a little taller than who is on it
 const PACE = 1.04; // metres between two footsteps, three times what the planted boot moves from one drawing to the next (STRIDE in people.py)
@@ -34,8 +33,6 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const WADE = 0.56; // metres of water before it comes in over the top of the boots
 const PAD = 0.42; // how close you stand to a wall
 const CLIMB = 0.95; // seconds to get over one of dry stone
-// Where the knot of the scarf is in each view, from the middle of the card, in parts of its width. Mirrored when you face the other way.
-const KNOT = [0.1, 0.08, -0.1, 0.02, 0.09];
 
 // Third-person walk: a paper cutout character, a camera that trails behind, and a place to sit
 // splashes: render/splashes.js. inside: the room you are in (world/rooms.js), or null
@@ -74,7 +71,6 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
   let goal = null; // where you walk by yourself, to stand next to somebody: { x, z, yaw, left }
   let pushing = 0; // seconds you have been leaning on it
   let dripped = 0;
-  const scarf = createScarf(scene);
   let flutter = 0;
   let blow = 0; // how much of the coat the wind has: 0 it hangs, 1 it stirs, 2 it flies
   let side = 0; // and where to in the picture: 1 right, -1 left, 0 to you or away from you
@@ -464,11 +460,6 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
       walk(dt, input, carState);
     }
     draw(dt, elapsed);
-    const turned = Math.abs(seen);
-    scarf.update(dt, elapsed, walker, camera, {
-      behind: turned < 2, offset: KNOT[turned] * (seen > 0 && seen < 4 ? -1 : 1), wet: soaked ? state.wet : 0, indoors: !!state.room, speed: state.moving, yaw: state.yaw,
-      high: state.seated ? 0 : /accroupi|plie/.test(frame) ? 0 : 1, // sitting down, the drawing has all of it
-    });
 
     if (state.room) return; // rooms.js holds the camera
 
@@ -509,5 +500,5 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     camera.lookAt(camLook);
   }
 
-  return { state, walker, enterFromCar, exitToCar, sit, standUp, isNearBeachSeat, turn, step, stoop, goBeside, scarf, update };
+  return { state, walker, enterFromCar, exitToCar, sit, standUp, isNearBeachSeat, turn, step, stoop, goBeside, update };
 }

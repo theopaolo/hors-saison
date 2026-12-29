@@ -1,31 +1,55 @@
 import { ENDING, GIVEN, ROOM, ROUNDS } from '../story.js';
+import { say as t } from '../language.js';
+import { canSleep as maySleep } from './journey.js';
 import { $ } from '../ui/dom.js';
 
 // What you do in the back of the van, how a night leads to the next Wednesday, and what becomes of the keys.
-const DOZE = 3.4; // seconds with your eyes on the lamp before the picture goes up the hill
+const DOZE = 3.4; // seconds from the pillow to closed eyes, then the picture goes up the hill
+const NAP = 4.6; // with no letter to answer you only wake up later, and they stay closed a little
 
-export function createHome({ room, passage, car, foot, people, narrative, cards, satchel, audio, weather, take, idle, here, closeBook }) {
-  const given = new Set();
-  let end = null; // then 'keys', 'stayed' and the book, or 'ticket' and the sea
+export function createHome({ room, passage, car, foot, people, narrative, cards, satchel, audio, weather, take, idle, here, closeBook, journal, checkpoint }) {
+  const given = (journal.gifts ||= []);
   let offered = false;
   let asked = false;
   let doze = 0;
+  let through = false; // to the morning
 
   const round = () => GIVEN[ROUNDS.indexOf(narrative.day)];
-  const canSleep = () => narrative.complete && (!!narrative.next || end === 'keys' || end === 'stayed');
+  const canSleep = () => maySleep(journal, narrative.complete);
 
   function give(id) {
-    if (!id || given.has(id)) return;
-    given.add(id);
+    if (!id || given.includes(id)) return;
+    if ((id === 'couverture' && !journal.met.una) || (id === 'linaigrette' && !journal.met.catriona)) return;
+    if (id === 'photo' && people.find(p => p.id === 'iain').lent === 'moteurs') return;
+    given.push(id);
     room.give(id);
   }
 
   /* ---------- Nights ---------- */
+  const sleepLabel = () => journal.stage === 'stay' ? t('Fermer le livre', 'Close the book') :
+    t('Dormir jusqu’au ', 'Sleep until ') + narrative.next.date.replace(/ \d+$/, '');
   function sleep() {
-    if (!canSleep()) return room.lie(true);
+    if (doze > 0) return;
+    if (journal.stage === 'thursday' && journal.roy.joined && !narrative.complete) {
+      return satchel.open([
+        {art:'chien-face', name:t('Rester avec Roy', 'Stay with Roy'),run() {}},
+        {art:'ui-roue', name:t('Ramener Roy chez lui', 'Take Roy home'),run() { journal.roy.early = true; sleep(); }},
+      ]);
+    }
+    checkpoint(true);
     room.lie(true);
     audio.hand('lie');
-    doze = DOZE;
+    doze = canSleep() ? DOZE : NAP;
+    through = late(); // time runs while your eyes close
+    document.body.classList.add('dozing');
+  }
+
+  // The round is not over: the same Wednesday, in another light. After dark you sleep through to its morning.
+  const late = () => weather.current.darkness > 0.7;
+  function nap() {
+    if (!through) return weather.skip();
+    room.light(false);
+    weather.show(narrative.day.weather);
   }
 
   function night() {
@@ -33,7 +57,7 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     car.state.home = room.home ? 1 : 0;
     car.state.asleep = true;
     room.leave();
-    passage.hill(narrative.next?.weather || 'golden', end === 'stayed' ? () => closeBook(ENDING.stay.body) : wake);
+    passage.hill(narrative.next?.weather || 'golden', journal.end === 'stayed' ? () => closeBook(ENDING.stay.body) : wake);
   }
 
   function wake() {
@@ -42,31 +66,28 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     car.state.asleep = false;
     room.switchBulb(true);
     room.light(false);
-    if (end === 'keys') {
-      end = 'stayed';
-      narrative.note('stay', ENDING.stay);
+    narrative.advance();
+    if (journal.stage === 'stay') {
+      journal.paper = journal.paper === 'delivered' ? 'next' : 'carried';
       if (!room.things.find((t) => t.id === 'tasse')?.spot) for (const key of ['right', 'corner', 'left', 'far', 'mid', 'near']) room.put('tasse', key);
       room.put('tasse-ishbel', room.beside('tasse')); // nobody saw who brought it
-      weather.show('golden');
-    } else {
-      narrative.advance();
-      round().morning.forEach(give);
-      weather.show(narrative.day.weather);
-    }
+    } else round()?.morning.forEach(give);
+    weather.show(narrative.day.weather);
     room.enter(true);
+    checkpoint(true);
   }
 
   /* ---------- The keys or the ticket ---------- */
   const offer = () => satchel.open([
-    { art: 'chambre-cles', name: ENDING.keep, run: () => (end = 'keys') },
-    { art: 'objet-billet', name: ENDING.go, run: () => { end = 'ticket'; if (!atPier()) narrative.aside(ENDING.pier); } },
+    { art: 'chambre-cles', name: ENDING.keep, run: () => { narrative.chose(ENDING.keep); journal.end = 'keys'; checkpoint(); if (!room.state.active) take.back(); } },
+    { art: 'objet-billet', name: ENDING.go, run: () => { narrative.chose(ENDING.go); journal.end = 'ticket'; checkpoint(); if (!atPier()) narrative.aside(ENDING.pier); } },
   ]);
   const atPier = () => here()?.id === 'attente';
 
   // A few words for whoever drives next, then the island goes away
   function board() {
-    if (!atPier()) return narrative.aside(ENDING.pier);
-    satchel.open(ENDING.advice.map(({ art, name }) => ({
+    if (!atPier() || foot.state.room) return narrative.aside(ENDING.pier);
+    satchel.open(ENDING.advice.filter(a => a.art !== 'chien-assis' || journal.roy.rode).map(({ art, name }) => ({
       art,
       name,
       run(from) {
@@ -78,7 +99,7 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
           car.state.asleep = true;
           room.leave();
           foot.state.active = false; // you are the one looking
-          end = 'aboard';
+          journal.end = 'aboard';
           audio.cue('end');
           passage.sea(() => closeBook(name));
         }, { once: true });
@@ -97,13 +118,26 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
       { art: 'signe-main', name: 'Déplacer', run: () => lift(thing) },
     ]);
   }
+  function finishOrStay() {
+    satchel.open([
+      {art:'ui-carnet', name:sleepLabel(),run:sleep},
+      {art:'ui-thermos', name:'Rester encore un peu',run() {}},
+    ]);
+  }
   const FIXED = {
     bed: sleep,
+    front: take.seat,
     bulb: () => { room.switchBulb(); audio.hand('switch'); },
-    kettle: () => { room.boil(); audio.hand('kettle'); },
+    kettle() {
+      const pour = milk => { journal.milk = milk; room.boil(); audio.hand('kettle'); };
+      satchel.open([
+        {art:'cadeau-tasse', name:t('Avec du lait', 'Milk, please'), run:() => pour(true)},
+        {art:'ui-thermos', name:t('Sans lait', 'No milk'), run:() => pour(false)},
+      ]);
+    },
     cards: take.cards,
-    book: take.book,
-    pile() {},
+    book: at => journal.stage === 'stay' ? finishOrStay() : take.book(at),
+    pile: take.shelf,
   };
 
   // Returns true if something was done. finger: nobody saw the name of it before touching
@@ -123,9 +157,10 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
       return true;
     }
     if (!target) return false;
-    if (target.id === 'bed' && finger && canSleep()) satchel.open([{ art: 'chambre-oreiller', name: target.name, run: sleep }, { art: 'ui-thermos', name: 'Rester encore un peu', run() {} }]);
+    if (target.id === 'bed' && journal.stage === 'stay') finishOrStay();
+    else if (target.id === 'bed' && finger) satchel.open([{ art: 'chambre-oreiller', name: target.name, run: sleep }, { art: 'ui-thermos', name: 'Rester encore un peu', run() {} }]);
     else if (!target.thing) FIXED[target.id](at);
-    else if (end === 'ticket' && target.thing.spot) { // on the last day, what you take down goes back to whoever gave it
+    else if (journal.end === 'ticket' && target.thing.spot) { // on the last day, what you take down goes back to whoever gave it
       room.lift(target.thing);
       room.drop(null);
       audio.hand('put');
@@ -135,22 +170,26 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
   }
 
   return {
-    sleep, use,
+    sleep, use, board, canSleep,
     get dozing() { return doze > 0; },
     // Every frame
     update(dt) {
-      if (doze > 0 && (doze -= dt) <= 0) night();
+      if (doze <= 0 || (doze -= dt) > 0) return;
+      document.body.classList.remove('dozing');
+      if (canSleep()) night();
+      else nap();
     },
     // A few times a second
     tick() {
-      for (const p of people) if (p.served) give(round()[p.id]);
-      room.rename('bed', !canSleep() ? ROOM.bed : `Dormir${narrative.next ? ` jusqu’au ${narrative.next.date.replace(/ \d+$/, '')}` : ''}`);
-      if (!narrative.complete || narrative.next || !idle()) return;
+      for (const p of people) if (p.served) give(round()?.[p.id]);
+      if (journal.stage === 'stay') room.rename('book',sleepLabel());
+      room.rename('bed', canSleep() ? sleepLabel() : late() ? ROOM.night : ROOM.bed);
+      if (journal.stage !== 'april' || journal.end || !narrative.complete || !idle()) return;
       if (!offered) {
         offered = true;
         narrative.answer(ENDING.offer);
         $('satchel').classList.add('mail');
-      } else if (!asked && !end) {
+      } else if (!asked && !journal.end) {
         asked = true;
         $('satchel').classList.remove('mail');
         offer();
@@ -158,8 +197,13 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     },
     // What the satchel holds, besides the rest
     contents: () => [
-      ...(offered && !end ? [{ art: 'chambre-cles', name: 'les clés', run: offer }] : []),
-      ...(end === 'ticket' ? [{ art: 'objet-billet', name: 'monter à bord', run: board }] : []),
+      ...(['carried', 'next'].includes(journal.paper) ? [{
+        art:'signe-lettre', name: journal.paper === 'next' ? t('Le nouveau numéro', 'This week’s paper') : t('Le journal d’Effie', 'Effie’s paper'),
+        run:() => narrative.aside(t('Pour Effie, à Rubha an Iar.', 'For Effie at Rubha an Iar.')),
+      }] : []),
+      ...(canSleep() && !foot.state.active ? [{art:'chambre-oreiller',name:sleepLabel(),run:journal.stage === 'stay' && room.state.active ? finishOrStay : room.state.active ? sleep : take.back}] : []),
+      ...(offered && !journal.end ? [{ art: 'chambre-cles', name: 'les clés', run: offer }] : []),
+      ...(journal.end === 'ticket' ? [{ art: 'objet-billet', name: 'monter à bord', run: board }] : []),
     ],
   };
 }

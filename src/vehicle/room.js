@@ -6,7 +6,7 @@ import { ROOM } from '../story.js';
 // The back of the library: a bed under the two back windows, a counter, a wall of books. What people give you finds its place here.
 // Same axes as the van: +X is the driver's side, +Z the back doors, metres.
 export const ROOM_ART = [
-  'mur-comptoir', 'mur-livres', 'plafond', 'tiroirs', 'comptoir', 'drap', 'couverture', 'oreiller', 'livres-1', 'livres-2', 'livres-3', 'pile', 'bouilloire', 'caisse',
+  'mur-comptoir', 'mur-livres', 'plafond', 'rideau', 'tiroirs', 'comptoir', 'drap', 'couverture', 'oreiller', 'livres-1', 'livres-2', 'livres-3', 'pile', 'bouilloire', 'caisse',
 ].map((n) => `chambre-${n}`).concat([
   'lampe', 'lampe-allumee', 'couverture', 'linaigrette', 'figure', 'jumelles', 'tableau', 'photo', 'echarpe', 'echarpe-pendue', 'tasse', 'tasse-ishbel',
 ].map((n) => `cadeau-${n}`), 'ui-rond', 'van-fiches', 'van-carnet');
@@ -109,6 +109,8 @@ export function createRoom(body, camera) {
   }
   roof.computeVertexNormals();
   add(new THREE.Mesh(roof, lit({ map: artTexture('chambre-plafond') })), [0, 2.6, 1.03], [H, 0, 0]);
+  // Drawn behind the seats while you are in the back: the cab is a set for the driver's eye only
+  const curtain = add(sheet('chambre-rideau', 1.92, 1.85), [0, 1.715, -0.21]);
 
   const box = (color, [x0, y0, z0], [x1, y1, z1]) => add(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), lit({ color })), [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]);
   box('#4b5b53', [0.585, FLOOR, 0.06], [0.95, COUNTER - 0.03, 1.45]);
@@ -228,6 +230,15 @@ export function createRoom(body, camera) {
   function enter(lying = false) {
     Object.assign(state, { active: true, lying });
     Object.assign(want, lying ? { yaw: 0.62, pitch: 0.02 } : { yaw: 0.04, pitch: -0.24 });
+    if (lying && things.some(t => t.id === 'tasse-ishbel')) {
+      const cups = things.filter(t => t.id.startsWith('tasse') && t.spot);
+      if (cups.length === 2) {
+        const [first, second] = cups.map(t => t.home);
+        const mid = first.clone().lerp(second, 0.5).sub(PILLOW);
+        want.yaw = Math.atan2(mid.x, mid.z);
+        want.pitch = Math.atan2(mid.y + 0.06, Math.hypot(mid.x, mid.z));
+      }
+    }
     Object.assign(gaze, want);
     eye.copy(lying ? PILLOW : EYE);
     touched = null;
@@ -256,6 +267,7 @@ export function createRoom(body, camera) {
   const rings = Object.keys(SPOTS).map(ring);
   const FIXED = [
     { id: 'bed', name: ROOM.bed, at: new THREE.Vector3(-0.1, BED - 0.02, 1.64), size: [0.84, 0.22] },
+    { id: 'front', name: ROOM.front, at: new THREE.Vector3(0.2, 1.55, -0.2), size: [0.7, 0.6] },
     { id: 'bulb', name: ROOM.bulb, at: BULB, size: [0.1, 0.1] },
     { id: 'kettle', name: ROOM.kettle, mesh: kettle },
     { id: 'cards', name: ROOM.cards, mesh: cards },
@@ -342,6 +354,23 @@ export function createRoom(body, camera) {
   let bright = 1; // the bulb takes a moment
   let flame = 0;
   let steam = 0;
+  const wisps = Array.from({length: 5}, () => {
+    const wisp = new THREE.Sprite(new THREE.SpriteMaterial({color:0xfff3d9, transparent:true, depthWrite:false}));
+    wisp.visible = false;
+    root.add(wisp);
+    return wisp;
+  });
+  const print = add(new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.21), lit({color:'#fff2d6'})), [0.94, 1.97, 0.21], [0, -H, 0.07]);
+  const image = add(new THREE.Mesh(new THREE.PlaneGeometry(0.252,0.168), new THREE.MeshBasicMaterial()), [0,0.007,0.003], [0,0,0], print);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.024,0.058,0.015),lit({color:'#a27940'})), [0.052,0.105,0.008], [0,0,-0.1], print);
+  print.visible = false;
+  function pin(url) {
+    image.material.map?.dispose();
+    image.material.map = new THREE.TextureLoader().load(url);
+    image.material.map.colorSpace = THREE.SRGBColorSpace;
+    image.material.needsUpdate = true;
+    print.visible = true;
+  }
 
   // The body is parked, so its matrix is the one of this frame
   function lookOut(dt) {
@@ -363,11 +392,14 @@ export function createRoom(body, camera) {
   // now: weather.current. watched: somebody in the van can see all this
   function update(dt, clock, now, watched) {
     root.visible = watched;
+    curtain.visible = state.active;
+    steam = Math.max(0, steam - dt);
     if (!watched) return;
     const lamp = things.find((t) => t.id === 'lampe');
     const at = current();
     const dark = now.darkness;
     light.uIn.value.copy(root.matrixWorld).invert();
+    if (!state.active) eye.copy(camera.position).applyMatrix4(light.uIn.value); // you look round from the wheel
     light.uDay.value.copy(now.horizon).multiplyScalar(0.95 * (1 - dark * 0.72));
     light.uEven.value.copy(now.hemiSky).multiplyScalar(0.5 * (1 - dark * 0.62)).add({ r: 0.05, g: 0.045, b: 0.05 });
     bright += ((bulbOn ? 1 : 0) - bright) * (1 - Math.exp(-dt * 14));
@@ -415,7 +447,16 @@ export function createRoom(body, camera) {
       r.mesh.quaternion.copy(camera.quaternion).premultiply(root.getWorldQuaternion(new THREE.Quaternion()).invert());
       r.mesh.scale.setScalar((SPOTS[r.key].fits === 'bed' ? 0.34 : 0.19) * (on ? 1.12 : 1));
     }
-    steam = Math.max(0, steam - dt);
+    wisps.forEach((w,i) => {
+      w.visible = steam > 0;
+      if (!w.visible) return;
+      const age = (clock * 0.55 + i / wisps.length) % 1;
+      w.position.copy(kettle.position);
+      w.position.x += Math.sin(clock * 2 + age * 5) * 0.024;
+      w.position.y += 0.19 + age * 0.36;
+      w.scale.set(0.012 + age * 0.03,0.07,1);
+      w.material.opacity = 0.21 * Math.sin(age * Math.PI) * Math.min(1,steam);
+    });
   }
 
   // The free place closest to something, for what belongs next to it
@@ -429,8 +470,9 @@ export function createRoom(body, camera) {
   // Seen from outside at night: is somebody home?
   const home = () => things.some((t) => t.id === 'lampe' && t.lit && SPOTS[t.spot]?.win);
 
+  settle(); // you may look round from the wheel before you ever come here
   return {
-    state, things, give, enter, leave, lie, turn, point, step, seen, update, lookOut, lift, drop, settle,
+    state, things, give, pin, enter, leave, lie, turn, point, step, seen, update, lookOut, lift, drop, settle,
     get touched() { return current(); },
     get held() { return held; },
     get home() { return home(); },

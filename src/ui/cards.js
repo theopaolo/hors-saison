@@ -1,9 +1,10 @@
+import { tr } from '../language.js';
 import { CARDS, MY_CARD } from '../story.js';
 import { artUrl } from '../world/paint.js';
 import { PLACES } from '../world/places.js';
 import { $, el, openFrom } from './dom.js';
 
-const LAST = /^1(er)? oct\. 1997$/; // the round before yours
+const LAST = /^1(er)? oct\.? 1997$/i; // the round before yours
 
 // Ishbel's box of loan cards. It is the list of visits: a card gets a stamp once a book is lent.
 export function createCards(names, audio, people) {
@@ -31,7 +32,7 @@ export function createCards(names, audio, people) {
     const node = el(
       'article',
       { className: 'loan-card' },
-      el('header', {}, el('small', { textContent: 'Bibliothèque ambulante de Lossay' }), el('h3', { textContent: card.name }), el('b', { textContent: card.where || names.of(place) })),
+      el('header', {}, el('small', { textContent: tr('Bibliothèque ambulante de Lossay') }), el('h3', { textContent: card.name }), el('b', { textContent: card.where || names.of(place) })),
       el('p', { className: 'hand', textContent: card.hand }),
       // What went out last time stays open until you bring it back
       el('ol', {}, ...card.loans.map((l) => row(l, old || card === MY_CARD || card.open || (LAST.test(l[1]) && !lent[card.id]) ? 'out' : 'returned')))
@@ -39,9 +40,9 @@ export function createCards(names, audio, people) {
     node.dataset.card = card.id;
     node.classList.toggle('old', old);
     if (CARDS.includes(card)) node.style.setProperty('--wear', `url("${artUrl(`ui-usure-${card.id}`)}")`);
-    if (face) node.prepend(el('figure', {}, el('img', { src: face, alt: card === MY_CARD ? 'Roy, le chien de Calum, seul sur la photo.' : '' })));
+    if (face) node.prepend(el('figure', {}, el('img', { src: face, alt: card === MY_CARD ? tr('Roy, le chien de Calum, seul sur la photo.') : '' })));
     if (lent[card.id]) {
-      const returned = people.find((p) => p.id === card.id).favour;
+      const returned = people.find((p) => p.id === card.id)?.returned ?? card.closed;
       const fresh = unseen.delete(card.id);
       node.querySelector('ol').append(row(lent[card.id], returned ? 'returned' : fresh ? 'stamped fresh' : 'stamped'));
     }
@@ -86,6 +87,8 @@ export function createCards(names, audio, people) {
     dialog,
     turn,
     // One more card in the box
+    lent,
+    returnUna() { CARDS.find(c => c.id === 'una').closed = true; },
     file(card) {
       if (!box.includes(card)) box.push(card);
     },

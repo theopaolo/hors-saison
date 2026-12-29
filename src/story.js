@@ -1,3 +1,4 @@
+import { localise } from './language.js';
 // Every word the game says out loud or on paper, apart from place names (world/places.js) and found things (systems/finds.js).
 // {id} in a line is a place: reading or hearing it teaches its local name. How to add a line: ECRIRE.md. Check with: node tools/story.mjs
 
@@ -18,7 +19,7 @@ export const ROUNDS = [
     title: 'Mercredi 7 janvier, après les fêtes',
     body: 'Mes premières lettres à Ishbel commençaient par la liste des prêts. Pour la dernière, j’ai dû lui envoyer la liste à part.',
     weather: 'rain',
-    start: 'Tu récupères les trois livres d’octobre aujourd’hui ? J’ai fait porter le Marjory à Effie pour sa fête. Prévois du temps.',
+    start: 'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.',
     letter: {
       title: 'Une lettre d’Ishbel, le 7 janvier',
       body: 'J’ai fait tout le couloir hier, aller et retour. Au retour, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera celle du 1er. J’ai dit à Iain de te réserver une place.\n\nIshbel',
@@ -280,13 +281,13 @@ export const PEOPLE = [
       choices: [
         {
           art: 'ui-roue', name: 'Je le prends en voiture.',
-          reply: 'Sur le siège, mets mon vieux manteau. Il va tourner trois fois dessus. Attends qu’il ait fini pour démarrer.',
+          reply: 'Mets mon vieux manteau sur le siège. Le temps qu’il se décide, tu peux faire du thé.',
           memory: 'Calum est revenu en courant avec une serviette pour les pattes de Roy. En la dépliant, j’ai trouvé deux biscuits. Un pour chacun.',
           april: 'Depuis janvier, quand il entend la seconde qui accroche, il va me chercher mon vieux manteau. Même si tu ne fais que passer.',
         },
         {
           art: 'ui-bottes', name: 'On ira à la plage.',
-          reply: 'Il te donnera un caillou. Garde-le bien. Tu peux lui en jeter cinquante, il te réclamera le premier en repartant.',
+          reply: 'S’il te donne quelque chose, fais attention. Il n’aime pas qu’on lui rende un autre.',
           memory: 'Calum m’a fait un plan de la plage pour demain. Il y a une croix à l’endroit où Roy aime qu’on s’assoie.',
           april: 'Roy m’a rapporté un caillou de la plage dimanche. Il l’a posé sur le muret. Tu le reconnais ?',
         },
@@ -338,9 +339,9 @@ export const PEOPLE = [
     ],
     winter: {
       returns: {
-        baleine: 'Entre, tu connais la cuisine. J’ai prêté ta baleine aux petits de l’école. Ils ont mesuré la cour avec une ficelle. Il leur manque la queue.',
-        phares: 'Entre, tu connais la cuisine. Pour la photo de la relève, tu diras à Iain que j’ai un fer à repasser. On ne voit presque plus le pli.',
-        coeur: 'Entre, tu connais la cuisine. Si on te demande pour Édimbourg, dis que je n’ai pas aimé. Et regarde s’il y a une suite.',
+        baleine: 'J’ai prêté ta baleine aux petits de l’école. Ils ont mesuré la cour avec une ficelle. Il leur manque la queue.',
+        phares: 'Pour la photo de la relève, tu diras à Iain que j’ai un fer à repasser. On ne voit presque plus le pli.',
+        coeur: 'Si on te demande pour Édimbourg, dis que je n’ai pas aimé. Et regarde s’il y a une suite.',
       },
       ask: [
         'J’ai ressorti le Marjory. Mon mari me le lisait tous les ans, le jour de ma fête. Il faisait les voix, même celle de la mouette.',
@@ -427,7 +428,9 @@ export const ROOM = {
   linaigrette: 'Les linaigrettes de Catriona',
   echarpe: 'L’écharpe d’Ishbel',
   'tasse-ishbel': 'La tasse d’Ishbel',
-  bed: 'Le lit',
+  bed: 'Dormir un peu',
+  night: 'Dormir jusqu’au matin',
+  front: 'Reprendre le volant',
   bulb: 'L’ampoule',
   kettle: 'La bouilloire',
   cards: 'Les fiches d’Ishbel',
@@ -656,3 +659,5 @@ export const ASIDES = {
     else glue(v);
   }
 })([CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, ROUNDS, BEACH, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, KNOCKS]);
+
+localise({ ROUNDS, BOOKS, CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, BEACH, ROOM, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, KNOCKS, ASIDES });

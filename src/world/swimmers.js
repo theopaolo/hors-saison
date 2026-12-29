@@ -87,6 +87,7 @@ export function createSwimmers(scene, world, ring, level) {
   const LOOK = 11; // seconds with the head out
   const up = seals.instanceMatrix.array.length / 16;
   const out = new Array(up).fill(false);
+  const bob = new Array(up).fill(0); // when the next small ring leaves it
   let splash = 0;
 
   return (time, eye) => {
@@ -102,11 +103,16 @@ export function createSwimmers(scene, world, ring, level) {
         put(home, (turn * DIVE + Math.min(at, DIVE)) * 0.045 * (k ? 1 : -1) + i, 17 + k * 6, 4 + k * 2, 0.95 + Math.sin(t * 0.3) * 0.25, rise * 1.15);
         if (k === 0) m.rotation.y += Math.PI;
         // Upright, with only the head in the air
-        m.position.y += rise * (-0.62 - m.position.y) + rise * Math.sin(time * 1.4 + i) * 0.04;
+        m.position.y += rise * (level(m.position.x, m.position.z) - 0.62 - m.position.y) + rise * Math.sin(time * 1.4 + i) * 0.04;
         m.updateMatrix();
         seals.setMatrixAt(i, m.matrix);
-        if (near && !calm && out[i] !== rise > 0.8) ring(m.position.x, m.position.z, 1);
-        out[i] = rise > 0.8;
+        // A ring when it comes up or goes down, and small ones as long as the head bobs
+        const [was, now] = [out[i], rise > 0.8];
+        if (near && !calm && (was !== now || (now && time > bob[i]))) {
+          ring(m.position.x, m.position.z, was !== now ? 1 : 0.55);
+          bob[i] = time + 2.3;
+        }
+        out[i] = now;
       }
       for (let k = 0; k < SHOAL; k++) {
         const t = time * 0.09 + h * 2;

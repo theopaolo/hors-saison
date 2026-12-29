@@ -19,7 +19,7 @@ const SKY_VERTEX = /* glsl */ `
 // vec3 skyAt(vec3 dir), for whatever mirrors it too
 export const SKY_GLSL = /* glsl */ `
   uniform sampler2D uClouds, uGrain;
-  uniform float uDrift, uCurtain, uSunStrength, uFine, uStars;
+  uniform float uDrift, uCurtain, uSunStrength, uFine, uSpeck, uStars;
   uniform vec3 uSunDir, uZenith, uHorizon, uCloudDark, uCloudLight, uSunColor, uBanks;
   ${AIR_GLSL}
   // One strip. r, g: how lit it is with the sun on its left, on its right. row 0 is the far one, 3 the mares' tails.
@@ -38,10 +38,10 @@ export const SKY_GLSL = /* glsl */ `
     float side = dot(flat2, sun2) * 0.5 + 0.5; // 1 under the sun, 0 opposite
     float right = smoothstep(-0.6, 0.6, dot(vec2(-flat2.y, flat2.x), sun2)); // 1 with the sun on the right
     float glow = pow(toSun, 9.0) * uSunStrength;
-    // Specks two pixels wide, whatever the lens and the screen. A whole number of tiles goes round the horizon.
-    float oct = log2(0.042 / uFine), part = fract(oct);
+    // Specks two pixels of the canvas wide, whatever the lens and the screen. A whole number of tiles goes round the horizon.
+    float oct = log2(0.042 / uSpeck), part = fract(oct), coarse = fine - log2(uSpeck);
     vec2 q = vec2(az, el / 6.2831853) * exp2(floor(oct));
-    float grain = mix(textureLod(uGrain, q, 1.4 - part).r, textureLod(uGrain, q * 2.0, 2.4 - part).r, smoothstep(0.25, 0.75, part));
+    float grain = mix(textureLod(uGrain, q, 1.4 - part + coarse).r, textureLod(uGrain, q * 2.0, 2.4 - part + coarse).r, smoothstep(0.25, 0.75, part));
 
     // Wash: one ink over the other, thinning out in grain
     float up = pow(smoothstep(-0.02, 0.5, el), 0.8);
@@ -136,7 +136,7 @@ export function createSkyAndWater(scene, world) {
   // Filled in by dress() and update()
   const skyUniforms = {
     ...air, uClouds: { value: clouds }, uGrain: THREE.ShaderLib.toon.uniforms.uGrain, // loaded with the brush
-    uFine: { value: 0.001 }, uDrift: { value: 0 }, uCurtain: { value: 0 }, uStars: { value: 0 }, uSunStrength: { value: 0 }, uBanks: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3() },
+    uFine: { value: 0.001 }, uSpeck: { value: 0.001 }, uDrift: { value: 0 }, uCurtain: { value: 0 }, uStars: { value: 0 }, uSunStrength: { value: 0 }, uBanks: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3() },
     uZenith: color(), uHorizon: color(), uCloudDark: color(), uCloudLight: color(), uSunColor: color(),
   };
   const skyMesh = new THREE.Mesh(
@@ -146,7 +146,11 @@ export function createSkyAndWater(scene, world) {
   skyMesh.renderOrder = 2; // only fills pixels nothing else covered
   skyMesh.frustumCulled = false;
   const port = new THREE.Vector4();
-  skyMesh.onBeforeRender = (renderer, _, lens) => (skyUniforms.uFine.value = 2 / (lens.projectionMatrix.elements[5] * renderer.getCurrentViewport(port).w));
+  skyMesh.onBeforeRender = (renderer, _, lens) => {
+    const fine = 2 / (lens.projectionMatrix.elements[5] * renderer.getCurrentViewport(port).w);
+    skyUniforms.uFine.value = fine;
+    skyUniforms.uSpeck.value = fine * Math.max(0.75, port.w / renderer.domElement.height); // the scene has fewer pixels than the canvas, see main.js
+  };
   scene.add(skyMesh);
 
   const sea = createWater(scene, world, skyUniforms);

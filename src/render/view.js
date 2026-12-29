@@ -3,6 +3,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { wind } from '../world/paint.js';
 
 // Scene > half-size picture with its blur radius in alpha > lens blur > an eighth-size glow > the final picture (grade, darker corners, grain).
+// Only the final picture has every pixel of the canvas. The scene has a share of them, see resize().
 // The scene is drawn in display values, as it would be straight on screen, so transparent things blend as they always did.
 // Blur and glow are worked out in linear light.
 const VERTEX = /* glsl */ `
@@ -42,10 +43,20 @@ const HALF = /* glsl */ `
     gl_FragColor = vec4(min(linear(texture2D(uScene, vUv).rgb), 6.0), disc(min(min(z.x, z.y), min(z.z, z.w))));
   }`;
 
+// The widest blur in every square of 16 half-size pixels, so the lens blur knows where it has nothing to do
+const WIDEST = /* glsl */ `
+  uniform sampler2D uHalf;
+  void main() {
+    ivec2 first = ivec2(gl_FragCoord.xy) * 16, last = textureSize(uHalf, 0) - 1;
+    float most = 0.0;
+    for (int i = 0; i < 256; i++) most = max(most, abs(texelFetch(uHalf, min(first + ivec2(i % 16, i / 16), last), 0).a));
+    gl_FragColor = vec4(most);
+  }`;
+
 // One golden-angle spiral. A sample counts where its own disc reaches this pixel, and what is behind cannot spill forward.
 const BLUR = /* glsl */ `
   varying vec2 vUv;
-  uniform sampler2D uHalf;
+  uniform sampler2D uHalf, uWidest;
   uniform vec2 uPixel;
   uniform float uReach;
   const float STEP = 0.72;
@@ -54,9 +65,14 @@ const BLUR = /* glsl */ `
     vec3 sum = here.rgb;
     float total = 1.0, front = 0.0, r = STEP;
     vec2 turn = vec2(1.0, 0.0);
+    // Nothing counts from further away than the widest disc around, so the walk ends there. The nine squares reach 16 pixels, uReach is 9 at most.
+    float widest = 0.0;
+    ivec2 square = ivec2(vUv * vec2(textureSize(uHalf, 0))) / 16, last = textureSize(uWidest, 0) - 1;
+    for (int i = 0; i < 9; i++) widest = max(widest, texelFetch(uWidest, clamp(square + ivec2(i % 3, i / 3) - 1, ivec2(0), last), 0).r);
+    float end = min(uReach, widest + 0.6);
     const mat2 GOLDEN = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);
     for (int i = 0; i < 60; i++) {
-      if (r > uReach) break;
+      if (r > end) break;
       turn = GOLDEN * turn;
       vec4 s = texture2D(uHalf, vUv + turn * r * uPixel);
       float size = abs(s.a);
@@ -67,7 +83,9 @@ const BLUR = /* glsl */ `
       total += 1.0;
       r += STEP / r;
     }
-    gl_FragColor = vec4(sum / total, max(smoothstep(0.35, 1.1, -here.a), smoothstep(0.0, 0.42, front / total)));
+    float all = total;
+    for (; r <= uReach && all < 61.0; r += STEP / r) all += 1.0; // the front is weighed against the whole walk
+    gl_FragColor = vec4(sum / total, max(smoothstep(0.35, 1.1, -here.a), smoothstep(0.0, 0.42, front / all)));
   }`;
 
 // rgb: what glows. Orange means somebody is home, so orange light is the key, with anything painted brighter than white.
@@ -178,13 +196,14 @@ export function createView(renderer, scene, camera) {
   full.texture.colorSpace = THREE.SRGBColorSpace;
   const half = target();
   const blurred = target();
+  const widest = target({ minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const glowA = target();
   const glowB = target();
   const probe = new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false });
 
   const v2 = () => ({ value: new THREE.Vector2() });
   const shared = {
-    uScene: { value: full.texture }, uDepth: { value: full.depthTexture }, uHalf: { value: half.texture }, uBlur: { value: blurred.texture },
+    uScene: { value: full.texture }, uDepth: { value: full.depthTexture }, uHalf: { value: half.texture }, uBlur: { value: blurred.texture }, uWidest: { value: widest.texture },
     uLens: { value: new THREE.Vector4(1 / 15, 30, 8, 2.2) }, uClip: { value: new THREE.Vector2(camera.near, camera.far) },
     uSun: { value: new THREE.Vector3() }, uSunColor: { value: new THREE.Color() }, uReach: { value: 8 },
   };
@@ -194,6 +213,7 @@ export function createView(renderer, scene, camera) {
   const glowPixel = v2();
   const passes = {
     half: pass(HALF, { uPixel: fullPixel }),
+    widest: pass(WIDEST, {}),
     blur: pass(BLUR, { uPixel: halfPixel }),
     glow: pass(GLOW, { uPixel: glowPixel }),
     wide: pass(SPREAD, { uPixel: glowPixel, uFrom: { value: glowA.texture }, uAxis: { value: new THREE.Vector2(1, 0) } }),
@@ -214,7 +234,8 @@ export function createView(renderer, scene, camera) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   const size = new THREE.Vector2();
-  function resize() {
+  // share: pixels of the scene to one of the canvas, along a side
+  function resize(share = 1) {
     renderer.getDrawingBufferSize(size);
     const [w, h] = [size.x, size.y];
     const fit = (t, k, pixel) => {
@@ -222,9 +243,13 @@ export function createView(renderer, scene, camera) {
       t.setSize(tw, th);
       pixel.value.set(1 / tw, 1 / th);
     };
-    fit(full, 1, fullPixel);
-    fit(half, 2, halfPixel);
-    fit(blurred, 2, halfPixel);
+    fit(full, 1 / share, fullPixel);
+    // The outline of what is out of focus comes from the half-size picture. It keeps its size until the scene has less than three quarters, or the rim of the dashboard turns into steps.
+    const most = Math.min(1, share / 0.75);
+    fit(half, 2 / most, halfPixel);
+    fit(blurred, 2 / most, halfPixel);
+    widest.setSize(Math.ceil(half.width / 16), Math.ceil(half.height / 16));
+    halfPixel.value.set(2 / w, 2 / h); // the lens counts in half pixels of the canvas, so its blur looks the same whatever the share
     fit(glowA, 8, glowPixel);
     fit(glowB, 8, glowPixel);
   }
@@ -287,6 +312,7 @@ export function createView(renderer, scene, camera) {
     renderer.setRenderTarget(full);
     renderer.render(scene, camera);
     draw(passes.half, half);
+    draw(passes.widest, widest);
     draw(passes.blur, blurred);
     draw(passes.glow, glowA);
     draw(passes.wide, glowB);

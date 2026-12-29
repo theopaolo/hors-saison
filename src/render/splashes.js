@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { air, AIR_GLSL } from './air.js';
 import { wind } from '../world/paint.js';
+import { RIPPLE_GLSL } from '../world/water.js';
 
 // Water that boots, birds and rain throw about: drops that fly and fall back, and rings on whatever lies flat. The oldest make room for the new ones.
 const COUNT = 220;
@@ -36,8 +37,7 @@ export function createSplashes(scene, sea) {
           vec3 along = way * (0.012 + aMore.x * 0.3), across = normalize(cross(along, at - cameraPosition));
           vHere = at + along * position.y + across * position.x * aMore.x + right * 0.0;
         } else {
-          float r = aMore.x * (0.15 + 0.85 * sqrt(clamp(t / life, 0.0, 1.0)));
-          vHere = aFrom.xyz + vec3(position.x, 0.0, -position.y) * 2.0 * r;
+          vHere = aFrom.xyz + vec3(position.x, 0.0, -position.y) * 2.0 * aMore.x;
         }
         gl_Position = t < 0.0 || vWhat.y <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(vHere, 1.0);
       }`,
@@ -46,15 +46,22 @@ export function createSplashes(scene, sea) {
       varying vec3 vHere;
       varying vec2 vWhat;
       ${AIR_GLSL}
+      ${RIPPLE_GLSL}
       void main() {
         float d = length(vAt), a;
+        vec3 ink = foamInk(0.7);
         if (vWhat.x < 0.5) a = smoothstep(1.0, 0.7, d) * 0.9;
         else {
-          float w = fwidth(d) * 1.2;
-          a = max(smoothstep(0.09 + w, 0.05, abs(d - 0.88)), smoothstep(0.07 + w, 0.03, abs(d - 0.55)) * 0.6) * vWhat.y * 0.7;
+          // The crests of the sea (world/water.js), in the time and the room they have here
+          vec2 p = vAt * 0.95 + (airNoise(vHere.xz * 3.0) - 0.5) * 0.12;
+          vec4 stir = ripple(p, vec4(0.0, 0.0, 0.0, 0.1), (1.0 - vWhat.y) * 2.55, 0.0) * smoothstep(1.0, 0.75, d);
+          float side = dot(stir.xy, normalize(normalize(cameraPosition.xz - vHere.xz) - normalize(uAir[2].xz) * 0.5)), px = max(fwidth(side), 0.001);
+          float light = clamp((-side - 0.07) / px + 0.5, 0.0, 1.0) * 0.4 + clamp((-side - 0.15) / px + 0.5, 0.0, 1.0) * 0.45;
+          a = max(light, clamp((side - 0.07) / px + 0.5, 0.0, 1.0) * 0.4);
+          ink = mix(uAir[7].rgb * 0.6, ink, step(0.001, light));
         }
         if (a < 0.02) discard;
-        gl_FragColor = vec4(hazed(foamInk(0.7), vHere - cameraPosition), a);
+        gl_FragColor = vec4(hazed(ink, vHere - cameraPosition), a);
         #include <colorspace_fragment>
       }`,
   });
@@ -81,7 +88,7 @@ export function createSplashes(scene, sea) {
         put(x + some(0.12), y + 0.02, z + some(0.12), vx * (0.6 + much), 0.7 + Math.random() * (0.8 + much * 1.5), vz * (0.6 + much), DROP, 0.012 + Math.random() * 0.018 * (1 + much), 0.8, y);
       }
       if (open) sea.ring(x, z, 0.16 + much * 0.2);
-      else this.ring(x, y, z, 0.3 + much * 0.5);
+      else this.ring(x, y, z, 0.28 + much * 0.8);
     },
     ring: (x, y, z, size) => put(x, y + 0.012, z, 0, 0, 0, RING, size, 1.1 + size),
     drip: (x, y, z, floor) => put(x, y, z, some(0.08), 0, some(0.08), DROP, 0.013, 1, floor),

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hors-saison, sur l’île de Lossay</title>
-    <meta name="description" content="Trois mercredis à bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998." />
+    <meta name="description" content="À bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998." />
     <meta name="theme-color" content="#17414a" />
     <link rel="icon" href="/src/art/ui-icone.webp" />
     <link rel="preload" as="image" href="/src/art/ui-couverture.webp" fetchpriority="high" />
@@ -13,6 +13,7 @@
   <body data-mode="title">
     <canvas id="game-canvas" class="asleep"></canvas>
     <canvas id="last-shot" aria-hidden="true"></canvas>
+    <div id="lids" aria-hidden="true"></div>
 
     <!-- The front board of a picture book, with a hole in it. It opens on the island. -->
     <div id="title-screen">
@@ -20,9 +21,16 @@
         <h1><span class="read">Hors-saison</span></h1>
         <p>Ishbel savait déjà que j’aimais lire. Elle m’a demandé si j’avais le permis.</p>
         <button id="start-btn" type="button" disabled>Prendre le volant<small>Lossay, le 15 octobre 1997</small></button>
+        <nav>
+          <button type="button" id="language">English</button>
+          <button type="button" id="options" hidden></button>
+          <button type="button" id="reread" hidden></button>
+          <button type="button" id="restart" hidden>Recommencer</button>
+        </nav>
       </div>
     </div>
 
+    <button id="extra" type="button" hidden></button>
     <h2 id="place" aria-live="polite"></h2>
     <button id="mark" type="button" tabindex="-1"><img alt="" /><kbd>Espace</kbd></button>
     <p id="touch-name" aria-hidden="true"></p>

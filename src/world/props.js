@@ -240,6 +240,7 @@ export function createWorldProps(scene, world, sky) {
     }
     houses.push({ x: s.x, z: s.z, turn: s.turn, w, d, porch: !!look.porch, y: height(s.x, s.z) });
     if (look.lit || smoke) chimneys.push(new THREE.Vector3(s.x + c * (w / 2 - 0.4), height(s.x, s.z) + (look.thatched ? 5.6 : 6.9), s.z - k * (w / 2 - 0.4)));
+    if (look.shop) chimneys.at(-1).shop = true;
     return s;
   }
 
@@ -381,7 +382,7 @@ export function createWorldProps(scene, world, sky) {
   /* ---------- Dry-stone walls ---------- */
   const wallGeo = build.stoneSkin(4.4);
   const LENGTH = 4.4;
-  // A wall is one instanced mesh, so whole walls drop out of view together
+  const TOGETHER = 10; // lengths in one instanced mesh: they drop out of view together
   // clear: how far it keeps from the edge of the road
   function wall(points, gaps = () => false, clear = 1.6) {
     const mats = [];
@@ -411,13 +412,15 @@ export function createWorldProps(scene, world, sky) {
         if (near.dist > near.width + 1.2) plants[name].push([...at, h * (0.75 + rand() * 0.5)]);
       }
     }
-    if (!mats.length) return;
-    const mesh = new THREE.InstancedMesh(wallGeo, build.wallMat(true), mats.length);
-    mesh.customDepthMaterial = build.manyDepth;
-    mats.forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.computeBoundingSphere();
-    mesh.castShadow = mesh.receiveShadow = true;
-    scene.add(mesh);
+    for (let from = 0; from < mats.length; from += TOGETHER) {
+      const part = mats.slice(from, from + TOGETHER);
+      const mesh = new THREE.InstancedMesh(wallGeo, build.wallMat(true), part.length);
+      mesh.customDepthMaterial = build.manyDepth;
+      part.forEach((m, i) => mesh.setMatrixAt(i, m));
+      mesh.computeBoundingSphere();
+      mesh.castShadow = mesh.receiveShadow = true;
+      scene.add(mesh);
+    }
   }
   // Follows a stretch of road between two points of the map
   function roadside(from, to, off) {
@@ -496,7 +499,8 @@ export function createWorldProps(scene, world, sky) {
       n++;
     }
   };
-  colony(animals.puffin, 10, 200, 313, 55, 2.5, (y) => y > 4 && y < 16);
+  animals.puffins = [];
+  colony((x, z) => animals.puffins.push(animals.puffin(x, z)), 10, 200, 313, 55, 2.5, (y) => y > 4 && y < 16);
   colony(animals.seal, 4, 372, 279, 60, 8, wet(0.05, 0.45));
   colony(animals.seal, 5, 106, 296, 60, 3, (y) => y > 0.1 && y < 2.5);
   // The edge of the water: small waders that run from every wave, oystercatchers, crabs, and one otter who has the whole north shore
@@ -529,6 +533,8 @@ export function createWorldProps(scene, world, sky) {
   }
   animals.bird('corbeau', 0.8, pass.x, pass.z, 26, height(pass.x, pass.z) + 13, { perch: ravenAt });
   const onJetty = (a, b) => [end.x + out.x * a - out.z * b, end.y + 0.02, end.z + out.z * a + out.x * b];
+  const gangway = end.clone().addScaledVector(out, 26);
+  gangway.y = world.standAt(gangway.x, gangway.z);
   for (const [a, b] of [[25, -1.5], [27.2, 1.2], [19, 2.2]]) animals.bird('goeland', 0.62, end.x + out.x * 20, end.z + out.z * 20, 22 + rand() * 12, 13 + rand() * 6, { perch: onJetty(a, b), room: true });
   for (const turn of [0.5, 1.5, 5.4]) animals.bird('goeland', 0.62, lhX, lhZ, 24 + rand() * 12, 15 + rand() * 8, { perch: [lhX + Math.cos(turn) * 4.05, lhY + 2.0, lhZ + Math.sin(turn) * 4.05] });
   for (const seat of [[0.55, -1.0, 0], [-0.4, -1.15, 14], [0.05, -0.55, 31]]) animals.bird('goeland', 0.62, start.position.x, start.position.z, 30 + rand() * 14, 22 + rand() * 8, { seat });
@@ -657,6 +663,7 @@ export function createWorldProps(scene, world, sky) {
     },
     // A hand on the door, then half a face. Every time you come back it is a hand's width more. She opens to whoever has lent her a book.
     effie(p, dist, dt) {
+      if (p.lent) return p.mesh.show('effie');
       if (dist < 9 && !p.met) p.visits++;
       p.met = dist < (p.met ? 13 : 9);
       const want = p.met ? (p.lent ? 4 : Math.min(p.visits + 1, 3)) : Math.min(Math.max(p.visits - 1, 0), 2);
@@ -683,11 +690,13 @@ export function createWorldProps(scene, world, sky) {
   station.add(sock);
   const windows = createWindows(scene, { effie: houses.find((h) => h.x === lastHouse.x), shadow: houses[1], second: houses[2] }, height);
   const swing = looseGate(scene, gates, Math.max(0, gateAt.length - 3));
+  let pause = 0;
 
   function update(dt, elapsed, windStrength, darkness, camera, player, van) {
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     shade(camera);
     people.forEach((p, i) => {
+      if (p.farewell) return p.mesh.show(p.farewell);
       const dist = Math.hypot(player.x - p.position.x, player.z - p.position.z);
       if (p.mesh === door) return habits.effie(p, dist, dt);
       p.heard -= dt;
@@ -707,7 +716,12 @@ export function createWorldProps(scene, world, sky) {
     station.userData.spin.rotation.y += dt * (2.2 + windStrength * 7.5);
 
     const { beam, light: lamp } = light.userData;
-    beam.rotation.y += dt * 0.55;
+    // Until the last keeper leaves, the beam hesitates on each pass.
+    if (light.userData.automatic || pause <= 0) {
+      const before = Math.floor(beam.rotation.y / Math.PI);
+      beam.rotation.y += dt * 0.55;
+      if (Math.floor(beam.rotation.y / Math.PI) > before) pause = 0.7;
+    } else pause -= dt;
     beam.children.forEach((c) => c.material && (c.material.opacity = 0.03 + darkness * 0.26));
     lamp.intensity = 10 + darkness * 28;
   }
@@ -720,5 +734,5 @@ export function createWorldProps(scene, world, sky) {
   const doors = { attente: hut, allume: { ...shop, out: shop.d / 2 + 0.95 }, lampe: { x: lastHouse.x, z: lastHouse.z, turn: lastHouse.turn, out: 4.1 }, barrieres: { x: croft.x, z: croft.z, turn: croft.turn, out: 3.95 } };
   const shut = houses.filter((h) => h !== shop && h.x !== lastHouse.x && h.x !== croft.x && h.x !== keeper[0]);
 
-  return { hail, animals, landmarks, people, beachSeat, start, settle, chimneys, houses, doors, shut, lighthouse: light, outside: traces.outside, update };
+  return { gangway, phone: new THREE.Vector3(call.x,height(call.x,call.z),call.z), hail, animals, landmarks, people, beachSeat, start, settle, chimneys, houses, doors, shut, lighthouse: light, outside: traces.outside, update };
 }

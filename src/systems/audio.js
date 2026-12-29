@@ -148,11 +148,30 @@ export function createSoundscape({ world, props, sheep, camera }) {
   }
 
   // The door of a house. The bookshop has a bell on it.
-  function playHouseDoor(into, id) {
+  function playHouseDoor(into, id, stage) {
     if (!mixer.on) return;
     mixer.play('place/doorin', { take: 0, gain: 0.5, rate: some(0.97, 1.04), pan: into ? -0.2 : 0.1 });
-    if (id === 'allume') mixer.play('place/bell', { gain: 0.55, at: mixer.now + 0.25 });
+    if (id === 'allume' && stage !== 'april') mixer.play('place/bell', { gain: 0.55, at: mixer.now + 0.25 });
     mixer.play('place/doorin', { take: 1, gain: 0.5, at: mixer.now + 0.85 });
+  }
+
+  function whistle() {
+    const {ctx} = mixer;
+    if (!ctx) return;
+    const at = ctx.currentTime + 0.3;
+    const breath = new GainNode(ctx, {gain:0});
+    breath.connect(mixer.buses.things.in);
+    breath.gain.setValueAtTime(0,at);
+    breath.gain.linearRampToValueAtTime(0.018,at + 0.045);
+    breath.gain.linearRampToValueAtTime(0,at + 0.49);
+    for (const pitch of [1950,1961]) {
+      const pipe = new OscillatorNode(ctx, {frequency:pitch});
+      pipe.frequency.setValueAtTime(pitch,at + 0.35);
+      pipe.frequency.linearRampToValueAtTime(pitch * 0.91,at + 0.48);
+      pipe.connect(breath);
+      pipe.start(at);
+      pipe.stop(at + 0.5);
+    }
   }
 
   function playHorn() {
@@ -212,7 +231,7 @@ export function createSoundscape({ world, props, sheep, camera }) {
     listen.getFloatTimeDomainData(heard);
     let sum = 0;
     for (const v of heard) sum += v * v;
-    const room = Math.max(Math.min(1, Math.sqrt(sum / heard.length) * 25), music.speaks ? 0.75 : 0);
+    const room = Math.max(Math.min(1, Math.sqrt(sum / heard.length) * 25), music.speaks ? 0.75 * buses.music.in.gain.value : 0);
     playing += (room - playing) * (1 - Math.exp(-dt * (room > playing ? 2.4 : 0.9)));
     for (const [name, gives] of GIVES) glide(buses[name].duck.gain, (person ? 0.708 : 1) * (1 - gives * playing), person ? 0.4 : 0.6);
     glide(buses.van.hollow.gain, -4 * playing, 0.3);
@@ -239,5 +258,5 @@ export function createSoundscape({ world, props, sheep, camera }) {
     else if (what === 'read') hand(READ[id]);
   }
 
-  return { start, cue, hand, climb, mixer, music, toggleMute: mixer.toggleMute, playDoorToggle, playHouseDoor, playFootstep, playHorn, playFriendlyTap, playShutter, update, ear, get van() { return van; }, get place() { return place; } };
+  return { start, cue, hand, climb, whistle, mixer, music, toggleMute: mixer.toggleMute, setVolume: mixer.setVolume, playDoorToggle, playHouseDoor, playFootstep, playHorn, playFriendlyTap, playShutter, update, ear, get van() { return van; }, get place() { return place; } };
 }

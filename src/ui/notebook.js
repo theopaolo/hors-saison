@@ -129,5 +129,5 @@ export function createNotebook(audio) {
 
   const last = () => entries.findLast((e) => e.type !== 'note');
 
-  return { add, last, open, turn, showCard, dialog, cardDialog };
+  return { entries, add, last, open, turn, showCard, dialog, cardDialog };
 }

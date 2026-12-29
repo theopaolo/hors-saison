@@ -436,8 +436,8 @@ export function createPlace(mixer, { world, props, sheep }) {
   function houses(ear, darkness) {
     const mine = ROOMS[ear.room] || {};
     const shopAt = ear.of(bookshop.x, bookshop.z);
-    keep('place/shop', ear.room ? mine['place/shop'] || 0 : 0.5 * clamp(1 - (shopAt.d - 5) / 24, 0, 1) ** 2, { bus: 'far', pan: shopAt.pan });
-    if (now('bell', shopAt.d < 40 && !ear.room, 25, 120)) call('place/bell', ear, bookshop.x, bookshop.z, { close: 7, gain: 0.5, tone: 5000 });
+    keep('place/shop', props.shopClosed ? 0 : ear.room ? mine['place/shop'] || 0 : 0.5 * clamp(1 - (shopAt.d - 5) / 24, 0, 1) ** 2, { bus: 'far', pan: shopAt.pan });
+    if (now('bell', !props.shopClosed && shopAt.d < 40 && !ear.room, 25, 120)) call('place/bell', ear, bookshop.x, bookshop.z, { close: 7, gain: 0.5, tone: 5000 });
     const door = ear.of(effie.position.x, effie.position.z);
     const ajar = clamp(1 - (door.d - 1.5) / 13, 0, 1) ** 2;
     keep('place/wireless', ear.room ? (mine['place/wireless'] || 0) * 2 : 0.34 * ajar, { bus: 'far', pan: door.pan * 0.7 });

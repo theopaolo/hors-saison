@@ -102,6 +102,51 @@ button {
   animation: leave 0.5s var(--swing);
 }
 
+/* Eyelids. They fall, open again a little, close, and later open on another light. */
+#lids {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#lids::before,
+#lids::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 75%;
+  background: #0c1a22;
+  filter: blur(1.2rem);
+  visibility: hidden;
+  transition: translate 1.7s var(--swing), visibility 0s 1.7s;
+}
+
+#lids::before {
+  top: -5%;
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+  translate: 0 -105%;
+}
+
+#lids::after {
+  bottom: -5%;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  translate: 0 105%;
+}
+
+.dozing #lids {
+  pointer-events: auto;
+}
+
+.dozing #lids::before,
+.dozing #lids::after {
+  translate: 0 0;
+  visibility: visible;
+  transition: translate 2.9s linear(0, 0.031, 0.116, 0.235, 0.359, 0.461, 0.515, 0.512, 0.47, 0.421, 0.4, 0.415, 0.457, 0.524, 0.607, 0.7, 0.793, 0.876, 0.943, 0.985, 1);
+}
+
 /* Everything written straight on the landscape */
 #place,
 #aside,
@@ -226,6 +271,7 @@ kbd {
 }
 
 #start-btn {
+  --sweep-width: max(100vw, 50vh);
   position: absolute;
   left: 8.7%;
   top: 46%;
@@ -2245,4 +2291,52 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
   .stamper {
     display: none;
   }
+}
+
+.cover nav {
+  position: absolute;
+  top: 65%;
+  left: 9.45%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4em;
+  font: 400 clamp(14px, 1.22vw, 22px)/1.4 Cabin, sans-serif;
+}
+.cover nav button { color: inherit; padding: 0.4em 0; white-space: nowrap; }
+.cover nav button:is(:hover, :focus-visible) { text-decoration: underline; }
+#extra {
+  position: fixed;
+  inset: auto auto 7% 50%;
+  translate: -50% 0;
+  color: #fff6dd;
+  background: #193937e0;
+  font: 500 1rem/1.35 Cabin, sans-serif;
+  padding: 0.45em 0.9em;
+  z-index: 4;
+}
+body:is(.rummaging,.framing,:has(dialog[open]),[data-mode="title"],[data-mode="passage"]) #extra,
+body:has(#speech.shown) #extra { display: none; }
+body:not([data-hands="touch"]) #speech.manual kbd { display: block; opacity: 1; }
+#aside.shown.manual { pointer-events: auto; cursor: pointer; }
+#mark.covered { visibility: hidden !important; }
+
+@media (max-aspect-ratio: 4/5) {
+  .cover {
+    width: 100vw;
+    height: 100dvh;
+    inset: 0;
+    margin: 0;
+    background-size: auto 100%;
+    background-position: min(0px, 16vw - 9vh) 0;
+  }
+  .cover :is(h1, p, nav), .cover #start-btn {
+    left: 22vw;
+    width: 72vw;
+  }
+  .cover h1 { top: 10%; }
+  .cover p { top: 24%; font-size: clamp(16px, 2.4vh, 23px); }
+  .cover #start-btn { top: 45%; font-size: 9vw; }
+  .cabin .cover #start-btn { font-size: 6vw; }
+  .cover #start-btn small { font-size: max(13px, 3.2vw); }
+  .cover nav { top: 63%; font-size: 16px; }
 }

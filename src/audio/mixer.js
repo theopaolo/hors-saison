@@ -11,6 +11,7 @@ export const loopLength = (name) => cuts.loops[name];
 export const soundNames = (like) => Object.keys(urls).filter((name) => like.test(name));
 
 const BUSES = { music: 0.8, air: 1.3, far: 1.25, things: 1.2, van: 1.02, paper: 1.1 };
+const CHANNELS = { engine: ['engine'], ambient: ['air', 'far', 'things', 'van', 'paper'], music: ['music'] };
 const HOLLOWED = ['van']; // leaves a hollow round 330 Hz for the instruments, see systems/audio.js. Each one costs a tenth of all the rest
 const KEEP = 240; // seconds a decoded sound is kept after its last use
 const LATE = 0.3; // a step that comes later than this is not a step any more
@@ -41,6 +42,7 @@ export function createMixer() {
   let muted = false;
   let room = null;
   const buses = {};
+  const volume = { engine: 1, ambient: 1, music: 1 };
   const loading = {};
   const said = new WeakMap(); // where each parameter was last sent
   const wanted = {}; // the clock when each file was last asked for
@@ -64,6 +66,15 @@ export function createMixer() {
       if (tone) tone.connect(level);
       (hollow ? level.connect(hollow) : level).connect(duck).connect(master);
       buses[name] = { in: tone || level, tone, level, hollow, duck, gain };
+    }
+    // The engine and the rain on the roof share the cab's filters, but have separate volume controls.
+    buses.engine = { in: buses.van.in };
+    for (const [channel, names] of Object.entries(CHANNELS)) {
+      for (const name of names) {
+        const input = new GainNode(ctx, { gain: volume[channel] });
+        input.connect(buses[name].in);
+        buses[name].in = input;
+      }
     }
     document.addEventListener('visibilitychange', () => {
       clearTimeout(sleeping);
@@ -174,11 +185,16 @@ export function createMixer() {
     param.setTargetAtTime(to, ctx.currentTime, over / 3);
   }
 
+  function setVolume(channel, gain) {
+    volume[channel] = gain;
+    if (ctx) for (const name of CHANNELS[channel]) glide(buses[name].in.gain, gain, 0.1);
+  }
+
   function toggleMute() {
     muted = !muted;
     if (ctx) glide(master.gain, muted ? 0 : 1, 0.25);
     return !muted;
   }
 
-  return { start, load, forget, play, glide, enter, toggleMute, buses, get out() { return out; }, get ctx() { return ctx; }, get now() { return ctx ? ctx.currentTime : 0; }, get on() { return !!ctx; } };
+  return { start, load, forget, play, glide, enter, toggleMute, setVolume, buses, get out() { return out; }, get ctx() { return ctx; }, get now() { return ctx ? ctx.currentTime : 0; }, get on() { return !!ctx; } };
 }
