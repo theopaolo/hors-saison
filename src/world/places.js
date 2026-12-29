@@ -28,6 +28,7 @@ export const PLACES = [
   {
     id: 'compagnie', printed: 'Chapel (ruin)', local: 'la Compagnie tranquille', map: [292, 392], tag: [10, 4, 'left'], radius: 110,
   },
+  { id: 'veilleuse', printed: 'Beacon', local: 'la Veilleuse', water: true, map: [579.5, 585.5], tag: [10, 4, 'left'], radius: 110 },
   { id: 'voisin', printed: 'Sgeir Dhubh', local: 'le Voisin', water: true, map: [106, 296], tag: [-14, -14, 'left'] },
 ].map((p) => ({ ...p, x: fromMap(...p.map)[0], z: fromMap(...p.map)[1] }));
 

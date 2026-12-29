@@ -22,9 +22,11 @@ Les nouvelles plantes sont aussi des bandes de quatre dessins : `oyat`, `pre`, `
 
 9. **Ce qu’on trouve en marchant loin** : `objet-saint-jacques`, `objet-carte-postale`, `objet-tasse` et `objet-hareng` sont sur des cartes, en 440 × 440. `objet-bouilloire`, `objet-bottes` et `objet-caisse` restent dans le paysage, posés sur le bord inférieur de l’image. Tout vient de `tools/draw/walks.py`. L’atelier permet de les placer sur la carte de l’île.
 
+10. **Hector, Agnes, Murdo et Rhona** ont un portrait et leurs poses au travail (`hector-tape`, `agnes-grave`, et `murdo` à `murdo-4` pour un tour de pédales). **Donnie et Eilidh** n’ont qu’un portrait. Il manque à tous la deuxième expression. Leurs objets sont `objet-disquette`, `objet-poule`, `objet-navette`, `objet-baladeur`, `objet-gravure`, `objet-presse`, `objet-taco`, les gâteaux (`objet-brownie`, `objet-sable`, `objet-banane`, `objet-avoine`) et `objet-coffret`. Le docteur Fraser a ses propres poses, `poule-assise`, `poule-dort`, `poule-picore`. Tout vient de `tools/draw/people3.py`. Les gravures d’Agnes (`gravure-vue` et ses deux suites, le corbeau, le macareux, le mouton, le phare) viennent de `tools/draw/engraved.py`.
+
 ## Ce qui n’est pas dessiné à plat
 
-Les galets, les filets, les cordes, les caisses et les meubles sont en volume, taillés dans le code avec les mêmes encres. Les objets du dehors sont dans `src/world/leftovers.js`, les meubles dans `src/world/furniture.js`, les quatre pièces dans `src/world/rooms.js` et ce qu’elles contiennent dans `src/world/rooms.json`. Pour accrocher un de tes dessins au mur d’une pièce, ouvre l’onglet Intérieurs de l’atelier, puis "Ajouter un objet".
+Les galets, les filets, les cordes, les caisses et les meubles sont en volume, taillés dans le code avec les mêmes encres. Les objets du dehors sont dans `src/world/leftovers.js`, les meubles dans `src/world/furniture.js`, les huit pièces dans `src/world/rooms.js` et ce qu’elles contiennent dans `src/world/rooms.json`. Pour accrocher un de tes dessins au mur d’une pièce, ouvre l’onglet Intérieurs de l’atelier, puis "Ajouter un objet".
 
 ## Les dessins qui bougent
 

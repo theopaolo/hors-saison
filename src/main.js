@@ -98,7 +98,7 @@ sunLight.shadow.intensity = 0.68;
 scene.add(sunLight, sunLight.target);
 
 // 2. World
-const CAST = artNames(/^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie|becasseau|huitrier|crabe|loutre|lapin|chat|vol|linge|rideau|store|ombre)/); // every pose
+const CAST = artNames(/^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie|hector|agnes|murdo|rhona|poule|becasseau|huitrier|crabe|loutre|lapin|chat|vol|linge|rideau|store|ombre)/); // every pose
 const fonts = Promise.all(['46px "Reenie Beanie"', '700 20px Cabin'].map((f) => document.fonts.load(f)));
 const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...CAST,
@@ -254,7 +254,7 @@ function sit() {
   foot.sit();
   audio.cue('sit');
   if (face) watched = true;
-  narrative.once('bench', () => narrative.aside(t('Assis, le temps passe huit fois plus vite.', 'Time passes eight times faster while you sit.')));
+  narrative.once('bench', () => narrative.aside(t('Quand tu t’assois, le temps passe huit fois plus vite.', 'Time passes eight times faster while you sit.')));
 }
 
 const eye = new THREE.Vector3();
@@ -369,7 +369,7 @@ function extraAction() {
     return {art:'signe-parole',name:t('Appeler le continent','Ring the mainland'),run() {
       journal.called = true;
       audio.hand('switch');
-      const body = t('J’ai pris les places du bord. Tu te lèves toujours avant la fin pour voir qui a fait la musique.', 'I got us aisle seats. You always get up before the end to see who did the music.');
+      const body = t('J’ai pris nos places au bord de l’allée. Tu te lèves toujours avant la fin pour voir qui a fait la musique.', 'I got us aisle seats. You always get up before the end to see who did the music.');
       narrative.aside(body, 8200);
       narrative.note('phone',{title:names.local('bureau'),body});
     }};

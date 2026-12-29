@@ -10,7 +10,7 @@ import furnished from './rooms.json';
 import { artOf, shape, stand } from './things.js';
 import { PLAIN, WOOD, wornMesh } from './worn.js';
 
-// Four places you can walk into. Each is a set with its front cut away, like a house in a picture book, and stands far above the island where nothing else is.
+// The places you can walk into. Each is a set with its front cut away, like a house in a picture book, and stands far above the island where nothing else is.
 // Axes of a set: x to the right, z towards you, the floor at 0 and the back wall at -d / 2. Metres.
 // The walls, the windows and the light are here. The inks, the things, who is there and what you can look at are in rooms.json, which the atelier writes.
 const UP = 1500;
@@ -60,7 +60,7 @@ const PANE = {
   fragmentShader: /* glsl */ `
     varying vec2 vAt;
     uniform vec3 uZenith, uHorizon;
-    uniform float uTime, uRain, uVoisin, uKind;
+    uniform float uTime, uRain, uVoisin, uKind, uVeil;
     ${AIR_GLSL}
     void main() {
       vec2 p = vAt;
@@ -75,9 +75,20 @@ const PANE = {
       if (uKind < 0.5) { // the sea, and a rock with somebody on it
         c = mix(c, mix(uAir[7].rgb, uAir[6].rgb, smoothstep(line, 0.0, p.y) * 0.8), step(p.y, line));
         c = mix(c, uHorizon, step(p.y, line) * step(0.7, airNoise(vec2(p.x * 22.0, p.y * 90.0 - uTime * 0.4))) * 0.4);
-        float rock = 0.055 - abs(p.x - 0.68) * 0.9 + airNoise(p.xx * 40.0) * 0.02;
+        if (uKind < -0.5) { // the south bay: a long point, and a small light at the end of it
+          float land = 0.012 + 0.075 * smoothstep(0.52, 1.0, p.x) + airNoise(p.xx * 14.0) * 0.012 * smoothstep(0.42, 0.6, p.x);
+          c = mix(c, uAir[1].rgb * vec3(0.5, 0.56, 0.42) + uHorizon * 0.12, step(line, p.y) * step(p.y - line, land) * step(0.42, p.x));
+          vec2 q = p - vec2(0.47, line + 0.01);
+          c = mix(c, vec3(0.92, 0.89, 0.82), step(abs(q.x), 0.0065) * step(0.0, q.y) * step(q.y, 0.062));
+          float beat = mod(uTime, 6.0);
+          c += vec3(1.0, 0.85, 0.5) * smoothstep(0.03, 0.0, length((q - vec2(0.0, 0.066)) * vec2(1.0, 0.6))) * step(beat, 1.0) * sin(beat * 3.14159) * 1.6;
+          float fence = step(abs(fract(p.x * 5.0 + 0.2) - 0.5), 0.028) * step(p.y, 0.2 + 0.012 * sin(p.x * 21.0)) + step(abs(p.y - 0.15 + 0.01 * cos(p.x * 31.4)), 0.004);
+          c = mix(c, uHorizon * 0.95, uVeil * smoothstep(0.02, 0.3, p.y));
+          c = mix(c, vec3(0.26, 0.23, 0.24), min(1.0, fence) * (1.0 - uVeil * 0.35));
+        }
+        float rock = uKind < -0.5 ? -1.0 : 0.055 - abs(p.x - 0.68) * 0.9 + airNoise(p.xx * 40.0) * 0.02;
         c = mix(c, uAir[7].rgb * 0.55 + uHorizon * 0.1, step(line, p.y) * step(p.y - line, rock));
-        c += vec3(1.0, 0.62, 0.22) * smoothstep(0.022, 0.0, length((p - vec2(0.68, line + 0.062)) * vec2(1.0, 0.8))) * uVoisin * 2.0;
+        c += vec3(1.0, 0.62, 0.22) * smoothstep(0.022, 0.0, length((p - vec2(0.68, line + 0.062)) * vec2(1.0, 0.8))) * uVoisin * 2.0 * step(-0.5, uKind);
       } else { // a hill and a wall
         float hill = line + 0.2 * sin(p.x * 2.4 + uKind * 2.0) + airNoise(p.xx * 6.0 + uKind) * 0.06;
         c = mix(c, mix(uAir[1].rgb, uZenith, 0.3) * vec3(0.55, 0.62, 0.5), smoothstep(hill + 0.006, hill, p.y));
@@ -89,7 +100,7 @@ const PANE = {
     }`,
 };
 
-/* ---------- The four sets ---------- */
+/* ---------- The sets ---------- */
 // door: where it is along the left wall. windows: x, foot, width, height, and what you see (0 is the sea, more is a hill). lamp, key: where the light comes from
 const SETS = {
   // The waiting room on the pier. Catriona works here.
@@ -116,8 +127,34 @@ const SETS = {
     windows: [[0.9, 1.0, 1.15, 0.95, 2.2]],
     lights: { lamp: [-0.7, 1.2, 0.5], power: 2.4, reach: 7, ink: '#ff9d4d', key: [0.45, 0.85, 0.75] },
   },
+  // The shop. Groceries on the left, the post on the right, repairs by the door.
+  epicerie: {
+    at: 4, w: 7.4, d: 4.2, h: 2.5,
+    windows: [[1.5, 0.95, 1.0, 1.15, 1.7]],
+    lights: { lamp: [0.3, 2.1, 0.7], power: 3.4, reach: 9, ink: '#ffc27a', key: [-0.5, 0.85, 0.75] },
+  },
+  // Where Agnes engraves. The press was there first, the house was arranged around it.
+  gravure: {
+    at: 5, w: 7.2, d: 4.2, h: 2.62,
+    windows: [[1.78, 0.98, 1.2, 1.1, 0]],
+    lights: { lamp: [1.5, 1.7, 0.5], power: 3, reach: 8, ink: '#ffc98a', key: [-0.5, 0.85, 0.8] },
+  },
+  // Murdo's shed, orange boards and two neon tubes. The loom takes up most of it.
+  tissage: {
+    at: 6, w: 7, d: 4.4, h: 2.3, rise: 0.85,
+    windows: [[0.35, 1.0, 1.3, 0.95, 2.6]],
+    lights: { lamp: [-0.6, 2.2, 0.8], power: 2.8, reach: 9, ink: '#ffd9a4', key: [0.5, 0.9, 0.7] },
+  },
+  // Rhona's sitting room, all window. A hen has the armchair.
+  baie: {
+    at: 7, w: 7.2, d: 4.2, h: 2.5,
+    windows: [[0.5, 0.82, 2.4, 1.28, -1]],
+    lights: { lamp: [-0.9, 2.0, 0.7], power: 3, reach: 8, ink: '#ffb66a', key: [0.3, 0.85, 0.8] },
+  },
 };
-const TALL = { catriona: 1.45, iain: 1.86, una: 1.74, effie: 1.45 };
+const TALL = { catriona: 1.45, iain: 1.86, una: 1.74, effie: 1.45, hector: 1.76, agnes: 1.5, murdo: 1.85, rhona: 1.66 };
+const ROUND = '. 3, 2 3, 3 3, 4 3'; // one turn of Murdo's pedals
+const turns = (n) => Array.from({ length: n }, () => ROUND).join(', ');
 const ACTS = {
   catriona: { still: 'catriona', idle: says('catriona', '. 46, cligne 1, . 20', 'ecrit 8, ecrit-2 5, ecrit 9, ecrit-2 4, ecrit 12, . 20', '. 14, jumelles 60, jumelles-2 14, ecrit 10, ecrit-2 5, ecrit 12'), near: says('catriona', 'face 40, . 12', 'ecrit 9, ecrit-2 5, ecrit 6, face 24'), talks: says('catriona', 'parle 5, parle-2 5, face 6', 'parle 4, face 4, parle-2 6, face 5') },
   iain: { still: 'iain-5', idle: says('iain', '5 36, passe 2, 5 19'), near: says('iain', '5 32, passe 2, 5 18'), talks: says('iain', '5 9, passe 3, 5 14') },
@@ -125,11 +162,24 @@ const ACTS = {
   // In January she is on the floor with a roll of tape
   cartons: { still: 'una-carton', idle: says('una', 'carton 16, carton-2 9, carton 8, carton-2 12', 'carton 30, carton-2 14'), near: says('una', '. 34, cligne 1, . 20', 'carton 9, carton-2 7, . 22'), talks: says('una', 'parle 6, parle-2 6, . 5', 'parle-2 6, parle 5') },
   effie: { still: 'effie-fauteuil', idle: says('effie-fauteuil', '. 44, cligne 1, . 22', '. 12, regarde 40, . 14', 'livre 34, livre-2 9, livre 40', '. 10, boit 12, . 20'), near: says('effie-fauteuil', '. 34, cligne 1, . 16', '. 14, boit 11, . 18'), talks: says('effie-fauteuil', 'parle 5, parle-2 6, . 4', 'parle-2 6, parle 6, cligne 1, parle 4') },
+  hector: { still: 'hector', idle: says('hector', 'tape 7, tape-2 4, tape 5, tape-2 3, tape 8, . 26', '. 34, cligne 1, . 20', 'tape 4, tape-2 4, tape 4, tape-2 4, tape 30, tape-2 3, . 18'), near: says('hector', '. 30, cligne 1, . 20', '. 14, tape 6, tape-2 4, tape 6, . 16'), talks: says('hector', 'parle 6, parle-2 6, . 4', 'parle-2 7, cligne 1, parle 6') },
+  rhona: { still: 'rhona', idle: says('rhona', '. 40, cligne 1, . 24', '. 14, the 26, the-2 12, the 18, . 12', '. 30, cligne 1, . 8, cligne 1, . 26'), near: says('rhona', '. 32, cligne 1, . 18', 'the 20, the-2 10, the 14'), talks: says('rhona', 'parle 6, parle-2 7, . 5', 'parle-2 6, cligne 1, parle 6, . 3') },
+  // She looks up last
+  agnes: { still: 'agnes', idle: says('agnes', '. 16, grave 7, grave-2 7, grave 9, . 12, grave-2 8', 'grave 12, grave-2 6, . 20, grave 8', '. 30, leve 16, cligne 1, leve 10, . 12'), near: says('agnes', 'leve 34, cligne 1, leve 22', 'leve 14, . 16, grave 7, leve 20'), talks: says('agnes', 'parle 6, leve 5, parle-2 6', 'parle-2 8, cligne 1, parle 5, leve 6') },
+  murdo: { still: 'murdo-face', idle: says('murdo', turns(8), turns(12)), near: says('murdo', 'face 34, cligne 1, face 18', 'face 20, cligne 1, face 30'), talks: says('murdo', 'parle 6, parle-2 7, face 4', 'parle-2 6, parle 6, cligne 1, parle-2 5') },
+};
+
+// Those who say nothing. Each has one drawing, so there is one of them on the island.
+export const PETS = {
+  chat: { still: 'chat-dort', tall: 0.44, acts: says('chat', 'dort 14, dort-2 12', 'dort 16, dort-2 13', 'dort 12, dort-2 14, assis 20, assis-2 5, assis 16, leche 7, assis 4, leche 7, assis 18, dort 12') },
+  // Doctor Fraser. In April she has got up.
+  poule: { still: 'poule-assise', tall: 0.74, acts: says('poule', 'assise 40, dort 2, assise 26, dort 2, assise 18', 'dort 50, assise 14, dort 30', 'assise 24, dort 1, assise 3, dort 1, assise 30') },
+  dehors: { still: 'poule', tall: 0.58, acts: says('poule', '. 16, regarde 12, . 10', '. 8, picore 3, picore-2 3, picore 3, picore-2 4, . 14', 'regarde 22, . 9, picore 4, picore-2 3, . 12') },
 };
 
 // data: rooms.json, or what the atelier has made of it. apart: every thing is a mesh of its own, to be picked up and moved.
 export function createRooms(scene, world, sky, { data = furnished, apart = false } = {}) {
-  const view = { ...air, uZenith: sky.uZenith, uHorizon: sky.uHorizon, uTime: { value: 0 }, uRain: { value: 0 }, uVoisin: { value: 0 } };
+  const view = { ...air, uZenith: sky.uZenith, uHorizon: sky.uHorizon, uTime: { value: 0 }, uRain: { value: 0 }, uVoisin: { value: 0 }, uVeil: { value: 0 } };
   const rooms = {};
 
   // One set, built again if it was there already
@@ -259,22 +309,25 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
     for (const { when, pieces } of heaps.values()) add(wornMesh(pieces, world.land), when);
     room.looks = Object.entries(looks).map(([name, [x, y, z]]) => ({ name, text: INSIDE[id].what[name], position: new THREE.Vector3(x, 0, z).add(root.position), lift: y, seen: new Set() }));
     // Somebody may stand elsewhere on another day, doing something else. Whose lines are not in story.js is an animal.
-    room.folk = [...new Set(people.map((p) => p.who))].filter((who) => who !== 'chat').map((who) => {
+    room.folk = [...new Set(people.map((p) => p.who))].filter((who) => !PETS[who]).map((who) => {
       const mesh = createCutout(ACTS[who].still, TALL[who]);
       mesh.visible = false;
       scene.add(mesh);
       return { id: who, tall: TALL[who], spots: people.filter((p) => p.who === who), mesh, position: new THREE.Vector3(), ...actor() };
     });
-    room.cat = people.find((p) => p.who === 'chat');
+    room.pets = people.filter((p) => PETS[p.who]);
     rooms[id] = room;
     return room;
   }
   for (const id of Object.keys(SETS)) build(id);
 
-  // The cat of the shop, on the chair of the customers
-  const cat = createCutout('chat-dort', 0.44);
-  scene.add(cat);
-  const cats = { ...actor(), acts: says('chat', 'dort 14, dort-2 12', 'dort 16, dort-2 13', 'dort 12, dort-2 14, assis 20, assis-2 5, assis 16, leche 7, assis 4, leche 7, assis 18, dort 12') };
+  // The cat of the shop, on the chair of the customers, and the hen
+  const pets = Object.fromEntries(Object.entries(PETS).map(([id, { still, tall, acts }]) => {
+    const mesh = createCutout(still, tall);
+    mesh.visible = false;
+    scene.add(mesh);
+    return [id, { still, mesh, ...actor(), acts }];
+  }));
 
   /* ---------- Coming in, going out ---------- */
   let active = null;
@@ -305,6 +358,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
       who.mesh.position.set(x, y, z).add(room.root.position);
       who.position.set(x, 0, z + talk).add(room.root.position);
       who.film = null;
+      who.close = false;
       who.mesh.visible = !who.away;
     }
   }
@@ -314,7 +368,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
     dress(active);
     active.root.visible = true;
     for (const o of scene.children) {
-      if (keep.has(o) || o === active.root || active.folk.some((w) => w.mesh === o) || o === cat || o === foot.walker) continue;
+      if (keep.has(o) || o === active.root || active.folk.some((w) => w.mesh === o) || Object.values(pets).some((p) => p.mesh === o) || o === foot.walker) continue;
       put.set(o, o.visible);
       o.visible = false;
     }
@@ -331,6 +385,9 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
     put.clear();
     foot.step(null, room.door, room.out);
   }
+
+  // Murdo stops when somebody comes near, out of politeness and because nobody can hear anything
+  const weaving = () => rooms.tissage.folk.some((w) => !w.away && !w.close);
 
   const look = new THREE.Vector3();
   // The set in the middle of the picture, whatever its shape. The eye goes a little way with you.
@@ -356,6 +413,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
   function light(now, sun, hemi, lamp, elapsed) {
     view.uTime.value = elapsed;
     view.uRain.value = now.rain;
+    view.uVeil.value = [0.93, 0.72, 0][round] ?? 0; // over Rhona's bay
     if (active === rooms.attente && stage === 'january' && !calm) {
       const sorted = Math.sin(elapsed * 2.1);
       const { lettre, magnetophone } = active.own;
@@ -363,6 +421,8 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
       lettre.children[0].rotation.z = -0.3 + sorted * 0.24;
       magnetophone.children[0].position.y = 0.014 * Math.sin(elapsed * 5);
     }
+    // The loom strikes twice for every turn of the pedals
+    if (active === rooms.tissage) active.own.battant.children[0].rotation.z = weaving() && !calm ? 0.11 * Math.sin(elapsed * Math.PI * 4) - 0.05 : 0.06;
     const reachOf = active ? 6 : 70;
     if (sun.shadow.camera.right !== reachOf) {
       Object.assign(sun.shadow.camera, { left: -reachOf, right: reachOf, top: reachOf, bottom: -reachOf });
@@ -400,11 +460,15 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
   }
 
   function update(dt, player, speaker) {
-    cat.visible = !!active?.cat && today(active.cat.when);
+    for (const [id, pet] of Object.entries(pets)) {
+      const spot = active?.pets.find((p) => p.who === id && today(p.when));
+      pet.mesh.visible = !!spot;
+      if (!spot) continue;
+      pet.mesh.position.set(...spot.at).add(active.root.position);
+      if (!pet.film || pet.done) play(pet, calm ? [[pet.still, Infinity]] : oneOf(pet.acts));
+      pet.mesh.show(shoot(pet, dt));
+    }
     if (!active) return;
-    if (active.cat) cat.position.set(...active.cat.at).add(active.root.position);
-    if (!cats.film || cats.done) play(cats, calm ? [['chat-dort', Infinity]] : oneOf(cats.acts));
-    cat.show(shoot(cats, dt));
     for (const w of active.folk) {
       if (w.away) continue;
       const near = Math.hypot(player.x - w.position.x, player.z - w.position.z) < 1.9;
@@ -416,7 +480,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
   }
 
   return {
-    rooms, build, door, enter, leave, frame, light, update, cat,
+    rooms, build, door, enter, leave, frame, light, update, pets,
     keep: (...list) => list.forEach((o) => keep.add(o)),
     set voisin(value) { view.uVoisin.value = value; },
     set stage(id) { stage = id; if (active) dress(active); },

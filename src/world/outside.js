@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { calm, gustAt } from './acting.js';
 import { BIRD, BOOT, PAW } from '../render/tracks.js';
-import { box, piece } from './builders.js';
+import { beacon, box, cakeHut, eggStand, footSign, night, piece } from './builders.js';
 import { fromMap } from './island.js';
 import * as left from './leftovers.js';
 import { seededRandom } from './noise.js';
@@ -253,7 +253,96 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
     shell.visible = true;
   }
 
+  /* ---------- The path to the small light: nobody has ever driven it ---------- */
+  const trail = [[583.4, 517.2], [582, 519.4], [574.5, 526], [570, 534], [568.2, 542], [568, 550], [568, 558], [570.2, 566], [574.3, 574], [577.2, 581], [579, 584.8]].map((q) => fromMap(...q));
+  for (let i = 1; i < trail.length; i++) world.tread(...trail[i], { x: trail[i - 1][0], z: trail[i - 1][1] });
+  const paces = ([x0, z0], [x1, z1], step) => {
+    const n = Math.floor(Math.hypot(x1 - x0, z1 - z0) / step);
+    return Array.from({ length: n }, (_, k) => [x0 + ((x1 - x0) * (k + 0.5)) / n, z0 + ((z1 - z0) * (k + 0.5)) / n]);
+  };
+  // A post with a white head every forty steps, for coming back in the mist
+  trail.slice(1).forEach((to, i) => {
+    const [nx, nz] = [-(to[1] - trail[i][1]), to[0] - trail[i][0]];
+    const long = Math.hypot(nx, nz);
+    for (const [x, z] of paces(trail[i], to, 32)) {
+      const [px, pz] = [x + (nx / long) * 1.7, z + (nz / long) * 1.7];
+      if (world.queryRoad(px, pz).dist > 6 && !world.blockedBy(px, pz, 0.6)) put([...left.post(1.05), piece(box(0.135, 0.2, 0.125).translate(0, 0.98, 0), PLAIN, '#efe9da')], px, pz, rand() * 6, { level: true });
+    }
+  });
+  const sign = beside(584, 516, 5.4, 2);
+  const foot = footSign();
+  foot.position.set(sign.x, height(sign.x, sign.z), sign.z);
+  foot.rotation.y = sign.turn;
+  scene.add(foot);
+  solid(sign.x, sign.z, 0.6);
+  world.mow(sign.x, sign.z, 2.4);
+  mark('sentier', sign.x - Math.sin(sign.turn) * 0.8, sign.z - Math.cos(sign.turn) * 0.8, 1.8);
+  // In front of Rhona's, a crate on legs
+  const gate = beside(591, 516, 5.2, 0);
+  const [ex, ez] = from(gate, 3.6, 0);
+  const ey = height(ex, ez);
+  const stand = eggStand((x, z) => height(...from({ x: ex, z: ez, turn: gate.turn }, x, z)) - ey);
+  stand.position.set(ex, ey, ez);
+  stand.rotation.y = gate.turn;
+  scene.add(stand);
+  boxed(ex, ez, gate.turn, 1.3, 0.6);
+  world.mow(ex, ez, 2.2);
+  mark('oeufs', ...from({ x: ex, z: ez, turn: gate.turn }, 0, -0.95), 1.6);
+  // Planks where it meets the burn
+  const wet = world.burns.flat().reduce((best, p) => {
+    const far = trail.slice(1).reduce((m, to, i) => {
+      const [a, b] = [trail[i], to];
+      const t = Math.min(1, Math.max(0, ((p.x - a[0]) * (b[0] - a[0]) + (p.z - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)));
+      const d = Math.hypot(p.x - a[0] - (b[0] - a[0]) * t, p.z - a[1] - (b[1] - a[1]) * t);
+      return d < m.d ? { d, turn: Math.atan2(b[0] - a[0], b[1] - a[1]) } : m;
+    }, { d: Infinity });
+    return far.d < best.d ? { ...far, p } : best;
+  }, { d: Infinity });
+  const over = { x: wet.p.x, z: wet.p.z, turn: wet.turn };
+  const bank = Math.max(...[-2.1, 2.1].map((b) => height(...from(over, 0, b))));
+  put([...[-0.2, 0.2].map((x) => piece(box(0.36, 0.09, 4.6).translate(x, 0, 0), WOOD, '#94897f', { warm: rand() })), ...[-1.9, 1.9].map((z) => piece(box(1.0, 0.16, 0.2).translate(0, -0.12, z), WOOD, '#7d7069')), piece(box(0.6, 0.025, 1.0).translate(0, 0.055, 0.2), PLAIN, '#8a6a45'), piece(box(0.42, 0.004, 0.09).translate(0, 0.07, 0.2), PLAIN, '#3a3038')], over.x, over.z, over.turn, { level: true, y: bank + 0.09 });
+  mark('passerelle', over.x, over.z, 1.4, bank);
+  const spit = trail.at(-1);
+  const point = { x: spit[0] + 4, z: spit[1] + 3.6 };
+  const tower = beacon();
+  tower.position.set(point.x, height(point.x, point.z) + 0.1, point.z);
+  tower.rotation.y = Math.atan2(point.x - spit[0], point.z - spit[1]);
+  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  spark.position.copy(tower.position).y += 5.44;
+  scene.add(tower, spark);
+  solid(point.x, point.z, 1.4);
+  world.mow(point.x, point.z, 5);
+  mark('veilleuse', ...from({ ...point, turn: tower.rotation.y }, 0, -1.9), 2.2);
+
+  /* ---------- Red cupboards by the road ---------- */
+  const huts = {};
+  for (const [id, u, v, off, along] of [['portail', 596, 513, 4.7, 0], ['lande', 505, 364, 5, 0], ['bois', 691, 292, 5, 0]]) {
+    const s = beside(u, v, off, along);
+    const [c, k] = [Math.cos(s.turn), Math.sin(s.turn)];
+    const y = height(s.x, s.z);
+    const hut = cakeHut((x, z) => height(s.x + x * c + z * k, s.z - x * k + z * c) - y);
+    hut.position.set(s.x, y, s.z);
+    hut.rotation.y = s.turn;
+    scene.add(hut);
+    boxed(s.x, s.z, s.turn, 1.3, 0.75);
+    world.mow(s.x, s.z, 2.6);
+    busy.push([s.x, s.z]);
+    const [x, z] = from(s, 0, -1.15);
+    world.bare(x, z, 1.3, 0.7);
+    huts[id] = { position: new THREE.Vector3(x, height(x, z), z), lift: 2.35, door: hut.userData.door, open: false, ajar: 0.12 };
+  }
+
   function update(dt, elapsed, player, cast) {
+    for (const h of Object.values(huts)) {
+      if (h.open && Math.hypot(player.x - h.position.x, player.z - h.position.z) > 5) h.open = false;
+      h.ajar += ((h.open ? 1.9 : 0.12) - h.ajar) * Math.min(1, dt * 5);
+      h.door.rotation.y = h.ajar;
+    }
+    // One second in six
+    const shine = elapsed % 6 < 1 ? Math.sin((elapsed % 6) * Math.PI) ** 0.5 : 0;
+    tower.userData.lamp.material.color.setRGB(0.16 + 0.95 * shine, 0.17 + 0.85 * shine, 0.2 + 0.55 * shine);
+    spark.material.opacity = shine * (0.55 + 0.45 * night.value);
+    spark.scale.setScalar(2.5 + 9 * night.value);
     const near = Math.hypot(player.x - end.x, player.z - end.z) < 160;
     if (near && !calm) {
       tumble(dt, player);
@@ -288,7 +377,7 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
       }
     }
   }
-  return { looks, lost, noises, den, prints, update };
+  return { looks, lost, huts, noises, den, prints, update };
 }
 
 function halo() {

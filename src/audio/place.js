@@ -427,6 +427,10 @@ export function createPlace(mixer, { world, props, sheep }) {
     allume: { 'place/stove': 0.34, 'place/purr': 0.2, 'place/shop': 0.2 },
     lampe: { 'place/stove': 0.26, 'place/clock': 0.12, 'place/wireless': 0.13, 'place/kettle': 0.16 },
     barrieres: { 'place/stove': 0.3, 'place/clock': 0.16 },
+    epicerie: { 'place/clock': 0.1, 'place/wireless': 0.07 },
+    gravure: { 'place/stove': 0.2, 'place/clock': 0.14 },
+    tissage: { 'place/clock': 0.07 },
+    baie: { 'place/stove': 0.24, 'place/clock': 0.1, 'place/wireless': 0.1 },
   };
   const INDOORS = ['place/stove', 'place/clock', 'place/purr'];
   function indoors(ear) {
@@ -435,6 +439,11 @@ export function createPlace(mixer, { world, props, sheep }) {
 
   function houses(ear, darkness) {
     const mine = ROOMS[ear.room] || {};
+    // Murdo's loom. It stops when you come close to him, and through the boards of the shed only the low half is left.
+    const loom = ear.of(props.doors.tissage.x, props.doors.tissage.z);
+    const inside = ear.room === 'tissage';
+    keep('place/loom', inside ? (ear.hushed ? 0 : 0.62) : ear.room || darkness > 0.9 ? 0 : 0.42 * clamp(1 - (loom.d - 4) / 62, 0, 1) ** 2, { bus: inside ? 'van' : 'far', pan: inside ? 0.15 : loom.pan, tone: inside ? 16000 : 1500, over: 0.12 });
+    if (now('fraser', ear.room === 'baie', 9, 24)) call('bird/hen', ear, ear.x - 1.6, ear.z - 1, { close: 4, gain: 0.4, rate: some(0.94, 1.02) });
     const shopAt = ear.of(bookshop.x, bookshop.z);
     keep('place/shop', props.shopClosed ? 0 : ear.room ? mine['place/shop'] || 0 : 0.5 * clamp(1 - (shopAt.d - 5) / 24, 0, 1) ** 2, { bus: 'far', pan: shopAt.pan });
     if (now('bell', !props.shopClosed && shopAt.d < 40 && !ear.room, 25, 120)) call('place/bell', ear, bookshop.x, bookshop.z, { close: 7, gain: 0.5, tone: 5000 });

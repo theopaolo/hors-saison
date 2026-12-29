@@ -36,7 +36,7 @@ export async function createStage({ onpick, onhover, ondrop, onframe, reading })
   frame.renderOrder = 9;
   scene.add(hemi, sun, sun.target, lamp, frame);
 
-  await Promise.all([loadBrush(), loadArt([...artNames(/^(iain|una|catriona|effie-fauteuil|chat)/), ...ROOMS_ART])]);
+  await Promise.all([loadBrush(), loadArt([...artNames(/^(iain|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|poule|chat)/), ...ROOMS_ART])]);
 
   // What the windows and the weather ask of the sky, without the sky
   const sky = { uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() } };
@@ -89,7 +89,7 @@ export async function createStage({ onpick, onhover, ondrop, onframe, reading })
   }
 
   // Where a thing, somebody or a text stands, in metres from the middle of the room
-  const objectOf = ({ list, id }) => (list === 'things' ? room.own[id] : list === 'people' ? (data[room.id].people[id]?.who === 'chat' ? rooms.cat : room.folk.find((w) => w.spots.includes(data[room.id].people[id]))?.mesh) : null);
+  const objectOf = ({ list, id }) => (list === 'things' ? room.own[id] : list === 'people' ? (rooms.pets[data[room.id].people[id]?.who] ? rooms.pets[data[room.id].people[id].who].mesh : room.folk.find((w) => w.spots.includes(data[room.id].people[id]))?.mesh) : null);
   const spotOf = ({ list, id }) => (list === 'looks' ? data[room.id].looks[id] : data[room.id][list][list === 'things' ? data[room.id].things.findIndex((t) => t.id === id) : id]?.at);
 
   // Something as it would be with other measures, before it is kept

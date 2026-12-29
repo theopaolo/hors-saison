@@ -25,7 +25,7 @@ const line = (atelier, person, list, i) => atelier.state().tables.PEOPLE[person]
 test('character profiles are local, editable and undoable without touching the game', (t) => {
   const { atelier, read } = copy(t);
   const all = atelier.profiles();
-  assert.deepEqual(Object.keys(all).sort(), ['calum', 'catriona', 'effie', 'iain', 'ishbel', 'roy', 'una']);
+  assert.deepEqual(Object.keys(all).sort(), ['agnes', 'calum', 'catriona', 'donnie', 'effie', 'eilidh', 'hector', 'iain', 'ishbel', 'murdo', 'rhona', 'roy', 'una']);
   const before = read('src/story.js');
   const was = all.calum;
   const value = { ...was, 'Ses liens': 'Calum et Roy\n\nUne nouvelle idée.' };

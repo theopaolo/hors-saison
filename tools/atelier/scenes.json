@@ -11,7 +11,7 @@
           "if": "la liste seule"
         },
         {
-          "text": "Avec la liste, un brin de bruyère blanche. J’ai relu le règlement. Ils ne parlent que des bouquets.",
+          "text": "J’ai glissé un brin de bruyère blanche avec la liste. J’ai relu le règlement. Il ne parle que des bouquets.",
           "if": "avec la bruyère blanche, si elle est ramassée"
         },
         {
@@ -54,7 +54,7 @@
       "when": "au réveil qui suit ta lettre d’octobre (en janvier si tu sautes novembre)",
       "lines": [
         {
-          "text": "J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Le couloir entier a pris de ses nouvelles.",
+          "text": "J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Tout le couloir a eu de ses nouvelles.",
           "if": "si tu as posté la liste seule"
         }
       ]
@@ -66,7 +66,7 @@
       "when": "au réveil qui suit ta lettre",
       "lines": [
         {
-          "text": "J’ai recopié ta liste au propre. J’ai dû recommencer. On a changé mon lit de place en plein milieu du deuxième titre.",
+          "text": "J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.",
           "if": "si tu as posté la liste seule en novembre"
         },
         {
@@ -163,11 +163,11 @@
       "title": "Après la prise",
       "lines": [
         {
-          "text": "Garde le tirage. Ma fille m’en a fait deux.",
+          "text": "Garde la photo. Ma fille m’en a fait deux exemplaires.",
           "if": "sauf si tu lui as prêté le manuel de diesel"
         },
         {
-          "text": "La chaise, au début de la bande. Iain a insisté pour la garder.",
+          "text": "On entend la chaise au début de la bande. Iain a insisté pour la garder.",
           "if": "carnet, si la chaise a bougé",
           "by": "toi"
         },
@@ -191,11 +191,11 @@
       "when": "prend la place de la deuxième réplique des adieux",
       "lines": [
         {
-          "text": "Elle a reconnu ta chaise. Je t’ai mis sa réponse sur la face B. Garde la cassette.",
+          "text": "Elle a reconnu ta chaise. Sa réponse est sur la face B. Garde la cassette.",
           "if": "si la chaise s’entend sur la bande"
         },
         {
-          "text": "Elle m’a fait les horaires du retour. Garde la cassette, c’est sur la face B.",
+          "text": "Elle m’a récité les horaires du retour. Garde la cassette, c’est sur la face B.",
           "if": "sinon"
         },
         {
@@ -220,7 +220,7 @@
           "if": "si la chaise s’entend sur ta prise"
         },
         {
-          "text": "Un peu plus aigu, le même grincement.",
+          "text": "Le même grincement, un peu plus aigu.",
           "if": "ensuite"
         },
         {
@@ -250,7 +250,7 @@
       "place": "attente",
       "lines": [
         {
-          "text": "J’ai mis ton courrier avec le nôtre. On gagne un élastique."
+          "text": "J’ai mis ton courrier avec le nôtre. Ça économise un élastique."
         }
       ]
     },
@@ -262,7 +262,7 @@
       "when": "après sa première réplique, une seule fois, si tu n’as pas encore ramassé la balle (aussi les autres jours)",
       "lines": [
         {
-          "text": "Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la là-bas. Ça fait deux fois que je vais la chercher et que Roy la rapporte à la plage."
+          "text": "Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la. Je suis allé la chercher deux fois et, chaque fois, Roy l’a rapportée là-bas."
         }
       ]
     },
@@ -274,7 +274,7 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que j’ai tourné toutes les pages avec celui-là."
+          "text": "Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages."
         }
       ]
     },
@@ -286,7 +286,7 @@
       "when": "si Una a eu le livre en novembre, prend la place du retour du livre",
       "lines": [
         {
-          "text": "Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page, vu que c’est la seule que je sois sûr qu’elle lise."
+          "text": "Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira."
         }
       ]
     },
@@ -298,7 +298,7 @@
       "when": "si tu lui reparles",
       "lines": [
         {
-          "text": "Tiens, je t’ai gardé un petit bout d’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
+          "text": "Tiens, je t’ai gardé un bout de l’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
         }
       ]
     },
@@ -314,7 +314,7 @@
           "if": "choix de la voiture, sans avoir roulé"
         },
         {
-          "text": "Dimanche, Roy a fait le tour de la plage. Chaque fois qu’il voyait un manteau posé sur le sable, il allait le renifler pour voir si c’était le tien.",
+          "text": "Dimanche, Roy a fait le tour de la plage. Il reniflait chaque manteau posé sur le sable pour voir si c’était le tien.",
           "if": "choix de la plage, sans avoir vu le galet"
         },
         {
@@ -365,7 +365,7 @@
       "when": "après sa première réplique, une seule fois, si tu n’as pas encore ramassé les lunettes (aussi les autres jours)",
       "lines": [
         {
-          "text": "Je mettais mes bonnes lunettes pour aller lui lire le journal, à la chapelle. Je les cherche depuis dimanche."
+          "text": "Je mettais mes bonnes lunettes pour aller lire le journal à mon mari, à la chapelle. Je les cherche depuis dimanche."
         }
       ]
     },
@@ -519,11 +519,11 @@
           "if": "si tu n’es pas encore passé chez Calum"
         },
         {
-          "text": "Il a plié la page avec le cheval. Ça m’évite de demander.",
+          "text": "Il a corné la page du cheval. Ça m’évite de lui demander.",
           "if": "si le livre est « Sept hommes au canyon »"
         },
         {
-          "text": "Il me laisse encore ses notes. C’est pour ça que je passe après lui.",
+          "text": "Il m’a encore laissé ses notes. C’est pour ça que je passe après lui.",
           "if": "si c’est un autre livre"
         },
         {
@@ -541,7 +541,7 @@
       "when": "si elle l’a emprunté en novembre",
       "lines": [
         {
-          "text": "Un tampon de Leeds. Una a payé plus cher de timbres que le prix du livre.",
+          "text": "Un tampon de Leeds. Les timbres d’Una ont coûté plus cher que le livre.",
           "if": "carnet, au réveil",
           "by": "toi"
         }
@@ -555,7 +555,7 @@
       "when": "une fois ses questions posées, si la lampe est encore dans l’eau (aussi les autres jours)",
       "lines": [
         {
-          "text": "Ma lampe est tombée à droite de la jetée. De nuit, je vois jusqu’où va la marée."
+          "text": "Ma lampe est tombée à droite de la jetée. La nuit, sa lumière me montre jusqu’où va la marée."
         }
       ]
     },
@@ -580,7 +580,7 @@
       "place": "attente",
       "lines": [
         {
-          "text": "Dis à Calum que ça fait trois mille. La rousse, je l’ai mise dans les arrivées."
+          "text": "Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées."
         }
       ]
     },
@@ -596,7 +596,7 @@
           "if": "si tu lui avais annoncé ton départ"
         },
         {
-          "text": "J’ai changé de colonne. Les gens qui repassent, c’est à gauche.",
+          "text": "J’ai ajouté une colonne. Les habitués sont à gauche.",
           "if": "sinon"
         }
       ]
@@ -614,7 +614,7 @@
           "by": "toi"
         },
         {
-          "text": "Sur le plan de Calum, une croix à Tràigh Bhàn.",
+          "text": "Sur son plan, Calum a mis une croix à Tràigh Bhàn.",
           "if": "si tu as choisi la plage",
           "by": "toi"
         }
@@ -672,7 +672,7 @@
       "place": "bureau",
       "lines": [
         {
-          "text": "J’ai pris les places du bord. Tu te lèves toujours avant la fin pour voir qui a fait la musique."
+          "text": "J’ai pris nos places au bord de l’allée. Tu te lèves toujours avant la fin pour voir qui a fait la musique."
         }
       ]
     },
@@ -684,7 +684,7 @@
       "place": "vaches",
       "lines": [
         {
-          "text": "Assis, le temps passe huit fois plus vite."
+          "text": "Quand tu t’assois, le temps passe huit fois plus vite."
         }
       ]
     },
@@ -832,7 +832,7 @@
       "why": "La cassette jouée a pris sa place."
     },
     {
-      "text": "Iain a mimé la façon dont il descendait l’échelle de la cabine. On l’a refait pour la cassette, cette fois avec les bruits de pieds.",
+      "text": "Iain a mimé sa façon de descendre l’échelle de la cabine. On a recommencé pour la cassette, avec les bruits de pieds.",
       "why": "Le carnet note autre chose depuis que la scène se joue."
     },
     {
@@ -840,7 +840,7 @@
       "why": "La cassette jouée a pris sa place."
     },
     {
-      "text": "Il a fallu appeler sa sœur pour savoir de quelle couleur était la corde. Au bout d’une demi-heure on a retourné la cassette.",
+      "text": "Il a fallu appeler sa sœur pour savoir de quelle couleur était la corde. Au bout d’une demi-heure, on a retourné la cassette.",
       "why": "Le carnet note autre chose depuis que la scène se joue."
     },
     {
@@ -856,7 +856,7 @@
       "why": "La lecture jouée a pris sa place."
     },
     {
-      "text": "Effie a coupé les pages une à une. À chaque fois j’attendais qu’elle repose le couteau pour reprendre ma phrase.",
+      "text": "Effie a coupé les pages une à une. À chaque fois, j’attendais qu’elle repose le couteau avant de reprendre ma phrase.",
       "why": "Le carnet note autre chose depuis que la scène se joue."
     },
     {

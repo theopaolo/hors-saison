@@ -7,7 +7,15 @@ import { artTexture, lin, paint, SOFT, softBox } from './paint.js';
 // Things people made, each built around its own origin. props.js decides where they stand.
 const whitewashMat = paint({ color: '#efe9da' });
 const woodMat = paint({ color: '#6f5f58' });
-const rand = seededRandom(190012);
+let rand = seededRandom(190012);
+// What is added later throws its own dice, so that nothing already standing changes
+export function apart(seed, make) {
+  const before = rand;
+  rand = seededRandom(seed);
+  const made = make();
+  rand = before;
+  return made;
+}
 const once = {};
 // many: for instanced meshes. One material for both kinds makes three look for its program again at every change, every frame.
 export const wallMat = (many = false) => (once[`wall${many}`] ||= paint({ map: artTexture('mur') }, { stone: true }));
@@ -15,14 +23,17 @@ export const manyDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBAD
 
 /* ---------- One material for everything built ---------- */
 // Pieces cut out of maison.webp: x, y, width and height in pixels (CELLS in tools/draw/built.py)
-const SHEET = [2048, 1128];
+const SHEET = [2048, 1776];
 const CELLS = {
   lamp: [0, 0, 384, 480], shelves: [388, 0, 384, 480], cat: [776, 0, 384, 480], empty: [1164, 0, 384, 480], drawn: [1552, 0, 384, 480],
   door: [0, 484, 320, 640], glazed: [324, 484, 320, 640], shop: [648, 484, 720, 550],
   louvre: [1372, 484, 256, 256], sign: [1632, 484, 256, 256], kiosk: [1372, 744, 512, 116], ring: [1372, 864, 256, 256], board: [1632, 864, 256, 256],
+  notices: [0, 1132, 384, 480], shopdoor: [388, 1132, 320, 640], stores: [712, 1132, 960, 118], engraver: [712, 1254, 640, 190], tweed: [1356, 1254, 330, 420], post: [1690, 1132, 256, 256],
+  cakes: [1700, 1400, 320, 220], nurse: [1700, 1630, 320, 130], onfoot: [712, 1460, 560, 300], eggs: [1356, 1680, 330, 92], bandb: [1950, 1136, 96, 96],
 };
 // What a piece is made of. Drawn pieces come from the sheet, the shader draws the others, crisp from any distance.
 const [DRAWN, LIME, SLATE, THATCH, BOARDS, LIT, PLAIN, GLOW] = [0, 1, 2, 3, 4, 5, 6, 7];
+export const TIMBER = BOARDS; // walls or roof of boards, or of iron with the same furrows
 export const night = { value: 0 }; // 0 day, 1 dark: how far lamplight carries
 
 const MADE_GLSL = /* glsl */ `
@@ -221,7 +232,7 @@ function gabled(w, d, H, rise, look) {
     }));
     parts.push(piece(peak, look.what ?? LIME, look.ink).translate(0, 0, w / 2 - 0.005).rotateY((s * Math.PI) / 2));
     const lay = (g) => g.translate(0, 0, run / 2).rotateX(lean).rotateY(s < 0 ? Math.PI : 0).translate(0, H + rise, 0);
-    parts.push(lay(piece(box(w + (look.skew ? -0.1 : 0.3), 0.16, run, 8, 1, 3).translate(0, 0.07, 0), look.roofing ?? SLATE, look.roof ?? '#6e6b78', { dark: (x, y) => (y < 0 ? 0.95 : 0), warm: (x, y, z) => z / run + 0.5 })));
+    parts.push(lay(piece(box(w + (look.skew ? -0.1 : 0.3), 0.16, run, 8, 1, 3).translate(0, 0.07, 0), look.roofing ?? SLATE, look.roof ?? '#6e6b78', { dark: (x, y) => (y < 0 ? 0.95 : 0), warm: (x, y, z) => (look.roofing === BOARDS ? 0 : z / run + 0.5) })));
     if (look.skew) for (const x of [-1, 1]) parts.push(lay(piece(box(0.3, 0.3, run + 0.04).translate(x * (w / 2 - 0.09), 0.08, 0), PLAIN, paler(look.ink, 0.35), { dark: (_, y) => (y < 0 ? 0.6 : 0) })));
   }
   parts.push(piece(box(w + (look.skew ? -0.5 : 0.32), 0.15, 0.32, 8, 1, 1).translate(0, H + rise + 0.13, 0), PLAIN, '#7b7886'));
@@ -284,24 +295,26 @@ function chimney(x, y, ink, tall = 1.5) {
 }
 
 // front is on -z. ground(x, z): height of the land around it, seen from its own origin.
-// lit: somebody is home. open: the door is somebody else's drawing. shop: the bookshop of Kilmoran.
-export function house(w, d, { ink = '#efe9dc', door = '#5b6f6a', trim = '#c3bcb4', lit = false, thatched = false, porch = false, shed = 0, shop = false, open = false, ground = () => 0 } = {}) {
-  const H = thatched ? 2.55 : 2.85;
-  const rise = d * (thatched ? 0.36 : 0.47);
+// lit: somebody is home. open: the door is somebody else's drawing. shop: the bookshop of Kilmoran. work: one of WORK.
+export function house(w, d, { ink = '#efe9dc', door = '#5b6f6a', trim = '#c3bcb4', lit = false, thatched = false, porch = false, shed = 0, shop = false, open = false, work, what, roofing, roof, ground = () => 0 } = {}) {
+  const H = thatched ? 2.55 : work === 'tissage' ? 2.45 : 2.85;
+  const rise = d * (thatched ? 0.36 : work === 'tissage' ? 0.3 : 0.47);
   const dim = () => (rand() < 0.5 ? 'empty' : 'drawn');
   const pane = (x, cell, more) => ({ x, y: 0.95, w: 1.02, h: 1.27, cell, lit: !['empty', 'drawn'].includes(cell), ...more });
   const entry = open ? { x: 0, y: 0.05, w: 1.16, h: 2.2, open, lit } : { x: 0, y: 0.05, w: 1.02, h: 2.08, cell: shop ? 'glazed' : 'door', lit: shop, ink: shop ? '#ffffff' : door };
   const off = w * (porch ? 0.34 : 0.29);
   const look = {
-    ink, trim, skew: true, round: thatched ? 0.4 : undefined,
+    ink, trim, what, roofing, roof, skew: what !== BOARDS, round: thatched ? 0.4 : undefined,
     front: shop ? [{ x: off + 0.1, y: 0.72, w: 2.3, h: 1.62, cell: 'shop', lit: true }, entry, { x: -off - 0.1, y: 0.72, w: 2.3, h: 1.62, cell: 'shop', lit: true }] : [pane(-off, lit ? 'cat' : dim()), ...(porch ? [] : [entry]), pane(off, lit ? 'shelves' : dim())],
     back: [pane(-off, dim()), pane(off, lit ? 'lamp' : dim())],
     left: [pane(0, lit ? 'lamp' : dim(), { w: 0.86, h: 1.07, y: 1.1 })],
     right: shed ? [] : [pane(0.4, lit ? 'shelves' : dim(), { w: 0.86, h: 1.07, y: 1.1 })],
+    ...WORK[work]?.look(w, dim),
   };
   const parts = thatched ? [...block(w, d, H, look), ...thatch(w, d, H, rise)] : gabled(w, d, H, rise, look);
-  for (const s of [-1, 1]) parts.push(...chimney(s * (thatched ? w / 2 - 1.5 : w / 2 - 0.4), H + rise + (thatched ? 0.25 : 0.42), ink, thatched ? 1.2 : 1.5));
+  if (what !== BOARDS) for (const s of [-1, 1]) parts.push(...chimney(s * (thatched ? w / 2 - 1.5 : w / 2 - 0.4), H + rise + (thatched ? 0.25 : 0.42), ink, thatched ? 1.2 : 1.5));
   const spill = Object.entries(SIDES).flatMap(([side, [turn, end]]) => look[side].filter((o) => o.lit).map((o) => ({ x: o.x, out: end ? w / 2 : d / 2, turn, w: o.w, door: o.y < 0.2 })));
+  if (work) parts.push(...WORK[work].around(w, d, ground, H, rise));
   if (porch) {
     // Its ridge runs out from the house, and the door is in its gable
     const nib = gabled(1.5, 1.9, 2.25, 0.8, { ink, trim, right: [entry], left: [], front: [], back: [] });
@@ -456,6 +469,224 @@ export function painted(name, w, h, count) {
   mesh.castShadow = true;
   mesh.frustumCulled = false;
   return mesh;
+}
+
+/* ---------- Four houses where somebody works, or used to ---------- */
+// x to the right seen from the road, as in wall(). Whatever leans on them is in the same mesh: ground() gives it its feet.
+const facing = (g, x, y, z) => g.rotateY(Math.PI).translate(-x, y, z);
+const plate = (cell, w, h, x, y, z) => [piece(facing(new THREE.PlaneGeometry(w, h), x, y, z - 0.045), DRAWN, '#ffffff', { cell }), piece(box(w, h, 0.07).translate(-x, y, z), PLAIN, '#5a4a44')];
+const slab = (w, h, d, x, y, z, ink, what = PLAIN, more) => piece(box(w, h, d).translate(-x, y + h / 2, z), what, ink, { dark: (_, v) => (v < y + 0.04 ? 0.6 : 0), ...more });
+const pole = (r, h, x, y, z, ink, n = 8) => piece(new THREE.CylinderGeometry(r, r, h, n).translate(-x, y + h / 2, z), PLAIN, ink);
+const seat = (w, x, y, z, ink) => [slab(w, 0.06, 0.38, x, y + 0.42, z, ink), slab(w, 0.13, 0.04, x, y + 0.66, z + 0.18, ink), ...[-1, 1].flatMap((s) => [slab(0.07, 0.42, 0.34, x + s * (w / 2 - 0.15), y, z, ink), slab(0.05, 0.8, 0.05, x + s * (w / 2 - 0.15), y, z + 0.19, ink)])];
+const wheel = (r, x, y, z) => [
+  piece(new THREE.TorusGeometry(r, 0.024, 6, 26).translate(-x, y, z), PLAIN, '#26262f'), piece(new THREE.TorusGeometry(r - 0.035, 0.012, 5, 26).translate(-x, y, z), PLAIN, '#a9a6ac'),
+  ...Array.from({ length: 7 }, (_, k) => piece(box(r * 1.92, 0.008, 0.008).rotateZ((k * Math.PI) / 7).translate(-x, y, z), PLAIN, '#c9c5c5')),
+];
+// Half a barrel, and what the wind has left in it
+function barrel(x, y, z) {
+  const parts = [piece(new THREE.CylinderGeometry(0.34, 0.27, 0.42, 12).translate(-x, y + 0.2, z), BOARDS, '#7a5f4a'), ...[0.1, 0.32].map((v) => piece(new THREE.CylinderGeometry(0.335, 0.325, 0.045, 12).translate(-x, y + v, z), PLAIN, '#3c3a45')), pole(0.31, 0.02, x, y + 0.4, z, '#4a3a36', 12)];
+  for (let k = 0; k < 11; k++) parts.push(piece(new THREE.ConeGeometry(0.05, 0.28 + rand() * 0.2, 4).rotateZ((rand() - 0.5) * 0.9).translate(-x + (rand() - 0.5) * 0.42, y + 0.54, z + (rand() - 0.5) * 0.42), PLAIN, k % 4 ? '#6d7348' : '#8a5a78'));
+  return parts;
+}
+
+const WORK = {
+  // Post, parcels, paraffin. The name on the board is the one every island gives to the only shop it has.
+  epicerie: {
+    look: (w, dim) => ({
+      front: [{ x: -w * 0.35, y: 0.95, w: 1.0, h: 1.25, cell: dim() }, { x: -w * 0.13, y: 0.05, w: 1.06, h: 2.12, cell: 'shopdoor', lit: true }, { x: w * 0.12, y: 0.78, w: 1.24, h: 1.5, cell: 'notices', lit: true }, { x: w * 0.31, y: 0.78, w: 1.24, h: 1.5, cell: 'notices', lit: true }],
+      back: [{ x: -w * 0.3, y: 0.95, w: 1.0, h: 1.25, cell: dim() }, { x: w * 0.3, y: 0.95, w: 1.0, h: 1.25, cell: 'lamp', lit: true }],
+      left: [], right: [{ x: 0, y: 1.1, w: 0.86, h: 1.07, cell: 'shelves', lit: true }],
+    }),
+    around(w, d, ground) {
+      const z = -d / 2;
+      const at = (x, out) => ground(-x, z - out);
+      const parts = [...plate('stores', 3.9, 0.48, w * 0.215, 2.56, z - 0.36), ...[-1, 1].map((s) => piece(box(0.05, 0.05, 0.36).translate(-w * 0.215 + s * 1.7, 2.45, z - 0.17), PLAIN, '#26262f'))];
+      // The post hangs over the door, red on its iron
+      const [px, py] = [-w * 0.23, 2.35];
+      for (const s of [-1, 1]) parts.push(piece(new THREE.PlaneGeometry(0.66, 0.66).rotateY((s * Math.PI) / 2).translate(-px + s * 0.035, py, z - 0.55), DRAWN, '#ffffff', { cell: 'post' }));
+      parts.push(piece(box(0.05, 0.7, 0.7).translate(-px, py, z - 0.55), PLAIN, '#7f2b32'), piece(box(0.05, 0.05, 1.05).translate(-px, py + 0.42, z - 0.5), PLAIN, '#26262f'));
+      // A box for the letters, on a post, with the plate that says when. Nobody has changed it since the summer.
+      const lx = -w * 0.35;
+      const ly = at(lx, 0.9);
+      parts.push(slab(0.12, 1.0, 0.12, lx, ly - 0.2, z - 0.9, '#3c3a45'), slab(0.36, 0.56, 0.3, lx, ly + 0.8, z - 0.9, '#b23a33'), slab(0.4, 0.06, 0.34, lx, ly + 1.36, z - 0.9, '#8f2f2f'), slab(0.24, 0.035, 0.02, lx, ly + 1.2, z - 1.06, '#26262f'), slab(0.16, 0.16, 0.02, lx, ly + 0.92, z - 1.06, '#f0e6d0'));
+      parts.push(...seat(1.7, w * 0.3, at(w * 0.3, 0.55), z - 0.55, '#6d5a4c'), ...barrel(w * 0.09, at(w * 0.09, 0.6), z - 0.6), ...barrel(-w * 0.045, at(-w * 0.045, 0.6), z - 0.6));
+      // Gas bottles, a crate of empties
+      for (const k of [0, 1]) parts.push(pole(0.16, 0.6, w * 0.45 - k * 0.38, at(w * 0.45, 0.35), z - 0.35, k ? '#b23a33' : '#c9762f', 12), pole(0.09, 0.12, w * 0.45 - k * 0.38, at(w * 0.45, 0.35) + 0.6, z - 0.35, '#55535f'));
+      // A fence down one side
+      for (let k = 0; k < 9; k++) {
+        const fz = z + 0.4 - k * 0.42;
+        const fy = ground(-(w / 2 + 0.7), fz);
+        parts.push(slab(0.045, 0.95, 0.1, w / 2 + 0.7, fy - 0.1, fz, '#d9d2c3', PLAIN, { dark: 0 }));
+        if (k < 8) for (const r of [0.25, 0.65]) parts.push(slab(0.04, 0.07, 0.46, w / 2 + 0.74, (fy + ground(-(w / 2 + 0.7), fz - 0.42)) / 2 + r, fz - 0.21, '#bdb5a8'));
+      }
+      return parts;
+    },
+  },
+  // White, low, with two eyes in the roof
+  gravure: {
+    look: (w, dim) => ({
+      front: [{ x: -w * 0.3, y: 0.95, w: 1.02, h: 1.27, cell: 'lamp', lit: true }, { x: 0, y: 0.05, w: 1.02, h: 2.08, cell: 'glazed', lit: true, ink: '#c9a184' }, { x: w * 0.3, y: 0.95, w: 1.02, h: 1.27, cell: 'shelves', lit: true }],
+      back: [{ x: 0.6, y: 0.95, w: 1.02, h: 1.27, cell: dim() }], left: [{ x: 0, y: 1.1, w: 0.86, h: 1.07, cell: 'lamp', lit: true }], right: [],
+    }),
+    around(w, d, ground, H, rise) {
+      const z = -d / 2;
+      const at = (x, out) => ground(-x, z - out);
+      const parts = [...plate('engraver', 1.2, 0.356, w * 0.15, 1.78, z - 0.06)];
+      for (const s of [-1, 1]) { // the dormers
+        const [x, fz, y] = [s * w * 0.27, z + 0.55, H + 0.1];
+        parts.push(piece(box(1.24, 1.12, 1.7).translate(-x, y + 0.56, fz + 0.85), LIME, '#efece4'), piece(facing(new THREE.PlaneGeometry(0.78, 0.86), x, y + 0.62, fz - 0.02), s < 0 ? LIT : DRAWN, '#ffffff', { cell: s < 0 ? 'lamp' : 'drawn' }));
+        for (const [bw, bh, bx, by] of [[0.94, 0.09, 0, 1.08], [0.98, 0.1, 0, 0.16], [0.09, 0.9, -0.43, 0.62], [0.09, 0.9, 0.43, 0.62]]) parts.push(piece(box(bw, bh, 0.09).translate(-x + bx, y + by, fz - 0.03), PLAIN, '#c3bcb4'));
+        const front = quads([[[-0.62, 0, 0], [0.62, 0, 0], [0, 0.52, 0], [0, 0.52, 0]]]);
+        parts.push(piece(facing(front, x, y + 1.1, fz), LIME, '#efece4'));
+        for (const t of [-1, 1]) parts.push(piece(box(0.92, 0.09, 2.1).rotateZ(t * -0.7).translate(-x + t * 0.35, y + 1.37, fz + 0.87), SLATE, '#6e6b78', { dark: (_, v) => (v < y + 1.12 ? 0.4 : 0) }));
+      }
+      // A fish box from the harbour. It holds firewood, and says PETERHEAD like the others.
+      const fx = -w * 0.14;
+      const fy = at(fx, 0.45);
+      parts.push(slab(0.86, 0.3, 0.5, fx, fy, z - 0.45, '#3f77a3'), slab(0.78, 0.04, 0.42, fx, fy + 0.27, z - 0.45, '#26384a'));
+      for (let k = 0; k < 6; k++) parts.push(piece(new THREE.CylinderGeometry(0.055, 0.065, 0.62, 6).rotateZ(Math.PI / 2 + (rand() - 0.5) * 0.3).translate(-fx + (rand() - 0.5) * 0.1, fy + 0.34 + Math.floor(k / 3) * 0.09, z - 0.6 + (k % 3) * 0.14), PLAIN, ['#8a6545', '#a5845e', '#6f5140'][k % 3]));
+      parts.push(...seat(1.3, w * 0.3, at(w * 0.3, 0.5), z - 0.5, '#5a6b66'), ...barrel(w * 0.44, at(w * 0.44, 0.55), z - 0.55));
+      return parts;
+    },
+  },
+  // Rhona's: the last house before the grass. Whoever drove past used to stop here, bleeding.
+  rhona: {
+    look: (w, dim) => ({
+      front: [{ x: -w * 0.33, y: 0.95, w: 1.02, h: 1.27, cell: 'lamp', lit: true }, { x: -w * 0.06, y: 0.05, w: 1.02, h: 2.08, cell: 'door', ink: '#d0a045' }, { x: w * 0.2, y: 0.95, w: 1.02, h: 1.27, cell: 'cat', lit: true }, { x: w * 0.37, y: 0.95, w: 1.02, h: 1.27, cell: dim() }],
+      back: [{ x: -w * 0.18, y: 0.7, w: 2.5, h: 1.5, cell: 'lamp', lit: true }, { x: w * 0.28, y: 0.95, w: 1.02, h: 1.27, cell: dim() }],
+      left: [{ x: 0.3, y: 1.1, w: 0.86, h: 1.07, cell: dim() }], right: [],
+    }),
+    around(w, d, ground) {
+      const z = -d / 2;
+      const at = (x, out) => ground(-x, z - out);
+      const parts = [...plate('nurse', 0.62, 0.252, w * 0.055, 1.72, z - 0.03)];
+      // Boots in a row, for all the feet that have been through here
+      [['#7f3d43', 0], ['#59684f', 0.2], ['#35506e', 0.42], ['#d9ab3f', 0.6]].forEach(([ink, x], k) => {
+        const [bx, tall] = [w * 0.055 + x, k === 3 ? 0.2 : 0.32];
+        const y = at(bx, 0.3);
+        for (const s of [-0.045, 0.045]) parts.push(slab(0.075, tall, 0.11, bx + s, y, z - 0.24, ink), slab(0.075, 0.08, 0.2, bx + s, y, z - 0.29, ink));
+      });
+      parts.push(...seat(1.6, w * 0.285, at(w * 0.285, 0.55), z - 0.55, '#7d8f8a'), ...barrel(-w * 0.19, at(-w * 0.19, 0.6), z - 0.55));
+      // A henhouse with a ramp. It has been empty since the Hillman.
+      const [hx, hz] = [-(w / 2 + 1.7), z + 0.4];
+      const hy = ground(-hx, hz) + 0.45;
+      parts.push(slab(1.3, 0.8, 0.95, hx, hy, hz, '#8f9a78', BOARDS), slab(0.34, 0.46, 0.02, hx + 0.2, hy + 0.05, hz - 0.485, '#26262f'));
+      for (const s of [-1, 1]) {
+        parts.push(piece(box(0.82, 0.05, 1.16).rotateZ(s * -0.5).translate(-hx + s * 0.35, hy + 0.98, hz), BOARDS, '#8a5546'));
+        for (const t of [-1, 1]) parts.push(slab(0.07, 0.75, 0.07, hx + s * 0.55, hy - 0.7, hz + t * 0.38, '#6d5a4c'));
+      }
+      parts.push(piece(box(0.28, 0.03, 1.0).rotateX(-0.5).translate(-hx - 0.2, hy - 0.2, hz - 0.92), PLAIN, '#a08357'));
+      return parts;
+    },
+  },
+  // Two sheds put end to end, of boards that have turned grey on the side of the rain
+  tissage: {
+    look: (w, dim) => ({
+      front: [{ x: -w * 0.33, y: 0.85, w: 1.5, h: 1.2, cell: 'shelves', lit: true }, { x: 0, y: 0.05, w: 1.02, h: 2.08, cell: 'door', ink: '#3f6a55' }, { x: w * 0.3, y: 0.85, w: 1.5, h: 1.2, cell: 'lamp', lit: true }],
+      back: [{ x: 0, y: 0.95, w: 1.3, h: 1.1, cell: 'lamp', lit: true }], left: [{ x: 0, y: 1.0, w: 0.9, h: 1.0, cell: dim() }], right: [{ x: 0, y: 1.0, w: 0.9, h: 1.0, cell: 'lamp', lit: true }],
+    }),
+    around(w, d, ground, H, rise) {
+      const z = -d / 2;
+      const at = (x, out) => ground(-x, z - out);
+      const parts = [...wheel(0.34, w * 0.13, 1.72, z - 0.1), ...seat(1.5, w * 0.31, at(w * 0.31, 0.5), z - 0.5, '#6d5a4c')];
+      // The end of a piece, out to air on the bench
+      ['#a8483c', '#4a4652', '#a8483c', '#c98f4a', '#4a4652', '#a8483c'].forEach((ink, k) => parts.push(slab(0.12, 0.025, 0.4, w * 0.31 - 0.32 + k * 0.121, at(w * 0.31, 0.5) + 0.48, z - 0.5, ink, PLAIN, { dark: 0 }), slab(0.12, 0.3, 0.02, w * 0.31 - 0.32 + k * 0.121, at(w * 0.31, 0.5) + 0.19, z - 0.7, ink, PLAIN, { dark: 0.15 })));
+      // Bobbins as tall as a child, empty since the mill on the mainland shut
+      for (const [x, h, ink] of [[-w * 0.17, 0.62, '#b08a5e'], [-w * 0.1, 0.5, '#9a7550']]) {
+        const y = at(x, 0.42);
+        parts.push(pole(0.21, 0.06, x, y, z - 0.42, ink, 12), pole(0.1, h, x, y + 0.05, z - 0.42, paler(ink, 0.15), 10), pole(0.21, 0.06, x, y + h, z - 0.42, ink, 12));
+      }
+      parts.push(piece(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 9).translate(w * 0.3, H + rise * 0.75, 0.9), PLAIN, '#55535f'), piece(new THREE.ConeGeometry(0.2, 0.18, 9).translate(w * 0.3, H + rise * 0.75 + 0.86, 0.9), PLAIN, '#3c3a45'));
+      return parts;
+    },
+  },
+};
+
+// A cupboard by the road, red, with a gable of shingles: cakes, a box for the money, and nobody. The door is apart, and swings (userData.door).
+export function cakeHut(ground = () => 0) {
+  const red = '#b8322f';
+  const g = new THREE.Group();
+  const parts = [];
+  const low = Math.min(...[-0.6, 0.6].flatMap((x) => [-0.35, 0.35].map((z) => ground(x, z)))) - 0.15;
+  const board = (w, h, d, x, y, z, ink = red, what = PLAIN, more) => parts.push(slab(w, h, d, x, y, z, ink, what, more));
+  for (const s of [-1, 1]) board(0.07, 1.5 - low, 0.62, s * 0.58, low, 0);
+  board(1.2, 1.4, 0.04, 0, 0.1, 0.3, '#8f2626', PLAIN, { dark: 0.35 });
+  for (const y of [0.1, 0.62, 1.44]) board(1.2, 0.06, 0.62, 0, y, 0, y > 1 ? red : '#a32c2a', PLAIN, { dark: (_, v) => (v < y + 0.03 ? 0.7 : 0.1) });
+  // Below: what somebody is giving away
+  board(0.42, 0.26, 0.36, 0.3, 0.16, -0.03, '#8d8a92');
+  board(0.42, 0.24, 0.36, -0.26, 0.16, -0.03, '#9c2f34');
+  board(0.26, 0.13, 0.01, -0.26, 0.2, -0.22, '#f3ead9');
+  parts.push(piece(new THREE.CylinderGeometry(0.14, 0.09, 0.025, 14).rotateX(1.2).translate(-0.3, 0.42, -0.08), PLAIN, '#e6ebe6'), piece(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 10).translate(0.18, 0.46, 0), PLAIN, '#6d6b76'));
+  // Above: the boxes, and the chest
+  for (const [x, z, h, ink] of [[0.32, 0.1, 0.15, '#74412f'], [0.0, 0.12, 0.15, '#d9a761'], [-0.34, 0.1, 0.17, '#e3b877'], [0.13, -0.13, 0.13, '#d9a03f']]) {
+    board(0.26, h, 0.2, x, 0.68, z, '#cfd6d4');
+    board(0.22, h * 0.6, 0.206, x, 0.69, z, ink);
+    board(0.28, 0.025, 0.22, x, 0.68 + h, z, '#3f6fae');
+  }
+  board(0.2, 0.09, 0.13, -0.24, 0.68, -0.14, '#5b3a30');
+  parts.push(piece(new THREE.CylinderGeometry(0.065, 0.065, 0.2, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0.24, 0.77, -0.14), PLAIN, '#7a4d3a'));
+  for (const x of [-0.32, -0.16]) board(0.018, 0.16, 0.136, x, 0.68, -0.14, '#d9ab3f');
+  // Gable and roof
+  const [top, peak, out] = [1.5, 2.12, 0.78];
+  for (const s of [-1, 1]) parts.push(piece(quads([[[-0.72, 0, 0], [0.72, 0, 0], [0, peak - top, 0], [0, peak - top, 0]]]).rotateY(s > 0 ? Math.PI : 0).translate(0, top, s > 0 ? -0.36 : 0.36), BOARDS, '#c08a42'));
+  for (const s of [-1, 1]) {
+    const lean = Math.atan2(peak - top, 0.72);
+    for (let k = 0; k < 4; k++) parts.push(piece(box(0.27, 0.035, out + 0.14).rotateZ(-s * lean).translate(s * (0.1 + k * 0.215), peak - 0.035 - k * 0.215 * Math.tan(lean) + 0.02, 0), PLAIN, ['#b07a3a', '#a06c34', '#bd8747', '#96622f'][k], { dark: (_, v) => (v < top ? 0.3 : 0) }));
+  }
+  for (let k = 0; k < 7; k++) parts.push(piece(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 10).rotateX(Math.PI / 2).translate(-0.6 + k * 0.2, top + 0.02, -0.375), PLAIN, k % 2 ? '#b57f3c' : '#a87436'));
+  const sign = new THREE.CircleGeometry(0.22, 26).scale(1.25, 0.82, 1);
+  parts.push(piece(facing(sign.clone(), 0, 1.72, -0.405), DRAWN, '#ffffff', { cell: 'cakes' }), piece(new THREE.CylinderGeometry(0.235, 0.235, 0.03, 26).rotateX(Math.PI / 2).scale(1.25, 0.82, 1).translate(0, 1.72, -0.385), PLAIN, '#2c2d38'));
+  // The door, hinged on the left. The card inside it says what everything costs.
+  const leaf = [slab(1.1, 1.34, 0.05, 0.55, 0.12, 0, red), slab(0.9, 0.5, 0.012, 0.55, 0.78, -0.03, '#a32c2a'), slab(0.9, 0.42, 0.012, 0.55, 0.22, -0.03, '#a32c2a'), slab(0.05, 0.2, 0.02, 1.0, 0.72, -0.04, '#a9a6ac'), slab(0.13, 0.022, 0.03, 0.94, 0.84, -0.07, '#c9c5c5'), slab(0.24, 0.34, 0.008, 0.3, 0.86, 0.03, '#f3ead9'), ...[0, 1, 2, 3].map((k) => slab(0.16 - (k % 2) * 0.04, 0.012, 0.004, 0.3, 1.12 - k * 0.06, 0.037, '#6f6268'))];
+  const door = mesh(leaf);
+  door.position.set(0.56, 0, -0.33);
+  g.add(mesh(parts), door);
+  g.userData.door = door;
+  return g;
+}
+
+// Seven metres of white wall and a lamp nobody has to light. It is a machine, and it keeps better time than the ferry.
+export function beacon() {
+  const g = new THREE.Group();
+  const white = '#ece6d9';
+  const tower = piece(new THREE.CylinderGeometry(0.78, 1.12, 5.2, 4, 4).rotateY(Math.PI / 4).translate(0, 2.2, 0), LIME, white, { warm: 0 });
+  const parts = [tower, slab(2.3, 0.7, 2.3, 0, -0.6, 0, '#a9a29b'), slab(1.5, 0.14, 1.5, 0, 4.78, 0, '#c9c1b6', PLAIN, { dark: (_, v) => (v < 4.85 ? 0.8 : 0) }), slab(0.62, 1.5, 0.06, 0, 0.1, -1.03, '#3f7f7a'), slab(0.78, 0.1, 0.1, 0, 1.6, -1.0, white), slab(0.22, 0.12, 0.02, 0, 1.22, -1.07, '#f0c860')];
+  for (const x of [-0.68, 0.68]) for (const z of [-0.68, 0.68]) parts.push(slab(0.045, 0.62, 0.045, x, 4.92, z, white));
+  for (const y of [5.2, 5.5]) for (const s of [-1, 1]) parts.push(slab(1.4, 0.04, 0.04, 0, y, s * 0.68, white), slab(0.04, 0.04, 1.4, s * 0.68, y, 0, white));
+  parts.push(pole(0.34, 0.12, 0, 4.92, 0, '#343a4e', 12), pole(0.4, 0.07, 0, 5.84, 0, '#343a4e', 12), piece(new THREE.ConeGeometry(0.42, 0.26, 12).translate(0, 6.02, 0), PLAIN, '#3f6a68'), pole(0.02, 0.5, 0, 6.1, 0, '#343a4e', 6));
+  for (let k = 0; k < 6; k++) parts.push(piece(box(0.03, 0.82, 0.03).translate(Math.cos(k * 1.047) * 0.32, 5.44, Math.sin(k * 1.047) * 0.32), PLAIN, '#343a4e'));
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.7, 12).translate(0, 5.44, 0), new THREE.MeshBasicMaterial({ color: '#ffe9b0', fog: false }));
+  g.add(mesh(parts), lamp);
+  g.userData.lamp = lamp;
+  return g;
+}
+export function footSign() {
+  return mesh([slab(0.1, 1.5, 0.1, -0.42, -0.3, 0.05, '#7d7069'), slab(0.1, 1.5, 0.1, 0.42, -0.3, 0.05, '#7d7069'), ...plate('onfoot', 1.12, 0.6, 0, 1.12, -0.02)]);
+}
+
+// What the hens of the Hillman have done today, in boxes, and a post that says there is a room
+export function eggStand(ground = () => 0) {
+  const y = Math.min(ground(-0.45, 0), ground(0.45, 0), ground(0, 0));
+  const parts = [slab(0.1, 2.15, 0.1, 0.62, y - 0.2, 0.05, '#7d7069'), ...plate('bandb', 0.42, 0.42, 0.62, 1.72, -0.03)];
+  for (const s of [-0.4, 0.4]) for (const t of [-0.17, 0.17]) parts.push(slab(0.06, 0.85 - y, 0.06, s, y - 0.1, t, '#7d7069'));
+  parts.push(slab(0.98, 0.05, 0.46, 0, 0.72, 0, '#94897f'), slab(0.98, 0.42, 0.04, 0, 0.77, 0.21, '#8f9a78'), slab(1.12, 0.04, 0.6, 0, 1.2, 0, '#8a5546'));
+  for (const s of [-0.47, 0.47]) parts.push(slab(0.04, 0.44, 0.44, s, 0.76, 0, '#8f9a78'));
+  parts.push(...plate('eggs', 0.86, 0.24, 0, 0.6, -0.25));
+  // Four boxes, and one left open because it is empty
+  for (const [x, k] of [[-0.3, 2], [-0.02, 1], [0.27, 0]]) {
+    for (let i = 0; i < k; i++) parts.push(slab(0.24, 0.07, 0.17, x, 0.77 + i * 0.085, -0.04, i % 2 ? '#a5a09a' : '#8f8a86'), slab(0.12, 0.035, 0.005, x, 0.79 + i * 0.085, -0.128, '#f3ead9'));
+    if (!k) parts.push(slab(0.24, 0.04, 0.17, x, 0.77, -0.04, '#8f8a86'), slab(0.24, 0.17, 0.015, x, 0.8, 0.05, '#a5a09a'), slab(0.12, 0.035, 0.005, x, 0.773, -0.128, '#f3ead9'));
+  }
+  return mesh(parts);
+}
+
+// By the road: which way, and how far. It is weighed down with a stone.
+export function roadBoard() {
+  const parts = [];
+  const lean = (g, s) => g.translate(0, 0.62, 0).rotateX(s * 0.2).translate(0, 0, s * -0.26);
+  parts.push(lean(piece(box(0.94, 1.2, 0.04), PLAIN, '#d9d5cc'), 1), lean(piece(box(0.94, 1.2, 0.04), PLAIN, '#8d8078'), -1), lean(piece(new THREE.PlaneGeometry(0.9, 1.15).rotateY(Math.PI).translate(0, 0, -0.024), DRAWN, '#ffffff', { cell: 'tweed' }), 1));
+  parts.push(piece(new THREE.DodecahedronGeometry(0.16).scale(1.3, 0.8, 1).translate(0.1, 0.1, 0), PLAIN, '#8d8a92'));
+  return mesh(parts);
 }
 
 /* ---------- Small things by the road ---------- */

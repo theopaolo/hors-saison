@@ -1,12 +1,13 @@
 // The rooms you can walk into: what stands in them, who is there, and what you read when you look at something.
 // stage.js shows them, atelier.js lends its way of making nodes, texts and requests (kit). Everything kept goes to src/world/rooms.json and src/story.js.
-export const ROOMS = { attente: 'Salle d’attente', allume: 'Librairie', lampe: 'Chez Effie', barrieres: 'Chez Calum' };
+export const ROOMS = { attente: 'Salle d’attente', allume: 'Librairie', lampe: 'Chez Effie', barrieres: 'Chez Calum', epicerie: 'Épicerie d’Hector', gravure: 'Atelier d’Agnes', tissage: 'Atelier de Murdo', baie: 'Chez Rhona' };
+const PETS = { chat: ['Le chat', 'chat-assis'], poule: ['Le docteur Fraser', 'poule-assise'], dehors: ['Le docteur Fraser, debout', 'poule'] };
 const ROUNDS = [['october', 'Mercredi 15 octobre'], ['january', 'Mercredi 7 janvier'], ['april', 'Mercredi 1er avril']];
 const LIGHTS = { mist: 'Brume', golden: 'Lumière dorée', rain: 'Pluie', dusk: 'Tombée du jour', night: 'Nuit' };
 const INKS = { wall: 'Murs', dado: 'Bas des murs', pattern: 'Motif du papier peint', floor: 'Sol', roof: 'Plafond', beam: 'Poutres', frame: 'Fenêtres', door: 'Porte', cut: 'Tranche des murs' };
 const MEASURES = {
-  w: ['Largeur', 0.02, 6, 0.01], h: ['Hauteur', 0.01, 3, 0.01], d: ['Profondeur', 0.01, 4, 0.01], r: ['Rayon', 0.05, 1, 0.01], n: ['Nombre', 1, 16, 1], rows: ['Étagères', 1, 10, 1],
-  ink: ['Couleur'], inks: ['Couleurs des bandes'], full: ['Livres sur chaque étagère, de bas en haut'],
+  w: ['Largeur', 0.02, 6, 0.01], h: ['Hauteur', 0.01, 3, 0.01], d: ['Profondeur', 0.01, 4, 0.01], r: ['Rayon', 0.05, 1, 0.01], n: ['Nombre', 1, 16, 1], rows: ['Étagères', 1, 10, 1], cols: ['Colonnes', 1, 12, 1], gap: ['Case vide (0 : aucune)', 0, 40, 1],
+  ink: ['Couleur'], inks: ['Couleurs des bandes'], full: ['Remplissage de chaque étagère, de bas en haut'],
   upright: ['À l’endroit'], open: ['Ouvert'], worn: ['Crochet du milieu usé'], stands: ['Posé debout (sinon accroché)'],
 };
 
@@ -149,7 +150,7 @@ export function createInterieurs(kit) {
     const { people, looks } = here();
     const asked = [
       ...Object.entries(looks).filter(([name]) => read(words(name), round())).map(([name, [x, , z]]) => ({ list: 'looks', id: name, x, z, reach: 1.1, title: `lire « ${titleOf(name)} »` })),
-      ...people.map((p, id) => ({ ...p, list: 'people', id })).filter((p) => p.who !== 'chat' && today(p) && !gone(p)).map((p) => ({ list: 'people', id: p.id, x: p.at[0], z: p.at[2] + p.talk, reach: 1.35, title: `parler à ${nameOf(p.who)}` })),
+      ...people.map((p, id) => ({ ...p, list: 'people', id })).filter((p) => !PETS[p.who] && today(p) && !gone(p)).map((p) => ({ list: 'people', id: p.id, x: p.at[0], z: p.at[2] + p.talk, reach: 1.35, title: `parler à ${nameOf(p.who)}` })),
     ];
     remarks = stage.unreached(asked);
     box.replaceChildren(...remarks.map((r) => h('p', { class: 'cond bad' }, `On ne peut plus s’approcher assez pour ${r.title}. `, h('button', { type: 'button', class: 'subject', onclick: () => pick(r) }, 'Voir'))));
@@ -196,7 +197,7 @@ export function createInterieurs(kit) {
         const leaf = read(words(name), round());
         return h('section', { data: { id: name } }, h('button', { type: 'button', class: 'subject', data: { target: `looks:${name}` }, onclick: () => pick({ list: 'looks', id: name }) }, titleOf(name)), leaf ? T(leaf) : h('p', { class: 'cond' }, 'Rien à voir ce jour-là.'));
       }),
-      present.length > 0 && [h('h3', {}, 'Qui est là'), present.map(([p, i]) => row({ list: 'people', id: i }, img(faces[p.who] ?? 'chat-assis'), p.who === 'chat' ? 'Le chat' : nameOf(p.who)))],
+      present.length > 0 && [h('h3', {}, 'Qui est là'), present.map(([p, i]) => row({ list: 'people', id: i }, img(faces[p.who] ?? PETS[p.who][1]), PETS[p.who]?.[0] ?? nameOf(p.who)))],
       h('h3', {}, 'Objets', h('small', {}, there.length)),
       !reading && h('div', { class: 'row tools' }, h('button', { type: 'button', class: 'main', disabled: !stage, onclick: () => choose({ piece: { room, add: true } }) }, 'Ajouter un objet'), h('button', { type: 'button', disabled: !stage, onclick: () => choose({ piece: { room, inks: true } }) }, 'Couleurs de la pièce')),
       stage && there.map((it) => row({ list: 'things', id: it.id }, picture(it), called(it), whenOf(it))),
@@ -315,9 +316,9 @@ export function createInterieurs(kit) {
 
   function personPanel(target, shut) {
     const p = get(target);
-    const cat = p.who === 'chat';
+    const cat = PETS[p.who];
     return [
-      head(cat ? 'Le chat' : nameOf(p.who), ROOMS[room], shut, img(faces[p.who] ?? 'chat-assis')),
+      head(cat ? cat[0] : nameOf(p.who), ROOMS[room], shut, img(cat ? cat[1] : faces[p.who])),
       !cat && h('p', {}, h('a', { href: `#dialogues/${p.who}` }, 'Ce qui se dit')),
       h('section', {}, placed(target, p.at), !cat && number('Distance où tu te tiens pour parler', p.talk, [0.3, 2, 0.01], null, (n) => edit(target, { talk: n }))),
       calendar(p, target),

@@ -176,7 +176,7 @@ export function createRoy({ scene, world, car, foot, props, audio, narrative, jo
         roy.joined = true;
         roy.rode = roy.pebble = false;
         audio.hand('coat');
-        if (roy.mode === 'beach') narrative.aside(say('Sur le plan de Calum, une croix à Tràigh Bhàn.', 'Calum’s put a cross beside Tràigh Bhàn.'));
+        if (roy.mode === 'beach') narrative.aside(say('Sur son plan, Calum a mis une croix à Tràigh Bhàn.', 'Calum’s put a cross beside Tràigh Bhàn.'));
         else narrative.aside(say('Sur la serviette, « le deuxième est pour toi ».', 'On the towel, “The second one’s yours.”'));
       } };
     }

@@ -39,7 +39,7 @@ Le jeu laisse 14 secondes de silence entre deux pensées, et 80 secondes avant u
 
 ## Les intérieurs
 
-L’onglet **Intérieurs** montre les quatre pièces telles que le jeu les construit : la salle d’attente, la librairie, chez Effie et chez Calum. Choisis un jour en haut pour voir ce qui change d’un mercredi à l’autre.
+L’onglet **Intérieurs** montre les huit pièces telles que le jeu les construit : la salle d’attente, la librairie, chez Effie, chez Calum, l’épicerie d’Hector, l’atelier de gravure d’Agnes, l’atelier de tissage de Murdo et chez Rhona. Choisis un jour en haut pour voir ce qui change d’un mercredi à l’autre.
 
 - Fais glisser un objet pour le déplacer. Ce qui est posé dessus suit, et son texte aussi. Une tasse lâchée au-dessus d’une table se pose sur la table. Avec Maj, l’objet monte et descend. Les flèches le déplacent d’un centimètre.
 - "D’en haut" enlève le toit. C’est la vue la plus commode pour placer un meuble en profondeur. La molette agrandit l’image.
@@ -61,10 +61,11 @@ Une nouvelle chose à poser demande un nom dans `ROOM`, une ligne dans `GIVEN`, 
 
 ## Ce qu’on trouve en marchant
 
-- `VILLAGERS` : les gens qu’on trouve à l’intérieur, Una et Catriona. Pour chaque mercredi, `greet` est la première phrase, `asks` les questions qu’on peut poser (une seule fois chacune) et `lines` le reste de la conversation. Un mercredi vide `{}` veut dire que la personne n’est pas là.
-- `INSIDE` : les quatre endroits où l’on entre. Dans `what`, chaque chose a une phrase pour les trois mercredis, ou une phrase par mercredi. `null` veut dire qu’il n’y a rien à voir ce jour-là. La place de chaque texte est dans `src/world/rooms.json`, sous le même nom.
+- `VILLAGERS` : les gens qu’on trouve à l’intérieur, Una, Catriona, Hector, Agnes, Murdo et Rhona. Donnie et Eilidh y sont aussi, mais ils n’ont pas encore de maison. Le jeu les ignore tant qu’ils ne sont pas dans une pièce de `src/world/rooms.json`, et l’atelier montre leur place prévue sur la carte (`homes` dans `positions.json`). Pour chaque mercredi, `greet` est la première phrase, `asks` les questions qu’on peut poser (une seule fois chacune) et `lines` le reste de la conversation. Un mercredi vide `{}` veut dire que la personne n’est pas là.
+- `INSIDE` : les huit endroits où l’on entre. Dans `what`, chaque chose a une phrase pour les trois mercredis, ou une phrase par mercredi. `null` veut dire qu’il n’y a rien à voir ce jour-là. La place de chaque texte est dans `src/world/rooms.json`, sous le même nom.
 - `LOOKS` : les choses à regarder dehors, sous 150 signes, car on les lit debout. Leur place est dans `src/world/outside.js`.
 - `LOST` : les objets perdus. `found` est ce que tu vois en le ramassant, `reply` ce que répond la personne quand tu le lui rends.
+- `HUTS` : les trois armoires rouges à gâteaux du bord de la route. Pour chaque mercredi, `see` est ce qu’on voit en ouvrant et `cakes` les deux gâteaux au choix, avec la phrase qui suit. On en prend un par tournée. Leur place est dans `src/world/outside.js`.
 - `KNOCKS` : une phrase par porte fermée jusqu’à Pâques.
 
 ## Trois visites chez la même personne
@@ -103,6 +104,12 @@ Lance ensuite `node tools/story.mjs`. Il vérifie les parcours de chaque lecteur
 - **Ishbel** n’existe que par écrit. Elle est pratique, drôle au passage, et tendre quand elle ne fait pas attention.
 - **Una** compte en étagères. Elle plaisante au moment où quelqu’un d’autre soupirerait.
 - **Catriona** a dix ans et tient un registre. Elle est exacte, même sur ce qu’elle ne sait pas.
+- **Hector** donne tout ce qui peut se copier et raconte lui-même ce qui a raté.
+- **Rhona** se plaint du temps, l’oublie dès qu’il fait beau et regarde tes mains.
+- **Murdo** explique tout, avec les mains, et recommence volontiers. Il classe les compositeurs selon ce qu’ils lui font tisser.
+- **Agnes** est timide. Elle s’excuse, compte en millimètres et demande la permission après coup.
+- **Donnie** parle du goéland comme d’un collègue.
+- **Eilidh** fait répéter et ne traduit pas. Aucun mot gaélique n’est écrit tant que personne ne l’a relu.
 - **Le carnet**, c’est toi : ce que tu as vu, sans commentaire. Les choses à regarder parlent avec cette voix-là.
 
 ## Ce qu’on évite

@@ -423,7 +423,7 @@ export function createScenes({ audio, journal, settings }) {
         remember(side, caption.textContent);
         beat(arrival ? 3200 : 1850, () => {
           if (chair) audio.hand('lie',{rate:1.48});
-          caption.textContent = chair ? say('Un peu plus aigu, le même grincement.', 'The same creak, a little higher.')
+          caption.textContent = chair ? say('Le même grincement, un peu plus aigu.', 'The same creak, a little higher.')
             : say('« Prochain départ pour chez Papi, tout de suite. »', '“Next sailing to Granda’s, right now.”');
           voice.textContent = chair ? say('Elle a traîné sa petite chaise jusqu’à la poste. Pour la suite.', 'She dragged her wee chair all the way to the post office. For the next bit.')
             : say('Elle est montée dans le panier à linge. Elle attend qu’on largue les amarres.', 'She climbed into the washing basket. Waiting for us to cast off.');

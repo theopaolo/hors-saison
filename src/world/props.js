@@ -199,13 +199,13 @@ export function createWorldProps(scene, world, sky) {
   const tufts = [];
   const plants = { fougere: [], ombelle: [], ronce: [], ajonc: [], bruyere: [], roseaux: [] };
   // Grass left standing around the foot of something w by d
-  function skirt(x, z, w, d, turn) {
+  function skirt(x, z, w, d, turn, dice = rand) {
     const [c, s] = [Math.cos(turn), Math.sin(turn)];
     const around = 2 * (w + d);
     for (let k = 0; k < around; k += 0.34) {
       const [px, pz] = k < w ? [k - w / 2, -d / 2] : k < w + d ? [w / 2, k - w - d / 2] : k < 2 * w + d ? [w * 1.5 + d - k, d / 2] : [-w / 2, 2 * w + d * 1.5 - k];
       if (pz < 0 && Math.abs(px) < 1) continue; // the door
-      const out = 1 + (0.1 + rand() * 0.35) / Math.max(w, d);
+      const out = 1 + (0.1 + dice() * 0.35) / Math.max(w, d);
       tufts.push(x + (px * c + pz * s) * out, z + (pz * c - px * s) * out);
     }
   }
@@ -223,12 +223,13 @@ export function createWorldProps(scene, world, sky) {
     const s = beside(u, v, off + Math.sign(off) * room, along);
     const [c, k, sunk] = [Math.cos(s.turn), Math.sin(s.turn), height(s.x, s.z) - 0.2];
     const ground = (x, z) => height(s.x + x * c + z * k, s.z - x * k + z * c) - sunk;
-    const built = place(build.house(w, d, { ...look, ground }), s.x, s.z, s.turn, 0.2);
+    const make = () => build.house(w, d, { ...look, ground });
+    const built = place(look.work ? build.apart(u, make) : make(), s.x, s.z, s.turn, 0.2);
     for (const o of built.userData.spill) {
       const turn = s.turn + o.turn;
       spill.push({ x: s.x + Math.cos(turn) * o.x + Math.sin(turn) * o.out, z: s.z - Math.sin(turn) * o.x + Math.cos(turn) * o.out, turn, w: o.w });
     }
-    skirt(s.x, s.z, w + 0.3, d + 0.3, s.turn);
+    skirt(s.x, s.z, w + 0.3, d + 0.3, s.turn, look.work && seededRandom(v));
     boxed(s.x, s.z, s.turn, w, d, 0, 0, { r: w * 0.56 });
     if (look.porch) boxed(s.x, s.z, s.turn, 1.5, 1.9, 0, -d / 2 - 0.9);
     if (look.shed) boxed(s.x, s.z, s.turn, 2.35, d * 0.66 + 0.1, w / 2 + 1.1, d * 0.08);
@@ -304,6 +305,21 @@ export function createWorldProps(scene, world, sky) {
   houses.push({ x: keeper[0], z: keeper[1], turn: aim, w: 8.5, d: 5.6 });
   skirt(...keeper, 8.8, 5.9, aim);
   const lastHouse = home(232, 320, 12, { w: 8.4, ink: '#efe9dc', trim: '#c9c1b6', lit: true, thatched: true, open: true });
+
+  /* ---------- Four people at home. They come after all the others, which are known by their place in the list. ---------- */
+  const work = {
+    epicerie: home(254, 327, 12, { w: 9.6, d: 5.8, ink: '#efebe0', trim: '#2b2b34', roofing: build.TIMBER, roof: '#454955', lit: true, work: 'epicerie' }),
+    gravure: home(462, 288, 13, { w: 8.4, d: 5.6, ink: '#efece4', trim: '#b9aba0', lit: true, work: 'gravure', shed: 1, door: '#3c3a45' }),
+    tissage: home(546, 484, 14, { w: 8.6, d: 4.8, ink: '#94816c', trim: '#e4ddcd', what: build.TIMBER, roofing: build.TIMBER, roof: '#6c7680', smoke: true, work: 'tissage' }),
+    baie: home(591, 516, 14, { w: 9.6, d: 5.8, ink: '#f0ece0', trim: '#c9bfae', roof: '#767380', lit: true, work: 'rhona' }),
+  };
+  // Two sheep at the shop. They are not customers, they like the wall.
+  for (const [art, a, b, tall] of [['mouton-couche', 2.3, 3.6, 0.74], ['mouton-couche-2', -3.1, 4.3, 0.78]]) {
+    const s = work.epicerie;
+    place(createCutout(art, tall), s.x + a * Math.cos(s.turn) - b * Math.sin(s.turn), s.z - a * Math.sin(s.turn) - b * Math.cos(s.turn), 0, 0.02);
+  }
+  const way = beside(546, 484, 5, -17);
+  place(build.roadBoard(), way.x, way.z, way.turn + Math.PI / 2, 0.04);
 
   /* ---------- Tràigh Bhàn ---------- */
   const [bx, bz] = fromMap(384, 290);
@@ -732,7 +748,11 @@ export function createWorldProps(scene, world, sky) {
   const [shop] = houses;
   const hut = { x: end.x + out.x * 3.3 - out.z * 2.4, z: end.z + out.z * 3.3 + out.x * 2.4, turn: Math.atan2(out.x, out.z) - Math.PI / 2, out: 0.8 };
   const doors = { attente: hut, allume: { ...shop, out: shop.d / 2 + 0.95 }, lampe: { x: lastHouse.x, z: lastHouse.z, turn: lastHouse.turn, out: 4.1 }, barrieres: { x: croft.x, z: croft.z, turn: croft.turn, out: 3.95 } };
-  const shut = houses.filter((h) => h !== shop && h.x !== lastHouse.x && h.x !== croft.x && h.x !== keeper[0]);
+  for (const [id, at] of Object.entries(work)) {
+    const h = houses.find((o) => o.x === at.x);
+    doors[id] = { x: h.x, z: h.z, turn: h.turn, out: h.d / 2 + 0.95 };
+  }
+  const shut = houses.filter((h) => h !== shop && h.x !== lastHouse.x && h.x !== croft.x && h.x !== keeper[0] && !Object.values(work).some((o) => o.x === h.x));
 
   return { gangway, phone: new THREE.Vector3(call.x,height(call.x,call.z),call.z), hail, animals, landmarks, people, beachSeat, start, settle, chimneys, houses, doors, shut, lighthouse: light, outside: traces.outside, update };
 }

@@ -1321,7 +1321,8 @@ body.open:has(.choices) .list {
 .pin.free {
   cursor: move;
 }
-.pin.pistes circle {
+.pin.pistes circle,
+.pin.pending circle {
   stroke-dasharray: 3 3;
   fill: #ffe9b8;
 }

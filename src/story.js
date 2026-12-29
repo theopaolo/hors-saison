@@ -22,7 +22,7 @@ export const ROUNDS = [
     start: 'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.',
     letter: {
       title: 'Une lettre d’Ishbel, le 7 janvier',
-      body: 'J’ai fait tout le couloir hier, aller et retour. Au retour, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera celle du 1er. J’ai dit à Iain de te réserver une place.\n\nIshbel',
+      body: 'J’ai fait tout le couloir hier, aller et retour. En revenant, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera celle du 1er. J’ai dit à Iain de te réserver une place.\n\nIshbel',
     },
   },
   {
@@ -33,7 +33,7 @@ export const ROUNDS = [
     start: 'Pas de livres aujourd’hui. Passe dire au revoir à Iain, Calum et Effie. Je me débrouillerai pour les clés.',
     letter: {
       title: 'Une fiche à mon nom',
-      body: 'Il me manquait ton adresse pour la fiche. J’ai appelé Effie.\n\nElle a fouillé dans ses tiroirs et m’a lu le dos d’une enveloppe.\n\nJe lui ai dit que c’était son adresse à elle.\n\n« Je sais, Ishbel. »',
+      body: 'Il me manquait ton adresse pour la fiche, alors j’ai appelé Effie.\n\nElle a fouillé dans ses tiroirs et m’a lu le dos d’une enveloppe.\n\nJe lui ai dit que c’était son adresse à elle.\n\n« Je sais, Ishbel. »',
     },
   },
 ];
@@ -58,7 +58,7 @@ export const CARDS = [
     id: 'ishbel',
     name: 'Ishbel Gillies, 60',
     where: 'à l’hôpital jusqu’en avril',
-    hand: 'La seconde accroche. Je garde dans le carnet ce que je trouve entre les pages. Une fois, j’ai rendu une lettre à la mauvaise femme.',
+    hand: 'La seconde accroche. Je garde dans le carnet ce que je trouve entre les pages des livres. Une fois, j’ai rendu une lettre à la mauvaise femme.',
     loans: [
       ['Le Large, réservé', '6 oct. 1971'],
       ['Votre hanche et vous', '22 févr. 1995'],
@@ -185,11 +185,11 @@ export const PEOPLE = [
       harengs: 'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?',
       moteurs: 'Cache la couverture ! Si les passagers voient que j’apprends encore le moteur, personne ne prendra le billet de retour.',
     },
-    slip: { title: 'Narvik, page 112', body: 'Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.' },
+    slip: { title: 'Narvik, page 112', body: 'Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, les prénoms Morag et Flora sont barrés. Seònaid est souligné deux fois.' },
     asks: [
-      { art: 'chambre-livres-1', name: 'Où est la librairie ?', reply: 'Kilmoran, ici, tout le monde dit {allume}. Elle vend des livres, des timbres et, depuis mardi, des étagères aussi ! En pin massif, si ça t’intéresse.' },
-      { art: 'ui-carte', name: 'Elle est grande, la forêt ?', reply: 'Un Anglais m’a mesuré {mile}. Six cents mètres, il m’a dit. Je lui ai offert le retour.' },
-      { art: 'objet-torche', name: 'Il y a un fantôme, ici ?', reply: 'Un fantôme de gardien sur le rocher, d’après le nouveau guide. Il n’y a jamais eu de phare là-bas. Et puis c’était une femme. Enfin, sur mes billets.' },
+      { art: 'chambre-livres-1', name: 'Où est la librairie ?', reply: 'C’est à Kilmoran. Ici, tout le monde dit {allume}. Elle vend des livres, des timbres et, depuis mardi, des étagères aussi ! En pin massif, si ça t’intéresse.' },
+      { art: 'ui-carte', name: 'Elle est grande, la forêt ?', reply: 'Un Anglais m’a mesuré {mile}. Six cents mètres, il m’a dit. Je lui ai offert son billet de retour.' },
+      { art: 'objet-torche', name: 'Il y a un fantôme, ici ?', reply: 'Le nouveau guide met un fantôme de gardien sur le rocher. Il n’y a jamais eu de phare là-bas ! Et puis le fantôme, c’était une femme. Enfin, sur mes billets.' },
       { art: 'portrait-calum', name: 'Tu connais bien Calum ?', reply: 'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il faut que je sache s’il est chez lui.' },
     ],
     lines: [
@@ -200,9 +200,9 @@ export const PEOPLE = [
     sometimes: [
       { when: 'rain', say: 'Direct de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.' },
       { when: 'dusk', say: 'En juillet, à cette heure-ci, je sors le bateau. Six livres pour voir la Dame à la lanterne. Les enfants la voient les premiers. Ils ne paient pas.' },
-      { when: 'effie', say: 'Effie t’a parlé de ma grand-mère ? Un prénom, même ? C’est pour la prochaine édition.' },
-      { when: 'coeur', say: 'Un roman d’amour pour Effie ! Ça reste entre nous. De toute façon, le prochain bateau n’est qu’à six heures.' },
-      { when: 'phares', say: 'Tu as laissé les phares à Effie ? Il y a une photo de la relève, à la fin. On avait plié la page, avec Ishbel.' },
+      { when: 'effie', say: 'Effie t’a parlé de ma grand-mère ? Même juste un prénom ? C’est pour la prochaine édition.' },
+      { when: 'coeur', say: 'Un roman d’amour pour Effie ! Ça reste entre nous. Au moins jusqu’au bateau de six heures.' },
+      { when: 'phares', say: 'Tu as laissé les phares à Effie ? À la fin, il y a une photo de la relève. Ishbel et moi, on avait plié la page.' },
       { when: 'calum', say: 'Trois allers-retours en septembre, notre Calum. Pour ses dents, à ce qu’il dit. Trois fois la cravate.' },
     ],
     winter: {
@@ -212,32 +212,32 @@ export const PEOPLE = [
         moteurs: 'Tu vois la tache, là ? Ma fille et moi, le lendemain de Noël, on a démonté l’injecteur sur la table de la cuisine. Elle a voulu garder le schéma.',
       },
       ask: [
-        'Ma fille m’a laissé son magnétophone. Elle voudrait une histoire pour la petite, le soir, à Glasgow.',
-        'Dès que j’appuie sur le bouton rouge, je me mets à donner les horaires du ferry. Reste un peu. Pose-moi une question, comme d’habitude.',
+        'Ma fille m’a laissé son magnétophone. Elle voudrait que j’enregistre une histoire du soir pour la petite, à Glasgow.',
+        'Dès que j’appuie sur le bouton rouge, je débite les horaires du ferry. Reste un peu. Pose-moi une question, comme d’habitude.',
       ],
       choices: [
         {
           art: 'objet-billet', name: 'Ton premier voyage ?',
           reply: 'Ah, la première fois ! Mon père m’avait dit qu’on dormirait à bord. J’avais déjà mon pyjama sous mon pantalon quand on a quitté la maison.',
-          memory: 'Iain a mimé la façon dont il descendait l’échelle de la cabine. On l’a refait pour la cassette, cette fois avec les bruits de pieds.',
+          memory: 'Iain a mimé sa façon de descendre l’échelle de la cabine. On a recommencé pour la cassette, avec les bruits de pieds.',
           april: 'Ma fille m’a envoyé une photo de la petite à un mariage. Tu vois ce qui dépasse, là, au poignet ? C’est son pyjama.',
         },
         {
           art: 'objet-flotteur', name: 'Tu savais nager ?',
           reply: 'À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée pour que je ne m’en aperçoive pas.',
-          memory: 'Il a fallu appeler sa sœur pour savoir de quelle couleur était la corde. Au bout d’une demi-heure on a retourné la cassette.',
+          memory: 'Il a fallu appeler sa sœur pour savoir de quelle couleur était la corde. Au bout d’une demi-heure, on a retourné la cassette.',
           april: 'Ma sœur m’a réveillé à six heures pour me dire que la petite avait fait trois brasses. À six heures cinq, tout le quai était au courant.',
         },
       ],
       lines: [
-        'Tu veux écouter ? Attends, je rembobine. C’est long, la première minute, je croyais qu’il fallait attendre le déclic.',
-        'Elle a quatre ans. Au téléphone elle me tend des choses.',
+        'Tu veux écouter ? Attends, je rembobine. C’est long, la première minute. Je croyais qu’il fallait attendre le déclic.',
+        'Elle a quatre ans. Au téléphone, elle me tend des choses.',
       ],
     },
     spring: {
       goodbye: [
         'Tu sais ce qu’elle réclame quand on lui passe la cassette ? Le tout début, là où tu tires ta chaise et où tu me demandes si ça tourne.',
-        'Ton billet, je te l’ai fait au tarif des gens d’ici. Si on te demande depuis quand, dis octobre.',
+        'Ton billet, je te l’ai fait au tarif des gens d’ici. Si on te demande depuis quand tu habites l’île, dis octobre.',
       ],
       lines: [
         'Sur le bateau, mets-toi à gauche. Je serai de ce côté-là.',
@@ -251,8 +251,8 @@ export const PEOPLE = [
     id: 'calum',
     name: 'Calum',
     greet: [
-      'Le facteur appelle le coin « {barrieres} ». Il faut dire qu’il y en a onze rien que sur ce chemin. Mon chien, lui, a trouvé comment passer sous la quatrième, alors il n’en saute que dix.',
-      'Tiens, je te rends « Le Shérif de Dry Creek ». Je l’avais pris pour le chien, vu que moi, je ne lis pas. Il l’a fini cette nuit, à deux heures et quart.',
+      'Le facteur appelle le coin « {barrieres} ». Il faut dire qu’il y en a onze rien que sur ce chemin. Mon chien en saute dix et passe sous la quatrième.',
+      'Tiens, je te rends « Le Shérif de Dry Creek ». Je l’avais emprunté pour le chien. Moi, je ne lis pas. Il l’a fini cette nuit, à deux heures et quart.',
     ],
     offers: ['abilene', 'canyon', 'roses'],
     on: {
@@ -264,26 +264,26 @@ export const PEOPLE = [
     lines: [
       'Tu vois la maison en ruine au carrefour ? Le facteur l’appelle « {sorti} ». Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.',
       'En 86, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.',
-      'Tu diras à Iain que les Espagnols construisaient leurs galions en chêne. S’il veut voir à quoi ressemble une poutre en pin, il peut venir voir les miennes.',
+      'Tu diras à Iain que les Espagnols construisaient leurs galions en chêne. S’il veut savoir à quoi ressemble une poutre en pin, il peut venir voir les miennes.',
       'L’an dernier, on me payait quarante et une livres par agneau. Cette année, on m’en propose vingt-neuf. Depuis quelques nuits, quand je me lève, je trouve le chien couché en travers de la porte.',
     ],
     sometimes: [
       { when: 'rain', say: 'Il est déjà tombé douze millimètres de pluie depuis ce matin. Donne-moi le livre, je vais le mettre à l’abri sous ma veste.' },
       { when: 'dusk', say: 'Le soleil ne se couche qu’à dix-huit heures vingt, mais chez Effie, la lampe est allumée depuis trois heures de l’après-midi.' },
       { when: 'iain', say: 'Dis-moi, combien Iain t’a fait payer pour venir voir mes poutres ?' },
-      { when: 'moteurs', say: 'Tu sais à quelle page il en est, Iain, dans son manuel de diesel ? C’est que je prends le bateau jeudi, moi.' },
-      { when: 'effie', say: 'J’ai fait quatre voyages pour apporter douze cents mottes de tourbe à Effie. Quand je lui ai demandé si elle en avait assez, elle m’a dit que ça irait pour la semaine.' },
+      { when: 'moteurs', say: 'Tu sais à quelle page Iain en est dans son manuel de diesel ? C’est que je prends le bateau jeudi, moi.' },
+      { when: 'effie', say: 'J’ai fait quatre voyages pour apporter douze cents mottes de tourbe à Effie. Je lui ai demandé si ça suffirait. Elle m’a dit que ça irait pour la semaine.' },
       { when: 'baleine', say: 'Alors, Effie a choisi « La Baleine de Stornoway » ? En 58, une baleine de dix-neuf mètres s’est échouée sur notre plage. Toute l’île est venue la voir et personne n’a pensé à prendre une corde.' },
     ],
     winter: {
       returns: {
         abilene: 'Ils arrivent à Abilene avec deux mille huit cent onze bêtes. J’ai refait le compte dans la marge et il m’en manque une. Après la traversée de la rivière, on n’entend plus parler de la génisse rousse.',
         canyon: 'Tu sais comment on apprend que le cheval est rentré ? C’est lui qui pousse la porte de la cuisine. J’ai plié le coin de la page pour le prochain qui voudra savoir.',
-        roses: 'J’ai retrouvé le sécateur dans la poche du tablier, avec un bonbon à la menthe qui était resté collé au fond. J’ai lavé le tablier.',
+        roses: 'J’ai retrouvé le sécateur dans la poche du tablier, avec un bonbon à la menthe collé au fond. J’ai lavé le tablier.',
       },
       ask: [
         'Tu crois qu’ils me laisseraient entrer à l’hôpital avec le chien ?',
-        'Si je prends le premier bateau demain, j’aurai deux heures avec Ishbel. Mais le temps de faire l’aller-retour, Roy va rester onze heures tout seul. Tu as quelque chose de prévu, toi, demain ?',
+        'Si je prends le premier bateau demain, j’aurai deux heures avec Ishbel. Mais avec l’aller-retour, Roy va rester onze heures tout seul. Tu as quelque chose de prévu, toi, demain ?',
       ],
       choices: [
         {
@@ -296,12 +296,12 @@ export const PEOPLE = [
           art: 'ui-bottes', name: 'On ira à la plage.',
           reply: 'Si Roy t’apporte un galet, c’est celui-là qu’il faut lui lancer. Tu peux en trouver dix pareils sur la plage, il verra tout de suite si tu en prends un autre.',
           memory: 'Calum m’a fait un plan de la plage pour demain. Il y a une croix à l’endroit où Roy aime qu’on s’assoie.',
-          april: 'Tu reconnais le galet sur le muret, celui avec le trait noir qui fait tout le tour ? Roy est allé le chercher à la plage dimanche.',
+          april: 'Tu reconnais le galet sur le muret, celui avec un trait noir tout autour ? Roy est allé le chercher à la plage dimanche.',
         },
       ],
       lines: [
         'L’infirmière m’a dit que je pouvais passer voir Ishbel après deux heures. Avec les horaires du bateau, ça me laisse quarante minutes à tuer en ville.',
-        'À chaque fois que je mets la bouilloire sur le feu, je me dis qu’il faut que je te demande comment tu prends ton thé. Tu mets du lait, toi ?',
+        'Chaque fois que je mets la bouilloire sur le feu, je me dis que je dois te demander comment tu prends ton thé. Tu mets du lait, toi ?',
       ],
     },
     spring: {
@@ -310,10 +310,10 @@ export const PEOPLE = [
         'Je t’ai noté mon numéro de téléphone. Tu peux m’appeler même après sept heures, tu sais. Le chien se couche tard.',
       ],
       lines: [
-        'Si tu m’appelles du continent, il faut que tu rajoutes un zéro devant le numéro. Fais voir un peu… Ah non, je te l’ai déjà mis.',
+        'Si tu m’appelles du continent, rajoute un zéro devant le numéro. Fais voir un peu… Ah non, je te l’ai déjà mis.',
         'Je crois que je vais rester là encore un peu.',
-        'En attendant qu’Ishbel se remette, j’ai demandé au facteur de me confier le courrier de « {sorti} ». Ça fait tout de même trente ans que cette maison n’a plus de toit.',
-        'Le Hollandais qu’Ishbel avait pris en stop à {arret} lui a envoyé des tulipes à l’hôpital. Il lui a envoyé les bulbes avec, pour qu’elle puisse les replanter.',
+        'En attendant qu’Ishbel se remette, j’ai demandé au facteur de me confier le courrier de « {sorti} ». Cette maison n’a plus de toit depuis trente ans.',
+        'Le Hollandais qu’Ishbel avait pris en stop à {arret} lui a envoyé des tulipes à l’hôpital. Il y a joint les bulbes, pour qu’elle puisse les replanter.',
       ],
     },
   },
@@ -326,13 +326,13 @@ export const PEOPLE = [
     ],
     offers: ['baleine', 'phares', 'coeur'],
     on: {
-      baleine: 'Celle de Stornoway, je ne sais pas. La nôtre, on a dû laver les rideaux trois fois. Ferme bien le sucrier.',
-      phares: 'Le nôtre, ils l’ont bâti en 1889. En avril, ils mettent une machine. Qui est-ce qui va me descendre le journal ?',
+      baleine: 'Celle de Stornoway, je ne sais pas. Après la nôtre, on a dû laver les rideaux trois fois. Ferme bien le sucrier.',
+      phares: 'Le nôtre, ils l’ont bâti en 1889. En avril, ils y mettent une machine. Qui est-ce qui va me descendre le journal ?',
       coeur: 'Une histoire d’amour ? Reprends ça. Attends. C’est écrit gros comment ? Lâche un peu, que je voie.',
     },
     slip: { title: 'Le Trois-mâts Marjory', body: 'Une allumette brûlée à la page 140. Le chapitre s’appelle « Le canot à la mer ». À partir de là, les pages ne sont pas coupées.' },
     lines: [
-      'Ma mère attendait que {voisin} réponde avant de souffler la lampe. Des fois on déjeunait avec. Tu as assez de sucre ?',
+      'Ma mère attendait que {voisin} réponde avant de souffler la lampe. Des fois, elle brûlait encore au petit déjeuner. Tu as assez de sucre ?',
       'Passe au pas devant {compagnie}. Mon mari y est depuis novembre. Il dormait si mal.',
       'Ne lave pas la tasse d’Ishbel. Elle dit qu’on sent le savon. Passe-la sous l’eau, ça suffit.',
       'Pousse-toi un peu, tu me caches le rocher. Il n’y a rien à voir. Pousse-toi quand même.',
@@ -346,7 +346,7 @@ export const PEOPLE = [
     ],
     winter: {
       returns: {
-        baleine: 'J’ai prêté ta baleine aux petits de l’école. Ils ont mesuré la cour avec une ficelle. Il leur manque la queue.',
+        baleine: 'J’ai prêté ton livre aux petits de l’école. Avec une ficelle, ils ont mesuré la cour pour y tracer la baleine en entier. La queue dépassait.',
         phares: 'Pour la photo de la relève, tu diras à Iain que j’ai un fer à repasser. On ne voit presque plus le pli.',
         coeur: 'Si on te demande pour Édimbourg, dis que je n’ai pas aimé. Et regarde s’il y a une suite.',
       },
@@ -364,7 +364,7 @@ export const PEOPLE = [
         {
           art: 'signe-registre', name: 'À la page 140',
           reply: 'Attends, les pages sont encore attachées. Passe-moi le couteau à beurre. Tiens le livre bien à plat.',
-          memory: 'Effie a coupé les pages une à une. À chaque fois j’attendais qu’elle repose le couteau pour reprendre ma phrase.',
+          memory: 'Effie a coupé les pages une à une. À chaque fois, j’attendais qu’elle repose le couteau avant de reprendre ma phrase.',
           april: 'J’ai essayé de finir le Marjory sans toi. Le capitaine a pris ta voix. Il a gardé ton accent aussi.',
         },
       ],
@@ -377,7 +377,7 @@ export const PEOPLE = [
       ],
       lines: [
         'Tu me feras savoir si elle arrive entière.',
-        'Laisse la porte comme ça, je vais t’accompagner des yeux.',
+        'Laisse la porte comme ça, je vais te suivre des yeux.',
         'Si le bateau passe assez près, tu verras {voisin} de l’autre côté. Moi, je ne l’ai vu que d’ici.',
         'Quand tu passeras devant {compagnie}, donne un petit coup de klaxon pour mon mari. Il aimait bien qu’on lui dise au revoir.',
       ],
@@ -454,7 +454,7 @@ export const GIVEN = [
 
 // After the last letter: the keys, or the ticket Iain left in the book
 export const ENDING = {
-  offer: 'Le médecin m’a demandé combien de fois j’embraye dans une tournée. J’ai compté. Il a posé son stylo. Una me laisse la boutique, avec les étagères. Les clés sont dans la boîte, si tu les veux.',
+  offer: 'Le médecin m’a demandé combien de fois je débraye pendant une tournée. J’ai compté. Il a posé son stylo. Una me laisse la boutique, avec les étagères. Les clés sont dans la boîte, si tu les veux.',
   keep: 'Garder les clés',
   go: 'Prendre le ferry',
   pier: 'Le ferry part de la jetée',
@@ -479,8 +479,8 @@ export const VILLAGERS = [
       {
         greet: 'Attention à la marche. Tout est à vendre ici, sauf la marche.',
         asks: [
-          { art: 'chambre-livres-1', name: 'Même les étagères ?', reply: 'Pin massif, vis comprises. Les livres, les gens les empruntent à Ishbel. Une étagère, personne ne pense à la rendre.' },
-          { art: 'ui-carte', name: 'Tu pars quand ?', reply: 'Quand la dernière planche sera vendue. J’ai commencé par le rayon Voyages. Ça me paraissait logique.' },
+          { art: 'chambre-livres-1', name: 'Même les étagères ?', reply: 'Pin massif, vis comprises. Les livres, on les emprunte à Ishbel. Une étagère, personne ne pense à la rendre.' },
+          { art: 'ui-carte', name: 'Tu pars quand ?', reply: 'Quand j’aurai vendu la dernière planche. J’ai commencé par le rayon Voyages. Ça me paraissait logique.' },
           { art: 'ui-fiches', name: 'Tu connais bien Ishbel ?', reply: 'Vingt ans que je vends des livres en face d’une dame qui les prête. On se fait concurrence le mercredi, à l’heure du thé.' },
         ],
         lines: [
@@ -493,13 +493,13 @@ export const VILLAGERS = [
         greet: 'Assieds-toi sur Dickens, il est solide. La chaise est partie lundi.',
         asks: [
           { art: 'chambre-livres-2', name: 'Qui achète les étagères ?', reply: 'Personne. Calum en a commandé une. Il est revenu le lendemain avec les mesures du chien.' },
-          { art: 'cadeau-couverture', name: 'Merci pour la couverture.', reply: 'Elle bouchait le courant d’air de la vitrine. J’y ai mis un atlas à la place. Ça siffle encore un peu, du côté du Pérou.' },
+          { art: 'cadeau-couverture', name: 'Merci pour la couverture.', reply: 'Elle bouchait le courant d’air de la vitrine. Je l’ai remplacée par un atlas. Ça siffle encore un peu, du côté du Pérou.' },
           { art: 'chat-assis', name: 'Et le chat ?', reply: 'Il est monté dans le carton des dictionnaires. Sur la liste du camion, je l’ai mis dans « Divers ».' },
         ],
         lines: [
           'J’ai rendu « Un seul couvert » à Ishbel. Elle a posé trois romans par-dessus, sans rien dire.',
-          'Le camion prend le premier bateau de février. Il m’a demandé si c’était fragile. J’ai dit que c’était lourd.',
-          'Tu entends la clochette ? Vingt ans que je lève la tête. À Leeds, il y a un interphone.',
+          'Le camion prend le premier bateau de février. Le chauffeur m’a demandé si c’était fragile. J’ai dit que c’était lourd.',
+          'Tu entends la clochette ? Ça fait vingt ans que je lève la tête quand elle sonne. À Leeds, il y a un interphone.',
         ],
       },
       {},
@@ -513,21 +513,21 @@ export const VILLAGERS = [
         greet: 'Attends. Je note un bateau.',
         asks: [
           { art: 'signe-registre', name: 'Tu notes quoi ?', reply: 'Tout ce qui s’allume. Hier soir, {voisin} a fait quatre minutes. Le gardien a mis pareil dans son registre, donc c’est vrai.' },
-          { art: 'objet-lentille', name: 'C’est qui, le Voisin ?', reply: 'On ne sait pas. Papa dit que c’est un reflet. Il l’a vu aussi, mais il dit un reflet quand même.' },
+          { art: 'objet-lentille', name: 'C’est qui, le Voisin ?', reply: 'On ne sait pas. Papa dit que c’est un reflet. Il l’a vu aussi, mais il dit quand même que c’est un reflet.' },
           { art: 'signe-lettre', name: 'Il t’a répondu ?', reply: 'Pas encore. Le facteur dit que l’adresse n’existe pas. Mais il a tamponné le timbre.' },
         ],
         lines: [
           'Le banc est à tout le monde. De là à là, c’est le bureau.',
-          'Un feu vert au-dessus d’un blanc, c’est un chalutier. Rouge sur blanc, il pêche autrement. Blanc tout seul, c’est Effie.',
+          'Un feu vert au-dessus d’un blanc, c’est un chalutier. Un rouge au-dessus d’un blanc, c’est un bateau qui pêche autrement. Un blanc tout seul, c’est Effie.',
           'J’ai congé pour les pommes de terre. On n’a pas de pommes de terre.',
         ],
       },
       {
         greet: 'L’école finit à trois heures. Je suis en avance.',
         asks: [
-          { art: 'objet-lentille', name: 'Et le Voisin ?', reply: 'Rien depuis le 2. Il a peut-être des vacances aussi.' },
+          { art: 'objet-lentille', name: 'Et le Voisin ?', reply: 'Rien depuis le 2. Il est peut-être en vacances, lui aussi.' },
           { art: 'cadeau-linaigrette', name: 'Merci pour les linaigrettes.', reply: 'Elles tiennent tout l’hiver si on ne les arrose pas. Mon frère a arrosé les siennes.' },
-          { art: 'livre-phares', name: 'Tu as combien de livres ?', reply: 'Neuf. Ishbel en compte six. Le morse, je l’ai fini, donc il ne compte plus.' },
+          { art: 'livre-phares', name: 'Tu as combien de livres ?', reply: 'Neuf. Ishbel en compte six. Celui sur le morse, je l’ai fini, donc il ne compte plus.' },
         ],
         lines: [
           'Trois points, c’est S. Après, j’ai un trou, mais en général on a déjà compris.',
@@ -540,7 +540,7 @@ export const VILLAGERS = [
         asks: [
           { art: 'signe-registre', name: 'Et le registre ?', reply: 'Le gardien me l’a donné. Il restait la moitié des pages. C’est moi qui trace les lignes, maintenant.' },
           { art: 'objet-lentille', name: 'Et le Voisin ?', reply: 'Quatre minutes. J’ai répondu avec la lampe. Il a attendu que j’aie fini pour s’éteindre.' },
-          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Je sais. Je t’ai mis dans la colonne des départs. Au crayon, pour pouvoir gommer.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Je sais. Ton nom est déjà dans la colonne des départs. Au crayon, pour pouvoir gommer.' },
         ],
         lines: [
           'Pour les lignes, il faut une règle. Pour les bateaux, il faut attendre.',
@@ -549,9 +549,233 @@ export const VILLAGERS = [
       },
     ],
   },
+  // Those who have no house on the island yet are left alone by the game until somebody puts them in a room (world/rooms.json).
+  {
+    id: 'hector',
+    name: 'Hector',
+    rounds: [
+      {
+        greet: 'Entre. À gauche, c’est l’épicerie, et à droite, la poste. Pour les vis, il faut se baisser.',
+        asks: [
+          { art: 'signe-registre', name: 'C’est quoi, cette caisse ?', reply: 'L’école jetait cet ordinateur. J’y ai mis un logiciel libre, et maintenant il fait la caisse. Il ne s’est trompé qu’une fois, et c’était moi.' },
+          { art: 'objet-disquette', name: 'Un logiciel libre ?', reply: 'C’est comme une recette. On te la donne, tu la changes, tu la redonnes. Tiens, prends une disquette. J’en ai fait trente copies.' },
+          { art: 'signe-lettre', name: 'Tu gardes aussi les colis ?', reply: 'Dans la réserve, entre les clous et le thé. Il y en a un pour le gardien du phare depuis avril. Il fait un petit bruit quand on le penche, alors je ne le penche plus.' },
+        ],
+        lines: [
+          'Donnie, au café, a la même caisse que moi. Murdo aussi. Quand il y en a une qui tombe en panne, je prends le vélo.',
+          'Un grille-pain, ça se répare en dix minutes. Les gens en achètent un neuf parce qu’ils n’ont pas le bon tournevis. Moi, je l’ai.',
+        ],
+      },
+      {
+        greet: 'Ferme vite, le vent lit mon journal. Tu veux du thé, un timbre ou un joint de robinet ?',
+        asks: [
+          { art: 'objet-cle', name: 'Tu répares quoi, là ?', reply: 'La radio de Rhona. Elle dit qu’elle n’annonce que de la pluie. Je l’ai ouverte et tout va bien. C’est la météo.' },
+          { art: 'chambre-livres-1', name: 'Et si tu ouvrais un atelier ?', reply: 'J’y pense tous les samedis. On sortirait les outils, et chacun viendrait avec ce qui est cassé chez lui. Il me manque une pièce avec un poêle.' },
+        ],
+        lines: [
+          'Una vendait des timbres. Quand elle sera partie, il n’y aura plus que les miens. Je n’ai jamais demandé à être un monopole.',
+          'Ma caisse comptait mal les œufs. J’ai écrit au monsieur qui a fait le logiciel, en Finlande. Il l’a corrigé dans la nuit. Il ne m’a même pas demandé combien d’œufs.',
+        ],
+      },
+      {
+        greet: 'Depuis février, on ne dit plus « logiciel libre », on dit « open source ». C’est toujours la même caisse, mais j’ai dû refaire l’étiquette.',
+        asks: [
+          { art: 'signe-cle', name: 'Tu as trouvé ta pièce ?', reply: 'Ishbel me prête la librairie le samedi. La première fois, on a réparé le poêle. La deuxième fois, on a réparé ce qu’on avait fait au poêle.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Attends, j’ai un colis pour le continent. Enfin, il est pour toi. Ce sont des biscuits, mais j’ai écrit « pièces détachées ».' },
+        ],
+        lines: [
+          'Le colis du gardien est reparti. J’ai écrit dessus que le phare marchait tout seul. Je n’ai jamais su ce que c’était.',
+          'On a réparé quatre grille-pain samedi. Il y en a un qui ne grille que d’un côté. Sa propriétaire l’a repris comme ça, elle préfère.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rhona',
+    name: 'Rhona',
+    rounds: [
+      {
+        greet: 'Entre donc, tu as les mains bleues. Quel temps ! Il pleut depuis juin. Là, c’est de la brume, mais la brume, c’est de la pluie qui hésite.',
+        asks: [
+          { art: 'objet-poule', name: 'Il y a une poule au salon.', reply: 'C’est le docteur Fraser. Elle a pris froid en 94 et elle n’est jamais ressortie. Je leur donne des noms de médecins. Elles non plus ne s’excusent jamais.' },
+          { art: 'signe-releve', name: 'Tu étais infirmière ?', reply: 'Trente-cinq ans. J’ai mis au monde la moitié de l’île et j’ai vacciné l’autre moitié. Iain a pleuré. Il avait quarante ans.' },
+          { art: 'objet-lentille', name: 'C’est quoi, cette lumière ?', reply: 'Au bout de la pointe ? C’est {veilleuse}. Un petit phare sans gardien. J’y vais à pied tous les dimanches, parce qu’on ne peut pas y aller autrement. Prends un bonnet.' },
+          { art: 'objet-oeuf', name: 'Tu vends des œufs ?', reply: 'Soixante pence les six, dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.' },
+          { art: 'ui-roue', name: 'Et les autres poules ?', reply: 'Dans la vieille Hillman, au bord de la route. Je l’ai garée là en 81. Elles se disputent les places avant.' },
+        ],
+        lines: [
+          'Ishbel a emprunté trois fois le livre sur les hanches. Moi, je lui aurais dit la même chose en une fois.',
+          'D’habitude, on voit toute la baie. Aujourd’hui, on voit la clôture. Reviens demain, on verra peut-être le portail.',
+        ],
+      },
+      {
+        greet: 'Essuie tes pieds, le docteur Fraser vient de faire le tour du salon. Cette pluie va me tuer. Elle essaie depuis 1951.',
+        asks: [
+          { art: 'ui-carte', name: 'Tu as toujours vécu ici ?', reply: 'Je suis venue faire un remplacement de six semaines, en 1951. Personne ne m’a jamais dit que c’était fini.' },
+          { art: 'signe-cle', name: 'Tu loues une chambre ?', reply: 'Celle du fond, depuis que je suis à la retraite. Les gens viennent pour la vue et ils ont de la pluie. Alors je leur prends la tension, c’est compris dans le prix.' },
+          { art: 'objet-poule', name: 'Comment va la poule ?', reply: 'Elle a pondu dans le tiroir à cuillères. Je n’ose plus l’ouvrir. Je mange ma soupe à la tasse depuis lundi.' },
+        ],
+        lines: [
+          'Calum m’a dit que son chien ne dormait plus. J’ai examiné le chien. Le chien dort très bien.',
+          'Mets tes gants à sécher sur le poêle. Pas à gauche, c’est la place du docteur Fraser.',
+        ],
+      },
+      {
+        greet: 'Regarde-moi cette baie ! Il fait toujours un temps magnifique, ici. Je ne comprends pas les gens qui se plaignent.',
+        asks: [
+          { art: 'signe-releve', name: 'Et la pluie de janvier ?', reply: 'Quelle pluie ? Il a dû tomber trois gouttes, un mardi. Tu dois confondre avec une autre île.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Montre tes mains. Elles ne sont plus bleues. C’est ennuyeux, je n’ai plus aucune raison médicale de te garder ici.' },
+        ],
+        lines: [
+          'Le docteur Fraser est sortie ce matin. Elle est allée jusqu’au paillasson, elle a regardé la mer et elle est rentrée.',
+          'J’ai sorti la deuxième chaise. Elle était sous les manteaux depuis l’automne. Assieds-toi, le thé est déjà dehors.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'murdo',
+    name: 'Murdo',
+    rounds: [
+      {
+        greet: 'Pardon ! J’avais Brahms dans les oreilles et je n’ai rien entendu. Entre, approche, je vais te montrer comment ça marche.',
+        asks: [
+          { art: 'objet-navette', name: 'Pourquoi des pédales ?', reply: 'Je pédale, les fils s’ouvrent, la navette passe et le peigne tasse. Tu as vu ? Attends, je recommence lentement. C’est beau, non ? Encore une fois.' },
+          { art: 'objet-baladeur', name: 'Tu écoutes quoi ?', reply: 'Une symphonie. La machine fait un bruit terrible, alors je mets le casque et je pédale en mesure. Avec Mozart, j’avance bien. Avec Wagner, j’ai mal aux genoux.' },
+          { art: 'objet-laine', name: 'C’est la laine de Calum ?', reply: 'Oui, et il me la vend trop peu cher. Quand je le lui dis, il compte ses moutons à voix haute jusqu’à ce que je me taise.' },
+        ],
+        lines: [
+          'Tu as encore cinq minutes ? Alors viens voir l’envers du tissu. C’est par là qu’on comprend tout.',
+          'En septembre, Calum m’a acheté une cravate. Il m’a dit que c’était pour la foire aux moutons. La foire est en août.',
+        ],
+      },
+      {
+        greet: 'Viens près du métier à tisser, c’est mon seul chauffage ! Tu tombes bien, je change de couleur. Assieds-toi, il faut que je t’explique.',
+        asks: [
+          { art: 'objet-laine', name: 'C’est quoi, ce motif ?', reply: 'Les onze barrières de Calum. Un fil foncé pour chacune. Sous le quatrième, j’ai laissé un trou pour le chien.' },
+          { art: 'cadeau-echarpe', name: 'C’est pour qui, l’écharpe ?', reply: 'Pour la boutique d’Eilidh. Elle brode les mots et je tisse ce qu’il y a autour. Elle voudrait plus de mots. Moi, je suis payé au mètre.' },
+        ],
+        lines: [
+          'Mon fil a cassé hier soir. Calum n’a plus entendu le métier et il est venu voir. Il était en pantoufles.',
+          'J’ai fait le compte. En décembre, j’ai pédalé jusqu’à Glasgow. Il ne me manquait que la route.',
+        ],
+      },
+      {
+        greet: 'Tu entends ? Moi non plus. J’ai fini la pièce ce matin, juste sur la dernière note. Soixante-dix mètres. Je ne sais plus quoi faire de mes pieds.',
+        asks: [
+          { art: 'objet-navette', name: 'Elle est de quelle couleur ?', reply: 'Regarde la colline et plisse les yeux. Voilà. J’ai ajouté un fil blanc pour les moutons et un orange pour la ficelle qui traîne partout.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Alors prends ça, c’est la fin du rouleau. C’est trop court pour une écharpe et trop grand pour un marque-page. Tu trouveras.' },
+        ],
+        lines: [
+          'Demain, je commence une pièce toute bleue. Il paraît qu’en mai, on a le modèle sous les yeux.',
+          'Calum a remis sa cravate. Il l’a nouée à l’envers et on voit mon étiquette. Je n’ai rien dit, ça me fait de la publicité.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'agnes',
+    name: 'Agnes',
+    rounds: [
+      {
+        greet: 'Oh. Bonjour. Excuse-moi, je n’ai pas entendu la porte. Je finis cette aile et je suis à toi.',
+        asks: [
+          { art: 'objet-gravure', name: 'C’est si petit que ça ?', reply: 'C’est du buis. L’arbre ne devient jamais bien gros, alors je m’adapte. Là-dessus, il y a la baie, onze maisons et le linge de Rhona. Tiens, prends la loupe.' },
+          { art: 'objet-presse', name: 'Elle marche, cette presse ?', reply: 'Très bien. Elle a plus de cent ans. Il a fallu six personnes pour lui faire passer la porte, et on a dû refaire la porte.' },
+          { art: 'corbeau-pose', name: 'Et ce corbeau ?', reply: 'Il se pose sur la fenêtre vers dix heures. Je n’ose pas bouger. J’ai gravé onze fois le même côté de sa tête.' },
+        ],
+        lines: [
+          'Je reste assise là toute la journée. Aujourd’hui, j’ai avancé d’un centimètre. C’est une bonne journée.',
+          'Tout ce que je creuse sera blanc. Tout ce que je laisse sera noir. Les taches brunes, c’est mon thé.',
+        ],
+      },
+      {
+        greet: 'Entre, entre. Je n’attendais personne, mais il y a une deuxième tasse. Pas sur cette chaise, s’il te plaît. La mer est en train d’y sécher.',
+        asks: [
+          { art: 'ui-roue', name: 'C’est le fourgon, là ?', reply: 'Oui. J’espère que ça ne t’ennuie pas. Il fait deux millimètres et demi. Je n’ai mis personne au volant. Je voulais te demander d’abord.' },
+          { art: 'objet-lentille', name: 'Et cette lumière au large ?', reply: 'Sur {voisin} ? Il y avait un éclat dans le bois, juste à cet endroit. J’aurais pu le boucher. J’ai regardé par la fenêtre et je l’ai laissé.' },
+        ],
+        lines: [
+          'J’ai une gravure de 1961 avec une pierre levée de plus qu’aujourd’hui. Je n’ai jamais osé le dire à personne.',
+          'Quand il y a trop de vent, je grave des cailloux. Ils ne bougent pas et ils ne demandent jamais à voir le résultat.',
+        ],
+      },
+      {
+        greet: 'Ah, je pensais justement à toi. J’ai quelque chose à te montrer. Prends la loupe et regarde la route, juste après le virage.',
+        asks: [
+          { art: 'objet-gravure', name: 'C’est moi ?', reply: 'Un millimètre et demi, avec le manteau. J’ai recommencé trois fois. Si ça ne te plaît pas, je peux encore mettre un mouton devant.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Alors emporte la première épreuve. D’habitude, je la garde. J’en ferai une autre, la route ne va pas bouger.' },
+        ],
+        lines: [
+          'Eilidh voudrait mes corbeaux sur des bonnets. Je lui ai dit non et je n’en ai pas dormi. J’ai glissé un mouton sous sa porte.',
+          'Rhona trouve ma baie trop grise. Je l’ai pourtant dessinée chez elle, en janvier. Elle me demande si je suis sûre du mois.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'donnie',
+    name: 'Donnie',
+    rounds: [
+      {
+        greet: 'Dernier service avant Pâques ! Il me reste du haggis végétarien et des galettes de maïs. Personne n’a jamais commandé les deux ensemble.',
+        asks: [
+          { art: 'objet-taco', name: 'Et si je prends les deux ?', reply: 'Dans la même galette ? Attends. Du chou, un peu de sauce, et on ne dit rien à ma mère. Goûte. Non, goûte avant de parler.' },
+          { art: 'goeland-pose', name: 'C’est ton goéland ?', reply: 'C’est Gordon. Il était là avant moi. Il prend une frite par client et il ne fait jamais la vaisselle.' },
+        ],
+        lines: [
+          'De l’avoine, des haricots, des carottes et beaucoup de poivre. C’est un haggis sans mouton. Calum appelle ça un porridge qui a mal tourné.',
+          'Cet hiver, je cuisine dans un hôtel d’Inverness. J’ai dit à Gordon que je partais en vacances.',
+        ],
+      },
+      {},
+      {
+        greet: 'On n’ouvre que dans dix jours, mais entre. Regarde l’ardoise, tout en haut. « Taco de haggis végétarien ». J’ai fait descendre la soupe.',
+        asks: [
+          { art: 'objet-taco', name: 'Un taco de haggis ?', reply: 'En octobre, j’avais deux restes et quelqu’un au comptoir qui avait faim. J’en ai vendu tout l’hiver à Inverness. Assieds-toi, le premier est pour toi.' },
+          { art: 'goeland-pose', name: 'Et Gordon ?', reply: 'Il m’a attendu tout l’hiver sur le toit. C’est ce qu’il me fait croire. Rhona l’a vu trois fois manger avec ses poules.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Avant l’ouverture ? Alors emporte un taco, et mange-le à l’intérieur. Gordon connaît les horaires du bateau.' },
+        ],
+        lines: [
+          'J’ai repeint l’enseigne. Gordon s’est assis dessus avant que ce soit sec. Maintenant, il y a deux goélands dessinés.',
+          'Je joue de la batterie dans un groupe. Ils ont répété sans moi tout l’hiver. Ils disent que ça ne s’entend pas, et je n’ai pas demandé quoi.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'eilidh',
+    name: 'Eilidh',
+    rounds: [
+      {},
+      {
+        greet: 'C’est fermé jusqu’à Pâques. Entre, il fait froid.',
+        asks: [
+          { art: 'signe-parole', name: 'Comment se dit ton nom ?', reply: 'Eilidh. On dit É-li. Les deux dernières lettres sont là, mais elles ne font pas de bruit. À toi. Encore. Voilà, tu peux m’appeler.' },
+          { art: 'cadeau-echarpe', name: 'Qu’est-ce qui est écrit ?', reply: 'C’est du gaélique. Je ne mets pas la traduction, sinon les gens lisent l’étiquette et s’en vont. Demande à Effie. Prévois une heure.' },
+          { art: 'ui-croquis', name: 'Tu dessines quoi ?', reply: 'La pochette d’une cassette, pour un groupe d’ici. Ils s’appellent « Selon ». Ils ont trouvé le nom sur l’horaire du ferry.' },
+        ],
+        lines: [
+          'Donnie est leur batteur. Il travaille à Inverness jusqu’en mars, alors ils jouent sans batterie. Les gens croient que c’est un style.',
+          'À l’école, on punissait ma grand-mère quand elle parlait gaélique. Moi, je le brode sur des bonnets à douze livres. Il m’en reste deux.',
+        ],
+      },
+      {
+        greet: 'Lis l’enseigne à voix haute, pour voir. Presque. C’est déjà mieux que le facteur.',
+        asks: [
+          { art: 'ui-croquis', name: 'Et la cassette ?', reply: 'Elle est sortie, à cent exemplaires. J’ai relu trois fois tout le gaélique. Il y a une faute dans le seul mot anglais.' },
+          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Alors prends un bonnet. Si on te demande ce qui est écrit, lis-le à voix haute et ne traduis pas. C’est bon pour le commerce.' },
+        ],
+        lines: [
+          'La caisse d’Hector ne connaissait pas nos accents. Il a passé une nuit à les lui apprendre. Maintenant, elle en met sur les prix.',
+          'Agnes m’a dit non pour les corbeaux. Le lendemain, il y avait un dessin sous ma porte. C’est un mouton.',
+        ],
+      },
+    ],
+  },
 ];
 
-// Four places you can go into. what: what you see when you look closer, one text for each round, or one for all of them.
+// The places you can go into. what: what you see when you look closer, one text for each round, or one for all of them.
 // The things themselves stand in world/rooms.js, under the same names.
 export const INSIDE = {
   attente: {
@@ -600,6 +824,76 @@ export const INSIDE = {
       westerns: ['Onze westerns sur l’étagère. Ils sont rangés par cheval.'],
     },
   },
+  epicerie: {
+    enter: 'Entrer dans l’épicerie',
+    what: {
+      caisse: [
+        'Sur l’écran de la caisse, « 6 œufs ». Dessous, au feutre, à même la vitre, « ou 7 ».',
+        'Sur l’écran de la caisse, « 6 œufs ». Dessous, au feutre, à même la vitre, « ou 7 ».',
+        'Sur l’écran de la caisse, « 6 œufs ». La marque de feutre est effacée. Il reste six œufs.',
+      ],
+      colis: [
+        'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus « ne pas pencher ».',
+        'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus « ne pas pencher ».',
+        'Sur l’étagère, un rectangle sans poussière, de la taille d’un colis.',
+      ],
+      tiroirs: ['Vingt-quatre tiroirs de vis, tous étiquetés. Celui qui dit « divers » ne ferme plus.'],
+      guichet: ['Une ardoise au guichet, « Poste ouverte quand je suis à droite ».'],
+      annonces: ['Un vélo à vendre, un chiot à donner, une chorale qui cherche une basse. L’annonce du chiot date de 1994.'],
+    },
+  },
+  gravure: {
+    enter: 'Entrer dans l’atelier de gravure',
+    what: {
+      presse: ['Une presse en fonte, plus haute que moi. Le levier est noir partout, sauf à l’endroit où l’on pose les mains.'],
+      epreuve: [
+        'Une épreuve encore humide. On voit la baie, la route et onze maisons. Il n’y a personne dehors.',
+        'La même vue, avec un fourgon de la taille d’une miette. Le siège du conducteur est vide.',
+        'La même vue. À côté du fourgon, il y a quelqu’un en manteau, pas plus haut qu’un cil.',
+      ],
+      blocs: ['Des dizaines de blocs gravés, rangés debout. Tout y est à l’envers. Le phare se retrouve à l’est.'],
+      chutes: ['Un panier de chutes de buis. Sur chacune, elle a fait un essai. Un œil, une plume, un œil.'],
+    },
+  },
+  tissage: {
+    enter: 'Entrer dans l’atelier de tissage',
+    what: {
+      metier: [
+        'Un métier à tisser avec une selle de vélo. Sur le cadre, un compteur de vélo indique 4 112 kilomètres.',
+        'Le compteur du métier indique 4 518 kilomètres. En octobre, il en avait quatre cents de moins.',
+        'Le compteur du métier indique 5 000 kilomètres. Il y a une bougie d’anniversaire scotchée à côté.',
+      ],
+      bobines: ['Trente-deux bobines, chacune avec un nom de lieu. La plus grosse s’appelle « Pluie, lundi ».'],
+      cassettes: ['Douze cassettes. Sur chacune, un nombre de mètres tissés. Mozart, neuf. Brahms, sept. Wagner, deux, souligné.'],
+      couvertures: [
+        'Des couvertures pliées par couleur. Sur la grise, un papier, « Una, à emporter ».',
+        'Des couvertures pliées par couleur. Sur la grise, un papier, « Una, à emporter ».',
+        'Il manque une couverture sur l’étagère. Le papier est resté, « Una, à emporter ».',
+      ],
+    },
+  },
+  baie: {
+    enter: 'Entrer chez Rhona',
+    what: {
+      fenetre: [
+        'Une grande fenêtre sur la baie. On voit de la brume et un piquet de clôture.',
+        'Une grande fenêtre sur la pluie. Rhona a passé un chiffon sur la buée, juste à la hauteur de ses yeux.',
+        'On voit toute la baie. Au bout, sur la pointe, une petite lumière s’allume et s’éteint.',
+      ],
+      tiroir: [
+        'Le tiroir à cuillères. Elles sont rangées par taille, comme des instruments.',
+        'Le tiroir à cuillères est fermé avec du sparadrap. Dessus, « occupé ».',
+        'Le tiroir est ouvert. Il y a six cuillères, un peu de paille et une plume rousse.',
+      ],
+      chaise: [
+        'Une chaise sous une pile de manteaux. On devine les pieds.',
+        'La pile de manteaux a encore grandi. La chaise ne se voit plus du tout.',
+        'La deuxième chaise est à table, avec une tasse devant. Les manteaux sont au crochet.',
+      ],
+      carnets: ['Trente-cinq carnets, un par année. Au dos de 1961, une étiquette, « hiver long, douze bébés ».'],
+      radio: ['La radio ne prend plus que la météo marine. Rhona lui répond.'],
+    },
+  },
 };
 
 // Things to look at out of doors. Their places are in world/outside.js.
@@ -622,14 +916,92 @@ export const LOOKS = {
   bus: 'L’horaire date de 1989. En bas, au stylo, « il passe quand même ».',
   barrage: 'Un barrage de galets, un drapeau en papier de bonbon. En amont, trois bateaux d’écorce attendent l’ouverture.',
   morag: 'Gravé sous l’assise du banc, « Pour Morag, qui trouvait la vue surfaite ».',
+  oeufs: 'Œufs, soixante pence les six. Chaque boîte porte le nom de la poule. Celle du docteur Fraser est vide.',
+  sentier: '« Phare, à pied seulement, une demi-heure. » Dessous, au crayon, « une heure avec Rhona, elle s’arrête pour les oiseaux ».',
+  passerelle: 'Deux planches sur le ruisseau. Pour ne pas glisser, quelqu’un a cloué un paillasson dessus. Il dit « bienvenue ».',
+  veilleuse: 'Un petit phare sans gardien ni escalier. Il s’allume une seconde sur six. Sur la porte, « en cas de panne, prévenir Rhona ».',
+};
+
+// Red cupboards by the road, with cakes in them, a chest for the money, and nobody. see: what there is when you open the door, cakes: one of them for you.
+// One text for each of the three rounds, like INSIDE. Their places are in world/outside.js.
+export const HUTS = {
+  portail: [
+    {
+      see: 'Une armoire rouge au bord de la route. Dedans, des gâteaux, un coffret pour la monnaie, et personne.',
+      cakes: [
+        { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence dans le coffret. Il y avait déjà un bouton. Quelqu’un était à court.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. J’ai mis une livre et repris la monnaie. J’ai recompté trois fois, devant un mouton.' },
+      ],
+    },
+    {
+      see: 'Une boîte sur deux est vide. Sur le couvercle, « peu d’œufs cette semaine, voir le docteur Fraser ».',
+      cakes: [
+        { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Sans œufs. Je l’ai mangé sous la pluie et il a mieux résisté que moi.' },
+        { art: 'objet-sable', name: 'Un sablé', text: 'Le bouton est toujours dans le coffret. J’ai payé et je l’ai remis sur le dessus.' },
+      ],
+    },
+    {
+      see: 'Les boîtes sont pleines. Un mot sur le coffret, « à la personne du bouton, merci, le manteau est réparé ».',
+      cakes: [
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'J’ai payé d’avance pour toute la semaine. Ensuite, j’ai pensé au ferry.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'J’ai laissé une livre sans reprendre la monnaie. Le mouton était témoin.' },
+      ],
+    },
+  ],
+  lande: [
+    {
+      see: 'Une armoire à gâteaux, et pas une maison en vue. Le pain aux bananes est encore tiède.',
+      cakes: [
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai regardé la route des deux côtés. Je n’ai croisé personne depuis une heure.' },
+        { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Cinquante pence. Au fond du coffret, un franc et dix pfennigs. On vient de loin.' },
+      ],
+    },
+    {
+      see: 'Il pleut sur le toit et pas dedans. Il n’y a pas une trace dans la boue. Le gâteau est encore tiède.',
+      cakes: [
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai attendu dix minutes, au cas où. J’ai repris une tranche et payé deux fois.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'J’ai laissé un mot, « c’est très bon, qui êtes-vous ? ». La pluie a pris la moitié de la question.' },
+      ],
+    },
+    {
+      see: 'Le gâteau est encore tiède. Au dos de mon mot de janvier, une réponse, « moins de sucre qu’avant ».',
+      cakes: [
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. Des traces de pas partent vers la maison en ruine. Elles ne reviennent pas.' },
+        { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence. J’en ai laissé un sur le rebord, face à la ruine. Ça m’a paru poli.' },
+      ],
+    },
+  ],
+  bois: [
+    {
+      see: 'Sur la porte, « fermez bien, le mouton sait ouvrir ». Il manque la moitié du gâteau.',
+      cakes: [
+        { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Cinquante pence. Un mouton m’a regardé manger jusqu’à la dernière miette.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. J’ai bien refermé. Derrière moi, j’ai entendu la poignée.' },
+      ],
+    },
+    {
+      see: 'Il y a un verrou neuf. À la hauteur d’un museau, la peinture est toute léchée.',
+      cakes: [
+        { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence. Le verrou se tire vers la gauche. Je l’ai fait en silence, le mouton était là.' },
+        { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Cinquante pence. Je l’ai mangé dans le fourgon, vitres fermées.' },
+      ],
+    },
+    {
+      see: 'Une nouvelle pancarte, « fermez bien, l’agneau apprend vite ».',
+      cakes: [
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. L’agneau a goûté mon lacet. Il n’a pas laissé de monnaie.' },
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai gardé le verrou d’une main et la tranche de l’autre.' },
+      ],
+    },
+  ],
 };
 
 // Somebody else's things. You carry them until you meet whoever has lost them.
 export const LOST = [
-  { id: 'lunettes', name: 'Des lunettes', to: 'effie', found: 'Des lunettes dans leur étui, une branche réparée avec du fil. À l’intérieur, « E. MacA. ».', reply: 'Mes lunettes du dimanche ! Elles étaient chez mon mari, alors. De son vivant, déjà, il les rangeait n’importe où. Reprends du sucre.' },
+  { id: 'lunettes', name: 'Des lunettes', to: 'effie', found: 'Des lunettes dans leur étui, une branche réparée avec du fil. À l’intérieur, « E. MacA. ».', reply: 'Mes lunettes du dimanche ! Elles étaient chez mon mari, alors. De son vivant, il les rangeait déjà n’importe où. Reprends du sucre.' },
   { id: 'balle', name: 'Une balle mâchée', to: 'calum', found: 'Une balle en caoutchouc, mâchée d’un seul côté.', reply: 'C’est bien la balle de Roy, mais tant que tu le regarderas, il fera semblant de ne l’avoir jamais vue. Pose-la par terre et tourne un peu la tête.' },
   { id: 'sifflet', name: 'Un sifflet en laiton', to: 'iain', found: 'Un sifflet en laiton au bout d’une corde bleue. Il marche.', reply: 'Le sifflet de {attente} ! Depuis août, je siffle les départs avec les doigts. Les touristes applaudissent. Garde ça pour toi.' },
-  { id: 'torche', name: 'Une lampe de poche', to: 'catriona', found: 'Une lampe de poche, au fond de l’eau. Elle est encore allumée.', reply: 'Alors il ne l’a pas prise. Ou il l’a rendue. Elle marche encore ? Je vais noter les deux.' },
+  { id: 'torche', name: 'Une lampe de poche', to: 'catriona', found: 'Une lampe de poche, au fond de l’eau. Elle est encore allumée.', reply: 'Alors le Voisin ne l’a pas prise. Ou il l’a rendue. Elle marche encore ? Je vais noter les deux.' },
 ];
 
 // Doors nobody opens before Easter, one line each
@@ -651,6 +1023,9 @@ export const ASIDES = {
   knock: 'Frapper',
   see: 'Regarder',
   take: 'Ramasser',
+  hut: 'Ouvrir l’armoire',
+  cake: 'Choisir un gâteau',
+  shut: 'Refermer',
   // Only for screen readers
   traffic: 'Le fourgon du facteur approche.',
   wave: 'Le facteur te salue.',

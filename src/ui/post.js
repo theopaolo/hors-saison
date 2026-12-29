@@ -28,11 +28,11 @@ export function reply(journal, stage) {
     'I counted the loans. The doctor asked how often I used the clutch on the way up the pass. Did you ever count?'
   );
   if (previous === 'november') return say(
-    'J’ai recopié ta liste au propre. J’ai dû recommencer. On a changé mon lit de place en plein milieu du deuxième titre.',
+    'J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.',
     'I made a fair copy of your list. I had to start again. They moved my bed halfway through the second title.'
   );
   return say(
-    'J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Le couloir entier a pris de ses nouvelles.',
+    'J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Tout le couloir a eu de ses nouvelles.',
     'I put the second f back in Effie’s name on your list. She rang yesterday. The whole ward heard how she was getting on.'
   );
 }
@@ -82,7 +82,7 @@ export function createPost({ audio, journal, notebook, room, settings }) {
       labelPin();
       words.textContent = {
         list: say('Voici la liste des prêts. J’ai laissé de la place dans la marge pour tes corrections.', 'Here’s the list of loans. I left you a good margin for corrections.'),
-        bruyere: say('Avec la liste, un brin de bruyère blanche. J’ai relu le règlement. Ils ne parlent que des bouquets.', 'A sprig of white heather with the list. I read the rules again. They only mention bouquets.'),
+        bruyere: say('J’ai glissé un brin de bruyère blanche avec la liste. J’ai relu le règlement. Il ne parle que des bouquets.', 'A sprig of white heather with the list. I read the rules again. They only mention bouquets.'),
         photo: say('Je t’envoie la liste et une photo. J’ai écrit le nom au dos, au cas où.', 'I’m sending the list and a photograph. I wrote the name on the back, just in case.'),
       }[entry.type];
     }

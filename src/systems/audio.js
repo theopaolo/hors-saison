@@ -32,6 +32,8 @@ const HANDS = {
   lie: ['step/sit', 0.7],
   kettle: ['place/kettle', 0.4],
   rap: ['place/rap', 0.55],
+  hinge: ['place/creak', 0.4, { rate: 1.25 }],
+  coins: ['van/clink', 0.8, { rate: 1.35 }],
 };
 const READ = { postbox: 'letters', weather: 'glass', lighthouse: 'page' };
 
@@ -204,7 +206,7 @@ export function createSoundscape({ world, props, sheep, camera }) {
     const { x, z } = indoors ? indoors.door : foot.active ? foot.position : car.position;
     const e = camera.matrixWorld.elements;
     const flat = Math.hypot(e[0], e[2]) || 1;
-    Object.assign(ear, { room: indoors?.id || null, x, z, y: elevation, rx: e[0] / flat, rz: e[2] / flat, inside, foot: foot.active, busy: !!reading, onRoad: !foot.active && car.onRoad });
+    Object.assign(ear, { room: indoors?.id || null, hushed: !!indoors?.folk.some((w) => w.close), x, z, y: elevation, rx: e[0] / flat, rz: e[2] / flat, inside, foot: foot.active, busy: !!reading, onRoad: !foot.active && car.onRoad });
     if (foot.active) ear.onRoad = world.getSurfaceType(x, z) === 'road';
     wet += (weather.rain * 1.2 - wet) * Math.min(1, dt * (weather.rain * 1.2 > wet ? 0.2 : 0.02)); // the ground dries slowly
 

@@ -39,10 +39,11 @@ const DAYS = {
 };
 const WEATHER = { mist: 'brume', rain: 'pluie', golden: 'lumière dorée' };
 const WHO = {
-  iain: 'Iain', calum: 'Calum', effie: 'Effie', una: 'Una', catriona: 'Catriona', roy: 'Roy', ishbel: 'Ishbel', toi: 'Toi et le carnet',
+  iain: 'Iain', calum: 'Calum', effie: 'Effie', una: 'Una', catriona: 'Catriona', hector: 'Hector', rhona: 'Rhona', murdo: 'Murdo', agnes: 'Agnes', donnie: 'Donnie', eilidh: 'Eilidh', roy: 'Roy', ishbel: 'Ishbel', toi: 'Toi et le carnet',
   livres: 'Les livres', noms: 'Noms et repères', interface: 'Boutons et réglages',
 };
-const FACE = { iain: 'portrait-iain', calum: 'portrait-calum', effie: 'portrait-effie', una: 'portrait-una', catriona: 'portrait-catriona', roy: 'chien-face', ishbel: 'cadeau-tasse-ishbel', toi: 'marcheur-face' };
+const PEOPLED = ['iain', 'calum', 'effie', 'una', 'catriona', 'hector', 'rhona', 'murdo', 'agnes', 'donnie', 'eilidh']; // who has lines of their own, in this order everywhere
+const FACE = { ...Object.fromEntries(PEOPLED.map((id) => [id, `portrait-${id}`])), roy: 'chien-face', ishbel: 'cadeau-tasse-ishbel', toi: 'marcheur-face' };
 const GIVER = { couverture: 'una', linaigrette: 'catriona', echarpe: 'ishbel', jumelles: 'iain' }; // what waits on the bed in the morning
 const WHENS = { rain: 's’il pleut', dusk: 'à la tombée du jour' };
 
@@ -57,6 +58,8 @@ const place = (id) => S.tables.PLACES.find((p) => plain(p.id) === id);
 const nameOf = (id) => WHO[id] ?? id;
 const bookTitle = (id) => plain(S.tables.BOOKS[id]?.title);
 const whenOf = (id) => WHENS[id] ?? (WHO[id] ? `si tu as vu ${WHO[id]}` : `si tu as prêté « ${bookTitle(id)} »`);
+// Some people have their lines before they have a house: the game only shows who stands in a room
+const homeless = (id) => S.tables.VILLAGERS.some((v) => plain(v.id) === id) && !Object.values(S.rooms).some((r) => r.people.some((p) => p.who === id));
 const beats = (who, day, slot) => S.scenes.beats.filter((b) => b.who === who && b.day === day && (slot === undefined || (b.slot ?? '') === slot));
 const unused = (leaf) => S.scenes.unused.find((u) => u.text === leaf.fr)?.why;
 const beatLeaf = (line) => byText.get(line.text)?.leaf ?? { path: '', fr: line.text, locked: true, file: 'scenes.json' };
@@ -105,6 +108,7 @@ const RULES = [
   [/^SIGHTS/, null, 'à lire en chemin', 'toi'],
   [/^INSIDE\.(\w+)/, null, (m) => `à l’intérieur, ${plain(place(m[1])?.local)}`, 'toi'],
   [/^LOOKS/, null, 'à regarder dehors', 'toi'],
+  [/^HUTS/, null, 'armoire à gâteaux', 'toi'],
   [/^KNOCKS/, null, 'porte fermée', 'toi'],
   [/^LOST\.(\d+)\.reply/, null, 'retrouve un objet perdu', (m) => plain(S.tables.LOST[m[1]].to)],
   [/^LOST/, null, 'objet perdu', 'toi'],
@@ -117,10 +121,11 @@ const RULES = [
   [/^(ASIDES|FAMILIES)/, null, 'repères', 'noms'],
 ];
 function limitOf(path, who) {
-  if (/^(LOOKS|KNOCKS)|^POINTS\.\d+\.text|^LOST\.\d+\.found|^INSIDE\.\w+\.what/.test(path)) return 150;
+  if (/^HUTS.*\.name$/.test(path)) return 34;
+  if (/^(LOOKS|KNOCKS|HUTS)|^POINTS\.\d+\.text|^LOST\.\d+\.found|^INSIDE\.\w+\.what/.test(path)) return 150;
   if (/\.asks\.\d+\.name/.test(path)) return 34;
   if (/^PEOPLE\.\d+\.(slip|winter\.choices\.\d\.(name|memory))|title$|\.letter\./.test(path)) return 0;
-  return /^(PEOPLE|VILLAGERS|NOTES|ENDING\.offer|LOST)|start$/.test(path) || ['iain', 'calum', 'effie', 'una', 'catriona'].includes(who) ? 220 : 0;
+  return /^(PEOPLE|VILLAGERS|NOTES|ENDING\.offer|LOST)|start$/.test(path) || PEOPLED.includes(who) ? 220 : 0;
 }
 
 function* leaves(value) {
@@ -427,7 +432,7 @@ function gestures({ list, fr }) {
 // The questions you can ask. Each has its own drawing, held out in a ring.
 const DRAWINGS = ['signe-parole', 'signe-lettre', 'signe-registre', 'signe-releve', 'signe-main', 'signe-cle', 'ui-carte', 'ui-carnet', 'ui-fiches', 'ui-photo', 'ui-bottes', 'ui-roue', 'ui-thermos', 'chambre-livres-1', 'chambre-livres-2',
   'phare', 'objet-torche', 'objet-lentille', 'objet-billet', 'objet-sifflet', 'objet-flotteur', 'objet-compas', 'objet-cle', 'objet-coquillage', 'objet-plume', 'objet-laine', 'objet-verre', 'objet-lunettes', 'objet-balle', 'vache-brune', 'chien-assis', 'chat-assis',
-  ...['iain', 'calum', 'effie', 'una', 'catriona'].map((id) => `portrait-${id}`)];
+  'objet-disquette', 'objet-navette', 'objet-gravure', 'objet-taco', 'objet-poule', 'corbeau-pose', 'goeland-pose', ...PEOPLED.map((id) => `portrait-${id}`), 'objet-presse', 'objet-baladeur', 'objet-brownie', 'objet-sable', 'objet-banane', 'objet-avoine', 'objet-coffret', 'objet-oeuf'];
 const MOST_ASKS = 6;
 const asksOf = (base) => base.split('.').reduce((v, k) => v[k], S.tables).asks ?? [];
 function questionForm(base, label, answered, submit) {
@@ -506,9 +511,9 @@ function cell(who, day) {
   } else if (v && main) {
     const { greet, asks } = v.rounds[round];
     if (greet) out.push(line(greet), h('p', { class: 'sum' }, asks.map((q) => plain(q.name)).join(' ')));
-    else out.push(h('p', { class: 'absent' }, 'Partie'));
+    else out.push(h('p', { class: 'absent' }, who === 'una' ? 'Partie' : 'Porte fermée'));
   } else if (!own.length && day !== 'ferry') {
-    const again = { thursday: { calum: 'À l’hôpital, avec Ishbel' }, stay: { una: 'Partie' } }[day]?.[who] ?? (p || (v && day !== 'stay') ? 'Redit ses répliques de la visite d’avant' : '');
+    const again = { thursday: { calum: 'À l’hôpital, avec Ishbel' }, stay: { una: 'Partie' } }[day]?.[who] ?? (v && !v.rounds[round].greet ? 'Porte fermée' : null) ?? (p || (v && day !== 'stay') ? 'Redit ses répliques de la visite d’avant' : '');
     if (again) out.push(h('p', { class: 'absent' }, again));
   }
   for (const b of own) out.push(h('p', { class: 'sum', title: b.when }, b.title));
@@ -518,7 +523,7 @@ function cell(who, day) {
 
 function histoire() {
   const ids = Object.keys(DAYS);
-  const rows = ['iain', 'calum', 'effie', 'una', 'catriona', 'roy'];
+  const rows = [...PEOPLED, 'roy'];
   const { NOTES, ENDING } = S.tables;
   const svg = s('svg', { class: 'cords', 'aria-hidden': 'true' });
   const board = h('div', { class: 'board' }, svg, h('div', { class: 'corner' }, h('button', { type: 'button', class: 'subject', onclick: () => $('suites').scrollIntoView() }, `Voir les ${S.scenes.threads.length} suites`)));
@@ -704,13 +709,14 @@ function tree(who) {
     day('stay', 'Quand les clés sont à toi');
     row(1, beatRow(beats(who, 'stay'), 'st', null));
   } else if (v) {
+    if (homeless(who)) box.append(h('p', { class: 'aside' }, `${nameOf(who)} n’a pas encore de maison dans le jeu. Tu peux tout écrire et tout changer ici, le joueur ne verra rien avant. `, h('a', { href: '#carte' }, 'Sa place prévue est sur la carte.')));
     v.rounds.forEach(({ greet, asks, lines }, r) => {
       const id = ROUND[r];
       if (r === 1) {
         const nov = beats(who, 'november');
         if (nov.length) { day('november', 'Le détour pour elle'); row(1, beatRow(nov, 'nov', null)); }
       }
-      day(id, greet ? ['Première tournée', 'Après les fêtes', 'Le dernier ferry'][r] : 'Elle est partie');
+      day(id, greet ? ['Première tournée', 'Après les fêtes', 'Le dernier ferry'][r] : who === 'una' ? 'Elle est partie' : 'Porte fermée ce jour-là');
       const open = beats(who, id, 'open');
       row(1, beatRow(open, `o${r}`, null));
       if (!greet) return;
@@ -784,7 +790,7 @@ function shelf() {
 }
 
 function dialogues(who = kept('who', 'iain'), day) {
-  const list = ['iain', 'calum', 'effie', 'una', 'catriona', 'roy', 'ishbel', 'livres'];
+  const list = [...PEOPLED, 'roy', 'ishbel', 'livres'];
   if (!list.includes(who)) who = 'iain';
   keep('who', who);
   if (selected?.profile && selected.profile !== who) {
@@ -823,7 +829,7 @@ let hiddenKinds = kept('cachees', ['fermees']);
 let mapDay = 'october';
 
 function things() {
-  const { FINDS, LOST, LOOKS, SIGHTS, INSIDE, KNOCKS, PEOPLE, VILLAGERS } = S.tables;
+  const { FINDS, HUTS, LOST, LOOKS, SIGHTS, INSIDE, KNOCKS, PEOPLE, VILLAGERS } = S.tables;
   const at = S.positions;
   const { round } = DAYS[mapDay];
   const out = [];
@@ -836,7 +842,7 @@ function things() {
   }
   for (const v of VILLAGERS) {
     const id = plain(v.id);
-    if (v.rounds[round].greet) add('gens', id, at.doors[{ una: 'allume', catriona: 'attente' }[id]], `portrait-${id}`, plain(v.name), [T(ROUND.includes(mapDay) ? v.rounds[round].greet : v.rounds[round].lines[0])], { href: `#dialogues/${id}/${mapDay}` });
+    if (v.rounds[round].greet) add('gens', id, at.homes[id] ?? at.doors[{ una: 'allume', catriona: 'attente', hector: 'epicerie', agnes: 'gravure', murdo: 'tissage', rhona: 'baie' }[id]], `portrait-${id}`, plain(v.name), [T(ROUND.includes(mapDay) ? v.rounds[round].greet : v.rounds[round].lines[0])], { href: `#dialogues/${id}/${mapDay}`, pending: homeless(id) });
   }
   if (mapDay === 'thursday') add('gens', 'roy', at.people.calum, 'chien-face', 'Roy', beats('roy', 'thursday').slice(0, 1).map(beatNode), { href: '#dialogues/roy' });
   for (const [id, room] of Object.entries(INSIDE)) {
@@ -847,6 +853,7 @@ function things() {
   }
   for (const l of SIGHTS) add('lectures', plain(l.id), at.landmarks[plain(l.id)], 'signe-lettre', plain(l.title), [T(l.title, { cls: 'strong' }), T(l.body)]);
   for (const [id, leaf] of Object.entries(LOOKS)) add('lectures', id, at.looks[id], 'signe-main', id, [T(leaf)]);
+  for (const [id, rounds] of Object.entries(HUTS)) add('lectures', `armoire-${id}`, at.huts[id], 'objet-coffret', 'Armoire à gâteaux', [T(rounds[round].see), ...rounds[round].cakes.map((c) => T(c.text, { cond: `si tu prends : ${plain(c.name).toLowerCase()}` }))]);
   for (const f of FINDS) add('trouvailles', plain(f.id), f.map, `objet-${plain(f.id)}`, plain(f.name), [T(f.name, { cls: 'strong' }), T(f.text)], { find: plain(f.id) });
   for (const l of LOST) add('perdus', plain(l.id), at.lost[plain(l.id)], `objet-${plain(l.id)}`, plain(l.name), [T(l.found), T(l.reply, { cond: `quand tu le rends à ${nameOf(plain(l.to))}` })]);
   for (const p of points()) {
@@ -885,7 +892,7 @@ function carte(here) {
   const act = (g, run) => { g.onclick = run; g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } }; };
   const list = h('div', { class: 'list' });
   for (const t of shown) {
-    const g = pin(t.map, picture(t.picture, { gens: 17, fermees: 9 }[t.kind] ?? (t.kind === 'lectures' || t.small ? 9 : 12)), `pin ${t.kind}${t.point !== undefined && t.point === selected?.point ? ' chosen' : ''}`, { 'aria-label': t.title, 'data-id': t.id });
+    const g = pin(t.map, picture(t.picture, { gens: 17, fermees: 9 }[t.kind] ?? (t.kind === 'lectures' || t.small ? 9 : 12)), `pin ${t.kind}${t.pending ? ' pending' : ''}${t.point !== undefined && t.point === selected?.point ? ' chosen' : ''}`, { 'aria-label': t.title, 'data-id': t.id });
     g.append(s('title', {}, t.title));
     const open = () => {
       if (t.point !== undefined) return openPoint(t.point);
@@ -1170,11 +1177,11 @@ function pointPanel(box, id, shut) {
 
 /* ---------- Every drawing of the game ---------- */
 const CHESTS = [
-  ['Objets', /^(objet|cadeau|livre|signe)-/],
-  ['Animaux', /^(mouton|vache|chien|chat|goeland|corbeau|macareux|huitrier|becasseau|crabe|phoque|loutre|lapin|vol)/],
+  ['Objets', /^(objet|cadeau|livre|signe|gravure)-/],
+  ['Animaux', /^(mouton|vache|chien|chat|poule|goeland|corbeau|macareux|huitrier|becasseau|crabe|phoque|loutre|lapin|vol)/],
   ['Plantes', /^(ajonc|aubepine|bruyere|epicea|fougere|herbe|linaigrette|mousse|ombelle|oyat|pre|ronce|roseaux|sorbier|varech|champignon)$/],
   ['Décor', /^(barriere|casier|maison|mur|panneau|phare|linge|rideau|store|ombre|fond)/],
-  ['Les gens', /^(portrait|iain|calum|effie|una|catriona|marcheur)/],
+  ['Les gens', /^(portrait|iain|calum|effie|una|catriona|hector|agnes|murdo|rhona|marcheur)/],
   ['Le fourgon', /^(van|chambre|carte)-/],
   ['Papier et interface', /./],
 ];
@@ -1233,7 +1240,7 @@ function drawingPanel(name, shut) {
 
 /* ---------- Who speaks of whom ---------- */
 const NAMED = {
-  iain: /\bIain\b/, calum: /\bCalum\b/, effie: /\bEffie\b/, una: /\bUna\b/, catriona: /\bCatriona\b/, ishbel: /\bIshbel\b/, roy: /\bRoy\b|\b[Ll]e chien\b|\bdu chien\b|\bau chien\b/,
+  iain: /\bIain\b/, calum: /\bCalum\b/, effie: /\bEffie\b/, una: /\bUna\b/, catriona: /\bCatriona\b/, hector: /\bHector\b/, rhona: /\bRhona\b/, murdo: /\bMurdo\b/, agnes: /\bAgnes\b/, donnie: /\bDonnie\b/, eilidh: /\bEilidh\b/, ishbel: /\bIshbel\b/, roy: /\bRoy\b|\b[Ll]e chien\b|\bdu chien\b|\bau chien\b/,
   mari: /\b[Mm]on mari\b/, famille: /\b(ma fille|la petite|mon père|ma sœur|ma grand-mère|[sS]a fille)(?![\p{L}])/iu, gardien: /\b[Gg]ardien\b(?! de phare)/, voisin: /\bVoisin\b|\{voisin\}/, seonaid: /Seònaid|SEÒNAID/,
 };
 const OTHERS = { mari: 'Le mari d’Effie', famille: 'La famille d’Iain', gardien: 'Le gardien', voisin: 'Le Voisin', seonaid: 'Seònaid' };
@@ -1254,10 +1261,10 @@ function liens(who) {
     }
   }
   const [from, to] = (who ?? '').split('|');
-  const ring = ['ishbel', 'iain', 'catriona', 'una', 'toi', 'roy', 'calum', 'effie'];
+  const ring = ['ishbel', 'iain', 'catriona', 'una', 'donnie', 'eilidh', 'agnes', 'toi', 'hector', 'rhona', 'murdo', 'roy', 'calum', 'effie'];
   const at = {};
-  ring.forEach((id, i) => { const a = (i / ring.length) * Math.PI * 2 - Math.PI / 2; at[id] = [400 + Math.cos(a) * 190, 330 + Math.sin(a) * 190]; });
-  const outer = { mari: [120, 60], famille: [660, 70], gardien: [720, 420], voisin: [720, 560], seonaid: [90, 580] };
+  ring.forEach((id, i) => { const a = (i / ring.length) * Math.PI * 2 - Math.PI / 2; at[id] = [400 + Math.cos(a) * 262, 318 + Math.sin(a) * 262]; });
+  const outer = { mari: [90, 60], famille: [700, 60], gardien: [735, 470], voisin: [720, 590], seonaid: [80, 590] };
   Object.assign(at, outer);
   const svg = s('svg', { viewBox: '0 0 800 660', class: 'web', role: 'group', 'aria-label': 'Qui parle de qui' });
   const link = (hash) => () => (location.hash = `liens/${hash}`);

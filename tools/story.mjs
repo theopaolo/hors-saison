@@ -1,6 +1,6 @@
 // Reads src/story.js the way the game does and says what would break or look wrong. Run: node tools/story.mjs
 import { existsSync, readFileSync } from 'node:fs';
-import { BEACH, BOOKS, CARDS, ENDING, GIVEN, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
+import { BEACH, BOOKS, CARDS, ENDING, GIVEN, HUTS, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
 import { POINTS, WHENS } from '../src/points.js';
 
 const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
@@ -56,8 +56,12 @@ for (const l of LOST) {
   must([...PEOPLE, ...VILLAGERS].some((p) => p.id === l.to) && drawn(`objet-${l.id}`), 'objet perdu sans propriétaire ou sans dessin', l.id);
   spoken.push(l.reply);
 }
-const seen = [...Object.values(LOOKS), ...KNOCKS, ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
+const seen = [...Object.values(LOOKS), ...KNOCKS, ...Object.values(HUTS).flat().flatMap((r) => [r.see, ...r.cakes.map((c) => c.text)]), ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
 for (const text of seen) must(text.length <= 150, `trop long à lire en passant, ${text.length} signes`, text);
+for (const rounds of Object.values(HUTS)) {
+  must(rounds.length === ROUNDS.length, 'trois tournées attendues', rounds[0].see);
+  for (const c of rounds.flatMap((r) => r.cakes)) must(c.name.length <= 34 && drawn(c.art), 'gâteau sans dessin ou au nom trop long', c.name);
+}
 // The rooms, as the atelier leaves them in world/rooms.json
 const rooms = JSON.parse(src('world/rooms.json'));
 const kinds = [...src('world/things.js').matchAll(/^ {2}(\w+): \{ name:/gm)].map((m) => m[1]);

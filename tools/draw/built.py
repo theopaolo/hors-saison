@@ -365,10 +365,177 @@ def board(c, w, h):
             flat(c, rect(x, y, x + 32, y + 8), "#8b8480" if (k + x) % 3 else "#c2483c")
 
 
+def letters(c, text, x, y, size, gap):
+    """Painted capitals, a little wide apart, centred on x."""
+    font = skia.Font(skia.Typeface("Times New Roman", skia.FontStyle.Bold()), size)
+    long = sum(font.measureText(ch) + gap for ch in text) - gap
+    x -= long / 2
+    for ch in text:
+        c.c.drawString(ch, x, y + c.rng.normal(0, size * 0.008), font, skia.Paint(AntiAlias=True, Color=skia.Color(38, 35, 45)))
+        x += font.measureText(ch) + gap
+
+
+NOTICES = ["#efe6d0", "#cfe0dc", "#f0c860", "#d9604f", "#e4ddcf", "#9fc0c4"]
+
+
+@cell(0, 1132, 384, 480)
+def notices(c, w, h):
+    """The window of the general stores: tins at the back, and everything the island has to say to itself."""
+    room(c, w, h, (w * 0.4, h * 0.3), stand=False)
+    for y in (h * 0.36, h * 0.62):
+        flat(c, rect(0, y, w, y + 9), "#7a3614")
+        x = 34
+        while x < w - 50:
+            wide, high = c.rng.uniform(24, 40), c.rng.uniform(40, 66)
+            flat(c, rect(x, y - high, x + wide, y), c.rng.choice(["#a8432f", "#3f6f6a", "#c98f4a", "#e8dcc0", "#6b3b2a", "#35506e"]))
+            flat(c, rect(x, y - high * 0.66, x + wide, y - high * 0.32), "#f2e3bd")
+            x += wide + c.rng.uniform(2, 8)
+    for x, y, a, b, k in ((44, 250, 78, 100, 0), (132, 296, 66, 84, 1), (212, 262, 84, 60, 2), (262, 332, 70, 92, 3), (60, 366, 92, 64, 4), (176, 392, 62, 54, 5), (306, 236, 44, 60, 1)):
+        flat(c, poly((x, y + 2), (x + a, y - 2), (x + a + 2, y + b), (x + 1, y + b + 2)), NOTICES[k])
+        for m in range(3):
+            flat(c, rect(x + 9, y + 14 + m * 13, x + a * (0.86 - 0.16 * (m % 2)), y + 18 + m * 13), "#7d7071" if k != 3 else "#f3ead9")
+    DARK = "#26262f"
+    for a, b, cc, d in ((0, 0, 26, h), (w - 26, 0, w, h), (0, 0, w, 24), (0, h - 34, w, h)):
+        flat(c, rect(a, b, cc, d), DARK)
+    flat(c, rect(26, 24, w - 26, 29), "#55535f")
+
+
+@cell(388, 1132, 320, 640)
+def shopdoor(c, w, h):
+    """Black, nine panes, and a notice for each of them."""
+    c.c.clear(skia.Color(38, 38, 47))
+    c.plane(rect(0, 0, w, h), (w * 0.4, h * 0.2), (0.8, 0.5), w * 0.8, "#191920", 0.8)
+    x0, y0, x1, y1 = 48, 54, w - 48, 372
+    c.c.save()
+    c.c.clipRect(skia.Rect.MakeLTRB(x0, y0, x1, y1), True)
+    room(c, w, h * 0.66, (w * 0.62, h * 0.2), stand=False)
+    c.c.restore()
+    for i, (x, y, k) in enumerate(((60, 70, 1), (206, 84, 0), (134, 172, 4), (62, 286, 5), (208, 276, 2))):
+        flat(c, rect(x, y, x + 54, y + 72), NOTICES[k])
+        for m in range(3):
+            flat(c, rect(x + 7, y + 12 + m * 13, x + 44 - m % 2 * 10, y + 16 + m * 13), "#7d7071")
+    for x in (x0 + 72, x0 + 146):
+        flat(c, rect(x, y0, x + 9, y1), "#26262f")
+    for y in (y0 + 102, y0 + 208):
+        flat(c, rect(x0, y, x1, y + 9), "#26262f")
+    for x in (56, 174):
+        flat(c, rect(x, 420, x + 92, 580), "#1b1b22")
+        flat(c, rect(x + 7, 427, x + 92, 580), "#30303b")
+    flat(c, rect(w - 38, 392, w - 24, 446), "#b99a5a")
+
+
+@cell(712, 1132, 960, 118)
+def stores(c, w, h):
+    c.c.clear(skia.Color(236, 231, 219))
+    c.plane(rect(0, 0, w, h), (w * 0.6, 0), (0.95, 0.2), w * 0.4, "#c9c3b8", 0.7)
+    letters(c, "GENERAL STORES", w / 2, 84, 78, 10)
+    for r in (rect(0, 0, w, 5), rect(0, h - 5, w, h)):
+        flat(c, r, "#8d8a92")
+
+
+@cell(712, 1254, 640, 190)
+def engraver(c, w, h):
+    """A raven on the left, and what is done here. The name is not on it: she thought it would look proud."""
+    c.c.clear(skia.Color(238, 233, 222))
+    c.plane(rect(0, 0, w, h), (w * 0.62, 0), (0.95, 0.3), w * 0.4, "#cdc7bc", 0.7)
+    flat(c, poly((28, 130), (62, 92), (86, 58), (112, 44), (136, 48), (170, 66), (140, 70), (134, 98), (112, 126), (84, 138), (24, 152)), "#26232d")
+    for x in (92, 110):
+        flat(c, rect(x, 130, x + 5, 158), "#26232d")
+    flat(c, ellipse(130, 58, 3.6, 3.6), "#eee9de")
+    letters(c, "WOOD", 400, 84, 66, 8)
+    letters(c, "ENGRAVINGS", 400, 150, 58, 4)
+    for a, b, cc, d in ((0, 0, w, 5), (0, h - 5, w, h), (0, 0, 5, h), (w - 5, 0, w, h)):
+        flat(c, rect(a, b, cc, d), "#5a2f2a")
+
+
+@cell(1356, 1254, 330, 420)
+def tweed(c, w, h):
+    """Painted on boards by the road: a bobbin, an arrow, and how far."""
+    c.c.clear(skia.Color(236, 233, 226))
+    c.plane(rect(0, 0, w, h), (w * 0.55, 0), (0.9, 0.3), w * 0.6, "#c4c2c4", 0.7)
+    for x in (66, 132, 198, 264):
+        flat(c, rect(x, 0, x + 2, h), "#a7a3a6")
+    letters(c, "TWEED", w / 2, 84, 70, 6)
+    for y in (122, 236):
+        flat(c, poly((w / 2 - 62, y), (w / 2 + 62, y), (w / 2 + 54, y + 20), (w / 2 - 54, y + 20)), "#8a6545")
+    flat(c, rect(w / 2 - 46, 142, w / 2 + 46, 236), "#c2483c")
+    for k in range(7):
+        flat(c, poly((w / 2 - 46, 146 + k * 13), (w / 2 + 46, 152 + k * 13), (w / 2 + 46, 155 + k * 13), (w / 2 - 46, 149 + k * 13)), "#8d2f31")
+    flat(c, poly((56, 300), (216, 300), (216, 278), (278, 312), (216, 346), (216, 324), (56, 324)), "#26232d")
+    letters(c, "40 yds", w / 2, 396, 46, 2)
+
+
+@cell(1690, 1132, 256, 256)
+def post(c, w, h):
+    """An enamel plate, chipped where the ladder goes."""
+    c.c.clear(skia.Color(178, 58, 51))
+    c.plane(rect(0, 0, w, h), (w * 0.55, h * 0.4), (0.7, 0.7), w * 0.7, "#7f2b32", 0.8)
+    for a, b, cc, d in ((14, 14, w - 14, 22), (14, h - 22, w - 14, h - 14), (14, 14, 22, h - 14), (w - 22, 14, w - 14, h - 14)):
+        flat(c, rect(a, b, cc, d), "#f0c860")
+    for y0, y1, x0, x1 in ((82, 174, 48, w - 48),):  # an envelope says it in every language
+        flat(c, rect(x0, y0, x1, y1), "#f3ead9")
+        flat(c, poly((x0, y0), (x1, y0), (w / 2, y0 + 54)), "#d9cbb0")
+        c.pencil([(x0, y0), (w / 2, y0 + 54), (x1, y0)], "#8a5a4c", 4)
+    flat(c, ellipse(w - 26, h - 30, 9, 7), "#5a4038")
+
+
+@cell(1700, 1400, 320, 220)
+def cakes(c, w, h):
+    """A slate with one word on it, cut by somebody who does headstones the rest of the week."""
+    c.c.clear(skia.Color(58, 60, 72))
+    c.plane(rect(0, 0, w, h), (w * 0.55, h * 0.3), (0.8, 0.6), w * 0.6, "#3a3b48", 0.8)
+    font = skia.Font(skia.Typeface("Times New Roman", skia.FontStyle.Bold()), 60)
+    wide = font.measureText("CAKES")
+    c.c.drawString("CAKES", w / 2 - wide / 2, h / 2 + 20, font, skia.Paint(AntiAlias=True, Color=skia.Color(224, 186, 118)))
+    for x in (30, w - 30):
+        flat(c, ellipse(x, h / 2, 7, 7), "#c9a24e")
+
+
+@cell(1700, 1630, 320, 130)
+def nurse(c, w, h):
+    """White enamel. She retired eleven years ago and nobody has dared to unscrew it."""
+    c.c.clear(skia.Color(238, 235, 226))
+    c.plane(rect(0, 0, w, h), (w * 0.6, 0), (0.9, 0.3), w * 0.4, "#cfccc6", 0.7)
+    letters(c, "NURSE", w / 2, 86, 60, 7)
+    for a, b, cc, d in ((8, 8, w - 8, 14), (8, h - 14, w - 8, h - 8), (8, 8, 14, h - 8), (w - 14, 8, w - 8, h - 8)):
+        flat(c, rect(a, b, cc, d), "#35506e")
+    flat(c, ellipse(w - 22, h - 20, 10, 7), "#8a5546")
+
+
+@cell(712, 1460, 560, 300)
+def onfoot(c, w, h):
+    """Where the road stops. The arrow has been repainted more often than the words."""
+    c.c.clear(skia.Color(48, 84, 78))
+    c.plane(rect(0, 0, w, h), (w * 0.6, 0), (0.9, 0.35), w * 0.45, "#28504f", 0.8)
+    for text, y, size in (("LIGHTHOUSE", 98, 74), ("on foot only", 176, 52)):
+        font = skia.Font(skia.Typeface("Times New Roman", skia.FontStyle.Bold()), size)
+        c.c.drawString(text, w / 2 - font.measureText(text) / 2, y, font, skia.Paint(AntiAlias=True, Color=skia.Color(240, 232, 214)))
+    flat(c, poly((130, 226), (360, 226), (360, 204), (430, 238), (360, 272), (360, 250), (130, 250)), "#f0e8d6")
+
+
+@cell(1356, 1680, 330, 92)
+def eggs(c, w, h):
+    """Painted by Rhona on the lid of a crate, with what was left of the henhouse green."""
+    c.c.clear(skia.Color(238, 233, 222))
+    c.plane(rect(0, 0, w, h), (w * 0.62, 0), (0.95, 0.3), w * 0.4, "#cdc7bc", 0.7)
+    letters(c, "EGGS", w / 2 + 24, 68, 62, 8)
+    flat(c, ellipse(42, 48, 19, 25), "#d9a57c")
+    flat(c, ellipse(36, 40, 6, 9), "#efcfae")
+
+
+@cell(1950, 1136, 96, 96)
+def bandb(c, w, h):
+    """One room, the one at the back."""
+    c.c.clear(skia.Color(238, 235, 226))
+    letters(c, "B&B", w / 2, 60, 38, 1)
+    for r in (rect(5, 5, w - 5, 9), rect(5, h - 9, w - 5, h - 5), rect(5, 5, 9, h - 5), rect(w - 9, 5, w - 5, h - 5)):
+        flat(c, r, "#35506e")
+
+
 @job
 def maison():
     """No rim here: every piece fills its cell, and the walls, roofs and boards are drawn by the shader in builders.js."""
-    sheet = np.zeros((1128, 2048, 4), np.uint8)
+    sheet = np.zeros((1776, 2048, 4), np.uint8)
     for k, (x, y, w, h, draw) in enumerate(CELLS.values()):
         c = Canvas(w, h, seed=70 + k)
         draw(c, w, h)

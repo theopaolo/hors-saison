@@ -72,6 +72,40 @@ export const KINDS = {
     plain(0.34, 0.13, 0.13, 0, 0, 0, '#d6d2b4'), plain(0.29, 0.17, 0.14, 0, 0.05, 0.01, '#303744'), plain(0.14, 0.08, 0.01, -0.03, 0.09, 0.085, '#a3a39b'),
     ...[-0.06, 0].map((x) => piece(new THREE.CircleGeometry(0.018, 8).translate(x, 0.13, 0.094), PLAIN, '#262731')), plain(0.035, 0.02, 0.04, 0.09, 0.22, 0.04, '#c14938'),
   ] },
+
+  goods: { name: 'Conserves et paquets', ground: true, as: { w: 1.4, h: 2.25, full: [1, 1, 1, 1, 1] }, make: (o) => f.goods(o.w, o.h, o.full.length, o.full) },
+  drawers: { name: 'Tiroirs à vis', as: { cols: 6, rows: 4, ink: '#6b7f78' }, make: (o) => f.drawers(o.cols, o.rows, o.ink) },
+  wicket: { name: 'Guichet de la poste', ground: true, as: { ink: '#7f2b32' }, make: (o) => f.wicket(o.ink) },
+  terminal: { name: 'Vieil ordinateur', as: { ink: '#cfc8b4' }, make: (o) => f.terminal(o.ink) },
+  notices: { name: 'Panneau d’annonces', as: { w: 1, h: 0.75, n: 9 }, make: (o) => f.notices(o.w, o.h, o.n) },
+  slate: { name: 'Ardoise', as: { w: 0.34, h: 0.24 }, make: ({ w, h }) => [plain(w, h, 0.02, 0, 0, 0, '#2f343c'), ...[-1, 1].map((s) => b(0.02, h, 0.03, (s * w) / 2, 0, 0, OAK)), ...[0, h].map((y) => b(w + 0.02, 0.02, 0.03, 0, y - 0.01, 0, OAK)), ...[0.7, 0.48, 0.26].map((y, k) => plain(w * (0.7 - k * 0.12), 0.012, 0.004, 0, h * y, 0.012, '#d9d5cc'))] },
+  parcel: { name: 'Colis', as: { w: 0.4, h: 0.28, d: 0.3 }, make: ({ w, h, d }) => [plain(w, h, d, 0, 0, 0, '#b8966a'), plain(w + 0.004, 0.014, d + 0.004, 0, h * 0.5, 0, '#e8dfcc'), plain(0.014, h + 0.004, d + 0.004, w * 0.16, 0, 0, '#e8dfcc'), plain(w * 0.4, h * 0.26, 0.004, -w * 0.14, h * 0.62, d / 2 + 0.002, '#f3ead9')] },
+  eggs: { name: 'Boîte d’œufs', as: { n: 6 }, make: ({ n }) => [plain(0.3, 0.05, 0.2, 0, 0, 0, '#8f8a86'), ...Array.from({ length: n }, (_, k) => piece(new THREE.SphereGeometry(0.036, 9, 7).scale(1, 1.25, 1).translate(-0.095 + (k % 3) * 0.095, 0.07, -0.045 + Math.floor(k / 3) * 0.09), PLAIN, k % 4 ? '#d9a57c' : '#efdcc2'))] },
+  jerrycan: { name: 'Bidon de pétrole', as: { ink: '#2f6a70' }, make: ({ ink }) => [plain(0.34, 0.4, 0.2, 0, 0, 0, ink), plain(0.16, 0.03, 0.04, 0.03, 0.44, 0, ink), plain(0.05, 0.06, 0.05, -0.1, 0.4, 0, '#c9a24e'), plain(0.2, 0.12, 0.004, 0, 0.14, 0.102, '#efe6d0')] },
+  mender: { name: 'Établi à réparer', as: {}, make: () => [plain(0.34, 0.2, 0.2, -0.2, 0, 0, '#a9b3b0'), plain(0.24, 0.03, 0.03, -0.2, 0.2, -0.04, '#26262f'), plain(0.24, 0.03, 0.03, -0.2, 0.2, 0.05, '#26262f'), plain(0.03, 0.05, 0.03, -0.01, 0.1, 0.06, '#26262f'), plain(0.24, 0.012, 0.18, 0.18, 0, 0.02, '#3f6f5a'), ...[0, 1, 2, 3].map((k) => plain(0.03 + (k % 2) * 0.02, 0.018, 0.03, 0.11 + k * 0.048, 0.012, -0.02 + (k % 2) * 0.06, k % 2 ? '#26262f' : '#c9a24e')), b(0.2, 0.02, 0.02, 0.18, 0, 0.17, '#b2433a', PLAIN), plain(0.1, 0.012, 0.012, 0.32, 0.003, 0.17, '#a3a3a8')] },
+
+  loom: { name: 'Métier à tisser', ground: true, as: { d: 1.7, ink: '#33594a' }, make: (o) => f.loom(o.d, o.ink) },
+  batten: { name: 'Battant du métier', ground: true, as: { d: 1.7 }, make: (o) => f.batten(o.d) },
+  bobbins: { name: 'Bobines au mur', as: { cols: 8, rows: 4, inks: ['#6d7f58', '#8a9a5a', '#80617f', '#a8483c', '#c98f4a', '#35506e', '#8d8a92', '#e8dfcc', '#4a4652'] }, make: (o) => f.bobbins(o.cols, o.rows, o.inks) },
+  blankets: { name: 'Couvertures pliées', ground: true, as: { w: 1.5, h: 1.9, cols: 3, rows: 5, gap: 0 }, make: (o) => f.blankets(o.w, o.h, o.cols, o.rows, o.gap) },
+  bicycle: { name: 'Roue de vélo', as: { r: 0.33 }, make: (o) => f.bicycle(o.r) },
+  tapes: { name: 'Cassettes', as: { n: 12 }, make: ({ n }) => Array.from({ length: n }, (_, k) => plain(0.017, 0.07, 0.11, (k - n / 2) * 0.019, 0, 0, ['#e8dfcc', '#35506e', '#a8432f', '#d9ab3f', '#26262f'][(k * 7) % 5])) },
+  tub: { name: 'Bac en plastique', as: { w: 0.55, h: 0.32, d: 0.4, ink: '#b2433a' }, make: ({ w, h, d, ink }) => [plain(w, h, d, 0, 0, 0, ink), plain(w + 0.05, 0.03, d + 0.05, 0, h, 0, paler(ink, 0.12)), plain(w - 0.04, 0.006, d - 0.04, 0, h + 0.028, 0, '#4a2a2c'), ...[0, 1, 2].map((k) => piece(new THREE.SphereGeometry(0.1, 10, 7).translate((k - 1) * 0.16, h + 0.05, 0), PLAIN, ['#c98f4a', '#e8dfcc', '#6d7f58'][k]))] },
+  tube: { name: 'Néon', as: { w: 1.3 }, make: ({ w }) => [plain(w, 0.05, 0.09, 0, 0.03, 0, '#e4ddcd'), piece(new THREE.CylinderGeometry(0.018, 0.018, w - 0.06, 8).rotateZ(Math.PI / 2), PLAIN, '#fff6df'), ...[-1, 1].map((s) => plain(0.01, 0.3, 0.01, s * w * 0.36, 0.08, 0, '#26262f'))] },
+
+  coats: { name: 'Pile de manteaux', ground: true, as: { h: 0.75, inks: ['#59603f', '#35506e', '#7f3d43', '#8a7a5c', '#4a525a'] }, make: (o) => f.coats(o.h, o.inks) },
+  doctorbag: { name: 'Trousse d’infirmière', as: { ink: '#5b3a30' }, make: (o) => f.doctorbag(o.ink) },
+  plaster: { name: 'Sparadrap', as: { w: 0.26 }, make: ({ w }) => [-0.5, 0.5].map((t) => piece(box(w, 0.045, 0.006).rotateZ(t), PLAIN, '#e8c9a8')) },
+
+  press: { name: 'Presse à bras', ground: true, as: { ink: '#33333d' }, make: (o) => f.press(o.ink) },
+  inking: { name: 'Table à encrer', ground: true, as: {}, make: f.inking },
+  blocks: { name: 'Blocs gravés', ground: true, as: { w: 1.2, h: 1.9, rows: 6 }, make: (o) => f.blocks(o.w, o.h, o.rows) },
+  offcuts: { name: 'Panier de chutes', as: { r: 0.26 }, make: (o) => f.offcuts(o.r) },
+  stairs: { name: 'Escalier', ground: true, as: { w: 1.7, h: 2.4, ink: PINE }, make: (o) => f.stairs(o.w, o.h, o.ink) },
+  line: { name: 'Fil à sécher', as: { w: 1.6 }, make: (o) => f.line(o.w) },
+  anglepoise: { name: 'Lampe de bureau', as: { ink: '#7f2b32' }, make: (o) => f.anglepoise(o.ink), glow: () => [0.165, 0.49, 0, 0.034] },
+  tools: { name: 'Burins', as: {}, make: () => [plain(0.2, 0.05, 0.09, 0, 0, 0, '#8a6545'), ...[0, 1, 2, 3, 4].flatMap((k) => [piece(new THREE.SphereGeometry(0.017, 7, 5).translate(-0.07 + k * 0.035, 0.115, 0), PLAIN, k % 2 ? '#a5703f' : '#6b3b2a'), plain(0.006, 0.06, 0.006, -0.07 + k * 0.035, 0.05, 0, '#a3a3a8')])] },
+
   // He faces the wall to sort his letters
   postman: { name: 'Le facteur, de dos', ground: true, as: {}, make: () => {
     const cut = (ink, z, points) => piece(new THREE.ShapeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)))).translate(0, 0, z), PLAIN, ink);
