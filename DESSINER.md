@@ -20,6 +20,8 @@ Les plantes sont sur une seule bande de quatre dessins côte à côte, par exemp
 
 Les nouvelles plantes sont aussi des bandes de quatre dessins : `oyat`, `pre`, `mousse`, `varech`, `champignon`. Les champignons disparaissent après octobre.
 
+9. **Ce qu’on trouve en marchant loin** : `objet-saint-jacques`, `objet-carte-postale`, `objet-tasse` et `objet-hareng` sont sur des cartes, en 440 × 440. `objet-bouilloire`, `objet-bottes` et `objet-caisse` restent dans le paysage, posés sur le bord inférieur de l’image. Tout vient de `tools/draw/walks.py`. L’atelier permet de les placer sur la carte de l’île.
+
 ## Ce qui n’est pas dessiné à plat
 
 Les galets, les filets, les cordes, les caisses et les meubles sont en volume, taillés dans le code avec les mêmes encres. Les objets du dehors sont dans `src/world/leftovers.js`, les meubles dans `src/world/furniture.js`, les quatre pièces dans `src/world/rooms.js` et ce qu’elles contiennent dans `src/world/rooms.json`. Pour accrocher un de tes dessins au mur d’une pièce, ouvre l’onglet Intérieurs de l’atelier, puis "Ajouter un objet".

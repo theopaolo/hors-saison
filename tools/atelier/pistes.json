@@ -6,7 +6,7 @@
       850,
       258
     ],
-    "art": "van-coquillage",
+    "art": "objet-saint-jacques",
     "family": "rivage",
     "name": "Coquille Saint-Jacques",
     "text": "Elle a sonné creux sous ma botte. Dedans, un fond de pluie et une puce de mer qui attendait que je la repose."
@@ -18,7 +18,7 @@
       577,
       588
     ],
-    "art": "van-postale",
+    "art": "objet-carte-postale",
     "family": "gardiens",
     "name": "Carte postale",
     "text": "Au dos, une adresse à Glasgow et trois mots, « Il fait beau ». La pluie a effacé le reste."
@@ -30,7 +30,7 @@
       349.6,
       296.4
     ],
-    "art": "van-tasse",
+    "art": "objet-tasse",
     "family": "gardiens",
     "name": "Tasse ébréchée",
     "text": "Elle attendait en haut de la butte, sur une pierre plate. Dedans, du thé ou de la pluie. Je n’ai pas goûté."
@@ -42,7 +42,7 @@
       300,
       492
     ],
-    "art": "van-hareng",
+    "art": "objet-hareng",
     "family": "rivage",
     "name": "Hareng en bois",
     "text": "Le même que dans la fourgonnette d’Ishbel, en plus petit. Il y a donc quelqu’un sur l’île qui les fabrique."
@@ -54,7 +54,7 @@
       458,
       383.2
     ],
-    "art": "chambre-bouilloire",
+    "art": "objet-bouilloire",
     "size": 0.5,
     "name": "Bouilloire au sommet",
     "text": "Une bouilloire, au sommet. Quelqu’un l’a montée jusqu’ici, puis a refusé de la redescendre."
@@ -66,7 +66,7 @@
       585,
       192
     ],
-    "art": "ui-bottes",
+    "art": "objet-bottes",
     "size": 0.55,
     "name": "Bottes vertes",
     "text": "Des bottes rangées côte à côte au milieu de rien. J’ai fait le tour en cherchant quelqu’un en chaussettes."
@@ -78,7 +78,7 @@
       688,
       474
     ],
-    "art": "chambre-caisse",
+    "art": "objet-caisse",
     "size": 0.45,
     "name": "Caisse de Mallaig",
     "text": "Une caisse du port de Mallaig. Dedans, un nid et trois coquilles d’œuf. Le loyer doit être correct."
