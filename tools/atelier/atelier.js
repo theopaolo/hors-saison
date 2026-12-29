@@ -47,7 +47,7 @@ const WHENS = { rain: 's’il pleut', dusk: 'à la tombée du jour' };
 let S; // the last state read
 let texts = []; // { leaf, who, day, where, limit }
 let byText = new Map();
-let selected = null; // { path, fr }, { subject, label } or { profile, editing }
+let selected = null; // { path, fr }, { subject, label }, { profile, editing }, { point: its id, '' for a new one } or { drawing }
 const drafts = new Map();
 
 const plain = (leaf) => (typeof leaf === 'string' ? leaf : leaf?.fr ?? '');
@@ -107,6 +107,7 @@ const RULES = [
   [/^LOST\.(\d+)\.reply/, null, 'retrouve un objet perdu', (m) => plain(S.tables.LOST[m[1]].to)],
   [/^LOST/, null, 'objet perdu', 'toi'],
   [/^FINDS/, null, 'trouvaille', 'toi'],
+  [/^POINTS/, null, 'point de la carte', 'toi'],
   [/^PAGES\.(\w+)/, null, (m) => `« ${bookTitle(m[1])} »`, 'livres'],
   [/^BOOKS/, null, 'titres et auteurs', 'livres'],
   [/^PLACES/, null, 'nom de lieu', 'noms'],
@@ -114,7 +115,7 @@ const RULES = [
   [/^(ASIDES|FAMILIES)/, null, 'repères', 'noms'],
 ];
 function limitOf(path, who) {
-  if (/^(LOOKS|KNOCKS)|^LOST\.\d+\.found|^INSIDE\.\w+\.what/.test(path)) return 150;
+  if (/^(LOOKS|KNOCKS)|^POINTS\.\d+\.text|^LOST\.\d+\.found|^INSIDE\.\w+\.what/.test(path)) return 150;
   if (/\.asks\.\d+\.name/.test(path)) return 34;
   if (/^PEOPLE\.\d+\.(slip|winter\.choices\.\d\.(name|memory))|title$|\.letter\./.test(path)) return 0;
   return /^(PEOPLE|VILLAGERS|NOTES|ENDING\.offer|LOST)|start$/.test(path) || ['iain', 'calum', 'effie', 'una', 'catriona'].includes(who) ? 220 : 0;
@@ -234,8 +235,11 @@ function choose(target) {
 }
 function close() {
   const back = selected?.profile ? $('profile') : selected?.path && [...document.querySelectorAll('#view .text')].find((n) => n.dataset.path === selected.path);
+  const point = selected?.point;
+  if (point === '' && !drafts.get('point:')?.value.name) drafts.delete('point:');
   selected = null;
-  panel();
+  if (point === undefined) panel();
+  else render(); // its circle leaves the map with it
   back?.focus();
 }
 
@@ -306,6 +310,8 @@ function fill() {
   if (!selected) return box.replaceChildren();
   const shut = h('button', { type: 'button', class: 'shut', 'aria-label': 'Fermer', onclick: close }, '×');
   if (selected.profile) return box.replaceChildren(profilePanel(selected.profile, shut));
+  if (selected.point !== undefined) return pointPanel(box, selected.point, shut);
+  if (selected.drawing) return box.replaceChildren(...drawingPanel(selected.drawing, shut));
   if (selected.subject) return box.replaceChildren(h('header', {}, h('h2', {}, selected.label), shut), opinion(selected.subject));
 
   const entry = texts.find((t) => t.leaf.path === selected.path && t.leaf.fr === selected.fr) ?? byText.get(selected.fr) ?? texts.find((t) => t.leaf.path === selected.path);
@@ -361,6 +367,7 @@ function fill() {
       field('Anglais', en), list,
       !leaf.locked && h('div', { class: 'row' }, save, reset)),
     momentOf(leaf), gestures(leaf),
+    leaf.path.startsWith('POINTS') && h('button', { type: 'button', onclick() { openPoint(plain(S.tables.POINTS[leaf.path.split('.')[1]].id)); } }, 'Ouvrir le point sur la carte'),
     opinion(leaf.fr),
     h('p', { class: 'file' }, `src/${leaf.file}, ligne ${leaf.line}`),
   ].filter(Boolean));
@@ -799,11 +806,12 @@ let goTo = null;
 
 /* ---------- The map ---------- */
 const VIEW = { u: 60, v: 95, w: 840, h: 530 }; // the sheet of src/ui/map.js
-const KINDS = { gens: 'Les gens', portes: 'Où l’on entre', gestes: 'Événements', lectures: 'À lire et à regarder', trouvailles: 'Trouvailles', perdus: 'Objets perdus', fermees: 'Portes fermées' };
+const KINDS = { gens: 'Les gens', portes: 'Où l’on entre', gestes: 'Événements', lectures: 'À lire et à regarder', trouvailles: 'Trouvailles', pensees: 'Pensées', perdus: 'Objets perdus', pistes: 'Pistes, hors du jeu', fermees: 'Portes fermées' };
 let roads;
+let relief; // kept from one drawing of the map to the next, or it would blink
 let framed; // the place the sheet was last centred on
 let sight = { ...VIEW };
-let shownKinds = kept('kinds', Object.keys(KINDS).filter((k) => k !== 'fermees'));
+let hiddenKinds = kept('cachees', ['fermees']);
 let mapDay = 'october';
 
 function things() {
@@ -833,6 +841,11 @@ function things() {
   for (const [id, leaf] of Object.entries(LOOKS)) add('lectures', id, at.looks[id], 'signe-main', id, [T(leaf)]);
   for (const f of FINDS) add('trouvailles', plain(f.id), f.map, `objet-${plain(f.id)}`, plain(f.name), [T(f.name, { cls: 'strong' }), T(f.text)], { find: plain(f.id) });
   for (const l of LOST) add('perdus', plain(l.id), at.lost[plain(l.id)], `objet-${plain(l.id)}`, plain(l.name), [T(l.found), T(l.reply, { cond: `quand tu le rends à ${nameOf(plain(l.to))}` })]);
+  for (const p of points()) {
+    const { value } = p;
+    const kind = !p.game ? 'pistes' : { pensee: 'pensees', carte: 'trouvailles' }[value.kind] ?? 'lectures';
+    add(kind, `point-${p.id}`, value.map, pictureOf(value), value.name || 'Nouveau point', [pointCard(p)], { point: p.id, small: !value.art });
+  }
   at.knocks.forEach((map, i) => add('fermees', i, map, 'signe-main', 'Porte fermée', [T(KNOCKS[i % KNOCKS.length])]));
   return out;
 }
@@ -845,11 +858,14 @@ function carte(here) {
     framed = here;
   }
   const all = things();
-  const shown = all.filter((t) => shownKinds.includes(t.kind));
+  const shown = all.filter((t) => !hiddenKinds.includes(t.kind) || (t.point !== undefined && t.point === selected?.point));
   const svg = s('svg', { class: 'island', preserveAspectRatio: 'xMidYMid meet', role: 'application', 'aria-label': 'Carte de Lossay, à déplacer et à agrandir' });
   const line = (pts) => pts.map(([x, z], i) => `${i ? 'L' : 'M'}${(x / 5 + 480).toFixed(1)} ${(z / 5 + 360).toFixed(1)}`).join('');
-  svg.append(s('image', { href: art('ui-ile'), x: VIEW.u, y: VIEW.v, width: VIEW.w, height: VIEW.h, preserveAspectRatio: 'none' }),
+  relief ??= s('image', { href: art('ui-ile'), x: VIEW.u, y: VIEW.v, width: VIEW.w, height: VIEW.h, preserveAspectRatio: 'none' });
+  svg.append(relief,
     s('path', { class: 'trail', d: roads.paths.map(line).join('') }), s('path', { class: 'road', d: roads.runs.map((run) => line(run.map((i) => [roads.x[i], roads.z[i]]))).join('') }));
+  const lit = selected?.point !== undefined && points().find((p) => p.id === selected.point)?.value;
+  if (lit?.map && lit.kind === 'pensee') svg.append(s('circle', { class: 'reach', cx: lit.map[0], cy: lit.map[1], r: lit.reach / 5 }));
   const pinned = [];
   const pin = (map, build, cls, props = {}) => {
     const g = s('g', { class: cls, tabindex: 0, role: 'button', ...props }, build);
@@ -861,15 +877,17 @@ function carte(here) {
   const act = (g, run) => { g.onclick = run; g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } }; };
   const list = h('div', { class: 'list' });
   for (const t of shown) {
-    const g = pin(t.map, picture(t.picture, { gens: 17, lectures: 9, fermees: 9 }[t.kind] ?? 12), `pin ${t.kind}`, { 'aria-label': t.title, 'data-id': t.id });
+    const g = pin(t.map, picture(t.picture, { gens: 17, fermees: 9 }[t.kind] ?? (t.kind === 'lectures' || t.small ? 9 : 12)), `pin ${t.kind}${t.point !== undefined && t.point === selected?.point ? ' chosen' : ''}`, { 'aria-label': t.title, 'data-id': t.id });
     g.append(s('title', {}, t.title));
     const open = () => {
+      if (t.point !== undefined) return openPoint(t.point);
       const id = nearestPlace(t.map);
       if (here !== id) { point = t.id; return go(id); }
       show(t.id);
     };
     act(g, open);
-    if (t.find && !READING) {
+    if ((t.find || t.point !== undefined) && !READING) {
+      g.classList.add('free');
       g.onpointerdown = (e) => {
         e.stopPropagation();
         g.setPointerCapture(e.pointerId);
@@ -885,8 +903,9 @@ function carte(here) {
           g.onpointermove = g.onpointerup = g.onpointercancel = null;
           if (!to) return;
           g.addEventListener('click', (c) => c.stopImmediatePropagation(), { capture: true, once: true });
-          if (u.type === 'pointerup') post('move', { id: t.find, map: to }, `${t.title} change de place`);
-          else frame();
+          if (u.type !== 'pointerup') return frame();
+          const draft = drafts.get(`point:${t.point}`);
+          if (draft) { draft.value.map = to; render(); } else post('move', { id: t.find ?? t.point, map: to }, `${t.title} change de place`);
         };
       };
     }
@@ -930,13 +949,24 @@ function carte(here) {
     if (e.target.closest('.pin, .spot')) return;
     svg.setPointerCapture(e.pointerId);
     let last = [e.clientX, e.clientY];
+    const first = last;
+    let dragged = false;
     svg.onpointermove = (m) => {
+      dragged ||= Math.hypot(m.clientX - first[0], m.clientY - first[1]) > 4;
+      if (!dragged) return;
       const k = 1 / svg.getScreenCTM().a;
       sight = { ...sight, u: sight.u - (m.clientX - last[0]) * k, v: sight.v - (m.clientY - last[1]) * k };
       last = [m.clientX, m.clientY];
       frame();
     };
-    svg.onpointerup = svg.onpointercancel = () => (svg.onpointermove = null);
+    svg.onpointerup = svg.onpointercancel = (u) => {
+      svg.onpointermove = svg.onpointerup = svg.onpointercancel = null;
+      const fresh = selected?.point === '' && drafts.get('point:'); // a new point goes where you click
+      if (dragged || !fresh || u.type !== 'pointerup') return;
+      const spot = new DOMPoint(u.clientX, u.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      fresh.value.map = [spot.x, spot.y];
+      render();
+    };
   };
   function go(id) {
     framed = null; // centred again, even if it is the same place
@@ -953,20 +983,23 @@ function carte(here) {
     const mine = shown.filter((t) => nearestPlace(t.map) === here);
     for (const [kind, label] of Object.entries(KINDS)) {
       const some = mine.filter((t) => t.kind === kind);
-      if (some.length) list.append(h('h3', {}, label), ...some.map((t) => h('section', { data: { id: t.id }, onpointerenter: () => show(t.id) }, (t.href || kind !== 'lectures') && h('h4', {}, t.href ? h('a', { href: t.href }, t.title) : t.title), t.items)));
+      if (some.length) list.append(h('h3', {}, label), ...some.map((t) => h('section', { data: { id: t.id }, onpointerenter: () => show(t.id) }, (t.href || (kind !== 'lectures' && t.point === undefined)) && h('h4', {}, t.href ? h('a', { href: t.href }, t.title) : t.title), t.items)));
     }
   } else {
     list.append(h('h2', {}, 'Lossay'), h('ul', { class: 'places' }, S.tables.PLACES.map((p) => {
       const id = plain(p.id);
       const n = shown.filter((t) => nearestPlace(t.map) === id).length;
       return h('li', {}, h('button', { type: 'button', onclick: () => go(id) }, h('span', { class: 'local' }, plain(p.local)), h('small', {}, `${plain(p.printed)}, ${n || 'rien'}${n ? (n > 1 ? ' choses' : ' chose') : ''}`)));
-    })), h('p', { class: 'cond' }, 'Une trouvaille se déplace en la faisant glisser. Le jeu la pose ensuite sur le sol praticable le plus proche.'));
+    })), h('p', { class: 'cond' }, 'Les trouvailles, les pensées et tes points se déplacent en les faisant glisser. Le jeu les pose ensuite sur le sol praticable le plus proche.'));
+    const free = points().filter((p) => !p.value.map && !hiddenKinds.includes(p.game ? 'pensees' : 'pistes'));
+    if (free.length) list.append(h('h3', {}, 'Pensées qui viennent partout'), ...free.map((p) => h('section', {}, pointCard(p))));
   }
   const bar = h('div', { class: 'bar' },
+    !READING && h('button', { type: 'button', class: 'main', onclick: () => newPoint({ map: [sight.u + sight.w / 2, sight.v + sight.h / 2] }) }, 'Ajouter un point'),
     h('select', { 'aria-label': 'Jour', onchange(e) { mapDay = e.target.value; render(); } }, Object.entries(DAYS).map(([id, d]) => h('option', { value: id, selected: id === mapDay }, d.short))),
-    Object.entries(KINDS).map(([kind, label]) => h('label', {}, h('input', { type: 'checkbox', checked: shownKinds.includes(kind), onchange(e) {
-      shownKinds = e.target.checked ? [...shownKinds, kind] : shownKinds.filter((k) => k !== kind);
-      keep('kinds', shownKinds);
+    Object.entries(KINDS).map(([kind, label]) => h('label', {}, h('input', { type: 'checkbox', checked: !hiddenKinds.includes(kind), onchange(e) {
+      hiddenKinds = e.target.checked ? hiddenKinds.filter((k) => k !== kind) : [...hiddenKinds, kind];
+      keep('cachees', hiddenKinds);
       render();
     } }), label)));
   const box = h('div', { class: 'carte' }, bar, h('div', { class: 'sheet' }, svg, h('div', { class: 'zoom' },
@@ -981,6 +1014,213 @@ function carte(here) {
 }
 let after = null;
 let point = null;
+
+/* ---------- The points you add yourself ---------- */
+const POINT = {
+  pensee: ['Pensée', 'Elle te vient en marchant, au-dessus de ta tête.'],
+  regard: ['Point d’intérêt', 'C’est déjà dans le paysage. On s’approche, on regarde, un texte s’affiche.'],
+  objet: ['Objet', 'Un dessin posé là. On s’approche, on regarde, un texte s’affiche.'],
+  carte: ['Carte', 'Un dessin à ramasser. Il devient une carte dans le carnet et reste marqué sur la carte de l’île.'],
+};
+const MOMENT = {
+  golden: 'par beau temps', mist: 'dans la brume', rain: 'sous la pluie', dusk: 'à la tombée du jour', night: 'la nuit',
+  summit: 'en haut d’une montagne', water: 'les bottes dans l’eau', still: 'quand tu t’arrêtes de marcher', seat: 'quand tu es assis au sol',
+  mouton: 'près d’un mouton', vache: 'près d’une vache', lapin: 'près d’un lapin', macareux: 'près d’un macareux', goeland: 'près d’un goéland', corbeau: 'près d’un corbeau',
+  huitrier: 'près d’un huîtrier', becasseau: 'près des bécasseaux', crabe: 'près d’un crabe', phoque: 'près d’un phoque', loutre: 'près de la loutre',
+};
+const SEASON = ['en octobre et novembre', 'en janvier', 'en avril'];
+const USUAL = { reach: 25, size: 0.8, family: 'lande' }; // the server only writes those the point needs
+const pictureOf = (p) => (['objet', 'carte'].includes(p.kind) && p.art) || { pensee: 'marcheur-face', regard: 'signe-main' }[p.kind] || 'ui-croquis';
+
+// { id, game, was, saved, value }. value: what the page shows, with what you have not saved yet
+function points() {
+  const words = ({ name, text }) => ({ name: plain(name), text: plain(text) });
+  const all = [
+    ...S.tables.POINTS.map((p) => {
+      const value = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v?.path ? plain(v) : v]));
+      return { id: value.id, game: true, value: { ...value, en: { name: p.name.en ?? '', text: p.text.en ?? '' } } };
+    }),
+    ...(S.pistes ?? []).map((p) => ({ id: p.id, game: false, value: { ...p, en: { name: '', text: '', ...p.en } } })),
+  ].map((p) => {
+    const saved = { ...USUAL, ...p.value };
+    return { ...p, was: words(saved), saved, value: drafts.get(`point:${p.id}`)?.value ?? saved };
+  });
+  const fresh = drafts.get('point:');
+  return fresh ? [...all, { id: '', game: false, value: fresh.value }] : all;
+}
+const conditions = (p) => (p.kind === 'pensee' ? [p.map ? '' : 'partout', MOMENT[p.when], SEASON[p.round]].filter(Boolean).join(', ') : '');
+function pointCard({ id, game, value }) {
+  const note = S.notes[value.text];
+  return h('button', { type: 'button', class: `text piece${game ? '' : ' idea'}`, onclick: () => openPoint(id) }, img(pictureOf(value)),
+    h('span', {}, h('b', {}, value.name || 'Nouveau point'), h('small', {}, [POINT[value.kind][0], conditions(value)].filter(Boolean).join(', ')), value.text),
+    (note?.state || note?.note || drafts.has(`point:${id}`)) && h('i', { class: `flag ${drafts.has(`point:${id}`) ? 'draft' : note.state ?? 'noted'}`, title: note?.note || 'Brouillon non enregistré' }));
+}
+function openPoint(id) {
+  selected = { point: id };
+  const { map } = points().find((p) => p.id === id)?.value ?? {};
+  // Brought back into sight if it is outside the sheet
+  if (map && (map[0] < sight.u || map[0] > sight.u + sight.w || map[1] < sight.v || map[1] > sight.v + sight.h)) sight = { ...sight, u: map[0] - sight.w / 2, v: map[1] - sight.h / 2 };
+  if (/^#carte/.test(location.hash)) return render();
+  location.hash = 'carte';
+}
+function newPoint(more) {
+  if (!drafts.has('point:')) drafts.set('point:', { value: { ...USUAL, kind: 'regard', name: '', text: '', en: { name: '', text: '' }, map: [VIEW.u + VIEW.w / 2, VIEW.v + VIEW.h / 2] } });
+  Object.assign(drafts.get('point:').value, more);
+  openPoint('');
+}
+
+// What the player will see
+function preview({ kind, name, text, art: drawing, family }) {
+  if (kind === 'carte') {
+    const card = h('article', { class: `card ${family}` }, h('div', { class: 'picture' }, drawing && img(drawing)), h('h3', {}, name || 'Son nom'), h('p', {}, text || 'Son texte'), h('footer', {}, plain(S.tables.FAMILIES[family])));
+    card.querySelector('.picture').style.backgroundImage = `url("${art(`fond-${family}`)}")`;
+    card.style.setProperty('--size', Math.min(8, Math.sqrt(4800 / Math.max(1, text.length))).toFixed(2));
+    return card;
+  }
+  return h('div', { class: `scene ${kind}` }, h('p', {}, text || 'Son texte'), kind === 'objet' && drawing && img(drawing), kind === 'pensee' && img('marcheur-dos'));
+}
+
+function pointPanel(box, id, shut) {
+  const it = points().find((p) => p.id === id);
+  if (!it) { selected = null; return fill(); }
+  const { was, game } = it;
+  const key = `point:${id}`;
+  const value = structuredClone(it.value);
+  const title = game ? 'Dans le jeu' : id ? 'Piste, hors du jeu' : 'Nouveau point';
+  if (READING) {
+    return box.replaceChildren(h('header', {}, h('h2', {}, value.name, h('small', {}, [POINT[value.kind][0], conditions(value)].filter(Boolean).join(', '))), shut), preview(value), h('p', {}, value.text));
+  }
+  const show = h('div', { class: 'preview' });
+  const list = h('ul', { class: 'faults' });
+  const count = h('small', { class: 'count' });
+  const row = h('div', { class: 'row' });
+  function changed(again) {
+    if (id && JSON.stringify(value) === JSON.stringify(it.saved)) drafts.delete(key);
+    else drafts.set(key, { value });
+    show.replaceChildren(preview(value));
+    count.textContent = `${value.text.length} / 150`;
+    count.classList.toggle('bad', value.text.length > 150);
+    list.replaceChildren(...(value.text ? faults({ limit: 150, who: 'toi', leaf: { path: '' } }, value.text, value.en.text) : []).map((text) => h('li', {}, text)));
+    const dirty = drafts.has(key);
+    const drawn = !['objet', 'carte'].includes(value.kind) || value.art;
+    const button = (label, toGame, main, disabled) => h('button', { type: 'button', class: main ? 'main' : '', disabled: disabled || !value.name.trim() || !drawn || (toGame && !value.text.trim()), onclick: () => store(value, toGame) }, label);
+    row.replaceChildren(...[
+      game ? button('Enregistrer', true, true, !dirty) : button('Mettre dans le jeu', true, true),
+      game ? button('Sortir du jeu', false) : button(id ? 'Enregistrer la piste' : 'Garder comme piste', false, false, !!id && !dirty),
+      id && h('button', { type: 'button', onclick: () => store(null, game) }, 'Supprimer'),
+      !id && h('button', { type: 'button', onclick() { drafts.delete(key); selected = null; render(); } }, 'Abandonner'),
+    ].filter(Boolean));
+    if (again) render();
+  }
+  async function store(next, toGame) {
+    const kind = next?.kind;
+    const body = { id, was, game: toGame, value: next && { ...next, map: kind === 'pensee' && !next.map ? null : next.map } };
+    const draft = drafts.get(key);
+    drafts.delete(key);
+    selected = null;
+    if (await post('point', body, !next ? 'Supprimé, "Annuler" le ramène' : toGame ? 'Dans le jeu' : 'Gardé comme piste, hors du jeu')) {
+      if (next) selected = { point: S.made };
+    } else {
+      if (draft) drafts.set(key, draft);
+      selected = { point: id };
+    }
+    render();
+  }
+  const input = (get, set, props = {}) => {
+    const node = h(props.rows ? 'textarea' : 'input', { ...(!props.rows && { type: 'text' }), ...props, value: get() ?? '', oninput() { set(node.value); changed(); } });
+    return node;
+  };
+  const pick = (options, now, set) => h('select', { onchange(e) { set(e.target.value); changed(true); } }, options.map(([v, label]) => h('option', { value: v, selected: String(now ?? '') === v }, label)));
+  const kinds = h('fieldset', { class: 'choices' }, h('legend', {}, 'Ce que c’est'), Object.entries(POINT).map(([kind, [label]]) =>
+    h('label', {}, h('input', { type: 'radio', name: 'kind', value: kind, checked: value.kind === kind, onchange() { value.kind = kind; value.map ??= [sight.u + sight.w / 2, sight.v + sight.h / 2]; changed(true); } }), label)));
+  const thought = value.kind === 'pensee';
+  const drawn = value.kind === 'objet' || value.kind === 'carte';
+  const near = value.map && plain(place(nearestPlace(value.map)).local);
+  box.replaceChildren(...[
+    h('header', {}, h('h2', {}, value.name || 'Nouveau point', h('small', {}, title)), shut),
+    h('section', {}, kinds, h('p', { class: 'cond' }, POINT[value.kind][1]),
+      field(value.kind === 'carte' ? 'Nom sur la carte' : 'Ce qu’on y trouve, pour toi', input(() => value.name, (v) => (value.name = v), { lang: 'fr', maxLength: 60 })),
+      field(h('span', { class: 'head' }, 'Ce que tu lis', count), input(() => value.text, (v) => (value.text = v), { rows: 4, lang: 'fr' })),
+      h('details', {}, h('summary', {}, 'En anglais'), value.kind === 'carte' && field('Nom', input(() => value.en.name, (v) => (value.en.name = v), { lang: 'en' })), field('Texte', input(() => value.en.text, (v) => (value.en.text = v), { rows: 3, lang: 'en' }))),
+      list),
+    drawn && h('section', {}, h('div', { class: 'chosen-drawing' }, value.art ? img(value.art) : h('span', {}), h('div', {}, h('p', {}, value.art ?? 'Pas encore de dessin'),
+      h('button', { type: 'button', onclick: () => pickDrawing((name) => { value.art = name; changed(true); }) }, value.art ? 'Changer de dessin' : 'Choisir un dessin'))),
+    value.kind === 'carte' ? field('Famille', pick(Object.entries(S.tables.FAMILIES).map(([k, l]) => [k, plain(l)]), value.family, (v) => (value.family = v)))
+      : field('Hauteur en mètres. Toi, tu fais 1,80.', input(() => value.size, (v) => (value.size = +v), { type: 'number', min: 0.1, max: 8, step: 0.1 }))),
+    h('section', {},
+      thought && field('Où', pick([['ici', 'à cet endroit'], ['partout', 'n’importe où sur l’île']], value.map ? 'ici' : 'partout', (v) => (v === 'ici' ? (value.map = [sight.u + sight.w / 2, sight.v + sight.h / 2]) : delete value.map))),
+      value.map && h('p', { class: 'cond' }, `Lieu le plus proche, ${near}. `, id ? 'Fais glisser le point pour le déplacer.' : 'Clique sur la carte pour le placer.'),
+      thought && value.map && field('Distance où elle vient, en mètres', input(() => value.reach, (v) => { value.reach = +v; document.querySelector('.reach')?.setAttribute('r', +v / 5); }, { type: 'number', min: 5, max: 150, step: 5 })),
+      thought && field('Quand', pick([['', 'à tout moment'], ...S.tables.WHENS.map((w) => [plain(w), MOMENT[plain(w)] ?? plain(w)])], value.when, (v) => (v ? (value.when = v) : delete value.when))),
+      thought && field('Saison', pick([['', 'toute l’année'], ...SEASON.map((l, i) => [String(i), l])], value.round, (v) => (v ? (value.round = +v) : delete value.round)))),
+    h('section', {}, h('h3', {}, 'Dans le jeu'), show),
+    h('section', { class: 'last' }, row),
+    id && value.text && opinion(was.text),
+  ].filter(Boolean));
+  changed();
+}
+
+/* ---------- Every drawing of the game ---------- */
+const CHESTS = [
+  ['Objets', /^(objet|cadeau|livre|signe)-/],
+  ['Animaux', /^(mouton|vache|chien|chat|goeland|corbeau|macareux|huitrier|becasseau|crabe|phoque|loutre|lapin|vol)/],
+  ['Plantes', /^(ajonc|aubepine|bruyere|epicea|fougere|herbe|linaigrette|mousse|ombelle|oyat|pre|ronce|roseaux|sorbier|varech|champignon)$/],
+  ['Décor', /^(barriere|casier|maison|mur|panneau|phare|linge|rideau|store|ombre|fond)/],
+  ['Les gens', /^(portrait|iain|calum|effie|una|catriona|marcheur)/],
+  ['Le fourgon', /^(van|chambre|carte)-/],
+  ['Papier et interface', /./],
+];
+// The poses of one figure stay together: mouton-broute-2 goes with mouton
+function gallery(run, q = '') {
+  const names = new Set(S.arts);
+  const chests = CHESTS.map(([label]) => [label, new Map()]);
+  for (const name of S.arts) {
+    const parts = name.split('-');
+    const base = parts.map((_, i) => parts.slice(0, i + 1).join('-')).find((b) => names.has(b));
+    const [, figures] = chests[CHESTS.findIndex(([, re]) => re.test(name))];
+    if (!fold(name).includes(fold(q))) continue;
+    if (!figures.has(base)) figures.set(base, []);
+    figures.get(base).push(name);
+  }
+  const tile = (name, extra) => h('button', { type: 'button', class: 'tile', onclick: () => run(name) }, img(name), h('span', {}, name), extra);
+  const found = chests.filter(([, figures]) => figures.size);
+  return found.length ? found.map(([label, figures]) => h('section', {}, h('h2', {}, label), h('div', { class: 'tiles' }, [...figures].map(([base, poses]) =>
+    poses.length === 1 ? tile(poses[0]) : h('details', { class: 'poses', open: !!q }, h('summary', {}, img(poses.includes(base) ? base : poses[0]), h('span', {}, base, h('small', {}, `${poses.length} dessins`))), h('div', { class: 'tiles' }, poses.map((p) => tile(p)))))))) : [h('p', { class: 'cond' }, 'Aucun dessin ne porte ce nom.')];
+}
+let artQuery = '';
+function shelfOf(run) {
+  const box = h('div', { class: 'gallery' });
+  const fillIt = () => box.replaceChildren(...gallery(run, artQuery.trim()));
+  const search = h('input', { type: 'search', value: artQuery, placeholder: 'mouton, objet, lampe', 'aria-label': 'Chercher un dessin', oninput() { artQuery = search.value; fillIt(); } });
+  fillIt();
+  return [search, box];
+}
+function dessins() {
+  const [search, box] = shelfOf((name) => { selected = { drawing: name }; panel(); });
+  return h('div', { class: 'dessins' }, h('div', { class: 'bar' }, search, h('span', {}, `${S.arts.length} dessins`), h('small', {}, 'Les bâtiments, les rochers et ce qui traîne sur la jetée sont en 3D et n’apparaissent pas ici.')), box);
+}
+function pickDrawing(done) {
+  const dialog = $('drawings');
+  const [search, box] = shelfOf((name) => { dialog.close(); done(name); });
+  dialog.replaceChildren(h('header', {}, h('h2', {}, 'Choisir un dessin'), search, h('button', { type: 'button', class: 'shut', 'aria-label': 'Fermer', onclick: () => dialog.close() }, '×')), box);
+  dialog.showModal();
+}
+function drawingPanel(name, shut) {
+  const { FINDS, LOST } = S.tables;
+  const uses = [
+    ...FINDS.filter((f) => `objet-${plain(f.id)}` === name).map((f) => `la trouvaille « ${plain(f.name)} »`),
+    ...LOST.filter((f) => `objet-${plain(f.id)}` === name).map((f) => `l’objet perdu « ${plain(f.name)} »`),
+    ...points().filter((p) => p.value.art === name).map((p) => `${p.game ? 'le point' : 'la piste'} « ${p.value.name} »`),
+    ...[...leaves(S.tables)].filter((l) => /\.art$/.test(l.path) && l.fr === name && !l.path.startsWith('POINTS')).map((l) => {
+      const near = l.path.split('.').slice(0, -1).reduce((v, k) => v?.[k], S.tables);
+      return `la réponse « ${plain(near?.name)} »`;
+    }),
+  ];
+  return [h('header', {}, h('h2', {}, name), shut), h('div', { class: 'big' }, img(name)),
+    uses.length ? h('section', {}, h('h3', {}, 'Où il sert'), h('ul', {}, uses.map((u) => h('li', {}, u.replace(/^./, (c) => c.toUpperCase()))))) : '',
+    !READING && h('section', {}, h('div', { class: 'row' }, h('button', { type: 'button', class: 'main', onclick: () => newPoint({ kind: 'objet', art: name }) }, 'Le poser sur la carte'))),
+    h('p', { class: 'file' }, `src/art/${name}.webp`)].filter(Boolean);
+}
 
 /* ---------- Who speaks of whom ---------- */
 const NAMED = {
@@ -1081,16 +1321,16 @@ function textes() {
 let current = '';
 function render() {
   const [view = 'histoire', a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const name = { histoire, dialogues, carte, liens, textes }[view] ? view : 'histoire';
+  const name = { histoire, dialogues, carte, dessins, liens, textes }[view] ? view : 'histoire';
   const box = $('view');
   const same = current === location.hash;
-  if (!same && !box.classList.contains(name)) selected = null; // a draft waits in its text
+  if (!same && !box.classList.contains(name) && !(name === 'carte' && selected?.point !== undefined)) selected = null; // a draft waits in its text
   const scrolls = same && ['view', '.list'].map((q) => { const n = q === 'view' ? box : box.querySelector(q); return [q, n?.scrollTop, n?.scrollLeft]; });
   const opened = same && [...box.querySelectorAll('details')].map((d) => d.open);
   after = null;
   goTo = null;
   box.className = name;
-  box.replaceChildren({ histoire, dialogues, carte, liens, textes }[name](a, b));
+  box.replaceChildren({ histoire, dialogues, carte, dessins, liens, textes }[name](a, b));
   for (const link of document.querySelectorAll('body > header nav a')) link.ariaCurrent = link.hash === `#${name}` ? 'page' : null;
   if (opened) [...box.querySelectorAll('details')].forEach((d, i) => (d.open = opened[i] ?? false));
   after?.();

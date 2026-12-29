@@ -1,13 +1,13 @@
 // Reads every text of the game straight from its source files, and writes a changed one back in the same place.
 // Nothing is copied: src/ stays the only version. Each write reads the files again first, so another editor's work is not lost.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { parseAst } from 'vite';
 
-const TABLES = ['story.js', 'world/places.js', 'systems/finds.js', 'systems/journey.js'];
+const TABLES = ['story.js', 'world/places.js', 'systems/finds.js', 'systems/journey.js', 'points.js'];
 const SPOKEN = ['systems/journey.js', 'systems/narrative.js', 'systems/home.js', 'systems/roy.js', 'main.js', 'ui/scenes.js', 'ui/post.js'];
 const ENGLISH = 'english.js';
-const NAMES = new Set(['id', 'art', 'to', 'when', 'place', 'weather', 'family', 'offers', 'tag']); // for the code, not for the player
+const NAMES = new Set(['id', 'art', 'to', 'when', 'place', 'weather', 'family', 'offers', 'tag', 'kind', 'WHENS']); // for the code, not for the player
 
 // Lists that can grow: the game reads them whatever their length. least, most: what tools/story.mjs and narrative.js count on
 const LISTS = [
@@ -23,7 +23,7 @@ export const listRule = (path) => LISTS.find(([re]) => re.test(path))?.[1];
 
 export class Refused extends Error {}
 const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, '\\\'').replace(/\n/g, '\\n')}'`;
-const code = (value) => (typeof value === 'string' ? quote(value) : `{ ${Object.entries(value).map(([k, v]) => `${k}: ${quote(v)}`).join(', ')} }`);
+const code = (value) => (typeof value === 'string' ? quote(value) : typeof value === 'number' ? String(value) : Array.isArray(value) ? `[${value.map(code).join(', ')}]` : `{ ${Object.entries(value).map(([k, v]) => `${k}: ${code(v)}`).join(', ')} }`);
 const tidy = (text) => text.replace(/[\u00a0\u202f]/g, ' ').replace(/(?<=\p{L})'/gu, '’').replace(/\.\.\./g, '…').replace(/\r/g, '').trim();
 // Some lines are glued to another one and begin with a space
 const like = (was, text) => was.match(/^\s*/)[0] + tidy(text) + (was.trim() ? was.match(/\s*$/)[0] : '');
@@ -133,7 +133,7 @@ export function open(root) {
     for (const l of leaves(tables)) if (l.list) l.list.size = sizes.get(l.list.path);
     const inTables = new Set([...leaves(tables)].filter((l) => l.inline).map((l) => l.file + l.line + l.fr));
     const spoken = SPOKEN.flatMap((file) => load(file).spoken).filter((l) => !inTables.has(l.file + l.line + l.fr));
-    return { tables, spoken, scenes: json('scenes.json', {}), positions: json('positions.json', {}), notes: json('notes.json', {}), undo: undo.at(-1)?.label };
+    return { tables, spoken, scenes: json('scenes.json', {}), positions: json('positions.json', {}), notes: json('notes.json', {}), arts: readdirSync(at('art')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort(), undo: undo.at(-1)?.label };
   }
 
   // changes: { full path: new content }. Kept whole, so that one step back is exact.
@@ -186,6 +186,13 @@ export function open(root) {
   const translated = (was, fr, en) => dictionary((book) => rewording(book, was, fr, en));
   // pairs: [French, English], for texts that are new
   const learned = (pairs) => dictionary((book) => pairs.flatMap(([fr, en]) => (en?.trim() ? rewording(book, '', fr, tidy(en)) : [])));
+  // words: French texts that leave the game. The ones still said somewhere else keep their translation.
+  function forgotten(book, words) {
+    return [...new Set(words)].filter((w) => book.entries.has(w) && uses(w) <= 1).map((w) => {
+      const [from, to] = book.entries.get(w).all;
+      return [book.text.lastIndexOf('\n', from), book.text[to] === ',' ? to + 1 : to, ''];
+    });
+  }
   // Notes and scenes point at a text by its words
   function follow(was, fr) {
     if (was === fr) return {};
@@ -282,15 +289,7 @@ export function open(root) {
     } else if (op === 'remove') {
       if (items.length <= rule.least) throw new Refused(rule.least === 1 ? 'Il faut garder au moins une réplique ici.' : `Il en faut au moins ${rule.least} ici.`);
       cuts = [without(items, index, path, node)];
-      const book = english();
-      const gone = words.filter((w) => book.entries.has(w) && uses(w) <= 1);
-      if (gone.length) {
-        lexicon = { [at(ENGLISH)]: splice(book.text, gone.map((w) => {
-          const [from, to] = book.entries.get(w).all;
-          const before = book.text.lastIndexOf('\n', from);
-          return [before, book.text[to] === ',' ? to + 1 : to, ''];
-        })) };
-      }
+      lexicon = dictionary((book) => forgotten(book, words));
     } else if (op === 'ask') { // the line becomes the answer to a question
       if (!path.endsWith('.lines')) throw new Refused('Geste inconnu.');
       if (items.length <= 1) throw new Refused('Il faut garder au moins une réplique ici. Ajoutes-en une autre d’abord.');
@@ -305,13 +304,92 @@ export function open(root) {
     commit({ add: 'une réplique ajoutée', remove: 'une réplique supprimée', ask: 'une réplique changée en réponse' }[op] ?? 'un changement d’ordre', { ...lexicon, [at('story.js')]: splice(text, cuts) });
   }
 
+  /* ---------- The points of the map ---------- */
+  // Those of the game are POINTS in src/points.js. Ideas wait in pistes.json, with their English, and the game knows nothing of them.
+  const ideas = () => json('pistes.json', []);
+  const onMap = (map) => Array.isArray(map) && map.length === 2 && map.every((n) => Number.isFinite(n) && n > 0 && n < 1000);
+  const rounded = (map) => map.map((n) => Math.round(n * 10) / 10);
+  const between = (value, least, most, usual) => (Number.isFinite(+value) && value !== '' && value !== null ? Math.min(most, Math.max(least, +value)) : usual);
+
   // The game lays a find down on the nearest ground you can walk on
   function move({ id, map }) {
-    const { text, node, tables } = load('systems/finds.js');
-    const i = tables.FINDS.findIndex((f) => f.id.fr === id);
-    if (i < 0 || !Array.isArray(map) || map.length !== 2 || !map.every((n) => Number.isFinite(n) && n > 0 && n < 1000)) throw new Refused('Position inconnue.');
-    const { start, end } = node(`FINDS.${i}.map`);
-    commit(`la place de « ${tables.FINDS[i].name.fr} »`, { [at('systems/finds.js')]: splice(text, [[start, end, `[${map.map((n) => Math.round(n * 10) / 10).join(', ')}]`]]) });
+    if (!onMap(map)) throw new Refused('Position inconnue.');
+    for (const [file, table] of [['systems/finds.js', 'FINDS'], ['points.js', 'POINTS']]) {
+      const { text, node, tables } = load(file);
+      const i = tables[table].findIndex((f) => f.id.fr === id);
+      if (i < 0 || !tables[table][i].map) continue;
+      const { start, end } = node(`${table}.${i}.map`);
+      return commit(`la place de « ${tables[table][i].name.fr} »`, { [at(file)]: splice(text, [[start, end, code(rounded(map))]]) });
+    }
+    const all = ideas();
+    const idea = all.find((p) => p.id === id && p.map);
+    if (!idea) throw new Refused('Position inconnue.');
+    idea.map = rounded(map);
+    commit(`la place de « ${idea.name} »`, { [here('pistes.json')]: pretty(all) });
+  }
+
+  // Only what this kind of point needs, in the order src/points.js is read in
+  function shaped(value, id) {
+    const { tables: { POINTS, WHENS } } = load('points.js');
+    const { tables: { FINDS, FAMILIES } } = load('systems/finds.js');
+    const { tables: { LOOKS, LOST } } = load('story.js');
+    const { kind, map, art, family, when, round } = value;
+    const [name, text] = [value.name, value.text].map((v) => tidy(String(v ?? '')));
+    if (!['pensee', 'regard', 'objet', 'carte'].includes(kind)) throw new Refused('Choisis ce que c’est.');
+    if (!name) throw new Refused('Il manque le nom.');
+    if (map ? !onMap(map) : kind !== 'pensee') throw new Refused('Pose le point sur la carte.');
+    const drawn = kind === 'objet' || kind === 'carte';
+    if (drawn && (!/^[\w-]+$/.test(art ?? '') || !existsSync(at(`art/${art}.webp`)))) throw new Refused('Choisis un dessin.');
+    if (kind === 'carte' && !Object.hasOwn(FAMILIES, family ?? '')) throw new Refused('Choisis une famille.');
+    const thought = kind === 'pensee';
+    if (thought && when && !WHENS.some((w) => w.fr === when)) throw new Refused('Moment inconnu.');
+    if (!id) {
+      const taken = new Set([...[...FINDS, ...LOST, ...POINTS].map((p) => p.id.fr), ...Object.keys(LOOKS), ...ideas().map((p) => p.id)]);
+      const base = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'point';
+      id = base;
+      for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+    }
+    return {
+      id, kind, ...(map && { map: rounded(map) }),
+      ...(thought && map && { reach: Math.round(between(value.reach, 5, 150, 25)) }), ...(thought && when && { when }), ...(thought && [0, 1, 2].includes(round) && { round }),
+      ...(drawn && { art }), ...(kind === 'objet' && { size: between(value.size, 0.1, 8, 0.8) }), ...(kind === 'carte' && { family }),
+      name, text,
+    };
+  }
+
+  // One gesture for everything. id: the point, none for a new one. was: the words it had on the page. value: what it becomes, null to delete it.
+  // game: true puts it in the game, false keeps it as an idea.
+  function point({ id, was, value, game }) {
+    const { text, node, tables: { POINTS } } = load('points.js');
+    const all = ideas();
+    const live = id ? POINTS.findIndex((p) => p.id.fr === id) : -1;
+    const idea = id ? all.findIndex((p) => p.id === id) : -1;
+    const old = live >= 0 ? { name: POINTS[live].name.fr, text: POINTS[live].text.fr } : all[idea];
+    if (id && (!old || old.name !== was?.name || old.text !== was?.text)) throw new Refused(MOVED);
+    if (!id && !value) throw new Refused('Rien à supprimer.');
+    const next = value && shaped(value, id);
+    if (next && game && !next.text) throw new Refused('Écris le texte avant de mettre ce point dans le jeu.');
+    const en = { name: tidy(String(value?.en?.name ?? '')), text: tidy(String(value?.en?.text ?? '')) };
+
+    const cuts = [];
+    const { start, end } = node('POINTS');
+    const items = node('POINTS').elements;
+    if (next && game && live >= 0) cuts.push([items[live].start, items[live].end, code(next)]);
+    else if (next && game) cuts.push(items.length ? [items.at(-1).end, items.at(-1).end, `,\n  ${code(next)}`] : [start, end, `[\n  ${code(next)},\n]`]);
+    else if (live >= 0) cuts.push(items.length === 1 ? [start, end, '[]'] : live ? [items[live - 1].end, items[live].end, ''] : [items[0].start, items[1].start, '']);
+
+    if (next && !game) all.splice(idea < 0 ? all.length : idea, idea < 0 ? 0 : 1, { ...next, ...((en.name || en.text) && { en }) });
+    else if (idea >= 0) all.splice(idea, 1);
+
+    const words = dictionary((book) => {
+      if (next && game) return ['name', 'text'].flatMap((k) => (live >= 0 || en[k] ? rewording(book, live >= 0 ? old[k] : '', next[k], en[k] || undefined) : []));
+      return live >= 0 ? forgotten(book, [old.name, old.text]) : [];
+    });
+    const notes = next && old ? follow(old.text, next.text) : {};
+    commit(`${!next ? 'la suppression de' : id ? 'un changement de' : 'le nouveau point'} « ${(next ?? old).name} »`, {
+      ...words, ...notes, ...(cuts.length && { [at('points.js')]: splice(text, cuts) }), [here('pistes.json')]: pretty(all),
+    });
+    return next?.id;
   }
 
   // key: a text, or a day, a person, a place
@@ -335,5 +413,5 @@ export function open(root) {
     commit('la fiche personnage', { [here('personnages.json')]: pretty(all) });
   }
 
-  return { state, edit, list, ask, move, note, profiles, profile, back };
+  return { state, edit, list, ask, move, point, note, ideas, profiles, profile, back };
 }

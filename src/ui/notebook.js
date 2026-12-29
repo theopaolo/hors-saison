@@ -98,7 +98,7 @@ export function createNotebook(audio) {
 
   /* ---------- Cards ---------- */
   function picture(item) {
-    const node = el('div', { className: 'picture' }, el('img', { src: artUrl(`objet-${item.id}`), alt: '' }));
+    const node = el('div', { className: 'picture' }, el('img', { src: artUrl(item.art), alt: '' }));
     node.style.backgroundImage = `url("${artUrl(`fond-${item.family}`)}")`;
     return node;
   }

@@ -1,4 +1,5 @@
 import { localise } from '../language.js';
+import { POINTS } from '../points.js';
 import * as THREE from 'three';
 import { fromMap } from '../world/island.js';
 import { createCutout } from '../world/paint.js';
@@ -21,6 +22,11 @@ export const FINDS = [
   { id: 'lentille', family: 'gardiens', name: 'Éclat de lentille', map: [201, 320], text: 'Le gardien en a toute une caisse à distribuer avant le 31 mars. Il en a mis un de côté pour Catriona.' },
 ];
 
+localise({ FAMILIES, FINDS });
+
+// The cards added in the atelier choose their own drawing
+export const TO_FIND = [...FINDS.map((f) => ({ ...f, art: `objet-${f.id}` })), ...POINTS.filter((p) => p.kind === 'carte')];
+
 function glowTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -37,17 +43,34 @@ function glowTexture() {
 }
 
 export function createFinds(scene, world, settle) {
-  const glowMat = new THREE.SpriteMaterial({ map: glowTexture(), depthWrite: false, fog: false, polygonOffset: true, polygonOffsetUnits: 4000 }); // behind the thing, not over it
-  const items = FINDS.map((data) => {
-    // The nearest spot you can walk to. Things from the shore stay on the sand.
-    const ok = (y, x, z) => y > 0.6 && world.getTerrainNormal(x, z).y > 0.82 && world.queryRoad(x, z).dist > 3.6 && !world.solids.some((s) => Math.hypot(x - s.x, z - s.z) < s.r + 1) && (!data.sand || world.coverAt(x, z).sand > 0.5);
-    const [x, z] = settle(...fromMap(...data.map), ok, 90);
+  // The nearest spot you can walk to. Things from the shore stay on the sand.
+  function spot({ id, map, sand, kind }, road = 3.6) {
+    const ok = (y, x, z) => y > 0.6 && world.getTerrainNormal(x, z).y > 0.82 && world.queryRoad(x, z).dist > road && !world.solids.some((s) => Math.hypot(x - s.x, z - s.z) < s.r + 1) && (!sand || world.coverAt(x, z).sand > 0.5);
+    const [x, z] = settle(...fromMap(...map), ok, 90);
     const y = world.getTerrainHeight(x, z);
-    if (!ok(y, x, z)) console.warn(`Find "${data.id}" sits where nobody can walk`);
-    const mesh = createCutout(`objet-${data.id}`, 0.8);
+    if (!ok(y, x, z)) console.warn(`Find "${id}" sits where nobody can walk`);
+    if (kind) { // trodden earth around it, or the grass would hide a kettle
+      world.mow(x, z, 3);
+      world.bare(x, z, 2.8, 0.62);
+    }
+    return new THREE.Vector3(x, y, z);
+  }
+  const glowMat = new THREE.SpriteMaterial({ map: glowTexture(), depthWrite: false, fog: false, polygonOffset: true, polygonOffsetUnits: 4000 }); // behind the thing, not over it
+  const items = TO_FIND.map((data) => {
+    const mesh = createCutout(data.art, 0.8);
     const glow = new THREE.Sprite(glowMat);
     scene.add(mesh, glow);
-    return { ...data, mesh, glow, found: false, position: new THREE.Vector3(x, y, z) };
+    return { ...data, mesh, glow, found: false, position: spot(data) };
+  });
+  // What the atelier has put there to be looked at, with a drawing or without
+  const looks = POINTS.filter((p) => p.kind === 'regard' || p.kind === 'objet').map(({ id, map, text, art, size }) => {
+    const position = spot({ id, map, kind: art }, art ? 3.6 : 0);
+    if (art) {
+      const mesh = createCutout(art, size);
+      mesh.position.copy(position);
+      scene.add(mesh);
+    }
+    return { id, text, position, lift: art ? size + 0.5 : 1.2, reach: 3 };
   });
 
   function update(elapsed) {
@@ -67,7 +90,5 @@ export function createFinds(scene, world, settle) {
 
   const nearest = (pos, radius) => items.find((it) => !it.found && Math.hypot(pos.x - it.position.x, pos.z - it.position.z) < radius);
 
-  return { items, update, take, nearest };
+  return { items, looks, update, take, nearest };
 }
-
-localise({ FAMILIES, FINDS });

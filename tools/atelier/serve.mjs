@@ -15,10 +15,10 @@ const OPEN = /^(tools\/atelier\/[\w-]+\.(html|css|js)|src\/(art|fonts)\/[\w-]+\.
 const check = () => new Promise((done) => {
   execFile('node', [`${root}/tools/story.mjs`], (error, out, err) => done((out || err.split('\n').slice(0, 8).join('\n')).trim().split('\n').filter((l) => l && l !== 'Rien à redire.')));
 });
-const state = async () => ({ ...atelier.state(), profiles: atelier.profiles(), check: await check() });
+const state = async (made) => ({ ...atelier.state(), profiles: atelier.profiles(), pistes: atelier.ideas(), check: await check(), made });
 
 createServer(async (req, res) => {
-  const send = (code, body, type = 'application/json') => res.writeHead(code, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' }).end(type === 'application/json' && !Buffer.isBuffer(body) ? JSON.stringify(body) : body);
+  const send = (code, body, type = 'application/json', cache = 'no-cache') => res.writeHead(code, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': cache }).end(type === 'application/json' && !Buffer.isBuffer(body) ? JSON.stringify(body) : body);
   try {
     // It writes in the project: only this page, on this machine, may ask
     const { host, origin } = req.headers;
@@ -26,18 +26,18 @@ createServer(async (req, res) => {
     const { pathname } = new URL(req.url, `http://${host}`);
     if (req.method === 'POST') {
       if (origin !== `http://${host}` || !req.headers['content-type']?.startsWith('application/json')) return send(403, { error: 'Origine refusée.' });
-      const act = /^\/api\/(edit|list|ask|move|note|profile|back)$/.exec(pathname)?.[1];
+      const act = /^\/api\/(edit|list|ask|move|point|note|profile|back)$/.exec(pathname)?.[1];
       if (!act) return send(404, { error: 'Geste inconnu.' });
       req.setEncoding('utf8');
       let body = '';
       for await (const part of req) if ((body += part).length > 1e5) return send(413, { error: 'Trop long.' });
-      atelier[act](JSON.parse(body || '{}'));
-      return send(200, await state());
+      const made = atelier[act](JSON.parse(body || '{}'));
+      return send(200, await state(made));
     }
     if (pathname === '/api/state') return send(200, await state());
     const file = pathname === '/' ? 'tools/atelier/index.html' : relative('/', normalize(decodeURIComponent(pathname)));
     if (!OPEN.test(file)) return send(404, 'Rien ici.', 'text/plain');
-    send(200, await readFile(`${root}/${file}`), TYPES[extname(file)] ?? 'application/octet-stream');
+    send(200, await readFile(`${root}/${file}`), TYPES[extname(file)] ?? 'application/octet-stream', file.startsWith('src/art/') ? 'max-age=300' : 'no-cache'); // the page redraws the map at every change
   } catch (error) {
     if (error.code === 'ENOENT') return send(404, 'Rien ici.', 'text/plain');
     if (!(error instanceof Refused)) console.error(error);

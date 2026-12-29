@@ -21,7 +21,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   let used = 0;
   let here = null; // the place you last walked or drove into
   const lost = LOST.map((l) => ({ ...l, state: 'there', ...props.outside.lost[l.id] })); // there, carried, back
-  const looks = Object.entries(LOOKS).map(([id, text]) => ({ id, text, seen: false, ...props.outside.looks[id] }));
+  const looks = [...Object.entries(LOOKS).map(([id, text]) => ({ id, text, ...props.outside.looks[id] })), ...finds.looks].map((l) => ({ ...l, seen: false }));
   const villagers = VILLAGERS.map((v) => ({ ...v, said: 0, met: -1, asked: new Set(), position: null }));
   for (const p of people) p.asked = new Set();
   const doors = Object.entries(rooms.rooms).map(([id, room]) => ({ id, position: room.door, knocked: false }));
@@ -95,6 +95,16 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     if (settings.manual) clearTimeout(timers.aside);
   }
 
+  // What goes through your head on a walk. It stays over you: placeMark.
+  function think(text) {
+    $('thought').firstChild.textContent = text;
+    $('thought').classList.toggle('manual', settings.manual);
+    fade('thought', $('thought'), 3000 + text.length * 58);
+    if (settings.manual) clearTimeout(timers.thought);
+    journal.history.push({text});
+    checkpoint();
+  }
+
   // Screen readers still get the cues carried by gestures, pencil sounds and the map.
   function announce(text) {
     $('status').textContent = text;
@@ -147,6 +157,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       if (isTalking()) hurry();
       else show($('speech'), false);
     } else if ($('aside').matches('.shown.manual')) show($('aside'), false);
+    else if ($('thought').matches('.shown.manual')) show($('thought'), false);
     else return false;
     return true;
   }
@@ -624,6 +635,13 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   }
 
   function placeMark(camera) {
+    if ($('thought').matches('.shown')) {
+      markAt.copy(foot.state.position).setY(foot.state.position.y + (foot.state.seated ? 1.5 : 2.05)).project(camera);
+      const half = $('thought').offsetWidth / 2 + 24;
+      const [x, y] = [((markAt.x + 1) / 2) * innerWidth, ((1 - markAt.y) / 2) * innerHeight];
+      $('thought').style.translate = `${THREE.MathUtils.clamp(x, half, innerWidth - half).toFixed(1)}px ${Math.max(y, $('thought').offsetHeight + 40).toFixed(1)}px`;
+      if (!foot.state.active || foot.state.room) show($('thought'), false);
+    }
     if (!action) return;
     markAt.copy(action.at);
     markAt.y += action.lift;
@@ -647,7 +665,10 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   mark.addEventListener('click', use);
 
   return {
-    lost, looks, snapshot, restore, dismiss,
+    lost, looks, snapshot, restore, dismiss, think,
+    knows: (id) => triggered.has(id),
+    // Somebody talks, or something is within reach: no time to think
+    get busy() { return !!action?.run || ['speech', 'aside', 'thought'].some((id) => $(id).matches('.shown')); },
     get season() { return round; },
     get action() { return action; },
     // What you have picked up for somebody, in the satchel until you see them

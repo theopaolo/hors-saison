@@ -141,3 +141,60 @@ test('questions are created, made from a line and removed', (t) => {
   assert.equal(atelier.state().tables.PEOPLE[2].winter.asks.length, 1);
   assert.match(check(), /Rien à redire/);
 });
+
+test('a point goes from idea to game and back, with its translation and its note', (t) => {
+  const { atelier, read, check } = copy(t);
+  const before = [read('src/points.js'), read('src/english.js'), read('tools/atelier/pistes.json')];
+  const n = atelier.ideas().length;
+  const value = { kind: 'carte', map: [520.04, 150], art: 'van-tasse', family: 'lande', name: 'Une tasse à l’essai', text: "Elle n'a plus d'anse...", en: { name: 'A trial cup', text: 'No handle left.' }, reach: 40 };
+  const id = atelier.point({ value, game: false });
+  assert.equal(id, 'une-tasse-a-l-essai');
+  assert.deepEqual([atelier.ideas().length, read('src/points.js')], [n + 1, before[0]]);
+  const idea = atelier.ideas().at(-1);
+  assert.deepEqual([idea.map, idea.text, idea.reach], [[520, 150], 'Elle n’a plus d’anse…', undefined]);
+  atelier.note({ key: idea.text, state: 'ok' });
+
+  atelier.point({ id, was: idea, value: { ...idea, text: 'Elle n’a plus d’anse.' }, game: true });
+  const live = () => atelier.state().tables.POINTS.find((p) => p.id.fr === id);
+  assert.deepEqual([live().name.en, live().text.en, live().family.fr, atelier.ideas().length], ['A trial cup', 'No handle left.', 'lande', n]);
+  assert.equal(atelier.state().notes['Elle n’a plus d’anse.'].state, 'ok');
+  assert.match(check(), /Rien à redire/);
+
+  atelier.move({ id, map: [530, 160.04] });
+  assert.deepEqual(live().map, [530, 160]);
+  const was = { name: live().name.fr, text: live().text.fr };
+  // The same point becomes a thought, without a place
+  atelier.point({ id, was, value: { ...value, ...was, kind: 'pensee', map: null, when: 'rain', round: 1 }, game: true });
+  assert.deepEqual([live().map, live().art, live().when.fr, live().round, live().text.en], [undefined, undefined, 'rain', 1, 'No handle left.']);
+  assert.match(check(), /Rien à redire/);
+
+  atelier.point({ id, was, value: { ...value, ...was }, game: false });
+  assert.deepEqual([read('src/points.js'), read('src/english.js')], before.slice(0, 2));
+  assert.equal(atelier.ideas().at(-1).en.name, 'A trial cup');
+  atelier.point({ id, was, value: null, game: false });
+  assert.equal(read('tools/atelier/pistes.json'), before[2]);
+  atelier.back();
+  assert.equal(atelier.ideas().length, n + 1);
+});
+
+test('a point that would break the game is refused', (t) => {
+  const { atelier } = copy(t);
+  const value = { kind: 'objet', map: [520, 150], art: 'van-tasse', name: 'Essai', text: 'Un essai.' };
+  const make = (more, game = true) => () => atelier.point({ value: { ...value, ...more }, game });
+  assert.throws(make({ kind: 'autre' }), /Choisis ce que/);
+  assert.throws(make({ art: '../secret' }), /dessin/);
+  assert.throws(make({ map: null }), /sur la carte/);
+  assert.throws(make({ map: [5000, 1] }), /sur la carte/);
+  assert.throws(make({ kind: 'carte', family: 'constructor' }), /famille/);
+  assert.throws(make({ kind: 'pensee', when: 'neige' }), /Moment/);
+  assert.throws(make({ text: ' ' }), /Écris le texte/);
+  assert.throws(make({ name: '' }), /nom/);
+  assert.equal(make({ name: 'Plume' })(), 'plume-2'); // a find has that name
+  assert.throws(() => atelier.point({ id: 'plume-2', was: { name: 'Plume', text: 'autre' }, value, game: true }), /a changé/);
+});
+
+test('two files do not give the atelier a table of the same name', () => {
+  const names = ['story.js', 'world/places.js', 'systems/finds.js', 'systems/journey.js', 'points.js'].flatMap((file) =>
+    [...readFileSync(join(home, 'src', file), 'utf8').matchAll(/^export const (\w+)/gm)].map((m) => m[1]));
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);
+});

@@ -1,6 +1,7 @@
 // Reads src/story.js the way the game does and says what would break or look wrong. Run: node tools/story.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { BEACH, BOOKS, CARDS, ENDING, GIVEN, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
+import { POINTS, WHENS } from '../src/points.js';
 
 const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 const places = [...src('world/places.js').matchAll(/id: '(\w+)'/g)].map((m) => m[1]);
@@ -57,6 +58,16 @@ for (const l of LOST) {
 }
 const seen = [...Object.values(LOOKS), ...KNOCKS, ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
 for (const text of seen) must(text.length <= 150, `trop long à lire en passant, ${text.length} signes`, text);
+// What the atelier has put on the map
+const ids = [...Object.keys(LOOKS), ...LOST.map((l) => l.id), ...[...src('systems/finds.js').matchAll(/\{ id: '([\w-]+)'/g)].map((m) => m[1]), ...POINTS.map((p) => p.id)];
+for (const p of POINTS) {
+  must(ids.filter((id) => id === p.id).length === 1, 'deux choses portent le même nom', p.id);
+  must(p.text && (p.map || p.kind === 'pensee'), 'point sans texte ou sans place', p.name);
+  must(!p.when || WHENS.includes(p.when), `« ${p.when} » n’est pas un moment`, p.name);
+  must(!['objet', 'carte'].includes(p.kind) || drawn(p.art), 'point sans dessin', p.name);
+  must(!/[{}]/.test(p.text), 'un nom entre accolades ne marche que dans une réplique', p.text);
+  must(p.text.length <= 150, `trop long à lire en passant, ${p.text.length} signes`, p.text);
+}
 const heard = new Set();
 for (const text of new Set(spoken)) {
   if (!text) {
@@ -80,7 +91,7 @@ const first = day(ROUNDS[0].date);
 for (const c of [...CARDS, MY_CARD]) for (const [title, date] of c.loans) must((first - day(date)) % 14 === 0, `pas un mercredi de tournée, chez ${c.name}`, `${title}, ${date}`);
 for (const { date } of ROUNDS) must((day(date) - first) % 14 === 0, 'pas un mercredi de tournée', date);
 
-for (const file of ['story.js', 'world/places.js', 'systems/finds.js']) {
+for (const file of ['story.js', 'world/places.js', 'systems/finds.js', 'points.js']) {
   for (const [, text] of src(file).matchAll(/'([^'\n]*)'/g)) must(!/[—;·]/.test(text), 'tiret long, point-virgule ou point médian', text);
 }
 console.log(bad.length ? bad.join('\n') : 'Rien à redire.');

@@ -1,4 +1,4 @@
-import { localise } from './language.js';
+import { glue, localise } from './language.js';
 // Every word the game says out loud or on paper, apart from place names (world/places.js) and found things (systems/finds.js).
 // {id} in a line is a place: reading or hearing it teaches its local name. How to add a line: ECRIRE.md. Check with: node tools/story.mjs
 
@@ -658,13 +658,6 @@ export const ASIDES = {
   horn: 'Un mouton reste couché près du véhicule.',
 };
 
-// Written with plain spaces, shown the French way: « ? ! : stay with their word at the end of a line
-(function glue(texts) {
-  for (const [k, v] of Object.entries(texts)) {
-    if (!v) continue;
-    if (typeof v === 'string') texts[k] = v.replace(/(?<=«) | (?=[»?!:])/g, '\u202f');
-    else glue(v);
-  }
-})([CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, ROUNDS, BEACH, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, KNOCKS]);
+glue([CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, ROUNDS, BEACH, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, KNOCKS]);
 
 localise({ ROUNDS, BOOKS, CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, BEACH, ROOM, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, KNOCKS, ASIDES });

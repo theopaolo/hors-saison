@@ -19,4 +19,12 @@ export function say(fr, en) {
 // For texts put together from others, or both languages would be lost
 export const join = (...parts) => say(parts.map((p) => both(p).fr).join(''), parts.map((p) => both(p).en).join(''));
 export const tr = (text) => (typeof text === 'string' ? say(text, translate(text)) : text);
+// Written with plain spaces, shown the French way: « ? ! : stay with their word at the end of a line
+export function glue(texts) {
+  for (const [k, v] of Object.entries(texts)) {
+    if (!v) continue;
+    if (typeof v === 'string') texts[k] = v.replace(/(?<=«) | (?=[»?!:])/g, '\u202f');
+    else glue(v);
+  }
+}
 export const localise = (records) => translateTree(records, tr);

@@ -1,0 +1,424 @@
+[
+  {
+    "id": "coquille-saint-jacques",
+    "kind": "carte",
+    "map": [
+      850,
+      258
+    ],
+    "art": "van-coquillage",
+    "family": "rivage",
+    "name": "Coquille Saint-Jacques",
+    "text": "Elle a sonné creux sous ma botte. Dedans, un fond de pluie et une puce de mer qui attendait que je la repose."
+  },
+  {
+    "id": "carte-postale",
+    "kind": "carte",
+    "map": [
+      577,
+      588
+    ],
+    "art": "van-postale",
+    "family": "gardiens",
+    "name": "Carte postale",
+    "text": "Au dos, une adresse à Glasgow et trois mots, « Il fait beau ». La pluie a effacé le reste."
+  },
+  {
+    "id": "tasse-ebrechee",
+    "kind": "carte",
+    "map": [
+      349.6,
+      296.4
+    ],
+    "art": "van-tasse",
+    "family": "gardiens",
+    "name": "Tasse ébréchée",
+    "text": "Elle attendait en haut de la butte, sur une pierre plate. Dedans, du thé ou de la pluie. Je n’ai pas goûté."
+  },
+  {
+    "id": "hareng-en-bois",
+    "kind": "carte",
+    "map": [
+      300,
+      492
+    ],
+    "art": "van-hareng",
+    "family": "rivage",
+    "name": "Hareng en bois",
+    "text": "Le même que dans la fourgonnette d’Ishbel, en plus petit. Il y a donc quelqu’un sur l’île qui les fabrique."
+  },
+  {
+    "id": "bouilloire-au-sommet",
+    "kind": "objet",
+    "map": [
+      458,
+      383.2
+    ],
+    "art": "chambre-bouilloire",
+    "size": 0.5,
+    "name": "Bouilloire au sommet",
+    "text": "Une bouilloire, au sommet. Quelqu’un l’a montée jusqu’ici, puis a refusé de la redescendre."
+  },
+  {
+    "id": "bottes-vertes",
+    "kind": "objet",
+    "map": [
+      585,
+      192
+    ],
+    "art": "ui-bottes",
+    "size": 0.55,
+    "name": "Bottes vertes",
+    "text": "Des bottes rangées côte à côte au milieu de rien. J’ai fait le tour en cherchant quelqu’un en chaussettes."
+  },
+  {
+    "id": "caisse-de-mallaig",
+    "kind": "objet",
+    "map": [
+      688,
+      474
+    ],
+    "art": "chambre-caisse",
+    "size": 0.45,
+    "name": "Caisse de Mallaig",
+    "text": "Une caisse du port de Mallaig. Dedans, un nid et trois coquilles d’œuf. Le loyer doit être correct."
+  },
+  {
+    "id": "la-porte-dans-le-rocher",
+    "kind": "regard",
+    "map": [
+      456,
+      243
+    ],
+    "name": "La porte dans le rocher",
+    "text": "Une porte dans le rocher, assez haute pour un bateau. La mer entre et sort sans jamais refermer."
+  },
+  {
+    "id": "l-aiguille",
+    "kind": "regard",
+    "map": [
+      325,
+      285
+    ],
+    "name": "L’aiguille",
+    "text": "Ce rocher penche. J’ai penché la tête pour le remettre droit, et c’est l’horizon qui est parti de travers."
+  },
+  {
+    "id": "la-route-vue-d-en-haut",
+    "kind": "regard",
+    "map": [
+      562,
+      272
+    ],
+    "name": "La route vue d’en haut",
+    "text": "D’ici, toute la route tient entre mon pouce et mon index. J’ai mis vingt minutes à la faire."
+  },
+  {
+    "id": "le-petit-lac-d-en-haut",
+    "kind": "regard",
+    "map": [
+      609,
+      290
+    ],
+    "name": "Le petit lac d’en haut",
+    "text": "Un lac de vingt pas de large. Il fait quand même des vagues."
+  },
+  {
+    "id": "fin-du-sentier",
+    "kind": "regard",
+    "map": [
+      397,
+      416
+    ],
+    "name": "Fin du sentier",
+    "text": "Le sentier s’arrête ici sans prévenir. La personne qui l’a tracé a dû trouver que ça suffisait."
+  },
+  {
+    "id": "la-pointe-nord",
+    "kind": "pensee",
+    "map": [
+      520,
+      150
+    ],
+    "reach": 45,
+    "name": "La pointe nord",
+    "text": "D’après la carte, il n’y a plus rien avant l’Islande. J’ai regardé quand même."
+  },
+  {
+    "id": "sur-le-sentier-du-nord",
+    "kind": "pensee",
+    "map": [
+      484,
+      202
+    ],
+    "reach": 40,
+    "name": "Sur le sentier du nord",
+    "text": "Je n’ai pas vu de barrière depuis un quart d’heure. Calum trouverait ça louche."
+  },
+  {
+    "id": "la-cote-nord-au-vent",
+    "kind": "pensee",
+    "map": [
+      640,
+      200
+    ],
+    "reach": 60,
+    "name": "La côte nord, au vent",
+    "text": "Ce vent n’a rien touché depuis le Groenland. Il a attendu que j’arrive."
+  },
+  {
+    "id": "dans-la-foret",
+    "kind": "pensee",
+    "map": [
+      700,
+      262
+    ],
+    "reach": 60,
+    "name": "Dans la forêt",
+    "text": "Ici, le vent reste en haut des arbres. C’est la première fois de la journée que j’entends mes bottes."
+  },
+  {
+    "id": "au-sommet-de-la-bouilloire",
+    "kind": "pensee",
+    "map": [
+      583,
+      342.6
+    ],
+    "reach": 40,
+    "name": "Au sommet de la Bouilloire",
+    "text": "J’ai fait un tour complet. De la mer, de la mer, un mouton, de la mer. C’est bien une île."
+  },
+  {
+    "id": "la-lande-de-l-est",
+    "kind": "pensee",
+    "map": [
+      812,
+      322
+    ],
+    "reach": 45,
+    "name": "La lande de l’est",
+    "text": "La bruyère avait gardé de l’eau de pluie pour mes chaussettes."
+  },
+  {
+    "id": "la-tourbe",
+    "kind": "pensee",
+    "map": [
+      700,
+      420
+    ],
+    "reach": 60,
+    "name": "La tourbe",
+    "text": "La tourbe m’a rendu ma botte, mais elle a pris son temps."
+  },
+  {
+    "id": "a-l-abri",
+    "kind": "pensee",
+    "map": [
+      370,
+      462
+    ],
+    "reach": 45,
+    "name": "À l’abri",
+    "text": "J’ai trouvé un endroit sans vent. Il fait un mètre sur deux. J’y ai passé un quart d’heure."
+  },
+  {
+    "id": "au-bout-du-sentier-de-la-chapell",
+    "kind": "pensee",
+    "map": [
+      264,
+      451
+    ],
+    "reach": 35,
+    "name": "Au bout du sentier de la chapelle",
+    "text": "Une demi-heure de marche depuis la chapelle. Le sandwich, lui, n’a pas passé la première barrière."
+  },
+  {
+    "id": "la-pointe-sud",
+    "kind": "pensee",
+    "map": [
+      577,
+      586
+    ],
+    "reach": 45,
+    "name": "La pointe sud",
+    "text": "C’est le bout le plus au sud de l’île. J’ai cru qu’il y faisait moins froid. J’ai refermé mon col."
+  },
+  {
+    "id": "le-cap-de-l-est",
+    "kind": "pensee",
+    "map": [
+      846,
+      262
+    ],
+    "reach": 45,
+    "name": "Le cap de l’est",
+    "text": "On voit le continent, ou alors un nuage. J’ai fait signe à tout hasard."
+  },
+  {
+    "id": "l-herbe-couchee",
+    "kind": "pensee",
+    "map": [
+      248,
+      356
+    ],
+    "reach": 45,
+    "name": "L’herbe couchée",
+    "text": "Ici, l’herbe est couchée vers l’est, même quand il n’y a pas de vent."
+  },
+  {
+    "id": "pluie-de-travers",
+    "kind": "pensee",
+    "when": "rain",
+    "name": "Pluie de travers",
+    "text": "La pluie vient de la droite. À l’aller aussi, elle venait de la droite."
+  },
+  {
+    "id": "gants-mouilles",
+    "kind": "pensee",
+    "when": "rain",
+    "round": 1,
+    "name": "Gants mouillés",
+    "text": "Mes gants sont mouillés à l’intérieur et secs à l’extérieur. Je ne m’explique pas comment."
+  },
+  {
+    "id": "la-mer-dans-la-brume",
+    "kind": "pensee",
+    "when": "mist",
+    "name": "La mer dans la brume",
+    "text": "Dans la brume, on entend la mer de tous les côtés. Je marche vers celle qui fait le moins de bruit."
+  },
+  {
+    "id": "un-bouton-de-manteau",
+    "kind": "pensee",
+    "when": "golden",
+    "name": "Un bouton de manteau",
+    "text": "Il fait beau. J’ai ouvert un bouton de mon manteau, puis je l’ai refermé."
+  },
+  {
+    "id": "les-fenetres",
+    "kind": "pensee",
+    "when": "dusk",
+    "round": 2,
+    "name": "Les fenêtres",
+    "text": "En octobre, je comptais les fenêtres allumées. Maintenant, je sais qui est derrière."
+  },
+  {
+    "id": "la-grande-ourse",
+    "kind": "pensee",
+    "when": "night",
+    "name": "La Grande Ourse",
+    "text": "J’ai trouvé la Grande Ourse. Ensuite, j’en ai trouvé trois autres."
+  },
+  {
+    "id": "petit-nuage",
+    "kind": "pensee",
+    "round": 1,
+    "name": "Petit nuage",
+    "text": "Quand je souffle, ça fait un petit nuage. Il part du même côté que les grands."
+  },
+  {
+    "id": "les-fleurs-d-avril",
+    "kind": "pensee",
+    "round": 2,
+    "name": "Les fleurs d’avril",
+    "text": "Les premières fleurs ont toutes poussé du côté de la clôture où il n’y a pas de moutons."
+  },
+  {
+    "id": "s-asseoir",
+    "kind": "pensee",
+    "when": "seat",
+    "name": "S’asseoir",
+    "text": "L’herbe est mouillée. Je le savais avant de m’asseoir."
+  },
+  {
+    "id": "le-bruit-de-l-herbe",
+    "kind": "pensee",
+    "when": "still",
+    "name": "Le bruit de l’herbe",
+    "text": "Quand mes bottes s’arrêtent, j’entends l’herbe. Elle fait plus de bruit que la mer."
+  },
+  {
+    "id": "les-pieds-dans-l-eau",
+    "kind": "pensee",
+    "when": "water",
+    "name": "Les pieds dans l’eau",
+    "text": "On voit le fond comme à travers une vitre. Mes orteils, eux, ont cessé de répondre."
+  },
+  {
+    "id": "le-mouton",
+    "kind": "pensee",
+    "when": "mouton",
+    "name": "Le mouton",
+    "text": "Il mâche en me regardant. J’ai l’impression d’arriver au milieu d’une phrase."
+  },
+  {
+    "id": "la-vache",
+    "kind": "pensee",
+    "when": "vache",
+    "name": "La vache",
+    "text": "Elle a les poils devant les yeux. Elle me regarde quand même."
+  },
+  {
+    "id": "les-lapins",
+    "kind": "pensee",
+    "when": "lapin",
+    "name": "Les lapins",
+    "text": "Un lapin. Deux lapins. Zéro lapin."
+  },
+  {
+    "id": "le-macareux",
+    "kind": "pensee",
+    "when": "macareux",
+    "name": "Le macareux",
+    "text": "Un macareux passe avec un brin d’herbe dans le bec. Il a l’air en retard."
+  },
+  {
+    "id": "le-crabe",
+    "kind": "pensee",
+    "when": "crabe",
+    "name": "Le crabe",
+    "text": "Le crabe lève les pinces. Je lève les mains. Il a gagné."
+  },
+  {
+    "id": "le-phoque",
+    "kind": "pensee",
+    "when": "phoque",
+    "name": "Le phoque",
+    "text": "Un phoque me regarde. Je fais un pas, il regarde ailleurs. Je recule, il me regarde."
+  },
+  {
+    "id": "la-loutre",
+    "kind": "pensee",
+    "when": "loutre",
+    "name": "La loutre",
+    "text": "Une loutre. J’ai arrêté de respirer. Elle, non."
+  },
+  {
+    "id": "le-corbeau",
+    "kind": "pensee",
+    "when": "corbeau",
+    "name": "Le corbeau",
+    "text": "Le corbeau a dit un mot. J’ai répondu bonjour, à tout hasard."
+  },
+  {
+    "id": "les-goelands",
+    "kind": "pensee",
+    "when": "goeland",
+    "name": "Les goélands",
+    "text": "Les goélands se tiennent tous le bec au vent. J’ai fait pareil. On a froid, mais on est coiffés."
+  },
+  {
+    "id": "les-becasseaux",
+    "kind": "pensee",
+    "when": "becasseau",
+    "name": "Les bécasseaux",
+    "text": "Ils courent derrière la vague, puis devant. Depuis ce matin, aucun n’a les pieds mouillés."
+  },
+  {
+    "id": "l-huitrier",
+    "kind": "pensee",
+    "when": "huitrier",
+    "name": "L’huîtrier",
+    "text": "L’huîtrier crie dès que j’avance. J’ai fait un grand détour pour lui. Il crie quand même."
+  }
+]

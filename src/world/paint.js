@@ -355,14 +355,14 @@ export function createCutout(name, height) {
 export function createShade(scene, world) {
   const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({ map: textures.ombre, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
-  const dabs = new THREE.InstancedMesh(flat, mat, 240); // ponytail: 190 cutouts today, raise it past 240
+  const dabs = new THREE.InstancedMesh(flat, mat, 400); // ponytail: 190 cutouts today and those of points.js, raise it past 400
   dabs.frustumCulled = false;
   scene.add(dabs);
   const up = new THREE.Vector3(0, 1, 0);
   const [m, q, turn, at, size] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
   return (camera) => {
     turn.setFromAxisAngle(up, Math.atan2(camera.matrixWorld.elements[8], camera.matrixWorld.elements[10]));
-    dabs.count = Math.min(standing.length, 240);
+    dabs.count = Math.min(standing.length, 400);
     for (let i = 0; i < dabs.count; i++) {
       const [mesh, had] = [standing[i], standing[i].userData];
       const { x, z } = mesh.position;

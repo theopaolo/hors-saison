@@ -6,7 +6,7 @@ import { createPost } from './ui/post.js';
 import { createRoy } from './systems/roy.js';
 import { createSeasons } from './world/seasons.js';
 import * as THREE from 'three';
-import { loadIsland } from './world/island.js';
+import { fromMap, loadIsland } from './world/island.js';
 import { createHorizon, createSkyAndWater } from './world/skyAndWater.js';
 import { createWorldProps } from './world/props.js';
 import { createWaterline } from './world/waterline.js';
@@ -22,13 +22,15 @@ import { createHands } from './player/hands.js';
 import { createWeatherSystem } from './systems/weather.js';
 import { createSoundscape } from './systems/audio.js';
 import { createNarrative } from './systems/narrative.js';
-import { createFinds, FINDS } from './systems/finds.js';
+import { createFinds, TO_FIND } from './systems/finds.js';
+import { createThoughts } from './systems/thoughts.js';
 import { createHome } from './systems/home.js';
 import { createFlora } from './world/flora.js';
 import { createPebbles } from './world/pebbles.js';
 import { createRooms } from './world/rooms.js';
 import { artNames, artTexture, artUrl, loadArt, loadBrush, wind } from './world/paint.js';
 import { createNames, placeAt } from './world/places.js';
+import { POINTS } from './points.js';
 import { ASIDES, CARDS, LOST, ROUNDS } from './story.js';
 import { createCards } from './ui/cards.js';
 import { $, centreOf } from './ui/dom.js';
@@ -102,7 +104,8 @@ const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...CAST,
   ...VAN_ART,
   ...ROOM_ART,
-  ...FINDS.map((it) => `objet-${it.id}`),
+  ...TO_FIND.map((it) => it.art),
+  ...POINTS.filter((p) => p.kind === 'objet').map((p) => p.art),
   ...LOST.map((it) => `objet-${it.id}`),
   'livre-convois', 'ui-feuillet', 'oyat', 'pre', 'mousse', 'varech', 'champignon',
 ])]);
@@ -297,6 +300,7 @@ const roy = createRoy({scene, world, car, foot, props, audio, narrative, journal
 const seasons = createSeasons({scene, world, car, foot, props, rooms, weather, room, passage, journal, narrative});
 narrative.restore(saved?.visits);
 foot.state.onDeep = () => narrative.once('deep', () => narrative.aside(ASIDES.deep));
+const thoughts = createThoughts({ sky: weather.current, foot, cast: props.animals.cast, flock: sheep.sheepList, narrative, fromMap });
 const viewfinder = createCameraMode({ renderer, view, camera, audio, notebook, narrative, checkpoint });
 
 let lastLetter;
@@ -938,6 +942,7 @@ function animate(now = 0) {
     if (input.y || satchel.isOpen || foot.state.active) lookTimer = Math.max(lookTimer, 0); // you did not wait for the end of the opening
     lookTimer += dt;
     if (lookTimer >= 0.12) {
+      const sinceLook = lookTimer;
       lookTimer = 0;
       here = currentPlace();
       if (here && here !== place && elapsed - placeSince > 8) {
@@ -949,6 +954,7 @@ function animate(now = 0) {
       if (!isReading() && !satchel.isOpen && !viewfinder.isRaised && !passage.state.shot) {
         if (!room.state.active) narrative.look(activePos, foot, car.state, sit);
         const special = extraAction();
+        thoughts.update(sinceLook, !special && !narrative.busy);
         const action = special || (narrative.action?.run && foot.state.active && !foot.state.seated && narrative.action);
         $('extra').hidden = !action || room.state.active;
         $('mark').classList.toggle('covered', !!special);

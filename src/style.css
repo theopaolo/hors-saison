@@ -385,11 +385,73 @@ body[data-mode="cab"] #place.printed {
 
 /* Two or three lines, now that there are things to look at: the strip of ink goes under all of them */
 #aside::before {
-  inset: calc(-24% - 0.4em) -1.6em calc(-24% - 0.35em);
+  inset: calc(-53% - 0.41em) -1.6em calc(-49% - 0.4em); /* the ink fills the middle half of its picture */
 }
 
 #aside:empty {
   display: none;
+}
+
+/* A thought hangs over your head, smaller than what is said, with two drops of the same ink that lead to it */
+#thought {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+#thought.shown {
+  opacity: 1;
+}
+
+#thought span {
+  position: absolute;
+  left: 0;
+  bottom: 2.9rem;
+  translate: -50% 0;
+  isolation: isolate;
+  width: max-content;
+  max-width: min(76vw, 25rem);
+  font: 400 1.95rem/0.98 var(--hand);
+  color: #fff6e2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#thought span::before {
+  content: "";
+  position: absolute;
+  inset: calc(-53% - 0.62em) -1.5em calc(-49% - 0.6em);
+  z-index: -1;
+  background: url("./art/ui-lavis.webp") 0 0 / 100% 100%;
+  opacity: 0.86;
+}
+
+#thought::before,
+#thought::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: #14303a;
+  opacity: 0.82;
+}
+
+#thought::before {
+  left: 0.5rem;
+  bottom: 1.1rem;
+  width: 0.8rem;
+  height: 0.68rem;
+}
+
+#thought::after {
+  left: 0;
+  bottom: 0.2rem;
+  width: 0.48rem;
+  height: 0.42rem;
 }
 
 #aside.shown {
@@ -735,7 +797,7 @@ body[data-mode="seat"] #satchel,
   pointer-events: none;
 }
 
-.rummaging :is(#speech, #aside, #place, #mark) {
+.rummaging :is(#speech, #aside, #thought, #place, #mark) {
   opacity: 0;
 }
 
@@ -953,7 +1015,7 @@ body[data-mode="seat"] #satchel,
   outline-offset: -1.25rem;
 }
 
-.framing :is(#mark, #speech, #aside, #place) {
+.framing :is(#mark, #speech, #aside, #thought, #place) {
   opacity: 0;
   pointer-events: none; /* a click takes the picture, even on somebody's head */
 }
@@ -1049,7 +1111,7 @@ dialog[open]::backdrop {
 }
 
 /* One paper at a time */
-body:has(dialog[open]) :is(#speech, #aside, #place, #mark, #satchel, #lent) {
+body:has(dialog[open]) :is(#speech, #aside, #thought, #place, #mark, #satchel, #lent) {
   opacity: 0;
 }
 

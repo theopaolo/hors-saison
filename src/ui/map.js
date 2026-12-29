@@ -17,7 +17,7 @@ export function createMap(world, people, finds, names, journal, rooms) {
   const at = (x, z) => [(x / 5 + 480 - VIEW.u) * K, (z / 5 + 360 - VIEW.v) * K];
   const relief = Object.assign(new Image(), { src: artUrl('ui-ile') });
   const sprites = {};
-  for (const name of ['carte-van', 'marcheur-face', ...finds.items.map((it) => `objet-${it.id}`)]) sprites[name] = Object.assign(new Image(), { src: artUrl(name) });
+  for (const name of ['carte-van', 'marcheur-face', ...finds.items.map((it) => it.art)]) sprites[name] = Object.assign(new Image(), { src: artUrl(name) });
 
   const line = (points) => {
     const path = new Path2D();
@@ -65,7 +65,7 @@ export function createMap(world, people, finds, names, journal, rooms) {
       ctx.stroke();
     }
 
-    for (const it of finds.items) if (it.found) stamp(`objet-${it.id}`, it.position.x, it.position.z, 15 * K);
+    for (const it of finds.items) if (it.found) stamp(it.art, it.position.x, it.position.z, 15 * K);
 
     // Two loose turns of pencil, then a stroke through once it is done
     ctx.strokeStyle = PENCIL;

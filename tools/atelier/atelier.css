@@ -1092,3 +1092,280 @@ a.cell:hover {
     transition: none !important;
   }
 }
+
+/* ---------- Points of the map ---------- */
+body.open:has(.choices) #view > .carte {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.open:has(.choices) .list {
+  display: none;
+}
+.pin.free {
+  cursor: move;
+}
+.pin.pistes circle {
+  stroke-dasharray: 3 3;
+  fill: #ffe9b8;
+}
+.pin.chosen circle {
+  stroke: #ff7a4d;
+  stroke-width: 4;
+}
+.reach {
+  fill: rgb(255 246 226 / 0.22);
+  stroke: #fff6e2;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.text.piece {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 var(--in);
+}
+.piece img {
+  width: 34px;
+  height: 34px;
+}
+.piece b,
+.piece small {
+  display: block;
+}
+.piece.idea {
+  border-left: 2px dashed #c9973a;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border: 0;
+}
+.choices legend {
+  margin-bottom: 3px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.choices label {
+  position: relative;
+  padding: 6px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.choices label:has(:checked) {
+  border-color: var(--sea);
+  background: var(--wash);
+}
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--sea);
+}
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+input[type="number"] {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+.chosen-drawing {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap);
+}
+.chosen-drawing > :first-child {
+  width: 72px;
+  height: 72px;
+  background: var(--wash);
+}
+.chosen-drawing button {
+  margin-top: var(--in);
+}
+/* The buttons stay in reach under a long form */
+#panel .last {
+  position: sticky;
+  bottom: calc(-1 * var(--far));
+  padding: var(--gap) 0;
+  background: var(--sheet);
+}
+
+/* As in src/style.css */
+.preview .scene {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: var(--in);
+  min-height: 170px;
+  padding: var(--gap);
+  background: linear-gradient(#8fb0b8, #c9cfc0 58%, #8c9455 58%);
+}
+.scene p {
+  max-width: 100%;
+  padding: 8px 18px;
+  background: url("../../src/art/ui-lavis.webp") 0 0 / 100% 100%;
+  color: #fff6e2;
+  font: 22px/1 var(--hand);
+  text-align: center;
+  text-wrap: balance;
+}
+.scene img {
+  height: 84px;
+}
+.preview .card {
+  position: relative;
+  width: min(100%, 250px);
+  margin: 0 auto;
+  aspect-ratio: 640 / 900;
+  container-type: inline-size;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--frame) 0 0 / 100% 100%;
+}
+.card .picture {
+  position: absolute;
+  inset: 7.6% 10% auto;
+  aspect-ratio: 1.05;
+  background: center / cover;
+}
+.card .picture img {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+}
+.card.rivage {
+  --frame: url("../../src/art/ui-cadre-rivage.webp");
+  --tone: #2f7470;
+}
+.card.lande {
+  --frame: url("../../src/art/ui-cadre-lande.webp");
+  --tone: #7a4f6a;
+}
+.card.gardiens {
+  --frame: url("../../src/art/ui-cadre-gardiens.webp");
+  --tone: #26364f;
+}
+.card h3 {
+  position: absolute;
+  inset: 62.4% 12% auto;
+  color: var(--tone);
+  font-size: 7.6cqw;
+  line-height: 1.1;
+  text-align: center;
+}
+.card p {
+  position: absolute;
+  inset: 72.6% 13.5% auto;
+  font: calc(var(--size) * 1cqw) / 0.92 var(--hand);
+  text-align: center;
+}
+.card footer {
+  position: absolute;
+  bottom: 1.6%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.35em 1.6em 0.5em;
+  background: var(--tone);
+  color: #fdf3da;
+  font: 700 4.6cqw/1 Cabin, sans-serif;
+}
+
+/* ---------- Drawings ---------- */
+.dessins .bar input {
+  width: 240px;
+}
+.gallery {
+  padding: var(--gap) var(--edge) var(--far);
+}
+.gallery section + section {
+  margin-top: var(--far);
+}
+.gallery h2 {
+  margin-bottom: var(--in);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--in);
+}
+.tile,
+.poses > summary {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 12px;
+  text-align: center;
+}
+.tile img,
+.poses > summary img {
+  width: 100%;
+  height: 78px;
+}
+.tile span,
+.poses span {
+  overflow-wrap: anywhere;
+}
+.poses small {
+  display: block;
+  color: var(--sea);
+  font-size: 12px;
+}
+.poses[open] {
+  grid-column: 1 / -1;
+  padding: var(--in);
+  background: var(--wash);
+}
+.poses[open] > summary {
+  width: 104px;
+  margin-bottom: var(--in);
+}
+.big {
+  display: grid;
+  place-items: center;
+  padding: var(--gap);
+  background: var(--wash);
+}
+.big img {
+  max-width: 100%;
+  max-height: 320px;
+}
+#drawings {
+  width: min(1000px, 94vw);
+  height: 86vh;
+  margin: auto;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+}
+#drawings::backdrop {
+  background: rgb(22 50 60 / 0.55);
+}
+#drawings > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 10px var(--edge);
+  border-bottom: 1px solid var(--rule);
+  background: var(--sheet);
+}
+#drawings > header input {
+  flex: 1;
+}
+[data-lecture] .choices {
+  display: none;
+}

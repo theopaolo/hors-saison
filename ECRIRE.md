@@ -1,6 +1,6 @@
 # Écrire pour Lossay
 
-Tous les mots du jeu sont dans `src/story.js`, sauf les noms de lieux (`src/world/places.js`) et les trouvailles (`src/systems/finds.js`).
+Tous les mots du jeu sont dans `src/story.js`, sauf les noms de lieux (`src/world/places.js`), les trouvailles (`src/systems/finds.js`) et les points ajoutés sur la carte (`src/points.js`).
 
 ## Comment le fichier marche
 
@@ -21,6 +21,21 @@ Ces fiches de travail restent dans [personnages.json](tools/atelier/personnages.
 - `notes.json` garde tes avis et tes notes. Une note suit son texte quand il change.
 - `scenes.json` décrit les moments écrits dans le code, comme la cassette d’Iain ou le jeudi avec Roy : qui parle, quel jour, à quelle condition. Une nouvelle scène de ce genre s’ajoute là à la main.
 - `positions.json` contient la place des gens et des objets, relevée une fois dans le jeu. Il faut la relever de nouveau si le décor bouge.
+
+## Les points de la carte
+
+Dans **Carte**, le bouton "Ajouter un point" pose un point au milieu de la vue. Clique sur la carte pour le placer, donne-lui un nom et un texte, puis choisis ce que c’est :
+
+- **Pensée** : le texte vient au-dessus de ta tête quand tu marches, une seule fois. Elle peut attendre un endroit, un temps, une saison, un animal tout proche, ou le moment où tu t’arrêtes. Sans endroit, elle peut venir partout sur l’île.
+- **Point d’intérêt** : rien de nouveau dans le décor. On s’approche, on regarde, et le texte s’affiche.
+- **Objet** : la même chose avec un dessin posé là, à la hauteur que tu choisis.
+- **Carte** : un dessin à ramasser, qui devient une carte dans le carnet.
+
+"Mettre dans le jeu" écrit le point dans `src/points.js`. "Garder comme piste" le range dans `tools/atelier/pistes.json`, que le jeu ne lit pas. Les pistes ont un contour en pointillé sur la carte. On peut changer d’avis dans les deux sens, et changer un objet en carte ou en pensée sans rien réécrire. Un texte tient en 150 signes.
+
+Le jeu laisse 14 secondes de silence entre deux pensées, et 80 secondes avant une pensée qui peut venir partout. Ces durées sont en haut de `src/systems/thoughts.js`.
+
+**Dessins** montre toutes les images du jeu. Un clic sur l’une d’elles dit où elle sert et permet de la poser sur la carte. Un nouveau dessin placé dans `src/art` y apparaît au chargement suivant.
 
 ## L’arrière du van et la fin
 
