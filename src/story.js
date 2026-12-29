@@ -175,13 +175,13 @@ export const PEOPLE = [
     name: 'Iain',
     greet: [
       'C’est toi, l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on garantit l’heure du départ. Pour le jour, on fait au mieux.',
-      'Tiens, je te rends Narvik. Tu diras à Ishbel que sa pièce est à la page 112. Alors, tu m’as apporté quoi comme guerre ?',
+      'Tiens, je te rends le livre sur Narvik. Tu diras à Ishbel que sa pièce est à la page 112. Alors, tu m’as apporté quoi à lire ? Une autre guerre, j’espère.',
     ],
     offers: ['convois', 'harengs', 'moteurs'],
     on: {
-      convois: 'Mourmansk ! Mon père y est allé deux fois. Il n’en a jamais dit un mot, alors je complète.',
-      harengs: 'Ma grand-mère en vidait soixante à la minute. Pour les cars, je dis quatre-vingts. Elle est en photo là-dedans ?',
-      moteurs: 'Tourne un peu la couverture vers toi. Il y a des gens sur le quai qui n’ont pas encore payé le retour.',
+      convois: 'Mourmansk ! Mon père y est allé deux fois, pendant la guerre. Il n’a jamais voulu en parler. Alors, quand on me demande, j’invente.',
+      harengs: 'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?',
+      moteurs: 'Cache la couverture ! Si les passagers voient que j’apprends encore le moteur, personne ne prendra le billet de retour.',
     },
     slip: { title: 'Narvik, page 112', body: 'Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.' },
     lines: [

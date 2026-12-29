@@ -68,7 +68,7 @@ Lance ensuite `node tools/story.mjs`. Il vérifie les parcours de chaque lecteur
 
 ## Ce qu’on évite
 
-Personne ne dit ce qu’il ressent, et personne n’explique l’île. Si une phrase pourrait finir sur une carte postale, on la remplace par une marée, un gond ou un prix. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
+Personne ne dit ce qu’il ressent, et personne n’explique l’île. On peut taire ce que quelqu’un ressent, mais on dit toujours de quoi il parle : un livre, un moteur, un touriste. Une blague doit se comprendre à la première lecture, sans connaître la suite. Si une phrase pourrait finir sur une carte postale, on la remplace par une marée, un gond ou un prix. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
 
 ## Ce qu’on ne peut pas inventer à ta place
 

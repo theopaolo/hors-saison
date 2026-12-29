@@ -148,14 +148,14 @@ const english = {
   // Iain
   'C’est toi, l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on garantit l’heure du départ. Pour le jour, on fait au mieux.':
     'So you’re this winter’s Ishbel? Welcome to {attente}. We guarantee the time of departure here. We do our best with the day.',
-  'Tiens, je te rends Narvik. Tu diras à Ishbel que sa pièce est à la page 112. Alors, tu m’as apporté quoi comme guerre ?':
-    'Here’s Narvik back. Tell Ishbel her pound’s on page 112. So, what war have you brought me?',
-  'Mourmansk ! Mon père y est allé deux fois. Il n’en a jamais dit un mot, alors je complète.':
-    'Murmansk! My father went twice. Never said a word about it, so I fill in the gaps.',
-  'Ma grand-mère en vidait soixante à la minute. Pour les cars, je dis quatre-vingts. Elle est en photo là-dedans ?':
-    'My granny could gut sixty a minute. I say eighty for the coach parties. Is there a picture of her in there?',
-  'Tourne un peu la couverture vers toi. Il y a des gens sur le quai qui n’ont pas encore payé le retour.':
-    'Turn the cover towards you a bit. There are people on the pier who haven’t paid for the trip back yet.',
+  'Tiens, je te rends le livre sur Narvik. Tu diras à Ishbel que sa pièce est à la page 112. Alors, tu m’as apporté quoi à lire ? Une autre guerre, j’espère.':
+    'Here’s the book on Narvik back. Tell Ishbel her pound’s on page 112. So, what have you brought me to read? Another war, I hope.',
+  'Mourmansk ! Mon père y est allé deux fois, pendant la guerre. Il n’a jamais voulu en parler. Alors, quand on me demande, j’invente.':
+    'Murmansk! My father went twice, in the war. He never would talk about it. So when people ask, I make it up.',
+  'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?':
+    'My granny could gut sixty herring a minute. I tell the tourists eighty. Is there a picture of her in there?',
+  'Cache la couverture ! Si les passagers voient que j’apprends encore le moteur, personne ne prendra le billet de retour.':
+    'Hide the cover! If the passengers see I’m still learning the engine, nobody will buy a ticket back.',
   'Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.':
     'Under the pound coin, a ticket from 1974. ‘The Lady with the Lantern. Round the rock at sunset, 75 pence.’ On the back, Morag and Flora are crossed out. Seònaid is underlined twice.',
   'Pour la librairie, demande « {allume} ». Una vend des livres, des timbres et, depuis mardi, les étagères. Du pin massif, si ça t’intéresse.':
