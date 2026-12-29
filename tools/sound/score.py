@@ -40,7 +40,7 @@ BARS = [b.strip() for b in AIR.replace('\n', ' ').split('|')]  # BARS[0] is the 
 air = lambda a, b: ' | '.join(BARS[a:b + 1])
 
 LOUD = {'ppp': 0.22, 'pp': 0.32, 'p': 0.43, 'mp': 0.54, 'mf': 0.65, 'f': 0.78}
-TOKEN = re.compile(r"!(\w+)!|([uv]?)(\[[^\]]+\]|[_=^]?[A-Ga-g][,']*|z)(\d*)(/*)(\d*)([<>]?)(-?)|(\|)")
+TOKEN = re.compile(r"!(\w+)!|([uv]?)(\[[^\]]+\]|[_=^]?[A-Ga-g][,']*|z)(\d*)(/*)(\d*)([<>]?)(-?)|(\|)|\{([^}]*)\}")
 
 
 def midi(s):
@@ -50,11 +50,22 @@ def midi(s):
 
 
 def read(abc, unit=0.5, bar=3):
-    """ABC to notes: {beat, beats, pitch, level, chord, new}. Every bar is counted, so a wrong one stops the render."""
+    """ABC to notes: {beat, beats, pitch, level, chord, new}. Every bar is counted, so a wrong one stops the render.
+    !p! !to! !f! grows from one to the other, {ga} are grace notes."""
     notes, at, level, half, bars, since, tied = [], 0.0, 0.54, 0, 0, 0.0, False
-    for mark, bow, what, num, slash, den, swing, tie, line in TOKEN.findall(abc):
-        if mark:
+    ramp, cuts = None, []
+    for mark, bow, what, num, slash, den, swing, tie, line, grace in TOKEN.findall(abc):
+        if mark == 'to':
+            ramp = (len(notes), at, level)
+        elif mark:
             level = LOUD[mark]
+            if ramp:
+                first, a, was = ramp
+                for n in notes[first:]:
+                    n['level'] = was + (level - was) * (n['beat'] - a) / (at - a)
+                ramp = None
+        elif grace:
+            cuts = [midi(p) for p in re.findall(r"[_=^]?[A-Ga-g][,']*", grace)]
         elif line:
             if at > since + 1e-6:
                 assert abs((at - since) - bar) < 1e-6, f'bar {bars + 1} has {(at - since) / unit:g} units: {abc}'
@@ -72,7 +83,8 @@ def read(abc, unit=0.5, bar=3):
                 pitches = []
             tied = bool(tie)
             for i, p in enumerate(pitches):
-                notes.append(dict(beat=at, beats=n, pitch=midi(p), level=level, i=i, of=len(pitches), new=bool(bow)))
+                notes.append(dict(beat=at, beats=n, pitch=midi(p), level=level, i=i, of=len(pitches), new=bool(bow), cuts=cuts if i == len(pitches) - 1 else []))
+            cuts = [] if pitches else cuts
             at += n
     return notes, at
 
@@ -80,21 +92,24 @@ def read(abc, unit=0.5, bar=3):
 class Piece:
     """One piece: a tempo that breathes, and players who follow it, each a little in their own way."""
 
-    def __init__(self, name, bpm, phrases, rubato=0.06, breath=0.0, tail=3.0, lead=0.6, pickup=0):
-        self.name, self.tail, self.lead, self.pickup = name, tail, lead, pickup
+    def __init__(self, name, bpm, phrases, rubato=0.06, breath=0.0, tail=3.0, lead=0.6, pickup=0, bar=3, pulse=1, lilt=None):
+        """phrases: bars, or (bars, seconds of breath after), or (bars, breath, bpm), or (bars, breath, (bpm, bpm at the end)).
+        bar and pulse are in crotchets, 3 and 1.5 for a jig. lilt: where the quavers of one pulse really fall, as in (0, 0.56, 1.04)."""
+        self.name, self.tail, self.lead, self.pickup, self.bar, self.pulse, self.lilt = name, tail, lead, pickup, bar, pulse, lilt
         self.rng = np.random.default_rng(sum(map(ord, name)) * 7919)
         self.notes, self.gains = {}, {}
         step = 1 / 8
         beat, now, self.beats, self.secs, self.ends, self.breaths = 0.0, lead, [0.0], [lead], [], {}
         for i, bars in enumerate(phrases):
-            bars, wait = bars if isinstance(bars, tuple) else (bars, breath)
+            bars, wait, *pace = bars if isinstance(bars, tuple) else (bars, breath)
+            slow, fast = (pace[0] if isinstance(pace[0], tuple) else (pace[0], pace[0])) if pace else (bpm, bpm)
             # A line of the tune ends one beat before the bar line, where the next one begins
-            total = bars * 3 - pickup * (i == 0) + pickup * (i == len(phrases) - 1)
+            total = bars * bar - pickup * (i == 0) + pickup * (i == len(phrases) - 1)
             for k in range(int(total / step)):
                 u = (k + 0.5) * step / total
                 # Leans into the phrase, eases out of it
                 pace = 1 + rubato * (np.sin(np.pi * u ** 0.85) - 0.55) - rubato * 1.6 * max(0, (u - 0.82) / 0.18) ** 2
-                now += step * 60 / bpm / pace
+                now += step * 60 / (slow + (fast - slow) * u) / pace
                 beat += step
                 self.beats.append(beat)
                 self.secs.append(now)
@@ -106,18 +121,22 @@ class Piece:
         self.end = now
 
     def time(self, beat):
+        if self.lilt:  # the long, the short and the one between
+            inside = beat % self.pulse
+            beat += np.interp(inside, np.linspace(0, self.pulse, len(self.lilt) + 1), [*self.lilt, self.pulse]) - inside
         return float(np.interp(beat, self.beats, self.secs))
 
-    def part(self, who, abc, bar=1, octave=0, gain=0.0, ring=None, spread=None, lean=0.0):
-        """who plays what, from which bar. ring: 'bar' keeps the notes until the bar line, as with a pedal, or a number of beats."""
-        notes, _ = read(abc)
+    def part(self, who, abc, bar=1, octave=0, gain=0.0, ring=None, spread=None, lean=0.0, key=0, bow=None):
+        """who plays what, from which bar. ring: 'bar' keeps the notes until the bar line, as with a pedal, or a number of beats. key: semitones up.
+        bow: how likely a new bow or a new breath is on the first beat of a bar, on another beat, between beats."""
+        notes, _ = read(abc, bar=self.bar)
         name = who.split('#')[0]
         rng = self.rng
         spread = spread if spread is not None else {'harp': 0.045, 'piano': 0.014, 'dulcimer': 0.03}.get(name, 0.02)
         pitches = [n['pitch'] for n in notes] or [60]
         middle = np.mean(pitches)
         drift = 0.0
-        start = (bar - 1) * 3
+        start = (bar - 1) * self.bar
         for n in notes:
             beat = start + n['beat']
             drift = 0.72 * drift + rng.normal(0, 0.0065)
@@ -127,20 +146,27 @@ class Piece:
             t = self.time(beat) + late
             end = beat + n['beats']
             if ring == 'bar':
-                end = max(end, np.floor(beat / 3 + 1e-6) * 3 + 3)
+                end = max(end, np.floor(beat / self.bar + 1e-6) * self.bar + self.bar)
             elif ring:
                 end = max(end, beat + ring)
             stop = self.breaths.get(round(end, 3)) if not ring else None
             new = n['new'] or (round(beat, 3) in self.breaths and n['beats'] < 6)
+            if bow and rng.random() < bow[0 if beat % self.bar == 0 else 1 if beat % self.pulse == 0 else 2]:
+                new = True
             dur = (stop or self.time(end)) - self.time(beat) + (0.18 if name == 'piano' else 0)
             # Accent: first beats a little, the short note of a snap less, high notes sing out, a slow arch over four bars
-            inside = beat % 3
-            vel = n['level'] + 0.035 * (inside == 0) - 0.025 * (inside % 1 != 0) - 0.05 * (n['beats'] <= 0.25)
-            vel += 0.006 * (n['pitch'] - middle) + 0.05 * np.sin(np.pi * (((beat + self.pickup) % 12) / 12)) - 0.025
+            inside = beat % self.bar
+            vel = n['level'] + 0.035 * (inside == 0) - 0.025 * (inside % self.pulse != 0) - 0.05 * (n['beats'] <= 0.25)
+            vel += 0.006 * (n['pitch'] - middle) + 0.05 * np.sin(np.pi * (((beat + self.pickup) % (4 * self.bar)) / (4 * self.bar))) - 0.025
             if n['of'] > 1:
                 vel += -0.04 if n['i'] < n['of'] - 1 else 0.02
             vel += rng.normal(0, 0.028)
-            self.notes.setdefault(who, []).append(dict(t=t, dur=max(0.08, dur), pitch=n['pitch'] + 12 * octave, vel=float(np.clip(vel, 0.12, 0.95)), new=new, written=self.time(beat)))
+            mine, up, vel = self.notes.setdefault(who, []), 12 * octave + key, float(np.clip(vel, 0.12, 0.95))
+            for k, cut in enumerate(n['cuts']):  # on the beat, as pipers do: the note itself comes after
+                quick = rng.uniform(0.045, 0.06)
+                mine.append(dict(t=t, dur=quick, pitch=cut + up, vel=vel * 0.9, new=new and k == 0, written=self.time(beat), grace=True))
+                t, dur, new = t + quick, dur - quick, False
+            mine.append(dict(t=t, dur=max(0.08, dur), pitch=n['pitch'] + up, vel=vel, new=new, written=self.time(beat)))
         self.gains[who] = gain
         return self
 

@@ -5,10 +5,11 @@ Nobody recorded a solo cello or a concertina there. The cello of this score is a
 the viola is a violin tuned down, the reed is a chromatic harmonica.
 """
 import hashlib, inspect, json, os, pickle, re, subprocess, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, fftconvolve, istft, lfilter, resample_poly, sosfilt, sosfiltfilt, stft
+from scipy.signal import butter, fftconvolve, hilbert, istft, lfilter, resample_poly, sosfilt, sosfiltfilt, stft
 
 SR = 44100
 HERE = Path(__file__).parent
@@ -16,7 +17,7 @@ RAW = Path(os.environ.get('SOUND_RAW', HERE / 'raw'))
 VCSL, VSCO = 'VCSL', 'VSCO-2-CE'
 
 # lib, folder, which files, octave (the libraries call middle C "C3"), channel, kind.
-# struck: rings and dies. held: bowed or blown, goes on as long as the note is written.
+# struck: rings and dies. held: bowed or blown, goes on as long as the note is written. hit: a drum, the note says which stroke.
 BAND = {
     'piano': (VCSL, 'Chordophones/Zithers/Upright Piano, Knight/Sustains', r'vl[12]_rr1_(A0|B0|[A-G]#?[1-4]|C#5|D#5)\.wav', 1, 0, 'struck'),
     'key': (VCSL, 'Chordophones/Zithers/Upright Piano, Knight/Releases', r'_(A|C#|F)[1-4]\.wav', 1, 0, 'noise'),
@@ -31,7 +32,20 @@ BAND = {
     'reed': (VCSL, 'Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Normal', r'.', 1, 0, 'held'),
     'whistle': (VCSL, 'Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/Sustain', r'_(?!C4)[A-G]#?\d_', 1, 0, 'held'),
     'bow': (VCSL, 'Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow', r'.', 1, 0, 'held'),
+    # For the long arrangements, score_suite.py
+    'fiddle': (VSCO, 'Strings/Solo Violin/Arco Vib', r'_[ACEG][345]_[pf]', 0, 0, 'held'),
+    'bite': (VSCO, 'Strings/Solo Violin/spic', r'_v1_', 1, 0, 'struck'),  # the bow catching the string, under each new stroke of the fiddle
+    'violins': (VSCO, 'Strings/Violin Section/susVib', r'.', 1, 0, 'held'),
+    'violas': (VSCO, 'Strings/Viola Section/susvib', r'.', 1, 0, 'held'),
+    'celli': (VSCO, 'Strings/Cello Section/susvib', r'.', 1, 0, 'held'),
+    'flute': (VSCO, 'Woodwinds/Flute/susNV', r'.', 1, 0, 'held'),
+    'horn': (VSCO, 'Brass/F Horn/sus', r'_v[13]_', 1, 0, 'held'),
+    'organ': (VCSL, "Aerophones/Edge-blown Aerophones/Renaissance Organ/8'", r'.', 1, 0, 'held'),
+    'glass': (VCSL, 'Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow', r'.', 1, 0, 'held'),
+    'drum': (VCSL, 'Membranophones/Struck Membranophones/Frame Drum', r'.', 1, 0, 'hit'),
 }
+# Strokes of the drum, by the note that writes them: open, damped, hand. Capitals the big drum, small letters the small one
+STROKE = {60: 'HDrumL_Hit_', 62: 'HDrumL_HitMuted', 64: 'HDrumL_Hand', 72: 'HDrumS_Hit_', 74: 'HDrumS_HitMuted', 76: 'HDrumS_Hand'}
 STEPS = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
 
@@ -42,15 +56,22 @@ def fetch(name):
     if not listing.exists():
         RAW.mkdir(parents=True, exist_ok=True)
         subprocess.run(['curl', '-sfL', '-A', 'curl', '-o', listing, f'https://api.github.com/repos/sgossner/{lib}/git/trees/master?recursive=1'], check=True)
-    files = []
+    files, missing = [], []
     for path in (e['path'] for e in json.loads(listing.read_text())['tree']):
         leaf = path[len(folder) + 1:]
         if path.startswith(folder + '/') and leaf.lower().endswith('.wav') and '/' not in leaf and re.search(pick, leaf):
             to = out / (re.sub(r'[^A-Za-z0-9#_-]', '_', leaf[:-4]) + '.wav')
             if not to.exists():
-                out.mkdir(parents=True, exist_ok=True)
-                subprocess.run(['curl', '-sfL', '-A', 'curl', '--retry', '3', '-o', to, f'https://raw.githubusercontent.com/sgossner/{lib}/master/{urllib.parse.quote(path)}'], check=True)
+                missing.append((f'https://raw.githubusercontent.com/sgossner/{lib}/master/{urllib.parse.quote(path)}', to))
             files.append(to)
+
+    def bring(job):  # under another name until it is whole
+        subprocess.run(['curl', '-sfL', '-A', 'curl', '--retry', '3', '-o', job[1].with_suffix('.part'), job[0]], check=True)
+        job[1].with_suffix('.part').rename(job[1])
+    if missing:
+        out.mkdir(parents=True, exist_ok=True)
+        with ThreadPoolExecutor(12) as pool:
+            list(pool.map(bring, missing))
     return files
 
 
@@ -98,6 +119,17 @@ def clean(x, noise):
     return istft(X * gain, SR, nperseg=2048, noverlap=1536)[1][:len(x)]
 
 
+def plain(x, near, by=0.6):
+    """A folk fiddle hardly shakes: takes most of the vibrato out of a recording, by following its pitch and reading it at the opposite speed."""
+    h = 1 if near >= 62 else 2  # the lowest string has a weak first partial
+    y = sosfiltfilt(butter(2, [hz(near - 1.5) * h, hz(near + 1.5) * h], 'band', fs=SR, output='sos'), x)
+    f = np.gradient(np.unwrap(np.angle(hilbert(y)))) * SR / 2 / np.pi / h
+    f = smooth(np.clip(f, hz(near - 1), hz(near + 1)), 0.03)
+    slow = smooth(f, 0.5)
+    went = np.cumsum((f / slow) ** by)  # where each sample lands
+    return read_at(x, np.interp(np.arange(int(went[-1])), went, np.arange(len(x))))
+
+
 def prepare(name):
     """Every recorded note of an instrument: one channel, trimmed, cleaned, its true pitch, its level."""
     how = hashlib.md5(''.join(map(inspect.getsource, (prepare, clean, tuned, loud))).encode()).hexdigest()[:8]
@@ -121,6 +153,8 @@ def prepare(name):
         x = x[max(0, a - int(0.003 * SR)):]
         m = re.search(r'_([A-G]#?)(-?\d)(?=_|$)', path.stem)
         near = 12 * (int(m[2]) + octave + 1) + STEPS[m[1][0]] + m[1].count('#') if m else 60
+        if name == 'fiddle':
+            x = plain(x, near)
         if kind == 'held':
             live = loud(x)
             end = len(live) - int(np.argmax(live[::-1] > np.median(live) * 0.5))
@@ -132,10 +166,11 @@ def prepare(name):
         else:
             level = loud(x)[:int(0.4 * SR)].max()
         if kind == 'held':  # vibrato and breath wander, so listen in several places
-            pitch = float(np.median([tuned(x[a:a + SR // 2], near) for a in range(int(0.3 * SR), max(len(x) - SR // 2, int(0.31 * SR)), SR // 5)]))
+            early = int(3.4 * SR) if name in ('celli', 'violas', 'violins', 'horn', 'fiddle') else len(x)  # several people settle on a note, and only its first seconds are played
+            pitch = float(np.median([tuned(x[a:a + SR // 2], near) for a in range(int(0.3 * SR), max(min(len(x), early) - SR // 2, int(0.31 * SR)), SR // 5)]))
         else:
             pitch = tuned(x[int(0.12 * SR):], near) if kind == 'struck' else near
-        layer = 1 if re.search(r'vl2|_v3|_v2_RR', path.stem) else 0
+        layer = 1 if re.search(r'vl2|_v3|_v2_RR|Ens_.*_v2|ArcoVib_.*_f$', path.stem) else 0
         if name == 'harp':
             layer = 1 if '_v3' in path.stem else 0
         notes.append(dict(x=x.astype(np.float32), pitch=pitch, name=near, level=db(level), layer=layer, file=path.name))
@@ -190,10 +225,13 @@ def shelf(x, cutoff, gain_db):
 
 
 # How each of them is played: ring (seconds for a stopped note to die), how much a soft touch darkens it
-RING = {'piano': 0.16, 'harp': 0.5, 'dulcimer': 0.35, 'psaltery': 0.6, 'chime': 0.9, 'kalimba': 0.6, 'pizz': 0.2}
+RING = {'bite': 0.03, 'piano': 0.16, 'harp': 0.5, 'dulcimer': 0.35, 'psaltery': 0.6, 'chime': 0.9, 'kalimba': 0.6, 'pizz': 0.2}
 # Attack, slur, end of a note in seconds, and the vibrato we add (cents)
 BOW = {'cello': (0.16, 0.10, 0.30, 7), 'viola': (0.13, 0.08, 0.28, 0),
-       'reed': (0.07, 0.05, 0.12, 0), 'whistle': (0.05, 0.045, 0.10, 6), 'bow': (0.25, 0.12, 0.35, 0)}
+       'reed': (0.07, 0.05, 0.12, 0), 'whistle': (0.05, 0.045, 0.10, 6), 'bow': (0.25, 0.12, 0.35, 0),
+       'fiddle': (0.06, 0.05, 0.16, 0), 'violins': (0.18, 0.11, 0.35, 0), 'violas': (0.2, 0.12, 0.38, 0), 'celli': (0.2, 0.12, 0.4, 0),
+       'flute': (0.07, 0.05, 0.14, 5), 'horn': (0.12, 0.08, 0.3, 0), 'organ': (0.05, 0.04, 0.12, 0), 'glass': (0.9, 0.5, 1.2, 0)}
+CUT = 0.02  # seconds from a grace note to the next
 
 
 def strike(out, name, note, rng, last):
@@ -230,6 +268,7 @@ def put(out, x, t):
 def sing(out, name, line, rng, last):
     """A line for a bow or a breath. Slurred notes run into each other, a gap or a mark takes a new bow."""
     attack, slur, end, vib = BOW[name]
+    bites = {}
     # A bow is only so long: a drone is several of them, overlapped
     line, whole = [], line
     for note in whole:
@@ -242,16 +281,20 @@ def sing(out, name, line, rng, last):
         if not note.get('bow'):  # the next bow of the same note stays on the same string
             s = pick(name, note['pitch'], note['vel'], rng, last)
         # Slow notes change slowly
-        cross = lambda n: 0.3 if n.get('bow') else max(slur, min(0.24, 0.075 * min(n['dur'], note['dur'])))
+        cross = lambda n: 0.3 if n.get('bow') else CUT if n.get('grace') or note.get('grace') else max(slur, min(0.24, 0.075 * min(n['dur'], note['dur'])))
         # Long quiet notes come from nowhere and leave the same way
         slow = np.clip((note['dur'] - 2) / 1.2, 0, 1) * (1 - note['vel'])
         fade_in = cross(note) if before else attack * (1.25 - 0.5 * note['vel']) + slow * 0.9
         fade_out = cross(after) if after else min(end, note['dur'] * 0.5) + slow * 1.9
+        if note.get('grace') and not before:
+            fade_in = CUT
+        if name == 'fiddle' and not before and not note.get('bow'):  # louder on a short stroke, a long one starts from the air
+            strike(out, 'bite', note | dict(dur=0.12, vel=note['vel'] * np.clip(1.05 - 0.25 * note['dur'], 0.35, 0.95)), rng, bites)
         lead = fade_in * (0.5 if before else 0.35)  # the ear puts the note in the middle of its fade
         n = int((note['dur'] + lead + fade_out * 0.5) * SR)
         sec = np.arange(n) / SR
         cents = np.zeros(n)
-        if before and name not in ('reed', 'bow'):  # the finger slides the last bit
+        if before and name not in ('reed', 'bow', 'organ', 'glass') and not note.get('grace') and not before.get('grace'):  # the finger slides the last bit
             cents += np.clip((before['pitch'] - note['pitch']) * 100, -120, 120) * 0.55 * np.exp(-sec / (slur * 0.45))
         if vib and note['dur'] > 0.9:
             rate = 5.1 + rng.normal(0, 0.25)
@@ -284,10 +327,29 @@ def sing(out, name, line, rng, last):
         put(out, y, note['t'] - lead)
 
 
+def beat(out, note, rng, last):
+    """One stroke on the drum. Hard and soft strokes are different recordings, and no stroke comes twice in a row."""
+    some = [n for n in recorded('drum') if n['file'].startswith(STROKE[note['pitch']])]
+    some = [n for n in some if n['layer'] == (note['vel'] > 0.6)] or some
+    k = int(rng.integers(len(some)))
+    if some[k]['file'] == last.get('drum'):
+        k = (k + 1) % len(some)
+    s = some[k]
+    last['drum'] = s['file']
+    n = int(min(max(note['dur'], 0.5) * SR, len(s['x']) - 8))
+    x = shelf(s['x'][:n] * s['gain'], 900, -12 * (1 - note['vel'])) * amp(-26 * (1 - note['vel']))
+    x[-int(0.1 * SR):] *= np.linspace(1, 0, int(0.1 * SR))
+    put(out, x, note['t'])
+
+
 def play(name, notes, length, rng):
     """All the notes of one player, dry, close to the microphone. Mono."""
     out = np.zeros(int(length * SR), np.float32)
     last = {}
+    if BAND[name][-1] == 'hit':
+        for note in notes:
+            beat(out, note, rng, last)
+        return out
     if BAND[name][-1] == 'held':
         sing(out, name, sorted(notes, key=lambda n: n['t']), rng, last)
     else:
@@ -310,6 +372,15 @@ TONE = {
     'reed': [('low', 2300), ('dip', 1900, -4), ('high', 90)],
     'whistle': [('low', 5200), ('dip', 2400, -2), ('high', 180)],
     'bow': [('low', 4500), ('dip', 3000, -3), ('high', 200)],
+    'fiddle': [('low', 3600), ('dip', 2600, -4), ('high', 150)],
+    'violins': [('low', 4200), ('dip', 2600, -3), ('high', 170)],
+    'violas': [('low', 3600), ('dip', 2200, -2), ('high', 110)],
+    'celli': [('low', 3400), ('dip', 300, -2), ('high', 55)],
+    'flute': [('low', 4200), ('high', 200)],
+    'horn': [('low', 1900), ('dip', 400, -2), ('high', 70)],
+    'organ': [('low', 1800), ('high', 60)],
+    'glass': [('low', 4000), ('high', 300)],
+    'drum': [('low', 1500), ('dip', 180, -2), ('high', 45)],  # played round the corner of the room
 }
 
 
@@ -390,11 +461,13 @@ def tape(x):
 
 # Where they sit (-1 left, 1 right) and how much of the room they get
 SEAT = {'piano': (-0.12, 0.42), 'harp': (0.34, 0.5), 'dulcimer': (0.28, 0.45), 'psaltery': (-0.4, 0.62), 'chime': (0.45, 0.9), 'kalimba': (0.2, 0.55),
-        'pizz': (-0.05, 0.36), 'cello': (-0.28, 0.52), 'viola': (0.18, 0.62), 'reed': (0.12, 0.52), 'whistle': (0.05, 0.75), 'bow': (0.4, 0.85)}
+        'pizz': (-0.05, 0.36), 'cello': (-0.28, 0.52), 'viola': (0.18, 0.62), 'reed': (0.12, 0.52), 'whistle': (0.05, 0.75), 'bow': (0.4, 0.85),
+        'fiddle': (-0.1, 0.55), 'violins': (-0.45, 0.8), 'violas': (0.3, 0.75), 'celli': (0.5, 0.65), 'flute': (0.15, 0.8), 'horn': (-0.5, 1.1),
+        'organ': (0.0, 0.8), 'glass': (-0.3, 1.0), 'drum': (-0.08, 0.5)}
 
 
-def mix(parts, rooms={}):
-    """{player: dry mono} to stereo in the chapel."""
+def mix(parts, rooms={}, more=1):
+    """{player: dry mono} to stereo in the chapel. more: how much further back everybody sits."""
     n = max(len(x) for x in parts.values()) + int(2.4 * SR)
     out = np.zeros((n, 2))
     for name, x in parts.items():
@@ -405,16 +478,20 @@ def mix(parts, rooms={}):
         a = (pan + 1) * np.pi / 4
         for ear, g in enumerate((np.cos(a), np.sin(a))):
             out[:len(x), ear] += x * g * 1.2
-            w = fftconvolve(x, rooms[key][:, ear]) * wet
+            w = fftconvolve(x, rooms[key][:, ear]) * wet * more
             out[:min(n, len(w)), ear] += w[:n]
     return out
 
 
+def weighed(x):
+    """The sound as EBU R128 hears it, before the averaging."""
+    b1, a1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]  # 48 kHz numbers, close enough at 44.1
+    return lfilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621], lfilter(b1, a1, x, axis=0), axis=0)
+
+
 def lufs(x):
     """Integrated loudness, EBU R128."""
-    x = x if x.ndim == 2 else np.stack([x, x], 1) / np.sqrt(2)
-    b1, a1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]  # 48 kHz numbers, close enough at 44.1
-    y = lfilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621], lfilter(b1, a1, x, axis=0), axis=0)
+    y = weighed(x if x.ndim == 2 else np.stack([x, x], 1) / np.sqrt(2))
     w, h = int(0.4 * SR), int(0.1 * SR)
     p = np.array([(y[i:i + w] ** 2).mean(0).sum() for i in range(0, max(1, len(y) - w), h)])
     L = -0.691 + 10 * np.log10(p + 1e-12)

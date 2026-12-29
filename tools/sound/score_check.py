@@ -1,6 +1,6 @@
 """Nobody hears the score while it is made, so it is measured. Prints what is off and draws what was played.
 
-    uv run --with numpy --with scipy --with soundfile --with matplotlib tools/sound/score_check.py <out folder> title beach mist ...
+    uv run --with numpy --with scipy --with soundfile --with matplotlib tools/sound/score_check.py <out folder> title beach mist ground ...
 """
 import subprocess, sys
 from pathlib import Path
@@ -8,12 +8,13 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from scipy.signal import butter, sosfiltfilt, spectrogram
-import score, score_band as band
+from scipy.signal import spectrogram
+import score, score_band as band, score_suite
 from score_band import SR, db, hz, smooth
 
 INK = {'piano': '#22333b', 'harp': '#b0762f', 'cello': '#7a3b2e', 'viola': '#c06c54', 'whistle': '#3b7f86', 'reed': '#8a7a2f', 'chime': '#d9a520', 'dulcimer': '#6c7f3b',
-       'psaltery': '#6b5b8c', 'pizz': '#4a4a4a', 'kalimba': '#a34f7a', 'bow': '#5b8ca5'}
+       'psaltery': '#6b5b8c', 'pizz': '#4a4a4a', 'kalimba': '#a34f7a', 'bow': '#5b8ca5',
+       'fiddle': '#c0392b', 'violins': '#d98880', 'violas': '#e59866', 'celli': '#935116', 'flute': '#1a9c8c', 'horn': '#b7950b', 'organ': '#7f8c8d', 'glass': '#85c1e9', 'drum': '#17202a'}
 OCT = [(40, 90), (90, 180), (180, 355), (355, 710), (710, 1400), (1400, 2800), (2800, 5600), (5600, 11000)]
 
 
@@ -67,7 +68,7 @@ def study(name, p, folder):
     for who, x in parts.items():
         notes = sorted(p.notes[who], key=lambda n: n['t'])
         held = band.BAND[who.split('#')[0]][-1] == 'held'
-        c = np.array([v for q in {m['pitch'] for m in notes} if (v := alone(who.split('#')[0], q)) is not None])
+        c = np.array([v for q in {m['pitch'] for m in notes if who.split('#')[0] != 'drum'} if (v := alone(who.split('#')[0], q)) is not None])
         late = np.array([m['t'] - m['written'] for m in notes]) * 1000
         vel = np.array([m['vel'] for m in notes])
         line = f'{who:12s} {len(notes):3d} notes  {band.lufs(x):6.1f} LUFS  tuning median {np.median(c) if len(c) else 0:+4.1f} worst {max(c, key=abs) if len(c) else 0:+5.1f} c  timing sd {late.std():4.1f} ms  touch {vel.min():.2f} to {vel.max():.2f}'
@@ -86,10 +87,18 @@ def study(name, p, folder):
             line += f'  attack heard {np.median(o) * 1000:+.0f} ms after its time'
         print(line)
     x = band.mix({w: v for w, v in parts.items()})
-    bands = {w: [db(np.sqrt((sosfiltfilt(butter(2, b, 'band', fs=SR, output='sos'), v) ** 2).mean()) + 1e-9) for b in OCT] for w, v in parts.items()}
+    bands = {}
+    for w, v in parts.items():  # one transform, then its slices
+        P, edge = np.abs(np.fft.rfft(v)) ** 2, len(v) / SR
+        bands[w] = [db(np.sqrt(2 * P[int(a * edge):int(b * edge)].sum()) / len(v) + 1e-9) for a, b in OCT]
     print(f'{"octaves Hz":12s}' + ''.join(f'{int(np.sqrt(a * b)):7d}' for a, b in OCT))
     for w, v in bands.items():
         print(f'{w:12s}' + ''.join(f'{b:7.1f}' for b in v))
+    if len(p.ends) > 1:  # who is in front, phrase by phrase: a tune that is buried shows here
+        weighed = {w: band.weighed(v) ** 2 for w, v in parts.items()}
+        for a, e in zip([0, *p.ends], p.ends):
+            now = sorted(((-0.691 + 10 * np.log10(v[int(a * SR):int(e * SR)].mean() + 1e-12), w) for w, v in weighed.items()), reverse=True)
+            print(f'{a:5.0f} to {e:3.0f} s  ' + '  '.join(f'{w.split("#")[0]} {l:.0f}' for l, w in now[:9] if l > now[0][0] - 25))
     draw(name, p, x, folder)
     return x
 
@@ -147,6 +156,8 @@ if __name__ == '__main__':
     for name in names:
         if name == 'air':
             air(folder)
+        elif name in score_suite.SUITE:
+            study(name, score_suite.SUITE[name](), folder)
         elif name in score.WHOLE:
             study(name, score.WHOLE[name](), folder)
         elif name in score.DRIVE:
