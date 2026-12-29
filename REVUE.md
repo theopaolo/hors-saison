@@ -46,7 +46,7 @@ Ces points, faciles à rater lors d’un run rapide, sont critiques pour la coh�
 - **Incohérences cachées dans le code** :
   - Collision exacte entre la position extérieure d’Effie (`src/world/props.js:554`) et la porte de sa cuisine (`src/world/props.js:719`) : on peut finir janvier et avril sur le seuil sans jamais entrer.
   - Cadeaux distribués à l’aveugle le matin de janvier (`src/story.js:439`, `src/systems/home.js:53`) : couverture d’Una et linaigrettes de Catriona reçues même si on ne les a jamais rencontrées ; « photo d’Iain » reçue même si on lui a prêté *Le Diesel marin* ; cadeaux jamais évoqués dans les dialogues.
-  - **Sgeir Dhubh (« le Voisin »)** ne s’allume jamais dans le monde 3D extérieur — uniquement sur un shader 2D de fenêtre intérieure (`src/world/rooms.js:77`).
+  - **Sgeir Dhubh (« le Voisin »)** ne s’allume jamais dans le monde 3D extérieur — uniquement sur un shader 2D de fenêtre intérieure (`src/world/rooms.js:80`).
   - **Pellicule photo bloquée à 12 clichés pour toute la partie** (`src/ui/viewfinder.js:4`), non rechargée entre saisons.
   - **Bouilloire du van** : `steam = 20` (`src/vehicle/room.js:450`) n’est jamais lu ni rendu.
   - **Conduite** : phares uniquement automatiques (`src/vehicle/car.js:88`) donc impossibilité de répondre aux appels de phares du facteur ; aucune découverte guidée des clics en cabine, de l’escalade des murets ou de l’accélération du temps ×8 en position assise (`src/main.js:631`).
@@ -172,7 +172,7 @@ Pour préserver l’âme du jeu :
 | Pellicule limitée à 12 clichés pour tout le jeu | `src/ui/viewfinder.js:4` | Recharger une pellicule de 12 poses au début de chaque nouvelle tournée. |
 | Vapeur de bouilloire orpheline | `src/vehicle/room.js:450` | Connecter `room.steam` à un effet visuel discret dans le van. |
 | Librairie d’Una éclairée en avril après son départ | `src/world/props.js:266` | Piloter lumières extérieures et cheminée de la boutique selon la tournée (`round`). |
-| Sgeir Dhubh éteint dans le monde 3D | `src/world/rooms.js:77` vs `src/world/props.js` | Ajouter la lueur intermittente sur le vrai rocher `[106, 296]` la nuit. |
+| Sgeir Dhubh éteint dans le monde 3D | `src/world/rooms.js:80` vs `src/world/props.js` | Ajouter la lueur intermittente sur le vrai rocher `[106, 296]` la nuit. |
 
 ### 4.2 Confort joueur, UX & Accessibilité (clé du 95 %+ Steam)
 - **Dialogues** : ajouter une option **avance manuelle** (par défaut ou réglable) au lieu de la seule disparition temporisée (`src/systems/narrative.js:69`) + un **historique des échanges** consultable (pour ne jamais perdre une phrase ciselée).

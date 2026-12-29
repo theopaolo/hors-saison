@@ -27,7 +27,7 @@ import { createThoughts } from './systems/thoughts.js';
 import { createHome } from './systems/home.js';
 import { createFlora } from './world/flora.js';
 import { createPebbles } from './world/pebbles.js';
-import { createRooms } from './world/rooms.js';
+import { createRooms, ROOMS_ART } from './world/rooms.js';
 import { artNames, artTexture, artUrl, loadArt, loadBrush, wind } from './world/paint.js';
 import { createNames, placeAt } from './world/places.js';
 import { POINTS } from './points.js';
@@ -107,7 +107,8 @@ const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...TO_FIND.map((it) => it.art),
   ...POINTS.filter((p) => p.kind === 'objet').map((p) => p.art),
   ...LOST.map((it) => `objet-${it.id}`),
-  'livre-convois', 'ui-feuillet', 'oyat', 'pre', 'mousse', 'varech', 'champignon',
+  ...ROOMS_ART,
+  'oyat', 'pre', 'mousse', 'varech', 'champignon',
 ])]);
 scene.add(world.mesh, createHorizon());
 const skyAndWater = createSkyAndWater(scene, world);
@@ -129,7 +130,7 @@ const audio = createSoundscape({ world, props, sheep, camera });
 const splashes = createSplashes(scene, skyAndWater.swell);
 const foot = createFootController(camera, world, props.beachSeat, audio, scene, splashes);
 const weather = createWeatherSystem(scene, sunLight, hemiLight, skyAndWater);
-const rooms = createRooms(scene, world, skyAndWater.sky, props);
+const rooms = createRooms(scene, world, skyAndWater.sky);
 for (const [id, { x, z, turn, out }] of Object.entries(props.doors)) rooms.door(id, x, z, turn, out);
 scene.traverse((o) => { // a lamp that disappears would have every shader built again
   if (!o.isLight) return;

@@ -144,7 +144,7 @@ Si l’on a repris au début, l’allumette attend toujours à la page suivante,
 
 > En octobre elle demandait de passer au pas pour le laisser dormir. En avril elle demande de lui dire au revoir. Le même tronçon de route raconte le temps passé.
 
-[L’allumette](src/story.js#L325) / [La lecture](src/story.js#L345) / [Le fauteuil](src/world/rooms.js#L321) / [Le seuil](src/world/props.js#L558)
+[L’allumette](src/story.js#L325) / [La lecture](src/story.js#L345) / [Le fauteuil](src/world/rooms.js#L127) / [Le seuil](src/world/props.js#L558)
 
 ## 07. La première minute de la cassette
 
@@ -168,7 +168,7 @@ Un déclic, deux bruits de chaise et les répliques écrites permettent d’essa
 
 > Si la chaise n’a pas bougé pendant la prise retenue, la petite imite autre chose. Elle annonce très sérieusement le prochain départ du ferry.
 
-[Les deux histoires](src/story.js#L206) / [La face B](src/story.js#L229) / [La salle d’attente](src/world/rooms.js#L236)
+[Les deux histoires](src/story.js#L206) / [La face B](src/story.js#L229) / [La salle d’attente](src/world/rooms.js#L96)
 
 ## 08. Les trois timbres d’Ishbel
 
@@ -280,7 +280,7 @@ Sur le compas, le G est net. Le D l’est beaucoup moins. Le 6 octobre 1971, on 
 
 > Une personne qui n’a jamais guetté le rocher doit pouvoir quitter l’île en paix. Celle qui y a passé la nuit doit avoir de quoi défendre sa propre histoire.
 
-[Le rocher](src/world/places.js#L30) / [La fenêtre](src/world/rooms.js#L77) / [Le registre](src/story.js#L399) / [Le compas](src/systems/finds.js#L19) / [Le prêt](src/story.js#L146)
+[Le rocher](src/world/places.js#L30) / [La fenêtre](src/world/rooms.js#L80) / [Le registre](src/story.js#L399) / [Le compas](src/systems/finds.js#L19) / [Le prêt](src/story.js#L146)
 
 ## 13. Le billet de retour
 

@@ -7,6 +7,8 @@ import { parseAst } from 'vite';
 const TABLES = ['story.js', 'world/places.js', 'systems/finds.js', 'systems/journey.js', 'points.js'];
 const SPOKEN = ['systems/journey.js', 'systems/narrative.js', 'systems/home.js', 'systems/roy.js', 'main.js', 'ui/scenes.js', 'ui/post.js'];
 const ENGLISH = 'english.js';
+const ROOMS = 'world/rooms.json';
+const STAGES = ['october', 'november', 'january', 'thursday', 'april', 'stay'];
 const NAMES = new Set(['id', 'art', 'to', 'when', 'place', 'weather', 'family', 'offers', 'tag', 'kind', 'WHENS']); // for the code, not for the player
 
 // Lists that can grow: the game reads them whatever their length. least, most: what tools/story.mjs and narrative.js count on
@@ -22,6 +24,10 @@ const LISTS = [
 export const listRule = (path) => LISTS.find(([re]) => re.test(path))?.[1];
 
 export class Refused extends Error {}
+// rooms.json has one thing a line, so that a change is easy to read in git
+const oneLine = (value) => JSON.stringify(value, null, 1).replace(/\n\s*/g, ' ').replace(/\[ ([^\][]*) \]/g, '[$1]');
+const listed = (list) => (list.length ? `[\n      ${list.map(oneLine).join(',\n      ')}\n    ]` : '[]');
+export const writeRooms = (rooms) => `{\n${Object.entries(rooms).map(([id, r]) => `  "${id}": {\n    "inks": ${oneLine(r.inks)},\n    "things": ${listed(r.things)},\n    "people": ${listed(r.people)},\n    "looks": ${oneLine(r.looks)}\n  }`).join(',\n')}\n}\n`;
 const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, '\\\'').replace(/\n/g, '\\n')}'`;
 const code = (value) => (typeof value === 'string' ? quote(value) : typeof value === 'number' ? String(value) : Array.isArray(value) ? `[${value.map(code).join(', ')}]` : `{ ${Object.entries(value).map(([k, v]) => `${k}: ${code(v)}`).join(', ')} }`);
 const tidy = (text) => text.replace(/[\u00a0\u202f]/g, ' ').replace(/(?<=\p{L})'/gu, '’').replace(/\.\.\./g, '…').replace(/\r/g, '').trim();
@@ -105,6 +111,8 @@ export function open(root) {
   const json = (file, empty) => (existsSync(here(file)) ? JSON.parse(readFileSync(here(file), 'utf8')) : empty);
   const pretty = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+  const rooms = () => JSON.parse(readFileSync(at(ROOMS), 'utf8'));
+
   // Every text of the tables, wherever it hangs
   function* leaves(value) {
     if (!value || typeof value !== 'object') return;
@@ -133,7 +141,7 @@ export function open(root) {
     for (const l of leaves(tables)) if (l.list) l.list.size = sizes.get(l.list.path);
     const inTables = new Set([...leaves(tables)].filter((l) => l.inline).map((l) => l.file + l.line + l.fr));
     const spoken = SPOKEN.flatMap((file) => load(file).spoken).filter((l) => !inTables.has(l.file + l.line + l.fr));
-    return { tables, spoken, scenes: json('scenes.json', {}), positions: json('positions.json', {}), notes: json('notes.json', {}), arts: readdirSync(at('art')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort(), undo: undo.at(-1)?.label };
+    return { tables, spoken, scenes: json('scenes.json', {}), positions: json('positions.json', {}), notes: json('notes.json', {}), rooms: rooms(), arts: readdirSync(at('art')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort(), undo: undo.at(-1)?.label };
   }
 
   // changes: { full path: new content }. Kept whole, so that one step back is exact.
@@ -392,7 +400,86 @@ export function open(root) {
     return next?.id;
   }
 
-  // key: a text, or a day, a person, a place
+  /* ---------- What is in the rooms ---------- */
+  const near = (n) => Math.round(n * 1000) / 1000;
+  const isPlace = (p) => Array.isArray(p) && p.length === 3 && p.every((n) => Number.isFinite(n) && Math.abs(n) < 10);
+  const isInk = (v) => /^#[\da-f]{6}$/.test(v);
+  const isWhen = (w) => w === undefined || (Array.isArray(w) && w.length > 0 && w.every((d) => STAGES.includes(d)));
+  // The game stops at the first thing it cannot build, so nothing doubtful is written
+  function sound(it, room) {
+    const { id, what, name, at: spot, when, art, look, code, ...measures } = it;
+    const kinds = [...readFileSync(at('world/things.js'), 'utf8').matchAll(/^ {2}(\w+): \{ name:/gm)].map((m) => m[1]);
+    return /^[a-z\d-]{1,60}$/.test(id) && kinds.includes(what) && isPlace(spot) && isWhen(when)
+      && (name === undefined || (typeof name === 'string' && name.length > 0 && name.length <= 60))
+      && (what === 'drawing' ? /^[\w-]+$/.test(art ?? '') && existsSync(at(`art/${art}.webp`)) : art === undefined)
+      && (look === undefined || look in room.looks) && (code === undefined || typeof code === 'string')
+      && ['w', 'h', 'd', 'r', 'n', 'rows'].every((k) => measures[k] === undefined || (measures[k] > 0 && measures[k] <= 20))
+      && Object.values(measures).every((v) => typeof v === 'boolean' || (Number.isFinite(v) && Math.abs(v) <= 360) || isInk(v) || (Array.isArray(v) && v.length > 0 && v.length <= 12 && v.every((k) => isInk(k) || (k >= 0 && k <= 1))));
+  }
+  // changes: [{ list, id, was, now }]. list: things (by id), people (by number), looks and inks (by name). Without was it is new, without now it goes.
+  function room({ room: id, changes, label = 'un changement dans une pièce' }) {
+    const all = rooms();
+    if (!Object.hasOwn(all, id) || !Array.isArray(changes) || !changes.length) throw new Refused('Pièce inconnue.');
+    const r = all[id];
+    for (const { list, id: key, was, now } of changes) {
+      if (!['things', 'people', 'looks', 'inks'].includes(list)) throw new Refused('Liste inconnue.');
+      const i = list === 'things' ? r.things.findIndex((t) => t.id === key) : key;
+      const old = Object.hasOwn(r[list], i) ? r[list][i] : undefined;
+      if (!isDeepStrictEqual(old ?? null, was ?? null)) throw new Refused(MOVED);
+      if (isPlace(now?.at)) now.at = now.at.map(near);
+      const good = list === 'things' ? !now || (sound(now, r) && now.code === old?.code && (now.id === key))
+        : list === 'people' ? old && now && isPlace(now.at) && isWhen(now.when) && Number.isFinite(now.talk ?? 0) && now.who === old.who && now.acts === old.acts
+          : old && (list === 'looks' ? isPlace(now) : isInk(now));
+      if (!good) throw new Refused('Le jeu ne saurait pas construire ça.');
+      if (!now && old?.code) throw new Refused(`Cet objet sert à l’histoire. ${old.code}`);
+      if (!now) r.things.splice(i, 1);
+      else if (list === 'things' && i < 0) r.things.push(now);
+      else r[list][i] = list === 'looks' ? now.map(near) : now;
+    }
+    commit(String(label).slice(0, 80), { [at(ROOMS)]: writeRooms(all) });
+  }
+
+  // Something to look at in a room. texts: one for the whole year, or one for each Wednesday, null for nothing to see. No texts: it goes.
+  // was: the French texts on the screen, at: where it is if it is new, thing: what it is about
+  function look({ room: id, name, was, texts, at: spot, thing }) {
+    const all = rooms();
+    if (!Object.hasOwn(all, id) || !/^[a-z][a-z\d]{1,30}$/.test(name ?? '')) throw new Refused('Nom inconnu.');
+    const r = all[id];
+    const source = load('story.js');
+    const what = source.node(`INSIDE.${id}.what`);
+    const i = what.properties.findIndex((p) => (p.key.name ?? p.key.value) === name);
+    const old = i < 0 ? [] : source.tables.INSIDE[id].what[name].map((l) => l?.fr ?? null);
+    if (!isDeepStrictEqual(i < 0 ? null : old, was ?? null)) throw new Refused(MOVED);
+    const margin = '      ';
+    const keep = (texts ?? []).map((t) => (t?.fr?.trim() ? { fr: tidy(t.fr), en: t.en } : null));
+    let cut;
+    if (!texts) {
+      if (i < 0) throw new Refused(MOVED);
+      const { properties: all } = what;
+      cut = all.length === 1 ? [what.start, what.end, '{}'] : i ? [all[i - 1].end, all[i].end, ''] : [all[0].start, all[1].start, ''];
+      delete r.looks[name];
+      for (const t of r.things) if (t.look === name) delete t.look;
+    } else {
+      if (![1, 3].includes(keep.length) || !keep.some(Boolean)) throw new Refused('Le texte est vide.');
+      const words = keep.map((t) => (t ? quote(t.fr) : 'null'));
+      const flat = `[${words.join(', ')}]`;
+      const list = keep.length === 1 || flat.length < 160 ? flat : `[\n${margin}    ${words.join(`,\n${margin}    `)},\n${margin}  ]`;
+      if (i >= 0) cut = [what.properties[i].value.start, what.properties[i].value.end, list];
+      else {
+        if (!isPlace(spot)) throw new Refused('Position inconnue.');
+        const last = what.properties.at(-1);
+        cut = last ? [last.end, last.end, `,\n${margin}${name}: ${list}`] : [what.start, what.end, `{\n${margin}${name}: ${list},\n    }`];
+        r.looks[name] = spot.map(near);
+        const about = r.things.find((t) => t.id === thing);
+        if (about) about.look = name;
+      }
+    }
+    const kept = keep.map((t) => t?.fr);
+    const lexicon = dictionary((book) => [...forgotten(book, old.filter((w) => w && !kept.includes(w))), ...keep.flatMap((t) => (t?.en?.trim() && !old.includes(t.fr) ? rewording(book, '', t.fr, tidy(t.en)) : []))]);
+    commit(texts ? (i < 0 ? 'un texte ajouté' : 'un texte à regarder') : 'un texte supprimé', { ...lexicon, [at('story.js')]: splice(source.text, [cut]), [at(ROOMS)]: writeRooms(all) });
+  }
+
+  // key: a text, or a day, a person, a place, a room, a thing
   function note({ key, state: mark, note: words }) {
     if (typeof key !== 'string' || !key) throw new Refused('Note sans sujet.');
     const { [key]: old, ...others } = json('notes.json', {});
@@ -413,5 +500,5 @@ export function open(root) {
     commit('la fiche personnage', { [here('personnages.json')]: pretty(all) });
   }
 
-  return { state, edit, list, ask, move, point, note, ideas, profiles, profile, back };
+  return { state, edit, list, ask, move, point, room, look, note, ideas, profiles, profile, back };
 }

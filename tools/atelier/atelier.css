@@ -800,6 +800,7 @@ a.cell:hover {
 
 /* ---------- Map and ties ---------- */
 #view.carte,
+#view.interieurs,
 #view.liens {
   overflow: hidden;
 }
@@ -996,6 +997,223 @@ a.cell:hover {
 }
 .soul.off {
   opacity: 0.3;
+}
+
+/* ---------- Rooms ---------- */
+.set {
+  overflow: hidden;
+  background: #17303a;
+}
+.set .zoom {
+  right: auto;
+  left: 12px;
+}
+.set > .cond {
+  padding: var(--edge);
+  color: #fff;
+}
+.set canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.set canvas:focus-visible {
+  outline-offset: -2px;
+}
+.pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pinned {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 3px;
+  border: 1px solid #16323c;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.pinned img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pinned.silent {
+  opacity: 0.45;
+}
+.pinned:is(:hover, :focus-visible, .lit) {
+  border-color: #ff7a4d;
+  box-shadow: 0 0 0 2px #ff7a4d;
+}
+.hover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--sheet);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.interieurs nav {
+  gap: var(--gap);
+}
+.interieurs nav a {
+  padding: 5px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+.interieurs nav a:is(:hover, [aria-current="page"]) {
+  border-color: var(--sea);
+}
+.interieurs .list .cond {
+  padding: 3px 8px;
+}
+.interieurs .list section > .subject {
+  margin-left: 8px;
+}
+.interieurs .list .chosen {
+  background: var(--wash);
+}
+.interieurs .tools {
+  margin: 0 0 var(--in) 8px;
+}
+.thing {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  min-height: 0;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.thing:hover {
+  background: var(--wash);
+}
+.thing img {
+  width: 34px;
+  height: 30px;
+}
+.thing small {
+  max-width: 130px;
+  text-align: right;
+}
+.of h2 {
+  flex: 1;
+}
+.of img {
+  width: 46px;
+  height: 46px;
+}
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--in);
+  align-items: end;
+}
+input[type="number"] {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 4px 5px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+input[type="color"] {
+  width: 100%;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+}
+#panel fieldset {
+  border: 0;
+}
+#panel fieldset legend {
+  margin-bottom: 3px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+.stripes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.stripes input {
+  width: 38px;
+}
+.levels input {
+  display: block;
+  width: 100%;
+  accent-color: var(--sea);
+}
+.told {
+  position: relative;
+}
+.told > .subject {
+  position: absolute;
+  top: 3px;
+  right: 16px;
+}
+.writing {
+  display: grid;
+  gap: var(--in);
+  margin-top: var(--in);
+}
+.writing > button {
+  justify-self: start;
+}
+#panel .nothing {
+  padding: 3px 8px;
+}
+.pictures button {
+  min-height: 0;
+  padding: 3px;
+  border-color: transparent;
+  background: none;
+}
+.pictures.tall {
+  max-height: 340px;
+}
+.pictures.tall img {
+  width: 44px;
+  height: 44px;
+}
+.pictures.named {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-auto-rows: max-content;
+  max-height: 46vh;
+}
+.pictures.named button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.pictures.named img {
+  width: 56px;
+  height: 56px;
 }
 
 /* ---------- Every text ---------- */

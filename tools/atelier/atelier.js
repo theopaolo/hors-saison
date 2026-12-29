@@ -1,4 +1,6 @@
 // The page of the atelier. It holds no text of its own: everything shown comes from /api/state, everything changed goes back to src/.
+import { createInterieurs, ROOMS } from './interieurs.js';
+
 const $ = (id) => document.getElementById(id);
 const src = (file) => new URL(`../../src/${file}`, import.meta.url).href;
 const art = (name) => src(`art/${name}.webp`);
@@ -47,7 +49,7 @@ const WHENS = { rain: 's’il pleut', dusk: 'à la tombée du jour' };
 let S; // the last state read
 let texts = []; // { leaf, who, day, where, limit }
 let byText = new Map();
-let selected = null; // { path, fr }, { subject, label }, { profile, editing }, { point: its id, '' for a new one } or { drawing }
+let selected = null; // { path, fr }, { subject, label }, { profile, editing }, { point: its id, '' for a new one }, { drawing } or { piece }, something in a room
 const drafts = new Map();
 
 const plain = (leaf) => (typeof leaf === 'string' ? leaf : leaf?.fr ?? '');
@@ -230,7 +232,7 @@ function N(key, label) {
 }
 
 function choose(target) {
-  selected = target.subject ? target : { path: target.path, fr: target.fr };
+  selected = target.subject || target.piece ? target : { path: target.path, fr: target.fr };
   panel();
 }
 function close() {
@@ -310,6 +312,12 @@ function fill() {
   if (!selected) return box.replaceChildren();
   const shut = h('button', { type: 'button', class: 'shut', 'aria-label': 'Fermer', onclick: close }, '×');
   if (selected.profile) return box.replaceChildren(profilePanel(selected.profile, shut));
+  if (selected.piece) {
+    const nodes = interieurs.panel(selected.piece, shut);
+    if (nodes) return box.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
+    selected = null;
+    return fill();
+  }
   if (selected.point !== undefined) return pointPanel(box, selected.point, shut);
   if (selected.drawing) return box.replaceChildren(...drawingPanel(selected.drawing, shut));
   if (selected.subject) return box.replaceChildren(h('header', {}, h('h2', {}, selected.label), shut), opinion(selected.subject));
@@ -832,7 +840,7 @@ function things() {
   }
   if (mapDay === 'thursday') add('gens', 'roy', at.people.calum, 'chien-face', 'Roy', beats('roy', 'thursday').slice(0, 1).map(beatNode), { href: '#dialogues/roy' });
   for (const [id, room] of Object.entries(INSIDE)) {
-    add('portes', id, at.doors[id], 'signe-cle', plain(room.enter), [room.shut && T(room.shut, { cond: 'avant le premier prêt' }), ...Object.values(room.what).map((list) => T(list.length === 1 ? list[0] : list[round] === undefined ? list.at(-1) : list[round]))]);
+    add('portes', id, at.doors[id], 'signe-cle', plain(room.enter), [room.shut && T(room.shut, { cond: 'avant le premier prêt' }), ...Object.values(room.what).map((list) => T(list.length === 1 ? list[0] : list[round] === undefined ? list.at(-1) : list[round]))], { href: `#interieurs/${id}` });
   }
   for (const beat of S.scenes.beats) {
     if (beat.place && beat.day === mapDay) add('gestes', beat.title, { bureau: at.phone, vaches: at.beach }[beat.place] ?? (beat.title === 'Monter à bord' ? at.gangway : place(beat.place).map), 'signe-parole', `${beat.who === 'toi' ? '' : `${nameOf(beat.who)}, `}${beat.title}`, [beatNode(beat)]);
@@ -1210,6 +1218,7 @@ function drawingPanel(name, shut) {
   const uses = [
     ...FINDS.filter((f) => `objet-${plain(f.id)}` === name).map((f) => `la trouvaille « ${plain(f.name)} »`),
     ...LOST.filter((f) => `objet-${plain(f.id)}` === name).map((f) => `l’objet perdu « ${plain(f.name)} »`),
+    ...Object.entries(S.rooms).flatMap(([id, r]) => r.things.filter((t) => t.art === name).map((t) => `l’intérieur « ${ROOMS[id]} », ${t.name}`)),
     ...points().filter((p) => p.value.art === name).map((p) => `${p.game ? 'le point' : 'la piste'} « ${p.value.name} »`),
     ...[...leaves(S.tables)].filter((l) => /\.art$/.test(l.path) && l.fr === name && !l.path.startsWith('POINTS')).map((l) => {
       const near = l.path.split('.').slice(0, -1).reduce((v, k) => v?.[k], S.tables);
@@ -1317,11 +1326,15 @@ function textes() {
       h('p', { class: `en${t.leaf.en ? '' : ' none'}`, lang: 'en' }, t.leaf.en?.trim() || 'Pas de traduction')))));
 }
 
+/* ---------- The rooms ---------- */
+const interieurs = createInterieurs({ h, img, T, N, field, post, toast, opinion, keep, kept, nameOf, choose, close, reading: READING, days: DAYS, faces: FACE, state: () => S, render: () => render(), selected: () => selected, select: (target) => (selected = target) });
+
 /* ---------- The page ---------- */
 let current = '';
 function render() {
   const [view = 'histoire', a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const name = { histoire, dialogues, carte, dessins, liens, textes }[view] ? view : 'histoire';
+  const views = { histoire, dialogues, carte, interieurs: interieurs.view, dessins, liens, textes };
+  const name = Object.hasOwn(views, view) ? view : 'histoire';
   const box = $('view');
   const same = current === location.hash;
   if (!same && !box.classList.contains(name) && !(name === 'carte' && selected?.point !== undefined)) selected = null; // a draft waits in its text
@@ -1330,7 +1343,7 @@ function render() {
   after = null;
   goTo = null;
   box.className = name;
-  box.replaceChildren({ histoire, dialogues, carte, dessins, liens, textes }[name](a, b));
+  box.replaceChildren(views[name](a, b));
   for (const link of document.querySelectorAll('body > header nav a')) link.ariaCurrent = link.hash === `#${name}` ? 'page' : null;
   if (opened) [...box.querySelectorAll('details')].forEach((d, i) => (d.open = opened[i] ?? false));
   after?.();

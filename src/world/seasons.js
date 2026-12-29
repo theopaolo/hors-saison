@@ -77,9 +77,9 @@ export function createSeasons({ scene, world, car, foot, props, rooms, weather, 
     for (const lamb of lambs) lamb.visible = spring && outside && lamb.position.distanceToSquared(foot.state.active ? foot.state.position : car.state.position) < 150 ** 2;
     const birds = props.animals.puffins;
     for (let i = 4; i < birds.length; i++) birds[i].hidden = rooms.round === 1;
-    rooms.rooms.barrieres.secateurs.visible = calum.lent === 'roses';
-    rooms.rooms.lampe.specs.visible = glasses.state === 'back';
-    rooms.rooms.attente.torch.visible = torch.state === 'back' && weather.current.darkness > 0.65;
+    rooms.rooms.barrieres.own.secateur.visible = calum.lent === 'roses';
+    rooms.rooms.lampe.own.lunettes.visible = glasses.state === 'back';
+    rooms.rooms.attente.own.torche.visible = torch.state === 'back' && weather.current.darkness > 0.65;
     street.visible = outside && spring;
     if (street.visible) {
       const passing = calm ? 0 : Math.sin(elapsed * 0.73) + Math.sin(elapsed * 0.42);

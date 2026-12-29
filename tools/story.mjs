@@ -58,6 +58,16 @@ for (const l of LOST) {
 }
 const seen = [...Object.values(LOOKS), ...KNOCKS, ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
 for (const text of seen) must(text.length <= 150, `trop long à lire en passant, ${text.length} signes`, text);
+// The rooms, as the atelier leaves them in world/rooms.json
+const rooms = JSON.parse(src('world/rooms.json'));
+const kinds = [...src('world/things.js').matchAll(/^ {2}(\w+): \{ name:/gm)].map((m) => m[1]);
+for (const [id, { things, looks }] of Object.entries(rooms)) {
+  for (const name of new Set([...Object.keys(looks), ...Object.keys(INSIDE[id].what)])) must(looks[name] && INSIDE[id].what[name], `texte sans place ou place sans texte, ${id}`, name);
+  for (const it of things) {
+    must(kinds.includes(it.what) && (!it.art || existsSync(new URL(`../src/art/${it.art}.webp`, import.meta.url))), `objet que le jeu ne sait pas construire, ${id}`, it.id);
+    must(!it.look || looks[it.look], `objet lié à un texte qui n’existe pas, ${id}`, it.id);
+  }
+}
 // What the atelier has put on the map
 const ids = [...Object.keys(LOOKS), ...LOST.map((l) => l.id), ...[...src('systems/finds.js').matchAll(/\{ id: '([\w-]+)'/g)].map((m) => m[1]), ...POINTS.map((p) => p.id)];
 for (const p of POINTS) {

@@ -22,13 +22,13 @@ Les nouvelles plantes sont aussi des bandes de quatre dessins : `oyat`, `pre`, `
 
 ## Ce qui n’est pas dessiné à plat
 
-Les galets, les filets, les cordes, les caisses et les meubles sont en volume, taillés dans le code avec les mêmes encres. Les objets du dehors sont dans `src/world/leftovers.js`, les meubles dans `src/world/furniture.js`, les quatre pièces dans `src/world/rooms.js`. Pour accrocher un de tes dessins au mur d’une pièce, il suffit d’une ligne `f.flat('nom', largeur, x, y, z)`.
+Les galets, les filets, les cordes, les caisses et les meubles sont en volume, taillés dans le code avec les mêmes encres. Les objets du dehors sont dans `src/world/leftovers.js`, les meubles dans `src/world/furniture.js`, les quatre pièces dans `src/world/rooms.js` et ce qu’elles contiennent dans `src/world/rooms.json`. Pour accrocher un de tes dessins au mur d’une pièce, ouvre l’onglet Intérieurs de l’atelier, puis "Ajouter un objet".
 
 ## Les dessins qui bougent
 
 Les bêtes et les gens sont animés image par image, à douze dessins par seconde au plus. Chaque pose est un fichier : `mouton-broute`, `iain-salut`, `marcheur-carte`. Tu peux en remplacer une seule, à condition de garder la même taille d'image et les pieds au même endroit, sinon le personnage saute d'un dessin à l'autre.
 
-L'ordre et la durée des poses sont écrits en clair dans le code, sous la forme `'broute 9, broute-2 2, releve 2'` : le nom de la pose, puis le nombre de douzièmes de seconde. Ils se trouvent en haut de `src/world/sheep.js`, `src/world/animals.js`, `src/world/props.js` et `src/player/footController.js`, et dans `folk` pour les gens de `src/world/rooms.js`.
+L'ordre et la durée des poses sont écrits en clair dans le code, sous la forme `'broute 9, broute-2 2, releve 2'` : le nom de la pose, puis le nombre de douzièmes de seconde. Ils se trouvent en haut de `src/world/sheep.js`, `src/world/animals.js`, `src/world/props.js` et `src/player/footController.js`, et dans `ACTS` pour les gens de `src/world/rooms.js`.
 
 ## Pour que ça se mélange
 

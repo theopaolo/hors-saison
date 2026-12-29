@@ -4,12 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, normalize, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createServer as createVite } from 'vite';
 import { open, Refused } from './source.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
 const port = +(process.argv[2] ?? 5280);
 const atelier = open(root);
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+// The rooms are shown by the code of the game itself, which needs Vite to be read by a browser
+const GAME = /^\/(src\/|node_modules\/|@vite\/|@id\/|tools\/atelier\/stage\.js$)/;
+const vite = await createVite({ root, configFile: false, logLevel: 'warn', appType: 'custom', cacheDir: `${root}/node_modules/.vite-atelier`, server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { entries: ['tools/atelier/stage.js'] } });
 const OPEN = /^(tools\/atelier\/[\w-]+\.(html|css|js)|src\/(art|fonts)\/[\w-]+\.\w+|src\/island\/roads\.json)$/;
 
 const check = () => new Promise((done) => {
@@ -23,10 +27,10 @@ createServer(async (req, res) => {
     // It writes in the project: only this page, on this machine, may ask
     const { host, origin } = req.headers;
     if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(host)) return send(403, { error: 'Adresse refusée.' });
-    const { pathname } = new URL(req.url, `http://${host}`);
+    const { pathname, search } = new URL(req.url, `http://${host}`);
     if (req.method === 'POST') {
       if (origin !== `http://${host}` || !req.headers['content-type']?.startsWith('application/json')) return send(403, { error: 'Origine refusée.' });
-      const act = /^\/api\/(edit|list|ask|move|point|note|profile|back)$/.exec(pathname)?.[1];
+      const act = /^\/api\/(edit|list|ask|move|point|room|look|note|profile|back)$/.exec(pathname)?.[1];
       if (!act) return send(404, { error: 'Geste inconnu.' });
       req.setEncoding('utf8');
       let body = '';
@@ -36,6 +40,7 @@ createServer(async (req, res) => {
     }
     if (pathname === '/api/state') return send(200, await state());
     const file = pathname === '/' ? 'tools/atelier/index.html' : relative('/', normalize(decodeURIComponent(pathname)));
+    if (GAME.test(pathname) && (search || !OPEN.test(file) || file.endsWith('stage.js'))) return vite.middlewares(req, res, () => send(404, 'Rien ici.', 'text/plain'));
     if (!OPEN.test(file)) return send(404, 'Rien ici.', 'text/plain');
     send(200, await readFile(`${root}/${file}`), TYPES[extname(file)] ?? 'application/octet-stream', file.startsWith('src/art/') ? 'max-age=300' : 'no-cache'); // the page redraws the map at every change
   } catch (error) {

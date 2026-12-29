@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { open } from '../atelier/source.mjs';
+import { open, writeRooms } from '../atelier/source.mjs';
 
 const home = fileURLToPath(new URL('../..', import.meta.url));
 // The atelier writes in src/, so it is tried on a copy
@@ -140,6 +140,65 @@ test('questions are created, made from a line and removed', (t) => {
   atelier.ask({ path: 'PEOPLE.2.winter.asks', value: { art: 'phare', name: 'Et le phare ?', reply: 'Il tourne.' } });
   assert.equal(atelier.state().tables.PEOPLE[2].winter.asks.length, 1);
   assert.match(check(), /Rien à redire/);
+});
+
+test('things in a room are moved, added and removed, and rooms.json keeps its shape', (t) => {
+  const { atelier, read, check } = copy(t);
+  const file = 'src/world/rooms.json';
+  const before = read(file);
+  assert.equal(writeRooms(JSON.parse(before)), before);
+  const things = () => atelier.state().rooms.allume.things;
+  const cup = things().find((it) => it.id === 'tasse');
+  const change = (id, was, now, list = 'things') => atelier.room({ room: 'allume', changes: [{ list, id, was, now }] });
+  change('tasse', cup, { ...cup, at: [0.5, 0.91, -0.30004] });
+  assert.deepEqual(things().find((it) => it.id === 'tasse').at, [0.5, 0.91, -0.3]);
+  assert.throws(() => change('tasse', cup, cup), /a changé/);
+  change('horloge', undefined, { id: 'horloge', what: 'clock', at: [0, 1.6, -2.1], when: ['january'] });
+  assert.equal(things().at(-1).id, 'horloge');
+  change('horloge', things().at(-1));
+  change('leeds', [-1.35, 2.25, -1.1], [-1, 2, -1], 'looks');
+  change('wall', '#d9b465', '#c0a060', 'inks');
+  assert.deepEqual([atelier.state().rooms.allume.looks.leeds, atelier.state().rooms.allume.inks.wall], [[-1, 2, -1], '#c0a060']);
+  assert.match(check(), /Rien à redire/);
+  for (let i = 0; i < 5; i++) atelier.back();
+  assert.equal(read(file), before);
+  // What the game could not build, or counts on
+  const add = (it) => change(it.id, undefined, it);
+  for (const bad of [{ what: 'piano' }, { at: [0, NaN, 0] }, { when: ['mars'] }, { ink: 'red' }, { what: 'drawing', art: '../secret' }, { what: 'drawing', art: 'inconnu' }, { look: 'rien' }, { w: -1 }]) {
+    assert.throws(() => add({ id: 'x', what: 'cup', at: [0, 0, 0], ...bad }), /saurait pas construire/, JSON.stringify(bad));
+  }
+  const torch = atelier.state().rooms.attente.things.find((it) => it.id === 'torche');
+  assert.throws(() => atelier.room({ room: 'attente', changes: [{ list: 'things', id: 'torche', was: torch }] }), /sert à l’histoire/);
+  assert.throws(() => atelier.room({ room: 'attente', changes: [{ list: 'people', id: 0, was: atelier.state().rooms.attente.people[0] }] }), /saurait pas/);
+  assert.equal(read(file), before);
+});
+
+test('something to look at is written, told by day and taken away, with its place and its translation', (t) => {
+  const { atelier, read, check } = copy(t);
+  const files = ['src/story.js', 'src/english.js', 'src/world/rooms.json'];
+  const before = files.map(read);
+  const what = (room, name) => atelier.state().tables.INSIDE[room].what[name];
+  atelier.look({ room: 'allume', name: 'horloge', texts: [{ fr: "L'horloge retarde.", en: 'The clock is slow.' }], at: [0, 1.9, -1], thing: 'poele' });
+  assert.deepEqual([what('allume', 'horloge')[0].fr, what('allume', 'horloge')[0].en], ['L’horloge retarde.', 'The clock is slow.']);
+  assert.equal(atelier.state().rooms.allume.things.find((it) => it.id === 'poele').look, 'horloge');
+  assert.match(check(), /Rien à redire/);
+  const days = [{ fr: 'L’horloge retarde.' }, null, { fr: 'Elle s’est arrêtée.', en: 'It has stopped.' }];
+  assert.throws(() => atelier.look({ room: 'allume', name: 'horloge', was: ['autre chose'], texts: days }), /a changé/);
+  atelier.look({ room: 'allume', name: 'horloge', was: ['L’horloge retarde.'], texts: days });
+  assert.deepEqual(what('allume', 'horloge').map((l) => l?.en ?? null), ['The clock is slow.', null, 'It has stopped.']);
+  assert.throws(() => atelier.look({ room: 'allume', name: 'horloge', was: ['L’horloge retarde.', null, 'Elle s’est arrêtée.'], texts: [null, null, null] }), /vide/);
+  atelier.look({ room: 'allume', name: 'horloge', was: ['L’horloge retarde.', null, 'Elle s’est arrêtée.'] });
+  assert.equal(read('src/story.js'), before[0]);
+  assert.doesNotMatch(read('src/english.js'), /The clock is slow|It has stopped/);
+  assert.equal(atelier.state().rooms.allume.things.find((it) => it.id === 'poele').look, undefined);
+  // The first of a room, the last one, and a room with nothing left to look at
+  for (const name of ['table', 'tablier', 'panier', 'laine', 'westerns']) atelier.look({ room: 'barrieres', name, was: what('barrieres', name).map((l) => l?.fr ?? null) });
+  assert.deepEqual(atelier.state().tables.INSIDE.barrieres.what, {});
+  atelier.look({ room: 'barrieres', name: 'chaise', texts: [{ fr: 'Une chaise.' }], at: [0, 1, 0] });
+  assert.equal(what('barrieres', 'chaise')[0].fr, 'Une chaise.');
+  assert.match(check(), /Rien à redire/);
+  for (let i = 0; i < 9; i++) atelier.back();
+  assert.deepEqual(files.map(read), before);
 });
 
 test('a point goes from idea to game and back, with its translation and its note', (t) => {

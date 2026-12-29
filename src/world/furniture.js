@@ -6,7 +6,8 @@ import { artTexture, paint, softBox } from './paint.js';
 import { IRON, PLAIN, STONE, WOOD } from './worn.js';
 
 // What stands in a room, each a list of pieces around its own origin, on the floor and looking at you (+z). rooms.js puts them in place.
-const rand = seededRandom(1889);
+let rand = seededRandom(1889);
+export const reseed = (n) => (rand = seededRandom(n));
 const pick = (list) => list[Math.floor(rand() * list.length)];
 // w, h, d, then where its foot is
 export const b = (w, h, d, x = 0, y = 0, z = 0, ink = '#8a6a4c', what = WOOD, more) => grain(piece(box(w, h, d).translate(x, y + h / 2, z), what, ink, { warm: rand(), ...more }));
