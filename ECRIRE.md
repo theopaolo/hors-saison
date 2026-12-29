@@ -8,6 +8,16 @@ Tous les mots du jeu sont dans `src/story.js`, sauf les noms de lieux (`src/worl
 - `CARDS` contient les fiches d’Ishbel. Elle n’a recopié que les prêts qui comptent. La dernière lettre ajoute `MY_CARD` dans la boîte.
 - `NOTES.places` contient les mots d’Ishbel au volant, `SIGHTS` les lectures en chemin et `BEACH` les pages écrites à la plage.
 
+## L’atelier
+
+`npm run atelier` ouvre toute l’histoire sur une page, à l’adresse http://127.0.0.1:5280. On y voit les journées côte à côte, l’arbre des répliques de chacun, la carte avec ce qu’on y trouve, et qui parle de qui.
+
+Un clic sur un texte permet de le changer, avec sa traduction. L’atelier écrit directement dans `src/`, à la place exacte du texte, puis relance `tools/story.mjs`. Le bouton "Annuler" défait les derniers changements tant que l’atelier reste ouvert.
+
+- `notes.json` garde tes avis et tes notes. Une note suit son texte quand il change.
+- `scenes.json` décrit les moments écrits dans le code, comme la cassette d’Iain ou le jeudi avec Roy : qui parle, quel jour, à quelle condition. Une nouvelle scène de ce genre s’ajoute là à la main.
+- `positions.json` contient la place des gens et des objets, relevée une fois dans le jeu. Il faut la relever de nouveau si le décor bouge.
+
 ## L’arrière du van et la fin
 
 - `ROOM` contient les noms des choses, ceux qui s’affichent quand on les montre.

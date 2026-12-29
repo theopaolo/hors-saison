@@ -1,0 +1,867 @@
+{
+  "beats": [
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "Écrire à Ishbel",
+      "when": "une fois les prêts faits, avant de dormir (aussi en novembre et en janvier)",
+      "lines": [
+        {
+          "text": "Voici la liste des prêts. J’ai laissé de la place dans la marge pour tes corrections.",
+          "if": "la liste seule"
+        },
+        {
+          "text": "Avec la liste, un brin de bruyère blanche. J’ai relu le règlement. Ils ne parlent que des bouquets.",
+          "if": "avec la bruyère blanche, si elle est ramassée"
+        },
+        {
+          "text": "Je t’envoie la liste et une photo. J’ai écrit le nom au dos, au cas où.",
+          "if": "avec une photo"
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "Choisir la suite",
+      "when": "la lettre postée",
+      "lines": [
+        {
+          "text": "Le détour de novembre pour Una",
+          "if": "mène au 26 novembre"
+        },
+        {
+          "text": "Revenir en janvier",
+          "if": "mène au 7 janvier"
+        }
+      ]
+    },
+    {
+      "who": "ishbel",
+      "day": "october",
+      "title": "Un mot au volant",
+      "when": "après le prêt à Iain",
+      "lines": [
+        {
+          "text": "Catriona fait ses devoirs dans la salle d’attente. Si tu vas à Kilmoran, demande à Una ce que je lui dois pour l’atlas."
+        }
+      ]
+    },
+    {
+      "who": "ishbel",
+      "day": "november",
+      "title": "Sa réponse",
+      "when": "au réveil qui suit ta lettre d’octobre (en janvier si tu sautes novembre)",
+      "lines": [
+        {
+          "text": "J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Le couloir entier a pris de ses nouvelles.",
+          "if": "si tu as posté la liste seule"
+        }
+      ]
+    },
+    {
+      "who": "ishbel",
+      "day": "january",
+      "title": "Sa réponse",
+      "when": "au réveil qui suit ta lettre",
+      "lines": [
+        {
+          "text": "J’ai recopié ta liste au propre. J’ai dû recommencer. On a changé mon lit de place en plein milieu du deuxième titre.",
+          "if": "si tu as posté la liste seule en novembre"
+        },
+        {
+          "text": "L’infirmière m’a trouvé un vase pour ta bruyère. Elle a dû vider son pot à crayons.",
+          "if": "si tu as joint la bruyère, quel que soit le mois"
+        },
+        {
+          "text": "« ${both(letter.caption).fr} ». J’ai reconnu l’endroit avant de retourner la photo. J’ai eu du mal à la récupérer après la visite.",
+          "if": "si tu as joint une photo, quel que soit le mois"
+        }
+      ]
+    },
+    {
+      "who": "ishbel",
+      "day": "april",
+      "title": "Sa réponse",
+      "when": "au réveil, après ta lettre de janvier",
+      "lines": [
+        {
+          "text": "J’ai compté les prêts. Le médecin m’a demandé combien de fois on débrayait pour monter au col. Tu as compté, toi ?",
+          "if": "si tu as posté la liste seule"
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "october",
+      "slot": "after",
+      "title": "Le sifflet perdu",
+      "when": "une fois, tant que le sifflet est encore au bout de la jetée (aussi les autres jours)",
+      "lines": [
+        {
+          "text": "Tout au bout du quai, la dernière latte. C’est là que la ficelle de mon sifflet a lâché."
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "january",
+      "slot": "scene",
+      "title": "La cassette, face A",
+      "place": "attente",
+      "lines": [
+        {
+          "text": "C’est le rouge. Je regarde où ?"
+        },
+        {
+          "text": "Départ de Lossay à huit heures dix."
+        },
+        {
+          "text": " Arrivée à neuf heures vingt. Coupe, tu veux ?",
+          "if": "si tu le laisses attendre"
+        },
+        {
+          "text": "La chaise racle le sol.",
+          "if": "si tu rapproches la chaise"
+        },
+        {
+          "text": "Coupe. Cette fois, attends que je te fasse signe.",
+          "if": "si tu coupes, avant de recommencer"
+        },
+        {
+          "text": "Là. Vas-y. Tu peux te rapprocher, sans rien dire.",
+          "if": "deuxième prise"
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "january",
+      "slot": "branch0",
+      "title": "Sa réponse sur la bande",
+      "lines": [
+        {
+          "text": "Papa avait dit qu’on dormirait à bord. J’avais déjà mon pyjama sous mon pantalon en quittant la maison."
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "january",
+      "slot": "branch1",
+      "title": "Sa réponse sur la bande",
+      "lines": [
+        {
+          "text": "À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée, tout doucement."
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "january",
+      "slot": "close",
+      "title": "Après la prise",
+      "lines": [
+        {
+          "text": "Garde le tirage. Ma fille m’en a fait deux.",
+          "if": "sauf si tu lui as prêté le manuel de diesel"
+        },
+        {
+          "text": "La chaise, au début de la bande. Iain a insisté pour la garder.",
+          "if": "carnet, si la chaise a bougé",
+          "by": "toi"
+        },
+        {
+          "text": "Face A. Premier départ à huit heures dix.",
+          "if": "carnet, sinon",
+          "by": "toi"
+        },
+        {
+          "text": "Le schéma de l’injecteur. Au dos, sa fille a recopié la recette des scones.",
+          "if": "carnet, s’il a lu le manuel de diesel",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "april",
+      "slot": "swap",
+      "title": "La réponse de la petite",
+      "when": "prend la place de la deuxième réplique des adieux",
+      "lines": [
+        {
+          "text": "Elle a reconnu ta chaise. Je t’ai mis sa réponse sur la face B. Garde la cassette.",
+          "if": "si la chaise s’entend sur la bande"
+        },
+        {
+          "text": "Elle m’a fait les horaires du retour. Garde la cassette, c’est sur la face B.",
+          "if": "sinon"
+        },
+        {
+          "text": " Tu as mes jumelles ?",
+          "if": "collé à la réplique suivante, si tu as reçu les jumelles"
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "april",
+      "slot": "after",
+      "title": "La cassette, face B",
+      "when": "si tu lui reparles, ou plus tard depuis la sacoche",
+      "place": "attente",
+      "lines": [
+        {
+          "text": "Écoute bien le début."
+        },
+        {
+          "text": "Une chaise racle le plancher.",
+          "if": "si la chaise s’entend sur ta prise"
+        },
+        {
+          "text": "Un peu plus aigu, le même grincement.",
+          "if": "ensuite"
+        },
+        {
+          "text": "Elle a traîné sa petite chaise jusqu’à la poste. Pour la suite.",
+          "if": "ensuite"
+        },
+        {
+          "text": "« Départ de Lossay à huit heures dix. »",
+          "if": "sinon"
+        },
+        {
+          "text": "« Prochain départ pour chez Papi, tout de suite. »",
+          "if": "ensuite"
+        },
+        {
+          "text": "Elle est montée dans le panier à linge. Elle attend qu’on largue les amarres.",
+          "if": "ensuite"
+        }
+      ]
+    },
+    {
+      "who": "iain",
+      "day": "stay",
+      "slot": "open",
+      "title": "Quand tu as gardé les clés",
+      "when": "dès le 1er avril, une fois les clés gardées",
+      "place": "attente",
+      "lines": [
+        {
+          "text": "J’ai mis ton courrier avec le nôtre. On gagne un élastique."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "october",
+      "slot": "after",
+      "title": "La balle perdue",
+      "when": "une fois, tant que la balle est encore sur la plage (aussi les autres jours)",
+      "lines": [
+        {
+          "text": "Si tu trouves une balle rouge à Tràigh Bhàn, laisse-la. Il m’a déjà fait faire deux allers-retours."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "november",
+      "slot": "open",
+      "title": "Il te rend le livre d’Una",
+      "place": "barrieres",
+      "lines": [
+        {
+          "text": "Pour Una, à Kilmoran. J’ai tourné les pages avec le pouce propre."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "january",
+      "slot": "swap",
+      "title": "Il demande des nouvelles d’Una",
+      "when": "si Una a eu le livre en novembre, prend la place du retour du livre",
+      "lines": [
+        {
+          "text": "Elle a trouvé le petit mot, Una ? Je l’avais glissé dans la dernière page. C’est la seule que je sois sûr qu’elle lise."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "january",
+      "slot": "close",
+      "title": "La poutre",
+      "when": "si tu lui reparles",
+      "lines": [
+        {
+          "text": "Le petit bout de poutre, pour toi. Si Iain demande, c’est du chêne espagnol."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "april",
+      "slot": "swap",
+      "title": "Si le jeudi avec Roy a été écourté",
+      "when": "prend la place de la première réplique des adieux",
+      "lines": [
+        {
+          "text": "Roy a dormi tout le lendemain. Vous avez fait quoi, tous les deux ?",
+          "if": "choix de la voiture, sans avoir roulé"
+        },
+        {
+          "text": "Roy a fait le tour de la plage dimanche. Il a vérifié chaque manteau.",
+          "if": "choix de la plage, sans avoir vu le galet"
+        },
+        {
+          "text": " J’ai gardé du lait pour ton thé.",
+          "if": "collé à la réplique suivante, si tu prends ton thé avec du lait"
+        },
+        {
+          "text": " Sans lait, c’est ça ?",
+          "if": "collé à la réplique suivante, si tu le prends sans lait"
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "stay",
+      "slot": "open",
+      "title": "Quand tu as gardé les clés",
+      "when": "dès le 1er avril, une fois les clés gardées",
+      "place": "barrieres",
+      "lines": [
+        {
+          "text": "Sans lait. J’ai vérifié deux fois.",
+          "if": "si tu prends ton thé sans lait"
+        },
+        {
+          "text": "Ton thé est là. Le chien a déjà eu le sien.",
+          "if": "sinon"
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "october",
+      "slot": "close",
+      "title": "Elle te donne la lampe",
+      "when": "collé à sa réponse sur le livre",
+      "lines": [
+        {
+          "text": " Prends la lampe en sortant."
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "october",
+      "slot": "after",
+      "title": "Les lunettes perdues",
+      "when": "une fois, tant que les lunettes sont encore à la chapelle (aussi les autres jours)",
+      "lines": [
+        {
+          "text": "Je mettais mes bonnes lunettes pour aller lui lire le journal, à la chapelle. Je les cherche depuis dimanche."
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "october",
+      "slot": "after",
+      "title": "La clé du local",
+      "when": "à la visite qui suit, si tu as ramassé la clé (aussi les autres jours)",
+      "lines": [
+        {
+          "text": "Ça, c’est le double. L’original est sur mon trousseau, avec l’autre double."
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "january",
+      "slot": "branch0",
+      "title": "La lecture, au premier chapitre",
+      "place": "lampe",
+      "lines": [
+        {
+          "text": "Je t’écoute."
+        },
+        {
+          "text": "Le port de Bristol, par un matin de mai…",
+          "if": "sur la page",
+          "by": "page"
+        },
+        {
+          "text": "…sentait le café jusque sur la passerelle.",
+          "if": "si tu attends, elle finit la phrase"
+        },
+        {
+          "text": "Doucement ! Là, sous mon doigt. Tu as sauté le café.",
+          "if": "si tu tournes trop vite"
+        },
+        {
+          "text": "La mouette, c’est toi qui la fais."
+        },
+        {
+          "text": "Une mouette cria. Le Marjory quitta le quai.",
+          "if": "sur la page",
+          "by": "page"
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "january",
+      "slot": "branch1",
+      "title": "La lecture, à la page 140",
+      "place": "lampe",
+      "lines": [
+        {
+          "text": "L’allumette est encore là."
+        },
+        {
+          "text": "Attends, les pages sont attachées. Le couteau à beurre, là."
+        },
+        {
+          "text": "Tiens le livre bien à plat."
+        },
+        {
+          "text": "À toi. Fais la grosse voix."
+        },
+        {
+          "text": "Le couteau tinte sur la soucoupe.",
+          "if": "bruit"
+        },
+        {
+          "text": "« À la mer ! » cria le capitaine. Personne ne bougea.",
+          "if": "sur la page",
+          "by": "page"
+        },
+        {
+          "text": "Il avait encore la bouche pleine de pain grillé.",
+          "if": "sur la page",
+          "by": "page"
+        },
+        {
+          "text": "Tiens. Le capitaine a pris ton accent."
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "january",
+      "slot": "close",
+      "title": "Après la lecture",
+      "lines": [
+        {
+          "text": "Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire."
+        },
+        {
+          "text": "La lame a laissé une miette de pain entre deux pages.",
+          "if": "carnet, si vous avez coupé les pages",
+          "by": "toi"
+        },
+        {
+          "text": "Le coin de la page sent le thé.",
+          "if": "carnet, sinon",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "april",
+      "slot": "open",
+      "title": "Le journal",
+      "when": "si tu l’as pris au phare",
+      "place": "lampe",
+      "lines": [
+        {
+          "text": "Garde les mots croisés. J’ai fait les horizontales."
+        }
+      ]
+    },
+    {
+      "who": "effie",
+      "day": "stay",
+      "slot": "open",
+      "title": "Quand tu as gardé les clés",
+      "when": "dès le 1er avril, une fois les clés gardées",
+      "place": "lampe",
+      "lines": [
+        {
+          "text": "J’ai trouvé ton onze vertical. C’était « embarcadère ».",
+          "if": "si tu lui avais descendu le journal le 1er avril"
+        },
+        {
+          "text": "Garde les mots croisés. J’ai fait les horizontales.",
+          "if": "si c’est la première fois"
+        },
+        {
+          "text": "Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien."
+        }
+      ]
+    },
+    {
+      "who": "una",
+      "day": "november",
+      "slot": "open",
+      "title": "Sa réservation",
+      "place": "allume",
+      "lines": [
+        {
+          "text": "Calum a encore mon livre. Si tu y vas, dis-lui que je sais pour le coin de la page.",
+          "if": "si tu n’es pas encore passé chez Calum"
+        },
+        {
+          "text": "Il a plié la page avec le cheval. Ça m’évite de demander.",
+          "if": "si le livre est « Sept hommes au canyon »"
+        },
+        {
+          "text": "Il me laisse encore ses notes. C’est pour ça que je passe après lui.",
+          "if": "si c’est un autre livre"
+        },
+        {
+          "text": "Chez Una, entre deux serre-livres. Elle a vendu la planche.",
+          "if": "carnet",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "una",
+      "day": "april",
+      "slot": "open",
+      "title": "Le livre revient de Leeds",
+      "when": "si elle l’a emprunté en novembre",
+      "lines": [
+        {
+          "text": "Un tampon de Leeds. Una a payé plus cher de timbres que le prix du livre.",
+          "if": "carnet, au réveil",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "catriona",
+      "day": "october",
+      "slot": "after",
+      "title": "Sa lampe perdue",
+      "when": "une fois ses questions posées, si la lampe est encore dans l’eau (aussi les autres jours)",
+      "lines": [
+        {
+          "text": "Ma lampe est tombée à droite de la jetée. De nuit, je vois jusqu’où va la marée."
+        }
+      ]
+    },
+    {
+      "who": "catriona",
+      "day": "october",
+      "slot": "after",
+      "title": "Elle a vu ta fenêtre",
+      "when": "si le Voisin a répondu à ta lampe, une nuit (aussi les autres jours)",
+      "lines": [
+        {
+          "text": "Les deux points, là. Celui de droite, c’est ta fenêtre."
+        }
+      ]
+    },
+    {
+      "who": "catriona",
+      "day": "january",
+      "slot": "open",
+      "title": "Le compte de Calum",
+      "when": "si Calum a lu « La Piste d’Abilene »",
+      "place": "attente",
+      "lines": [
+        {
+          "text": "Dis à Calum que ça fait trois mille. La rousse, je l’ai mise dans les arrivées."
+        }
+      ]
+    },
+    {
+      "who": "catriona",
+      "day": "stay",
+      "slot": "open",
+      "title": "Tu es toujours là",
+      "place": "attente",
+      "lines": [
+        {
+          "text": "Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.",
+          "if": "si tu lui avais annoncé ton départ"
+        },
+        {
+          "text": "J’ai changé de colonne. Les gens qui repassent, c’est à gauche.",
+          "if": "sinon"
+        }
+      ]
+    },
+    {
+      "who": "roy",
+      "day": "thursday",
+      "slot": "open",
+      "title": "Il t’attend à la barrière",
+      "place": "barrieres",
+      "lines": [
+        {
+          "text": "Sur la serviette, « le deuxième est pour toi ».",
+          "if": "si tu as choisi la voiture",
+          "by": "toi"
+        },
+        {
+          "text": "Sur le plan de Calum, une croix à Tràigh Bhàn.",
+          "if": "si tu as choisi la plage",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "roy",
+      "day": "thursday",
+      "slot": "open",
+      "title": "Le galet",
+      "when": "si tu as choisi la plage",
+      "place": "vaches",
+      "lines": [
+        {
+          "text": "Un galet blanc. Une veine noire en fait le tour.",
+          "if": "il te l’apporte",
+          "by": "toi"
+        },
+        {
+          "text": "Lancer son galet",
+          "if": "ce que tu peux faire",
+          "by": "toi"
+        },
+        {
+          "text": "Lancer un autre galet",
+          "if": "ensuite, il attend le premier",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "roy",
+      "day": "thursday",
+      "slot": "open",
+      "title": "Écourter la journée",
+      "when": "si tu te couches trop tôt",
+      "lines": [
+        {
+          "text": "Rester avec Roy",
+          "if": "",
+          "by": "toi"
+        },
+        {
+          "text": "Ramener Roy chez lui",
+          "if": "change le début d’avril chez Calum",
+          "by": "toi"
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "Appeler le continent",
+      "when": "une fois, n’importe quel jour",
+      "place": "bureau",
+      "lines": [
+        {
+          "text": "J’ai pris les places du bord. Tu te lèves toujours avant la fin pour voir qui a fait la musique."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "S’asseoir",
+      "when": "la première fois",
+      "place": "vaches",
+      "lines": [
+        {
+          "text": "Assis, le temps passe huit fois plus vite."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "april",
+      "title": "Le journal d’Effie",
+      "when": "au phare",
+      "place": "lampe",
+      "lines": [
+        {
+          "text": "Descendre le journal à Effie"
+        },
+        {
+          "text": "Sur le pli, « pour Effie »."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "april",
+      "title": "Le coup de klaxon",
+      "when": "en passant devant la chapelle, après les adieux d’Effie",
+      "place": "compagnie",
+      "lines": [
+        {
+          "text": "En octobre, j’avais coupé le moteur pour ne pas le réveiller."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "ferry",
+      "title": "Monter à bord",
+      "when": "si tu as choisi le ferry",
+      "place": "attente",
+      "lines": [
+        {
+          "text": "Monter à bord"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "from": "iain.october",
+      "to": "iain.january",
+      "title": "Le livre prêté à Iain",
+      "text": "Il le rend avec une trouvaille sur sa famille. Le manuel de diesel remplace aussi la photo par un schéma."
+    },
+    {
+      "from": "calum.october",
+      "to": "calum.january",
+      "title": "Le livre prêté à Calum",
+      "text": "Il le rend avec une réponse propre à chaque titre."
+    },
+    {
+      "from": "effie.october",
+      "to": "effie.january",
+      "title": "Le livre prêté à Effie",
+      "text": "Elle en reparle au début de la visite de janvier."
+    },
+    {
+      "from": "calum.october",
+      "to": "una.november",
+      "title": "Le livre passe chez Una",
+      "text": "Una réserve celui que Calum a lu. Il part avec elle à Leeds et revient en avril par la poste."
+    },
+    {
+      "from": "una.november",
+      "to": "calum.january",
+      "title": "Le petit mot dans la dernière page",
+      "text": "Si Una a eu le livre, Calum demande de ses nouvelles au lieu de parler du livre."
+    },
+    {
+      "from": "una.november",
+      "to": "una.april",
+      "title": "Le tampon de Leeds",
+      "text": "Le livre est dans le fourgon au réveil du 1er avril."
+    },
+    {
+      "from": "calum.october",
+      "to": "catriona.january",
+      "title": "La vache rousse",
+      "text": "Avec « La Piste d’Abilene », Catriona complète l’addition de Calum."
+    },
+    {
+      "from": "calum.january",
+      "to": "roy.thursday",
+      "title": "Garder Roy",
+      "text": "La voiture ou la plage. Le choix décide de tout le jeudi."
+    },
+    {
+      "from": "roy.thursday",
+      "to": "calum.april",
+      "title": "Ce que Roy a gardé",
+      "text": "Le manteau ou le galet. Une journée écourtée change la première phrase de Calum."
+    },
+    {
+      "from": "effie.january",
+      "to": "effie.april",
+      "title": "L’allumette",
+      "text": "Le premier chapitre ou la page 140. Effie dit adieu avec la page où vous vous êtes arrêtés."
+    },
+    {
+      "from": "iain.january",
+      "to": "iain.april",
+      "title": "La face B",
+      "text": "La question posée décide de ce que raconte Iain. La chaise rapprochée décide de ce qu’enregistre la petite."
+    },
+    {
+      "from": "toi.october",
+      "to": "ishbel.november",
+      "title": "La lettre à Ishbel",
+      "text": "La liste, la bruyère ou une photo. Ishbel répond au réveil suivant."
+    },
+    {
+      "from": "toi.april",
+      "to": "effie.april",
+      "title": "Le journal du phare",
+      "text": "Pris au phare, il ouvre une réplique d’Effie le 1er avril, et une autre le 15."
+    },
+    {
+      "from": "catriona.april",
+      "to": "catriona.stay",
+      "title": "La colonne des départs",
+      "text": "Si tu lui as annoncé le ferry et que tu restes, elle gomme ton nom."
+    },
+    {
+      "from": "ishbel.april",
+      "to": "toi.stay",
+      "title": "Garder les clés",
+      "text": "Mène au mercredi 15 avril, sans liste."
+    },
+    {
+      "from": "ishbel.april",
+      "to": "toi.ferry",
+      "title": "Prendre le ferry",
+      "text": "Un conseil au choix pour la relève, puis le générique."
+    }
+  ],
+  "unused": [
+    {
+      "text": "Ah, la première fois ! Mon père m’avait dit qu’on dormirait à bord. J’avais déjà mon pyjama sous mon pantalon quand on a quitté la maison.",
+      "why": "La cassette jouée a pris sa place."
+    },
+    {
+      "text": "Iain a mimé la façon dont il descendait l’échelle de la cabine. On l’a refait pour la cassette, cette fois avec les bruits de pieds.",
+      "why": "Le carnet note autre chose depuis que la scène se joue."
+    },
+    {
+      "text": "À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée pour que je ne m’en aperçoive pas.",
+      "why": "La cassette jouée a pris sa place."
+    },
+    {
+      "text": "Il a fallu appeler sa sœur pour savoir de quelle couleur était la corde. Au bout d’une demi-heure on a retourné la cassette.",
+      "why": "Le carnet note autre chose depuis que la scène se joue."
+    },
+    {
+      "text": "« Le port de Bristol, par un matin de mai… » Doucement, tu vas trop vite. On a tout l’après-midi.",
+      "why": "La lecture jouée a pris sa place."
+    },
+    {
+      "text": "J’avais à peine entamé la première phrase qu’Effie la finissait. On a lu comme ça, à deux, jusqu’au départ du navire.",
+      "why": "Le carnet note autre chose depuis que la scène se joue."
+    },
+    {
+      "text": "Attends, les pages sont encore attachées. Passe-moi le couteau à beurre. Tiens le livre bien à plat.",
+      "why": "La lecture jouée a pris sa place."
+    },
+    {
+      "text": "Effie a coupé les pages une à une. À chaque fois j’attendais qu’elle repose le couteau pour reprendre ma phrase.",
+      "why": "Le carnet note autre chose depuis que la scène se joue."
+    },
+    {
+      "text": "Tu sais ce qu’elle réclame quand on lui passe la cassette ? Le tout début, là où tu tires ta chaise et où tu me demandes si ça tourne.",
+      "why": "La réponse de la petite prend toujours sa place."
+    }
+  ]
+}

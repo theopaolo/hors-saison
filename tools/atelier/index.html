@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atelier de Lossay</title>
+    <link rel="icon" href="/src/art/ui-icone.webp" />
+    <link rel="stylesheet" href="/tools/atelier/atelier.css" />
+    <script type="module" src="/tools/atelier/atelier.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Atelier de Lossay</h1>
+      <nav aria-label="Vues">
+        <a href="#histoire">Histoire</a>
+        <a href="#dialogues">Dialogues</a>
+        <a href="#carte">Carte</a>
+        <a href="#liens">Liens</a>
+        <a href="#textes">Textes</a>
+      </nav>
+      <input id="search" type="search" placeholder="Chercher un mot" aria-label="Chercher dans tous les textes" />
+      <button id="check" type="button" popovertarget="remarks"></button>
+      <div id="remarks" popover></div>
+      <button id="undo" type="button">Annuler</button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <aside id="panel" aria-label="Texte choisi" hidden></aside>
+    <p id="toast" role="status"></p>
+  </body>
+</html>
