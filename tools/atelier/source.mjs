@@ -1,6 +1,7 @@
 // Reads every text of the game straight from its source files, and writes a changed one back in the same place.
 // Nothing is copied: src/ stays the only version. Each write reads the files again first, so another editor's work is not lost.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { parseAst } from 'vite';
 
 const TABLES = ['story.js', 'world/places.js', 'systems/finds.js', 'systems/journey.js'];
@@ -13,6 +14,7 @@ const LISTS = [
   [/^PEOPLE\.\d+\.spring\.goodbye$/, { least: 2 }],
   [/^PEOPLE\.\d+\.(greet|lines|winter\.ask|winter\.lines|spring\.lines)$/, { least: 1 }],
   [/^PEOPLE\.\d+\.sometimes$/, { least: 1, keys: ['when', 'say'] }],
+  [/^PEOPLE\.\d+\.(winter\.|spring\.)?asks$/, { least: 0, most: 6, keys: ['art', 'name', 'reply'] }],
   [/^VILLAGERS\.\d+\.rounds\.\d+\.lines$/, { least: 1 }],
   [/^VILLAGERS\.\d+\.rounds\.\d+\.asks$/, { least: 2, most: 6, keys: ['art', 'name', 'reply'] }],
   [/^KNOCKS$/, { least: 1 }],
@@ -161,8 +163,7 @@ export function open(root) {
   const uses = (fr) => TABLES.flatMap((file) => [...leaves(load(file).tables)]).filter((l) => !l.inline && l.fr === fr).length;
 
   // english.js is keyed by the French text: the key has to follow, or the translation is lost.
-  function translated(was, fr, en) {
-    const book = english();
+  function rewording(book, was, fr, en) {
     const old = book.entries.get(was);
     const known = book.entries.get(fr);
     const cuts = [];
@@ -175,8 +176,16 @@ export function open(root) {
       const words = en ?? old?.en;
       if (words) cuts.push([book.end, book.end, `,\n  ${quote(fr)}:\n    ${quote(words)}`]);
     }
+    return cuts;
+  }
+  function dictionary(work) {
+    const book = english();
+    const cuts = work(book);
     return cuts.length ? { [at(ENGLISH)]: splice(book.text, cuts) } : {};
   }
+  const translated = (was, fr, en) => dictionary((book) => rewording(book, was, fr, en));
+  // pairs: [French, English], for texts that are new
+  const learned = (pairs) => dictionary((book) => pairs.flatMap(([fr, en]) => (en?.trim() ? rewording(book, '', fr, tidy(en)) : [])));
   // Notes and scenes point at a text by its words
   function follow(was, fr) {
     if (was === fr) return {};
@@ -214,7 +223,42 @@ export function open(root) {
     });
   }
 
+  // A new question goes at the end of asks, which is created if nobody could be asked anything there yet.
+  // reply: words, or the source of a line that becomes the answer
+  function question(base, { art, name }, reply) {
+    const { text, node } = load('story.js');
+    const asks = node(`${base}.asks`);
+    const rule = listRule(`${base}.asks`);
+    if (!rule) throw new Refused('Le jeu ne pose pas de questions ici.');
+    if (asks?.elements.length >= rule.most) throw new Refused(`Pas plus de ${rule.most} questions ici.`);
+    if (!/^[\w-]+$/.test(art ?? '') || !existsSync(at(`art/${art}.webp`))) throw new Refused('Choisis un dessin.');
+    if (asks?.elements.some((q) => q.properties.some((p) => p.key.name === 'art' && p.value.value === art))) throw new Refused('Ce dessin sert déjà à une autre question.');
+    if (!name || !reply) throw new Refused('Le texte est vide.');
+    const entry = `{ art: ${quote(art)}, name: ${quote(name)}, reply: ${reply} }`;
+    const margin = (pos) => text.slice(text.lastIndexOf('\n', pos) + 1).match(/^\s*/)[0];
+    if (asks?.elements.length) {
+      const last = asks.elements.at(-1);
+      return [last.end, last.end, `,\n${margin(last.start)}${entry}`];
+    }
+    const { start } = node(base).properties.find((p) => p.key.name === 'lines');
+    const gap = margin(start);
+    return [start, start, `asks: [\n${gap}  ${entry},\n${gap}],\n${gap}`];
+  }
+  function ask({ path, value, en }) {
+    const base = path.replace(/\.asks$/, '');
+    const [name, reply] = [value?.name, value?.reply].map((v) => tidy(String(v ?? '')));
+    const cut = question(base, { art: value?.art, name }, reply && quote(reply));
+    commit('une question ajoutée', { ...learned([[name, en?.name], [reply, en?.reply]]), [at('story.js')]: splice(load('story.js').text, [cut]) });
+  }
+
   // was: the text of the line it happens to, to be sure the list is the one on the screen
+  function without(items, index, path, node) {
+    if (items.length > 1) return index ? [items[index - 1].end, items[index].end, ''] : [items[0].start, items[1].start, ''];
+    const keys = path.split('.');
+    const { properties } = node(keys.slice(0, -1).join('.'));
+    const i = properties.findIndex((p) => p.key.name === keys.at(-1)); // an empty list goes with its name
+    return [properties[i - 1].end, properties[i].end, ''];
+  }
   function list({ path, op, index, was, value, en }) {
     const rule = listRule(path);
     if (!rule) throw new Refused('Cette liste a une longueur fixe dans le jeu.');
@@ -225,7 +269,7 @@ export function open(root) {
     if (!items[index] || !words.includes(was)) throw new Refused(MOVED);
     const { start, end } = items[index];
     let cuts;
-    let dictionary = {};
+    let lexicon = {};
     if (op === 'add') {
       if (rule.most && items.length >= rule.most) throw new Refused(`Pas plus de ${rule.most} ici.`);
       const clean = rule.keys ? Object.fromEntries(rule.keys.map((k) => [k, tidy(String(value?.[k] ?? ''))])) : tidy(String(value ?? ''));
@@ -234,25 +278,31 @@ export function open(root) {
       const blank = gap.slice(gap.lastIndexOf('\n') < 0 ? 1 : gap.lastIndexOf('\n'));
       cuts = [[end, end, `,${/\n/.test(gap) ? blank : ' '}${code(clean)}`]];
       const key = rule.keys?.at(-1);
-      if (en?.trim()) dictionary = translated('', key ? clean[key] : clean, tidy(en));
+      lexicon = learned(typeof en === 'object' && en ? Object.entries(en).map(([k, v]) => [clean[k], v]) : [[key ? clean[key] : clean, en]]);
     } else if (op === 'remove') {
       if (items.length <= rule.least) throw new Refused(rule.least === 1 ? 'Il faut garder au moins une réplique ici.' : `Il en faut au moins ${rule.least} ici.`);
-      cuts = [index ? [items[index - 1].end, end, ''] : [start, items[1].start, '']];
+      cuts = [without(items, index, path, node)];
       const book = english();
       const gone = words.filter((w) => book.entries.has(w) && uses(w) <= 1);
       if (gone.length) {
-        dictionary = { [at(ENGLISH)]: splice(book.text, gone.map((w) => {
+        lexicon = { [at(ENGLISH)]: splice(book.text, gone.map((w) => {
           const [from, to] = book.entries.get(w).all;
           const before = book.text.lastIndexOf('\n', from);
           return [before, book.text[to] === ',' ? to + 1 : to, ''];
         })) };
       }
+    } else if (op === 'ask') { // the line becomes the answer to a question
+      if (!path.endsWith('.lines')) throw new Refused('Geste inconnu.');
+      if (items.length <= 1) throw new Refused('Il faut garder au moins une réplique ici. Ajoutes-en une autre d’abord.');
+      const name = tidy(String(value?.name ?? ''));
+      cuts = [question(path.replace(/\.lines$/, ''), { art: value?.art, name }, text.slice(start, end)), without(items, index, path, node)];
+      lexicon = learned([[name, en?.name]]);
     } else if (op === 'up' || op === 'down') {
       const other = items[index + (op === 'up' ? -1 : 1)];
       if (!other) throw new Refused('Déjà au bout.');
       cuts = [[start, end, text.slice(other.start, other.end)], [other.start, other.end, text.slice(start, end)]];
     } else throw new Refused('Geste inconnu.');
-    commit({ add: 'une réplique ajoutée', remove: 'une réplique supprimée' }[op] ?? 'un changement d’ordre', { ...dictionary, [at('story.js')]: splice(text, cuts) });
+    commit({ add: 'une réplique ajoutée', remove: 'une réplique supprimée', ask: 'une réplique changée en réponse' }[op] ?? 'un changement d’ordre', { ...lexicon, [at('story.js')]: splice(text, cuts) });
   }
 
   // The game lays a find down on the nearest ground you can walk on
@@ -272,5 +322,18 @@ export function open(root) {
     commit('une note', { [here('notes.json')]: pretty(Object.keys(entry).length ? { ...others, [key]: entry } : others) });
   }
 
-  return { state, edit, list, move, note, back };
+  // Author notes stay out of the public, read-only snapshot made from state().
+  const profiles = () => json('personnages.json', {});
+  function profile({ who, was, value }) {
+    const all = profiles();
+    if (typeof who !== 'string' || !Object.hasOwn(all, who)) throw new Refused('Personnage inconnu.');
+    const current = all[who];
+    if (!isDeepStrictEqual(was, current)) throw new Refused('La fiche a changé ailleurs. Ton brouillon est conservé. Copie tes modifications avant de reprendre la fiche enregistrée.');
+    const fields = Object.keys(current);
+    if (!value || Object.keys(value).length !== fields.length || fields.some((key) => typeof value[key] !== 'string')) throw new Refused('Rubriques de la fiche incorrectes.');
+    for (const key of fields) current[key] = value[key].trim();
+    commit('la fiche personnage', { [here('personnages.json')]: pretty(all) });
+  }
+
+  return { state, edit, list, ask, move, note, profiles, profile, back };
 }

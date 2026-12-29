@@ -58,6 +58,11 @@ body {
 body.open {
   grid-template-columns: minmax(0, 1fr) 360px;
 }
+@media (min-width: 901px) {
+  body.open:has(.profile) {
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 520px);
+  }
+}
 a {
   color: var(--sea);
 }
@@ -333,10 +338,52 @@ em.place,
 #panel > * + * {
   margin-top: var(--gap);
 }
-#panel > header {
+#panel > header,
+.profile > header {
   display: flex;
   justify-content: space-between;
   gap: var(--gap);
+}
+#profile {
+  color: var(--sea);
+  font-weight: 600;
+}
+#profile[aria-expanded="true"] {
+  background: var(--wash);
+  border-color: var(--sea);
+}
+.profile > header {
+  position: sticky;
+  top: calc(-1 * var(--gap));
+  align-items: center;
+  padding: var(--gap) 0;
+  margin-top: calc(-1 * var(--gap));
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+}
+.profile h2 {
+  flex: 1;
+}
+.profile img {
+  width: 46px;
+  height: 46px;
+}
+.profile > * + * {
+  margin-top: var(--gap);
+}
+.profile h3,
+#panel .profile .field > span:first-child {
+  color: var(--sea);
+  font-size: 16px;
+  font-weight: 650;
+}
+.profile p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.profile textarea {
+  scroll-margin-top: 85px;
 }
 #panel h2 small {
   display: block;
@@ -381,6 +428,55 @@ em.place,
 }
 .gestures details > * + * {
   margin-top: var(--in);
+}
+.question {
+  display: grid;
+  margin-top: 8px;
+}
+.node .question {
+  padding: 4px 8px;
+}
+.question > * + * {
+  margin-top: 8px;
+}
+.question .field {
+  display: grid;
+}
+.question :is(input[type="text"], textarea) {
+  width: 100%;
+}
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 170px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.pictures label {
+  position: relative;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.pictures label:has(:checked) {
+  border-color: var(--sea);
+}
+.pictures label:has(:focus-visible) {
+  outline: 2px solid var(--sea);
+}
+.pictures input {
+  position: absolute;
+  opacity: 0;
+}
+.pictures img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
 }
 #panel .revoir[aria-pressed="true"] {
   border-color: var(--coral);
@@ -617,6 +713,11 @@ a.cell:hover {
 }
 .level.n3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  body:has(.profile) .level.n3 {
+    grid-template-columns: minmax(0, 520px);
+  }
 }
 .node {
   position: relative;
@@ -973,6 +1074,17 @@ a.cell:hover {
   }
   #search {
     flex: 1;
+  }
+}
+@media (max-width: 480px) {
+  .profile > header {
+    gap: var(--in);
+  }
+  .profile img {
+    display: none;
+  }
+  .profile h2 {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

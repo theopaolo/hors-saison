@@ -71,7 +71,7 @@ export const CARDS = [
     id: 'iain',
     name: 'Iain Mackinnon, 58',
     place: 'attente',
-    hand: 'Des batailles navales, avec des cartes. Ne lui prête plus mon crayon rouge. Il m’a coulé le Bismarck sur la toile cirée.',
+    hand: 'Des batailles navales, avec les plans. Cache les crayons quand il passe. Il m’a dessiné le naufrage du Bismarck sur la toile cirée.',
     loans: [
       ['Contes et récits des îles', '6 févr. 1974'],
       ['Contes et récits des îles', '20 févr. 1974'],
@@ -169,26 +169,33 @@ export const MY_CARD = {
 };
 
 // Each October loan has a different return in January. Each January choice comes back in April.
+// asks (here, in winter or in spring): what you can ask after the visit, each question once. lines: the rest, for whoever stays.
+// A line in brackets is a gesture, nobody says it.
 export const PEOPLE = [
   {
     id: 'iain',
     name: 'Iain',
     greet: [
-      'C’est toi, l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on garantit l’heure du départ. Pour le jour, on fait au mieux.',
-      'Tiens, je te rends Narvik. Tu diras à Ishbel que sa pièce est à la page 112. Alors, tu m’as apporté quoi comme guerre ?',
+      'C’est toi l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on te garantit l’heure du départ et pour le jour on fait au mieux.',
+      'Tiens, je te rends Narvik. Tu diras à Ishbel que sa pièce est à la page 112. \nAlors, tu m’as apporté quoi comme guerre navale ?',
     ],
     offers: ['convois', 'harengs', 'moteurs'],
     on: {
-      convois: 'Mourmansk ! Mon père y est allé deux fois. Il n’en a jamais dit un mot, alors je complète.',
-      harengs: 'Ma grand-mère en vidait soixante à la minute. Pour les cars, je dis quatre-vingts. Elle est en photo là-dedans ?',
-      moteurs: 'Tourne un peu la couverture vers toi. Il y a des gens sur le quai qui n’ont pas encore payé le retour.',
+      convois: 'Mourmansk ! Mon père y est allé deux fois, pendant la guerre. Il n’a jamais voulu en parler. Alors, quand on me demande, j’invente.',
+      harengs: 'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?',
+      moteurs: 'Cache la couverture ! Si les passagers voient que j’apprends encore le moteur, personne ne prendra le billet de retour.',
     },
     slip: { title: 'Narvik, page 112', body: 'Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.' },
+    asks: [
+      { art: 'chambre-livres-1', name: 'Où est la librairie ?', reply: 'Kilmoran, ici, tout le monde dit {allume}. Elle vend des livres, des timbres et, depuis mardi, des étagères aussi ! En pin massif, si ça t’intéresse.' },
+      { art: 'ui-carte', name: 'Elle est grande, la forêt ?', reply: 'Un Anglais m’a mesuré {mile}. Six cents mètres, il m’a dit. Je lui ai offert le retour.' },
+      { art: 'objet-torche', name: 'Il y a un fantôme, ici ?', reply: 'Un fantôme de gardien sur le rocher, d’après le nouveau guide. Il n’y a jamais eu de phare là-bas. Et puis c’était une femme. Enfin, sur mes billets.' },
+      { art: 'portrait-calum', name: 'Tu connais bien Calum ?', reply: 'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il faut que je sache s’il est chez lui.' },
+    ],
     lines: [
-      'Pour la librairie, demande « {allume} ». Una vend des livres, des timbres et, depuis mardi, les étagères. Du pin massif, si ça t’intéresse.',
-      'Un Anglais m’a mesuré {mile}. Six cents mètres, il m’a dit. Je lui ai offert le retour.',
-      'Un fantôme de gardien sur le rocher, d’après le nouveau guide. Il n’y a jamais eu de phare là-bas. Et puis c’était une femme. Enfin, sur mes billets.',
-      'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il faut que je sache s’il est chez lui.',
+      'Alors, tu pars pas ?',
+      '(Iain sifflote en regardant la mer.)',
+      'Bouge le van, j’ai un bateau qui arrive bientôt.',
     ],
     sometimes: [
       { when: 'rain', say: 'Direct de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.' },
@@ -236,7 +243,7 @@ export const PEOPLE = [
         'Sur le bateau, mets-toi à gauche. Je serai de ce côté-là.',
         'Elle m’a répondu sur la face B. Tu veux entendre le bout où elle dit mon nom ?',
         'Elle m’a demandé quel bruit ça faisait, {mile}. J’ai passé une matinée sous les sapins avec le magnétophone.',
-        'À « {allume} », j’ai enregistré la clochette de la librairie. Pour Una, cette fois. Elle me l’a demandée de Leeds.',
+        'J’ai enregistré la clochette de la porte, {allume}. Pour elle, cette fois. Elle me l’a demandée de Leeds.',
       ],
     },
   },
@@ -244,69 +251,69 @@ export const PEOPLE = [
     id: 'calum',
     name: 'Calum',
     greet: [
-      'Le facteur appelle ça « {barrieres} ». Le chien en saute dix. La quatrième, il passe dessous.',
-      'Moi, je ne lis pas. Le Shérif, c’était pour le chien. Il l’a fini cette nuit à deux heures et quart.',
+      'Le facteur appelle le coin « {barrieres} ». Il faut dire qu’il y en a onze rien que sur ce chemin. Mon chien, lui, a trouvé comment passer sous la quatrième, alors il n’en saute que dix.',
+      'Tiens, je te rends « Le Shérif de Dry Creek ». Je l’avais pris pour le chien, vu que moi, je ne lis pas. Il l’a fini cette nuit, à deux heures et quart.',
     ],
     offers: ['abilene', 'canyon', 'roses'],
     on: {
-      abilene: 'Trois mille bêtes à mener au Kansas. Ici, pour trente-huit, on était deux. Pose-le là.',
-      canyon: 'Et le cheval, il rentre ? Ishbel regardait toujours à la fin, pour le chien.',
-      roses: 'Elle taillait en mars. Il doit encore y avoir le sécateur dans la poche de son tablier. Laisse-le.',
+      abilene: 'Ils comptent mener trois mille bêtes jusqu’au Kansas ? Ici, on s’y mettait à deux pour rentrer trente-huit moutons. Pose le livre là, que je voie comment ils s’y prennent.',
+      canyon: 'Tu as regardé si le garçon retrouve son cheval à la fin ? Ishbel vérifiait toujours avant de me laisser un western. C’est le chien qui s’inquiète.',
+      roses: 'On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?',
     },
     slip: { title: 'En marge du Shérif', body: '« Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie. » Rien pendant les onze pages du duel.' },
     lines: [
-      '« {sorti} », au carrefour. J’ai descendu les dernières ardoises en 68. Ishbel a voulu qu’on laisse la boîte aux lettres.',
-      'En 86, Ishbel a ramassé un Hollandais à {arret}. Quatre heures qu’il attendait. Il lui écrit encore à Noël.',
-      'Les Espagnols construisaient en chêne. Mes poutres, c’est du pin. Tu peux le dire à Iain.',
-      'Vingt-neuf livres l’agneau. L’an dernier, quarante et une. Le chien a pris l’habitude de dormir devant la porte, ces jours-ci.',
+      'Tu vois la maison en ruine au carrefour ? Le facteur l’appelle « {sorti} ». Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.',
+      'En 86, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.',
+      'Tu diras à Iain que les Espagnols construisaient leurs galions en chêne. S’il veut voir à quoi ressemble une poutre en pin, il peut venir voir les miennes.',
+      'L’an dernier, on me payait quarante et une livres par agneau. Cette année, on m’en propose vingt-neuf. Depuis quelques nuits, quand je me lève, je trouve le chien couché en travers de la porte.',
     ],
     sometimes: [
-      { when: 'rain', say: 'Douze millimètres depuis ce matin. Donne, le livre tiendra sous ma veste.' },
-      { when: 'dusk', say: 'Coucher du soleil à dix-huit heures vingt. Effie a allumé à trois heures.' },
-      { when: 'iain', say: 'Combien il t’a pris, Iain, pour voir mes poutres ?' },
-      { when: 'moteurs', say: 'Iain en est à quelle page de son manuel de diesel ? Je prends le bateau jeudi.' },
-      { when: 'effie', say: 'Douze cents mottes de tourbe chez Effie. Quatre voyages. Elle a dit que ça irait pour la semaine.' },
-      { when: 'baleine', say: 'Effie a pris la baleine. Il y en a eu une vraie en 58, sur la plage. Dix-neuf mètres. Tout le monde est venu voir. Personne n’avait de corde.' },
+      { when: 'rain', say: 'Il est déjà tombé douze millimètres de pluie depuis ce matin. Donne-moi le livre, je vais le mettre à l’abri sous ma veste.' },
+      { when: 'dusk', say: 'Le soleil ne se couche qu’à dix-huit heures vingt, mais chez Effie, la lampe est allumée depuis trois heures de l’après-midi.' },
+      { when: 'iain', say: 'Dis-moi, combien Iain t’a fait payer pour venir voir mes poutres ?' },
+      { when: 'moteurs', say: 'Tu sais à quelle page il en est, Iain, dans son manuel de diesel ? C’est que je prends le bateau jeudi, moi.' },
+      { when: 'effie', say: 'J’ai fait quatre voyages pour apporter douze cents mottes de tourbe à Effie. Quand je lui ai demandé si elle en avait assez, elle m’a dit que ça irait pour la semaine.' },
+      { when: 'baleine', say: 'Alors, Effie a choisi « La Baleine de Stornoway » ? En 58, une baleine de dix-neuf mètres s’est échouée sur notre plage. Toute l’île est venue la voir et personne n’a pensé à prendre une corde.' },
     ],
     winter: {
       returns: {
-        abilene: 'Deux mille huit cent onze à l’arrivée. J’ai refait l’addition dans la marge. Il en manque une dont ils ne parlent plus après la rivière.',
-        canyon: 'Il rentre, le cheval. J’ai plié le coin de la page pour la prochaine personne qui se posera la question.',
-        roses: 'Le sécateur y était. Il y avait aussi un bonbon à la menthe, collé dans le fond. J’ai lavé le tablier.',
+        abilene: 'Ils arrivent à Abilene avec deux mille huit cent onze bêtes. J’ai refait le compte dans la marge et il m’en manque une. Après la traversée de la rivière, on n’entend plus parler de la génisse rousse.',
+        canyon: 'Tu sais comment on apprend que le cheval est rentré ? C’est lui qui pousse la porte de la cuisine. J’ai plié le coin de la page pour le prochain qui voudra savoir.',
+        roses: 'J’ai retrouvé le sécateur dans la poche du tablier, avec un bonbon à la menthe qui était resté collé au fond. J’ai lavé le tablier.',
       },
       ask: [
-        'À l’hôpital, ils laissent entrer les chiens ?',
-        'Le premier bateau me laisse deux heures avec Ishbel. Pour Roy, ça fait onze heures tout seul. Tu fais quoi, toi, demain ?',
+        'Tu crois qu’ils me laisseraient entrer à l’hôpital avec le chien ?',
+        'Si je prends le premier bateau demain, j’aurai deux heures avec Ishbel. Mais le temps de faire l’aller-retour, Roy va rester onze heures tout seul. Tu as quelque chose de prévu, toi, demain ?',
       ],
       choices: [
         {
           art: 'ui-roue', name: 'Je le prends en voiture.',
-          reply: 'Mets mon vieux manteau sur le siège. Le temps qu’il se décide, tu peux faire du thé.',
+          reply: 'Étale mon vieux manteau sur le siège, il montera plus volontiers. Enfin, tu auras quand même le temps de te faire un thé avant qu’il se décide.',
           memory: 'Calum est revenu en courant avec une serviette pour les pattes de Roy. En la dépliant, j’ai trouvé deux biscuits. Un pour chacun.',
-          april: 'Depuis janvier, quand il entend la seconde qui accroche, il va me chercher mon vieux manteau. Même si tu ne fais que passer.',
+          april: 'Depuis votre tour en voiture en janvier, Roy reconnaît le bruit de ta seconde qui accroche. Même si tu ne fais que passer, il file me chercher mon vieux manteau.',
         },
         {
           art: 'ui-bottes', name: 'On ira à la plage.',
-          reply: 'S’il te donne quelque chose, fais attention. Il n’aime pas qu’on lui rende un autre.',
+          reply: 'Si Roy t’apporte un galet, c’est celui-là qu’il faut lui lancer. Tu peux en trouver dix pareils sur la plage, il verra tout de suite si tu en prends un autre.',
           memory: 'Calum m’a fait un plan de la plage pour demain. Il y a une croix à l’endroit où Roy aime qu’on s’assoie.',
-          april: 'Roy m’a rapporté un caillou de la plage dimanche. Il l’a posé sur le muret. Tu le reconnais ?',
+          april: 'Tu reconnais le galet sur le muret, celui avec le trait noir qui fait tout le tour ? Roy est allé le chercher à la plage dimanche.',
         },
       ],
       lines: [
-        'L’infirmière m’a dit de venir après deux heures. Ça fait quarante minutes à tuer en ville.',
-        'Ça fait un moment que je voulais te demander. Tu l’aimes comment, ton thé ?',
+        'L’infirmière m’a dit que je pouvais passer voir Ishbel après deux heures. Avec les horaires du bateau, ça me laisse quarante minutes à tuer en ville.',
+        'À chaque fois que je mets la bouilloire sur le feu, je me dis qu’il faut que je te demande comment tu prends ton thé. Tu mets du lait, toi ?',
       ],
     },
     spring: {
       goodbye: [
-        'J’ai lu un chapitre à Ishbel. La dame du lit d’à côté a ouvert le rideau. J’y suis retourné le jeudi d’après. On a fini le livre à trois.',
-        'Je t’ai noté mon numéro. Tu peux appeler après sept heures. Le chien se couche tard.',
+        'Je lisais un chapitre à Ishbel quand la dame du lit d’à côté a écarté le rideau pour nous écouter. Le jeudi suivant, on a fini le livre à trois.',
+        'Je t’ai noté mon numéro de téléphone. Tu peux m’appeler même après sept heures, tu sais. Le chien se couche tard.',
       ],
       lines: [
-        'Il manque le zéro devant, si tu appelles du continent. Attends. Non, je l’ai mis.',
-        'Je vais rester là un peu.',
-        'J’ai dit au facteur de me donner le courrier de « {sorti} » le temps qu’Ishbel se remette. Ça fait trente ans que la maison n’a plus de toit.',
-        'Un Hollandais qu’Ishbel avait pris en stop à {arret} a envoyé des tulipes à l’hôpital. Avec les oignons.',
+        'Si tu m’appelles du continent, il faut que tu rajoutes un zéro devant le numéro. Fais voir un peu… Ah non, je te l’ai déjà mis.',
+        'Je crois que je vais rester là encore un peu.',
+        'En attendant qu’Ishbel se remette, j’ai demandé au facteur de me confier le courrier de « {sorti} ». Ça fait tout de même trente ans que cette maison n’a plus de toit.',
+        'Le Hollandais qu’Ishbel avait pris en stop à {arret} lui a envoyé des tulipes à l’hôpital. Il lui a envoyé les bulbes avec, pour qu’elle puisse les replanter.',
       ],
     },
   },
@@ -620,7 +627,7 @@ export const LOOKS = {
 // Somebody else's things. You carry them until you meet whoever has lost them.
 export const LOST = [
   { id: 'lunettes', name: 'Des lunettes', to: 'effie', found: 'Des lunettes dans leur étui, une branche réparée avec du fil. À l’intérieur, « E. MacA. ».', reply: 'Mes lunettes du dimanche ! Elles étaient chez mon mari, alors. De son vivant, déjà, il les rangeait n’importe où. Reprends du sucre.' },
-  { id: 'balle', name: 'Une balle mâchée', to: 'calum', found: 'Une balle en caoutchouc, mâchée d’un seul côté.', reply: 'C’est la sienne. Il va faire semblant de ne pas la connaître. Pose-la par terre et regarde ailleurs.' },
+  { id: 'balle', name: 'Une balle mâchée', to: 'calum', found: 'Une balle en caoutchouc, mâchée d’un seul côté.', reply: 'C’est bien la balle de Roy, mais tant que tu le regarderas, il fera semblant de ne l’avoir jamais vue. Pose-la par terre et tourne un peu la tête.' },
   { id: 'sifflet', name: 'Un sifflet en laiton', to: 'iain', found: 'Un sifflet en laiton au bout d’une corde bleue. Il marche.', reply: 'Le sifflet de {attente} ! Depuis août, je siffle les départs avec les doigts. Les touristes applaudissent. Garde ça pour toi.' },
   { id: 'torche', name: 'Une lampe de poche', to: 'catriona', found: 'Une lampe de poche, au fond de l’eau. Elle est encore allumée.', reply: 'Alors il ne l’a pas prise. Ou il l’a rendue. Elle marche encore ? Je vais noter les deux.' },
 ];

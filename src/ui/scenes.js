@@ -100,7 +100,7 @@ function readerCard(reader) {
     una: 'Whatever Calum brings back. Leave the folded corner as it is.',
     calum: 'Westerns. Read the last two pages first. The horse has to get home.',
     effie: 'Sea stories in large print. I was saving the Marjory for January. She made me open the van again.',
-    iain: 'Naval battles with maps. Never lend him my red pencil again. He sank the Bismarck on my tablecloth.',
+    iain: 'Sea battles, with maps. Hide the pencils when he comes by. He drew the sinking of the Bismarck on my oilcloth.',
   };
   return el('aside', {}, picture('portrait-' + reader.id), el('div', {}, el('strong', {}, reader.name),
     line(say(CARDS.find(c => c.id === reader.id).hand, hint[reader.id]))));

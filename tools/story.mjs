@@ -6,6 +6,7 @@ const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), '
 const places = [...src('world/places.js').matchAll(/id: '(\w+)'/g)].map((m) => m[1]);
 const whens = ['rain', 'dusk', ...PEOPLE.map((p) => p.id), ...Object.keys(BOOKS)];
 const bad = [];
+const drawn = (art) => existsSync(new URL(`../src/art/${art}.webp`, import.meta.url));
 const must = (ok, why, text) => ok || bad.push(`${why} : ${text}`);
 
 for (const [i, { morning, ...others }] of GIVEN.entries()) {
@@ -22,6 +23,11 @@ for (const p of PEOPLE) {
   const fall = visit(p, 0);
   spoken.push(...fall.greet, ...fall.lines, ...p.sometimes.map((l) => l.say));
   for (const l of p.sometimes) must(whens.includes(l.when), `« ${l.when} » n’est pas un moment`, l.say);
+  for (const { asks = [], lines } of [p, p.winter, p.spring]) {
+    must(asks.length <= 6 && new Set(asks.map((q) => q.art)).size === asks.length && lines.length, 'six questions au plus, un dessin différent pour chacune, et une réplique pour la suite', p.name);
+    for (const q of asks) must(q.name.length <= 34 && drawn(q.art), 'question trop longue ou sans dessin', q.name);
+    spoken.push(...asks.map((q) => q.reply));
+  }
   for (const { book, reply } of fall.choices) {
     const winter = visit({ ...p, lent: book }, 1);
     must(winter.greet[0] === p.winter.returns[book], 'mauvais souvenir du livre', book);
@@ -36,7 +42,6 @@ for (const p of PEOPLE) {
   }
 }
 // Indoors, out of doors, and what people have lost
-const drawn = (art) => existsSync(new URL(`../src/art/${art}.webp`, import.meta.url));
 for (const v of VILLAGERS) {
   must(v.rounds.length === ROUNDS.length && drawn(`portrait-${v.id}`), 'trois tournées et un portrait attendus', v.name);
   for (const { greet, asks = [], lines = [] } of v.rounds) {

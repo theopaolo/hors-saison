@@ -95,11 +95,11 @@
       "who": "iain",
       "day": "october",
       "slot": "after",
-      "title": "Le sifflet perdu",
-      "when": "une fois, tant que le sifflet est encore au bout de la jetée (aussi les autres jours)",
+      "title": "Indice : où est son sifflet ?",
+      "when": "juste après le prêt du livre, une seule fois, si tu n’as pas encore ramassé le sifflet",
       "lines": [
         {
-          "text": "Tout au bout du quai, la dernière latte. C’est là que la ficelle de mon sifflet a lâché."
+          "text": "Oy ! La corde de mon sifflet a lâché cet été, tout au bout de la jetée. Si tu passes par là, tu peux y jeter un coup d’œil ?"
         }
       ]
     },
@@ -258,11 +258,11 @@
       "who": "calum",
       "day": "october",
       "slot": "after",
-      "title": "La balle perdue",
-      "when": "une fois, tant que la balle est encore sur la plage (aussi les autres jours)",
+      "title": "Indice : où est la balle de Roy ?",
+      "when": "après sa première réplique, une seule fois, si tu n’as pas encore ramassé la balle (aussi les autres jours)",
       "lines": [
         {
-          "text": "Si tu trouves une balle rouge à Tràigh Bhàn, laisse-la. Il m’a déjà fait faire deux allers-retours."
+          "text": "Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la là-bas. Ça fait deux fois que je vais la chercher et que Roy la rapporte à la plage."
         }
       ]
     },
@@ -274,7 +274,7 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Pour Una, à Kilmoran. J’ai tourné les pages avec le pouce propre."
+          "text": "Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que j’ai tourné toutes les pages avec celui-là."
         }
       ]
     },
@@ -286,7 +286,7 @@
       "when": "si Una a eu le livre en novembre, prend la place du retour du livre",
       "lines": [
         {
-          "text": "Elle a trouvé le petit mot, Una ? Je l’avais glissé dans la dernière page. C’est la seule que je sois sûr qu’elle lise."
+          "text": "Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page, vu que c’est la seule que je sois sûr qu’elle lise."
         }
       ]
     },
@@ -298,7 +298,7 @@
       "when": "si tu lui reparles",
       "lines": [
         {
-          "text": "Le petit bout de poutre, pour toi. Si Iain demande, c’est du chêne espagnol."
+          "text": "Tiens, je t’ai gardé un petit bout d’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
         }
       ]
     },
@@ -310,19 +310,19 @@
       "when": "prend la place de la première réplique des adieux",
       "lines": [
         {
-          "text": "Roy a dormi tout le lendemain. Vous avez fait quoi, tous les deux ?",
+          "text": "Qu’est-ce que vous avez bien pu faire tous les deux ce jeudi-là ? Roy a passé tout le vendredi à dormir.",
           "if": "choix de la voiture, sans avoir roulé"
         },
         {
-          "text": "Roy a fait le tour de la plage dimanche. Il a vérifié chaque manteau.",
+          "text": "Dimanche, Roy a fait le tour de la plage. Chaque fois qu’il voyait un manteau posé sur le sable, il allait le renifler pour voir si c’était le tien.",
           "if": "choix de la plage, sans avoir vu le galet"
         },
         {
-          "text": " J’ai gardé du lait pour ton thé.",
+          "text": " Je t’ai mis un peu de lait de côté pour ton thé.",
           "if": "collé à la réplique suivante, si tu prends ton thé avec du lait"
         },
         {
-          "text": " Sans lait, c’est ça ?",
+          "text": " Tu le prends toujours sans lait, ton thé ?",
           "if": "collé à la réplique suivante, si tu le prends sans lait"
         }
       ]
@@ -336,11 +336,11 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Sans lait. J’ai vérifié deux fois.",
+          "text": "Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.",
           "if": "si tu prends ton thé sans lait"
         },
         {
-          "text": "Ton thé est là. Le chien a déjà eu le sien.",
+          "text": "Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.",
           "if": "sinon"
         }
       ]
@@ -361,8 +361,8 @@
       "who": "effie",
       "day": "october",
       "slot": "after",
-      "title": "Les lunettes perdues",
-      "when": "une fois, tant que les lunettes sont encore à la chapelle (aussi les autres jours)",
+      "title": "Indice : où sont ses lunettes ?",
+      "when": "après sa première réplique, une seule fois, si tu n’as pas encore ramassé les lunettes (aussi les autres jours)",
       "lines": [
         {
           "text": "Je mettais mes bonnes lunettes pour aller lui lire le journal, à la chapelle. Je les cherche depuis dimanche."
@@ -551,7 +551,7 @@
       "who": "catriona",
       "day": "october",
       "slot": "after",
-      "title": "Sa lampe perdue",
+      "title": "Indice : où est sa lampe ?",
       "when": "une fois ses questions posées, si la lampe est encore dans l’eau (aussi les autres jours)",
       "lines": [
         {

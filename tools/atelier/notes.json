@@ -1,0 +1,90 @@
+{
+  "Tiens, je te rends Narvik. Tu diras à Ishbel que sa pièce est à la page 112. \nAlors, tu m’as apporté quoi comme guerre navale ?": {
+    "state": "ok"
+  },
+  "C’est toi l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on te garantit l’heure du départ et pour le jour on fait au mieux.": {
+    "state": "ok"
+  },
+  "Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.": {
+    "note": "Proposition : Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, trois prénoms au crayon. Morag et Flora sont barrés. Seònaid est souligné deux fois. (On comprend qu’Iain cherchait un nom pour son fantôme.)"
+  },
+  "Un Anglais m’a mesuré {mile}. Six cents mètres, il m’a dit. Je lui ai offert le retour.": {
+    "note": "Proposition : Un Anglais a mesuré {mile}. Il ne fait que six cents mètres, à ce qu’il paraît. Je lui ai offert son billet de retour. (« le retour » seul est vague.)"
+  },
+  "Un fantôme de gardien sur le rocher, d’après le nouveau guide. Il n’y a jamais eu de phare là-bas. Et puis c’était une femme. Enfin, sur mes billets.": {
+    "note": "Proposition : Le nouveau guide met un fantôme de gardien sur le rocher. Un gardien, alors qu’il n’y a jamais eu de phare ! Sur mes billets, c’est une dame. Depuis 1974, personne ne s’est plaint. (On ne voyait pas qui était « une femme ».)"
+  },
+  "Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il faut que je sache s’il est chez lui.": {
+    "note": "Proposition : Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Un jour où il n’est pas chez lui. (La fin d’avant ne dit pas s’il faut que Calum soit là ou absent.)"
+  },
+  "Direct de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.": {
+    "note": "Proposition : Cette pluie arrive de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche. (Il manquait le mot pluie.)"
+  },
+  "Un roman d’amour pour Effie ! Ça reste entre nous. De toute façon, le prochain bateau n’est qu’à six heures.": {
+    "note": "Proposition : Un roman d’amour pour Effie ! Ça reste entre nous. Au moins jusqu’au bateau de six heures. (On comprend qu’il va le répéter à tout le monde.)"
+  },
+  "Le facteur appelle le coin « {barrieres} ». Il faut dire qu’il y en a onze rien que sur ce chemin. Mon chien, lui, a trouvé comment passer sous la quatrième, alors il n’en saute que dix.": {
+    "note": "Proposition : Onze barrières pour arriver ici. Le facteur appelle ça « {barrieres} ». Le chien les saute toutes, sauf la quatrième. Celle-là, il passe dessous. (Il fallait compter soi-même pour comprendre.)"
+  },
+  "Tiens, je te rends « Le Shérif de Dry Creek ». Je l’avais pris pour le chien, vu que moi, je ne lis pas. Il l’a fini cette nuit, à deux heures et quart.": {
+    "note": "Proposition : Je te rends « Le Shérif de Dry Creek ». Moi, je ne lis pas, c’était pour le chien. Il l’a fini cette nuit, à deux heures et quart. (« Le Shérif » tout court ne s’entend pas comme un titre.)"
+  },
+  "Ils comptent mener trois mille bêtes jusqu’au Kansas ? Ici, on s’y mettait à deux pour rentrer trente-huit moutons. Pose le livre là, que je voie comment ils s’y prennent.": {
+    "note": "Proposition : Trois mille bêtes à mener au Kansas. Ici, j’ai trente-huit moutons, et on était deux. Pose-le là. (Trente-huit quoi ? Et « on était deux » se remarque mieux.)"
+  },
+  "Tu as regardé si le garçon retrouve son cheval à la fin ? Ishbel vérifiait toujours avant de me laisser un western. C’est le chien qui s’inquiète.": {
+    "note": "Proposition : Et le cheval, il rentre, à la fin ? Ishbel vérifiait toujours avant de me donner le livre. C’est le chien qui s’inquiète. (Le chien et le cheval se mélangeaient.)"
+  },
+  "On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?": {
+    "note": "Proposition : Ma femme taillait en mars. Le sécateur doit encore être dans la poche de son tablier. Laisse-moi le livre. (On ne sait pas qui est « elle », ni si « laisse-le » parle du livre ou du sécateur. À confirmer : c’est bien sa femme ?)"
+  },
+  "L’an dernier, on me payait quarante et une livres par agneau. Cette année, on m’en propose vingt-neuf. Depuis quelques nuits, quand je me lève, je trouve le chien couché en travers de la porte.": {
+    "note": "Proposition : Vingt-neuf livres sterling l’agneau. L’an dernier, c’était quarante et une. Le chien dort mal, ces jours-ci. (« Livres » peut se lire comme des bouquins. Dormir devant la porte ne dit pas que Calum s’inquiète.)"
+  },
+  "Le soleil ne se couche qu’à dix-huit heures vingt, mais chez Effie, la lampe est allumée depuis trois heures de l’après-midi.": {
+    "note": "Proposition : Le soleil se couche à dix-huit heures vingt. Chez Effie, la lampe est allumée depuis trois heures. Tu devrais passer. (« Effie a allumé » : allumé quoi ? Et on comprend qu’elle attend quelqu’un.)"
+  },
+  "Ils arrivent à Abilene avec deux mille huit cent onze bêtes. J’ai refait le compte dans la marge et il m’en manque une. Après la traversée de la rivière, on n’entend plus parler de la génisse rousse.": {
+    "note": "Proposition : J’ai compté les bêtes à l’arrivée : deux mille huit cent onze. Il en manque une dans leur addition. Elle disparaît à la rivière et plus personne n’en parle. (La phrase commençait par un nombre sans dire de quoi.)"
+  },
+  "Si Roy t’apporte un galet, c’est celui-là qu’il faut lui lancer. Tu peux en trouver dix pareils sur la plage, il verra tout de suite si tu en prends un autre.": {
+    "note": "Proposition : S’il t’apporte un caillou, lance celui-là. Pas un autre. Il voit la différence. (« Qu’on lui rende un autre » est bancal, et c’est ce qu’il faut faire le jeudi à la plage.)"
+  },
+  "Reprends le Marjory. Je l’avais déjà lu quand je l’ai pris. Fais voir les autres.": {
+    "note": "Proposition : Reprends « Le Trois-mâts Marjory ». Je l’avais déjà lu quand je l’ai pris. Fais voir les autres. (Le titre entier une première fois, ensuite « le Marjory » suffit.)"
+  },
+  "Celle de Stornoway, je ne sais pas. La nôtre, on a dû laver les rideaux trois fois. Ferme bien le sucrier.": {
+    "note": "Proposition : La nôtre s’est échouée en 58. Elle sentait si fort qu’on a lavé les rideaux trois fois. Ferme bien le sucrier. (Il manquait l’odeur, donc on ne voyait pas le rapport avec les rideaux.)"
+  },
+  "Le nôtre, ils l’ont bâti en 1889. En avril, ils mettent une machine. Qui est-ce qui va me descendre le journal ?": {
+    "note": "Proposition : Notre phare date de 1889. En avril, ils remplacent le gardien par une machine. Et mon journal, qui va me le descendre ? (On ne savait pas que c’est le gardien qui lui apporte le journal.)"
+  },
+  "Une allumette brûlée à la page 140. Le chapitre s’appelle « Le canot à la mer ». À partir de là, les pages ne sont pas coupées.": {
+    "note": "Proposition : Une allumette brûlée à la page 140. Le chapitre s’appelle « Le canot à la mer ». À partir de là, les pages sont encore attachées entre elles. (« Pas coupées » se comprend mal si on n’a pas connu ces livres.)"
+  },
+  "Ma mère attendait que {voisin} réponde avant de souffler la lampe. Des fois on déjeunait avec. Tu as assez de sucre ?": {
+    "note": "Proposition : Le soir, ma mère attendait que {voisin} réponde avant de souffler la lampe. Certains matins, la lampe brûlait encore au petit déjeuner. Tu as assez de sucre ? (« On déjeunait avec » : avec qui ?)"
+  },
+  "Passe au pas devant {compagnie}. Mon mari y est depuis novembre. Il dormait si mal.": {
+    "note": "Proposition : Roule doucement devant {compagnie}. Mon mari y est depuis novembre, et il a le sommeil léger. (« Au pas » se comprend mal. Au présent, on devine qu’il est mort sans qu’elle le dise.)"
+  },
+  "Seònaid n’a jamais mis les pieds sur ce rocher. Je ne sais pas ce qu’Iain t’a raconté. Reprends du sucre.": {
+    "note": "Proposition : La Dame à la lanterne ! Seònaid n’a jamais mis les pieds sur ce rocher. Je ne sais pas ce qu’Iain t’a raconté. Reprends du sucre. (Relie le prénom à la dame des billets d’Iain. À confirmer : Seònaid est bien sa grand-mère ?)"
+  },
+  "Pour les roses, dis à Calum que c’était en mars. Vers la fin mars. Ne lui dis pas que c’est moi qui te l’ai dit.": {
+    "note": "Proposition : Pour tailler les roses, dis à Calum que c’était fin mars. Ne lui dis pas que c’est moi qui te l’ai dit. (On ne savait pas ce qui se passait en mars.)"
+  },
+  "J’ai prêté ta baleine aux petits de l’école. Ils ont mesuré la cour avec une ficelle. Il leur manque la queue.": {
+    "note": "Proposition : J’ai prêté ton livre aux petits de l’école. Ils ont tracé la baleine dans la cour, en vraie grandeur. La queue ne rentrait pas. (La ficelle et la cour ne disaient pas ce que les enfants faisaient.)"
+  },
+  "J’ai ressorti le Marjory. Mon mari me le lisait tous les ans, le jour de ma fête. Il faisait les voix, même celle de la mouette.": {
+    "note": "Proposition : J’ai ressorti le Marjory. Mon mari me le lisait tous les ans, pour mon anniversaire. Il faisait les voix, même celle de la mouette. (« Ma fête » peut vouloir dire le jour du prénom. Ses emprunts sont tous en janvier, donc c’est l’un ou l’autre.)"
+  },
+  "Tu as laissé les phares à Effie ? Il y a une photo de la relève, à la fin. On avait plié la page, avec Ishbel.": {
+    "note": "Proposition : Tu as laissé les phares à Effie ? À la fin, il y a une photo de la relève. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus. (La réponse est chez Effie, en janvier : elle a repassé le pli. Ils lui cachaient donc la photo, et elle l’a trouvée.)"
+  },
+  "Des westerns. Lire les deux dernières pages avant de lui en choisir un. Il faut que le cheval rentre.": {
+    "state": "ok",
+    "note": "De quel cheval parles-t-on ?"
+  }
+}

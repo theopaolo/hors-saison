@@ -47,8 +47,8 @@ const WHENS = { rain: 's’il pleut', dusk: 'à la tombée du jour' };
 let S; // the last state read
 let texts = []; // { leaf, who, day, where, limit }
 let byText = new Map();
-let selected = null; // { path, fr } or { subject, label }
-const drafts = new Map(); // path: { was, fr, en }
+let selected = null; // { path, fr }, { subject, label } or { profile, editing }
+const drafts = new Map();
 
 const plain = (leaf) => (typeof leaf === 'string' ? leaf : leaf?.fr ?? '');
 const place = (id) => S.tables.PLACES.find((p) => plain(p.id) === id);
@@ -66,21 +66,27 @@ const RULES = [
   [/^PEOPLE\.(\d+)\.greet/, 'october', 'accueil'],
   [/^PEOPLE\.(\d+)\.on\.(\w+)/, 'october', (m) => `reçoit « ${bookTitle(m[2])} »`],
   [/^PEOPLE\.(\d+)\.slip/, 'october', 'papier trouvé dans le livre rendu', 'toi'],
-  [/^PEOPLE\.(\d+)\.lines/, 'october', 'à qui s’attarde'],
-  [/^PEOPLE\.(\d+)\.sometimes/, 'october', 'de circonstance'],
+  [/^PEOPLE\.(\d+)\.asks\.\d+\.name/, 'october', 'ta question', 'toi'],
+  [/^PEOPLE\.(\d+)\.asks/, 'october', 'à ta question'],
+  [/^PEOPLE\.(\d+)\.winter\.asks\.\d+\.name/, 'january', 'ta question', 'toi'],
+  [/^PEOPLE\.(\d+)\.winter\.asks/, 'january', 'à ta question'],
+  [/^PEOPLE\.(\d+)\.spring\.asks\.\d+\.name/, 'april', 'ta question', 'toi'],
+  [/^PEOPLE\.(\d+)\.spring\.asks/, 'april', 'à ta question'],
+  [/^PEOPLE\.(\d+)\.lines/, 'october', 'si tu continues à lui parler'],
+  [/^PEOPLE\.(\d+)\.sometimes/, 'october', 'dans certaines situations'],
   [/^PEOPLE\.(\d+)\.winter\.returns\.(\w+)/, 'january', (m) => `rend « ${bookTitle(m[2])} »`],
   [/^PEOPLE\.(\d+)\.winter\.ask/, 'january', 'demande un service'],
   [/^PEOPLE\.(\d+)\.winter\.choices\.\d\.name/, 'january', 'ta réponse', 'toi'],
   [/^PEOPLE\.(\d+)\.winter\.choices\.\d\.reply/, 'january', 'à ta réponse'],
   [/^PEOPLE\.(\d+)\.winter\.choices\.\d\.memory/, 'january', 'dans le carnet', 'toi'],
   [/^PEOPLE\.(\d+)\.winter\.choices\.\d\.april/, 'april', 'se souvient du service'],
-  [/^PEOPLE\.(\d+)\.winter\.lines/, 'january', 'à qui s’attarde'],
+  [/^PEOPLE\.(\d+)\.winter\.lines/, 'january', 'si tu continues à lui parler'],
   [/^PEOPLE\.(\d+)\.spring\.goodbye/, 'april', 'adieux'],
-  [/^PEOPLE\.(\d+)\.spring\.lines/, 'april', 'à qui s’attarde'],
+  [/^PEOPLE\.(\d+)\.spring\.lines/, 'april', 'si tu continues à lui parler'],
   [/^VILLAGERS\.(\d+)\.rounds\.(\d)\.greet/, 2, 'accueil'],
   [/^VILLAGERS\.(\d+)\.rounds\.(\d)\.asks\.\d+\.name/, 2, 'ta question', 'toi'],
   [/^VILLAGERS\.(\d+)\.rounds\.(\d)\.asks/, 2, 'à ta question'],
-  [/^VILLAGERS\.(\d+)\.rounds\.(\d)\.lines/, 2, 'à qui s’attarde'],
+  [/^VILLAGERS\.(\d+)\.rounds\.(\d)\.lines/, 2, 'si tu continues à lui parler'],
   [/^ROUNDS\.(\d)\.(start)/, 1, 'son mot du matin', 'ishbel'],
   [/^ROUNDS\.(\d)\.(letter)/, 1, 'sa lettre', 'ishbel'],
   [/^ROUNDS\.(\d)/, 1, 'page du jour', 'toi'],
@@ -227,7 +233,7 @@ function choose(target) {
   panel();
 }
 function close() {
-  const back = selected?.path && [...document.querySelectorAll('#view .text')].find((n) => n.dataset.path === selected.path);
+  const back = selected?.profile ? $('profile') : selected?.path && [...document.querySelectorAll('#view .text')].find((n) => n.dataset.path === selected.path);
   selected = null;
   panel();
   back?.focus();
@@ -244,14 +250,62 @@ function opinion(key) {
 
 function panel() {
   fill();
+  $('profile')?.setAttribute('aria-expanded', String(!!selected?.profile));
   for (const node of document.querySelectorAll('#view .text')) node.classList.toggle('chosen', !!selected?.path && node.dataset.path === selected.path);
 }
+
+function profilePanel(who, shut) {
+  const key = `profile:${who}`;
+  const draft = drafts.get(key);
+  const was = draft?.was ?? S.profiles[who];
+  const value = draft?.value ?? { ...was };
+  const editing = selected.editing || !!draft;
+  const card = S.tables.CARDS.find((c) => plain(c.id) === who);
+  const title = card ? plain(card.name).replace(/, (\d+)$/, ', $1 ans') : nameOf(who);
+  const form = h('form', { class: 'profile' });
+  const save = h('button', { type: 'submit', class: 'main', disabled: !draft }, 'Enregistrer');
+  const edit = h('button', { type: 'button', onclick() {
+    selected.editing = true;
+    panel();
+    $('panel').querySelector('textarea').focus();
+  } }, 'Modifier');
+  const reset = h('button', { type: 'button', onclick() {
+    drafts.delete(key);
+    selected.editing = false;
+    panel();
+  } }, 'Reprendre la fiche enregistrée');
+  form.append(h('header', {}, img(FACE[who]), h('h2', {}, title, h('small', {}, 'Fiche personnage')), editing ? save : edit, shut));
+  if (editing) form.append(reset);
+  for (const [label, text] of Object.entries(value)) {
+    const area = editing && h('textarea', { rows: 4, value: text, oninput() {
+      value[label] = area.value;
+      save.disabled = Object.keys(was).every((k) => value[k] === was[k]);
+      if (save.disabled) drafts.delete(key);
+      else drafts.set(key, { was, value });
+    } });
+    form.append(editing ? field(label, area) : h('section', {}, h('h3', {}, label), h('p', {}, text || 'À compléter')));
+  }
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (save.disabled) return;
+    save.disabled = true;
+    const sent = drafts.get(key);
+    const ok = await post('profile', { who, ...sent }, 'Fiche enregistrée');
+    if (ok && drafts.get(key) === sent) {
+      drafts.delete(key);
+      if (selected?.profile === who) { selected.editing = false; panel(); }
+    } else save.disabled = false;
+  };
+  return form;
+}
+
 function fill() {
   const box = $('panel');
   box.hidden = !selected;
   document.body.classList.toggle('open', !!selected);
   if (!selected) return box.replaceChildren();
   const shut = h('button', { type: 'button', class: 'shut', 'aria-label': 'Fermer', onclick: close }, '×');
+  if (selected.profile) return box.replaceChildren(profilePanel(selected.profile, shut));
   if (selected.subject) return box.replaceChildren(h('header', {}, h('h2', {}, selected.label), shut), opinion(selected.subject));
 
   const entry = texts.find((t) => t.leaf.path === selected.path && t.leaf.fr === selected.fr) ?? byText.get(selected.fr) ?? texts.find((t) => t.leaf.path === selected.path);
@@ -331,20 +385,18 @@ function gestures({ list, fr }) {
     selected = next === null ? null : { path: selected.path.replace(`${path}.${at}`, `${path}.${at + next}`), fr };
     if (!(await post('list', { path, op, index: at, was: fr }))) { selected = before; panel(); }
   } }, label);
+  if (keys?.includes('art')) { // a question and its answer
+    const base = path.replace(/\.asks$/, '');
+    return h('section', { class: 'gestures' }, h('div', { class: 'row' }, go('up', 'Monter', at === 0, -1), go('down', 'Descendre', at === size - 1, 1), go('remove', 'Supprimer', size <= least, null)), newQuestion(base));
+  }
   const form = h('details', {}, h('summary', {}, 'Ajouter une réplique après celle-ci'));
   const words = h('textarea', { rows: 2, lang: 'fr' });
   const english = h('textarea', { rows: 2, lang: 'en' });
   const extra = {};
   if (keys?.includes('when')) extra.when = momentSelect('rain');
-  if (keys?.includes('art')) {
-    const taken = path.split('.').reduce((v, k) => v[k], S.tables).map((q) => plain(q.art));
-    const arts = [...new Set([...leaves([S.tables.VILLAGERS, S.tables.PEOPLE, S.tables.ENDING])].filter((l) => l.path.endsWith('.art')).map((l) => l.fr))].filter((a) => !taken.includes(a));
-    extra.art = h('select', {}, arts.map((a) => h('option', {}, a)));
-    extra.name = h('input', { type: 'text', maxLength: 34, lang: 'fr' });
-  }
   form.append(...[
-    extra.when && field('Quand', extra.when), extra.art && field('Dessin', extra.art), extra.name && field('Ta question', extra.name),
-    field(extra.name ? 'Sa réponse' : 'Français', words), field('Anglais', english),
+    extra.when && field('Quand', extra.when),
+    field('Français', words), field('Anglais', english), h('small', {}, 'Entre parenthèses, c’est un geste. Par exemple : (Iain sifflote.)'),
     h('button', { type: 'button', class: 'main', async onclick() {
       const value = keys ? Object.fromEntries(keys.map((k) => [k, extra[k]?.value ?? words.value])) : words.value;
       const before = selected;
@@ -354,7 +406,56 @@ function gestures({ list, fr }) {
   ].filter(Boolean));
   return h('section', { class: 'gestures' },
     h('div', { class: 'row' }, go('up', 'Monter', at === 0, -1), go('down', 'Descendre', at === size - 1, 1), go('remove', 'Supprimer', size <= least, null)),
-    (!most || size < most) && form);
+    (!most || size < most) && form, path.endsWith('.lines') && size > least && turn(path, at, fr));
+}
+
+// The questions you can ask. Each has its own drawing, held out in a ring.
+const DRAWINGS = ['signe-parole', 'signe-lettre', 'signe-registre', 'signe-releve', 'signe-main', 'signe-cle', 'ui-carte', 'ui-carnet', 'ui-fiches', 'ui-photo', 'ui-bottes', 'ui-roue', 'ui-thermos', 'chambre-livres-1', 'chambre-livres-2',
+  'phare', 'objet-torche', 'objet-lentille', 'objet-billet', 'objet-sifflet', 'objet-flotteur', 'objet-compas', 'objet-cle', 'objet-coquillage', 'objet-plume', 'objet-laine', 'objet-verre', 'objet-lunettes', 'objet-balle', 'vache-brune', 'chien-assis', 'chat-assis',
+  ...['iain', 'calum', 'effie', 'una', 'catriona'].map((id) => `portrait-${id}`)];
+const MOST_ASKS = 6;
+const asksOf = (base) => base.split('.').reduce((v, k) => v[k], S.tables).asks ?? [];
+function questionForm(base, label, answered, submit) {
+  const taken = asksOf(base).map((q) => plain(q.art));
+  const group = `dessin-${base}-${answered ? 'r' : 'q'}`;
+  const input = (lang) => h('input', { type: 'text', maxLength: 34, lang });
+  const area = (lang) => h('textarea', { rows: 2, maxLength: 220, lang });
+  const [name, nameEn, reply, replyEn] = [input('fr'), input('en'), area('fr'), area('en')];
+  const pictures = h('fieldset', { class: 'pictures' }, h('legend', {}, 'Dessin'), DRAWINGS.filter((a) => !taken.includes(a)).map((a, i) =>
+    h('label', { title: a }, h('input', { type: 'radio', name: group, value: a, checked: i === 0, 'aria-label': a }), img(a))));
+  const button = h('button', { type: 'button', class: 'main', async onclick() {
+    button.disabled = true;
+    const value = { art: pictures.querySelector(':checked').value, name: name.value, reply: reply.value };
+    const en = answered ? { name: nameEn.value } : { name: nameEn.value, reply: replyEn.value };
+    if (!(await submit(value, en))) button.disabled = false;
+  } }, answered ? 'En faire une question' : 'Ajouter la question');
+  return h('details', { class: 'question' }, h('summary', {}, label),
+    field('Ta question, 34 signes au plus', name), field('En anglais', nameEn),
+    !answered && [field('Sa réponse', reply), field('En anglais', replyEn)], pictures, button);
+}
+function newQuestion(base) {
+  const n = asksOf(base).length;
+  if (READING || n >= MOST_ASKS) return null;
+  return questionForm(base, 'Ajouter une question', false, async (value, en) => {
+    const before = selected;
+    selected = { path: `${base}.asks.${n}.reply`, fr: null };
+    const ok = await post('ask', { path: `${base}.asks`, value, en }, 'Question ajoutée');
+    if (!ok) selected = before;
+    return ok;
+  });
+}
+// A line somebody says anyway becomes the answer to a question
+function turn(path, at, fr) {
+  const base = path.replace(/\.lines$/, '');
+  const n = asksOf(base).length;
+  if (n >= MOST_ASKS) return null;
+  return questionForm(base, 'En faire la réponse à une question', true, async (value, en) => {
+    const before = selected;
+    selected = { path: `${base}.asks.${n}.reply`, fr };
+    const ok = await post('list', { path, op: 'ask', index: at, was: fr, value, en }, 'La réplique répond à ta question');
+    if (!ok) selected = before;
+    return ok;
+  });
 }
 
 /* ---------- The story, day by day ---------- */
@@ -384,7 +485,7 @@ function cell(who, day) {
   const main = ROUND.includes(day);
   const line = (leaf) => h('p', { class: 'quote' }, worded(plain(leaf)));
   if (p && main) {
-    if (round === 0) out.push(line(p.greet[0]), h('p', { class: 'covers' }, p.offers.map((b) => img(`livre-${plain(b)}`))), h('p', { class: 'sum' }, 'Trois livres au choix'));
+    if (round === 0) out.push(line(p.greet[0]), h('p', { class: 'covers' }, p.offers.map((b) => img(`livre-${plain(b)}`))), h('p', { class: 'sum' }, 'Trois livres au choix'), p.asks && h('p', { class: 'sum' }, p.asks.map((q) => plain(q.name)).join(' ')));
     if (round === 1) out.push(line(p.winter.ask.at(-1)), h('p', { class: 'sum' }, p.winter.choices.map((c) => plain(c.name)).join(' ou ').replace('. ou ', ' ou ')));
     if (round === 2) out.push(line(p.winter.choices[0].april), h('p', { class: 'sum' }, 'Adieux'));
   } else if (v && main) {
@@ -513,12 +614,20 @@ function tree(who) {
   };
   const day = (id, ...more) => box.append(h('div', { class: 'stage', id: `${who}-${id}` }, h('h2', {}, DAYS[id].short), h('p', { class: 'cond' }, ...more)));
   const loose = (id, parents, title, cond, items) => items.length > 0 && node(id, parents, h('h4', {}, title), cond && h('p', { class: 'cond' }, cond), items);
+  // Your questions, then the lines for whoever stays. base: where they are in story.js
+  const talk = (id, parents, base, { asks = [], lines }, cond, ...beside) => {
+    const from = asks.length ? asks.map((_, i) => `${id}q${i}`) : parents;
+    row(asks.length === 4 ? 2 : 3, asks.map((q, i) => node(`${id}q${i}`, parents, h('div', { class: 'ask' }, img(plain(q.art)), T(q.name, { cls: 'strong' })), T(q.reply))));
+    const rest = node(id, from, h('h4', {}, asks.length ? 'Quand il n’y a plus de question' : 'Si tu continues à lui parler'),
+      h('p', { class: 'cond' }, ['dans l’ordre, puis on recommence', cond].filter(Boolean).join(', ')), lines.map((l) => T(l)), newQuestion(base));
+    row(beside.some(Boolean) ? 2 : 1, rest, beside);
+  };
   const beatRow = (list, id, parents) => list.map((b, i) => node(`${id}${i}`, parents, beatNode(b)));
   const ids = (list, id) => list.map((_, i) => `${id}${i}`);
 
   const card = S.tables.CARDS.find((c) => plain(c.id) === who);
   if (card) {
-    box.append(h('details', { class: 'card' }, h('summary', {}, 'Sa fiche, tenue par Ishbel'), T(card.name), T(card.where) ?? '', T(card.hand),
+    box.append(h('details', { class: 'card' }, h('summary', {}, 'Fiche de prêt tenue par Ishbel'), T(card.name), T(card.where) ?? '', T(card.hand),
       h('ol', {}, card.loans.map(([title, date]) => h('li', {}, T(title), T(date))))));
   }
   box.append(N(`perso:${who}`, nameOf(who)));
@@ -536,8 +645,9 @@ function tree(who) {
     const last0 = close0.length ? ids(close0, 'c0') : books.map((b) => `on-${b}`);
     row(1, node('slip', last0, h('h4', {}, 'Dans le livre rendu'), T(p.slip.title, { cls: 'strong' }), T(p.slip.body)));
     const given = Object.values(path).map((c) => c.book);
-    row(2, loose('lines', 'slip', 'À qui s’attarde', 'dans l’ordre, puis de nouveau', p.lines.map((l) => T(l))),
-      loose('some', 'slip', 'De circonstance', 'une fois chacune, entre deux répliques, jusqu’en janvier', p.sometimes.map((l) => T(l.say, { cond: whenOf(plain(l.when)), cls: given.includes(plain(l.when)) ? 'true' : '' }))));
+    const at = `PEOPLE.${S.tables.PEOPLE.indexOf(p)}`;
+    talk('lines', 'slip', at, p, '',
+      loose('some', 'slip', 'Seulement dans certaines situations', 'chacune est dite une seule fois, entre deux autres, et plus aucune en avril', p.sometimes.map((l) => T(l.say, { cond: whenOf(plain(l.when)), cls: given.includes(plain(l.when)) ? 'true' : '' }))));
     row(2, beatRow(beats(who, 'october', 'after'), 'a0', null), lostNode(node, who));
 
     const nov = beats(who, 'november');
@@ -566,7 +676,7 @@ function tree(who) {
     }
     const close1 = beats(who, 'january', 'close');
     row(1, beatRow(close1, 'c1', from));
-    row(1, loose('wlines', close1.length ? ids(close1, 'c1') : from, 'À qui s’attarde', who === 'calum' ? '' : 'aussi le jeudi 8 janvier', winter.lines.map((l) => T(l))));
+    talk('wlines', close1.length ? ids(close1, 'c1') : from, `${at}.winter`, winter, who === 'calum' ? '' : 'aussi le jeudi 8 janvier');
     if (who === 'calum') box.append(h('p', { class: 'aside' }, 'Le jeudi 8 janvier, Calum est à l’hôpital. ', h('a', { href: '#dialogues/roy' }, 'Roy t’attend à la barrière.')));
 
     day('april', 'Le dernier ferry');
@@ -574,7 +684,7 @@ function tree(who) {
     row(2, winter.choices.map((c, i) => branch(`apr-${i}`, from[i] === 'scene0' ? `do-${i}` : from[i], 'favour', i, null, h('h4', {}, `« ${plain(c.name)} »`), T(c.april))));
     const swap2 = beats(who, 'april', 'swap');
     row(2, node('bye', ['apr-0', 'apr-1'], h('h4', {}, 'Adieux'), spring.goodbye.map((l) => T(l))), beatRow(swap2, 's2', null));
-    row(1, loose('slines', 'bye', 'À qui s’attarde', '', spring.lines.map((l) => T(l))));
+    talk('slines', 'bye', `${at}.spring`, spring);
     row(1, beatRow(beats(who, 'april', 'after'), 'a2', 'slines'));
     day('stay', 'Quand les clés sont à toi');
     row(1, beatRow(beats(who, 'stay'), 'st', null));
@@ -590,11 +700,7 @@ function tree(who) {
       row(1, beatRow(open, `o${r}`, null));
       if (!greet) return;
       row(1, node(`g${r}`, ids(open, `o${r}`), h('h4', {}, 'Accueil'), T(greet)));
-      row(3, asks.map((q, i) => {
-        const n = node(`q${r}${i}`, `g${r}`, h('div', { class: 'ask' }, img(plain(q.art)), T(q.name, { cls: 'strong' })), T(q.reply));
-        return n;
-      }));
-      row(1, loose(`l${r}`, asks.map((_, i) => `q${r}${i}`), 'Une fois les questions posées', '', lines.map((l) => T(l))));
+      talk(`l${r}`, `g${r}`, `VILLAGERS.${S.tables.VILLAGERS.indexOf(v)}.rounds.${r}`, { asks, lines });
       row(2, beatRow(beats(who, id, 'after'), `a${r}`, null), r === 0 && lostNode(node, who));
     });
     const stay = beats(who, 'stay');
@@ -632,7 +738,7 @@ function tree(who) {
 }
 function lostNode(node, who) {
   const lost = S.tables.LOST.find((l) => plain(l.to) === who);
-  return lost && node('lost', null, h('h4', {}, plain(lost.name)), h('p', { class: 'cond' }, 'quand tu lui rends'), T(lost.reply));
+  return lost && node('lost', null, h('h4', {}, plain(lost.name)), h('p', { class: 'cond' }, 'sa réponse quand tu lui rends'), T(lost.reply));
 }
 
 function cords(box) {
@@ -666,9 +772,20 @@ function dialogues(who = kept('who', 'iain'), day) {
   const list = ['iain', 'calum', 'effie', 'una', 'catriona', 'roy', 'ishbel', 'livres'];
   if (!list.includes(who)) who = 'iain';
   keep('who', who);
+  if (selected?.profile && selected.profile !== who) {
+    selected = S.profiles?.[who] ? { profile: who } : null;
+    $('panel').scrollTop = 0;
+  }
   const picked = path[who] && Object.keys(path[who]).length > 0;
   const bar = h('div', { class: 'people' }, list.map((id) => h('a', { href: `#dialogues/${id}`, 'aria-current': id === who ? 'page' : null }, img(FACE[id] ?? 'chambre-livres-1'), nameOf(id))),
     who !== 'livres' && h('div', { class: 'row' },
+      S.profiles?.[who] && h('button', { id: 'profile', type: 'button', 'aria-controls': 'panel', onclick() {
+        if (selected?.profile) return close();
+        selected = { profile: who };
+        panel();
+        $('panel').scrollTop = 0;
+        $('panel').querySelector('button').focus();
+      } }, 'Fiche personnage'),
       h('label', {}, h('input', { type: 'checkbox', checked: only, onchange(e) { only = e.target.checked; keep('only', only); render(); } }), 'Cacher les autres branches'),
       h('button', { type: 'button', disabled: !picked, onclick() { path[who] = {}; keep('path', path); render(); } }, 'Oublier mes choix')));
   if (who === 'livres') return h('div', {}, bar, shelf());

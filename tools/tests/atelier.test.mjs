@@ -22,6 +22,24 @@ function copy(t) {
 }
 const line = (atelier, person, list, i) => atelier.state().tables.PEOPLE[person][list][i];
 
+test('character profiles are local, editable and undoable without touching the game', (t) => {
+  const { atelier, read } = copy(t);
+  const all = atelier.profiles();
+  assert.deepEqual(Object.keys(all).sort(), ['calum', 'catriona', 'effie', 'iain', 'ishbel', 'roy', 'una']);
+  const before = read('src/story.js');
+  const was = all.calum;
+  const value = { ...was, 'Ses liens': 'Calum et Roy\n\nUne nouvelle idée.' };
+  atelier.profile({ who: 'calum', was, value });
+  assert.deepEqual(atelier.profiles(), { ...all, calum: value });
+  assert.equal(atelier.state().profiles, undefined);
+  assert.equal(read('src/story.js'), before);
+  assert.throws(() => atelier.profile({ who: 'calum', was, value }), /changé ailleurs/);
+  assert.throws(() => atelier.profile({ who: 'calum', was: value, value: {} }), /Rubriques/);
+  assert.throws(() => atelier.profile({ who: '__proto__', was, value }), /inconnu/);
+  atelier.back();
+  assert.deepEqual(atelier.profiles(), all);
+});
+
 test('a changed line keeps its translation and its note, and one step back is exact', (t) => {
   const { atelier, read, check } = copy(t);
   const files = ['src/story.js', 'src/english.js'];
@@ -50,7 +68,9 @@ test('a text said twice keeps the translation of the other one', (t) => {
 test('a line written in the code changes in both languages, with its scene', (t) => {
   const { atelier, read } = copy(t);
   const was = 'Regarde les horaires. Pardon, écoute.';
-  const { fr, en, file, path } = atelier.state().spoken.find((l) => l.fr.startsWith('Sans lait. J’ai'));
+  const { spoken, scenes } = atelier.state();
+  const tea = scenes.beats.find((b) => b.who === 'calum' && b.day === 'stay').lines[0];
+  const { fr, en, file, path } = spoken.find((l) => l.fr === tea.text);
   atelier.edit({ file, path, was: fr, fr: was, en });
   assert.ok(read('src/' + file).includes(`t('${was}', '${en}')`));
   assert.ok(read('tools/atelier/scenes.json').includes(was));
@@ -96,4 +116,28 @@ test('a find is moved, and the scenes only speak of texts that exist', (t) => {
   const known = new Set([...JSON.stringify([tables, spoken]).matchAll(/"fr":("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1])));
   const told = [...scenes.beats.flatMap((b) => b.lines.map((l) => l.text)), ...scenes.unused.map((u) => u.text)];
   assert.deepEqual(told.filter((text) => !known.has(text)), []);
+});
+
+test('questions are created, made from a line and removed', (t) => {
+  const { atelier, read, check } = copy(t);
+  const calum = () => atelier.state().tables.PEOPLE[1];
+  const before = read('src/story.js');
+  assert.equal(calum().asks, undefined);
+  const add = (value) => atelier.ask({ path: 'PEOPLE.1.asks', value, en: { name: 'How old is he?', reply: 'Nine.' } });
+  add({ art: 'chien-assis', name: 'Il a quel âge ?', reply: 'Neuf ans.' });
+  assert.deepEqual([calum().asks[0].name.en, calum().asks[0].reply.en], ['How old is he?', 'Nine.']);
+  assert.throws(() => add({ art: 'chien-assis', name: 'Et toi ?', reply: 'Pareil.' }), /dessin sert déjà/);
+  assert.throws(() => add({ art: '../secret', name: 'Et toi ?', reply: 'Pareil.' }), /Choisis un dessin/);
+  const { fr, en } = calum().lines[1];
+  atelier.list({ path: 'PEOPLE.1.lines', op: 'ask', index: 1, was: fr, value: { art: 'ui-carte', name: 'Et le Hollandais ?' }, en: { name: 'And the Dutchman?' } });
+  assert.deepEqual([calum().asks[1].reply.fr, calum().asks[1].reply.en, calum().asks[1].name.en], [fr, en, 'And the Dutchman?']);
+  assert.ok(!calum().lines.some((l) => l.fr === fr));
+  assert.match(check(), /Rien à redire/);
+  atelier.back();
+  atelier.list({ path: 'PEOPLE.1.asks', op: 'remove', index: 0, was: 'Neuf ans.' });
+  assert.equal(read('src/story.js'), before);
+  assert.doesNotMatch(read('src/english.js'), /How old is he/);
+  atelier.ask({ path: 'PEOPLE.2.winter.asks', value: { art: 'phare', name: 'Et le phare ?', reply: 'Il tourne.' } });
+  assert.equal(atelier.state().tables.PEOPLE[2].winter.asks.length, 1);
+  assert.match(check(), /Rien à redire/);
 });

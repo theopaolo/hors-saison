@@ -164,7 +164,7 @@ def build_map_svg(art: dict[str, str]) -> str:
         ("sorti", 488, 350, "House (ruin)", "Toujours sorti", 322, 372, 126, "#6d5841", "✉", "Boîte D. Gillies · Soucoupe"),
         ("bouilloire", 566, 338, "Bealach na Gaoithe", "la Bouilloire", 464, 184, 152, "#5c6f3e", "★ ✦", "Col 318 m · Station météo · Bruyère"),
         ("mile", 700, 262, "Forestry plantation", "le Mile noir", 674, 114, 148, "#395c48", "▲", "Épicéas (600 m) · Cassette Iain"),
-        ("allume", 792, 372, "Kilmoran", "C’est allumé", 686, 206, 138, "#6e4e73", "⌂", "Librairie d'Una (vide avr.)"),
+        ("allume", 792, 372, "Kilmoran", "chez Una", 686, 206, 138, "#6e4e73", "⌂", "Librairie d'Una (vide avr.)"),
         ("attente", 846, 412, "Lossay Pier", "l’Attente", 654, 378, 172, "#2b6b78", "● ⌂ ⚑", "Iain · Catriona · Ferry · Sifflet · Torche"),
         ("barrieres", 528, 462, "Glen Ardal", "Trop de barrières", 412, 468, 170, "#5c6f3e", "● ⌂ ★", "Calum & Roy · Boîte postale · Agneaux"),
         ("bureau", 606, 512, "Telephone", "le Bureau des moutons", 622, 468, 174, "#7d5a3a", "☎", "Appel continent (cinéma) · Chardon"),

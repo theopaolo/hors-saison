@@ -1,6 +1,6 @@
 import { days, following, season } from './journey.js';
 import { reply } from '../ui/post.js';
-import { join, say as t, tr } from '../language.js';
+import { both, join, say as t, tr } from '../language.js';
 import * as THREE from 'three';
 import { artUrl } from '../world/paint.js';
 import { PLACES } from '../world/places.js';
@@ -23,6 +23,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   const lost = LOST.map((l) => ({ ...l, state: 'there', ...props.outside.lost[l.id] })); // there, carried, back
   const looks = Object.entries(LOOKS).map(([id, text]) => ({ id, text, seen: false, ...props.outside.looks[id] }));
   const villagers = VILLAGERS.map((v) => ({ ...v, said: 0, met: -1, asked: new Set(), position: null }));
+  for (const p of people) p.asked = new Set();
   const doors = Object.entries(rooms.rooms).map(([id, room]) => ({ id, position: room.door, knocked: false }));
   const steps = props.shut.map((h, i) => { // the doorsteps of those who are away
     const off = h.d / 2 + (h.porch ? 2.5 : 0.9);
@@ -50,7 +51,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   function snapshot() {
     return {
       people: Object.fromEntries(people.map(p => [p.id, {lent:p.lent, served:!!p.served, said:p.said, returned:p.returned,
-        choice:p.winter.choices.indexOf(p.favour), visits:p.visits, usual:p.usual}])),
+        choice:p.winter.choices.indexOf(p.favour), visits:p.visits, usual:p.usual, asked:[...p.asked]}])),
       villagers: Object.fromEntries(villagers.map(v => [v.id, {met:v.met, said:v.said, asked:questions(v).filter(q => v.asked.has(q.ask)).map(q => q.id)}])),
       triggered: [...triggered], lost: Object.fromEntries(lost.map(l => [l.id, l.state])), looks: looks.filter(l => l.seen).map(l => l.id),
       read: landmarks.filter(l => l.done).map(l => l.id),
@@ -62,8 +63,8 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     dress();
     if (!data) return;
     for (const p of people) {
-      const { choice, ...state } = data.people[p.id];
-      Object.assign(p, state, {favour:p.winter.choices[choice]});
+      const { choice, asked = [], ...state } = data.people[p.id];
+      Object.assign(p, state, {favour:p.winter.choices[choice], asked:new Set(asked)});
     }
     for (const v of villagers) {
       const { asked = [], ...state } = data.villagers[v.id] || {};
@@ -233,24 +234,65 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   // What a "sometimes" line can wait for: the weather, somebody you have seen, a book you have left somewhere
   const now = () => [sky.rain > 0.5 && 'rain', sky.darkness > 0.75 && 'dusk', ...people.filter((p) => p.lent).flatMap((p) => [p.id, p.lent])];
 
-  // The usual lines in turn, and between two of them one that is only true today
-  function nextLine(p, lines) {
+  // What they have to say before anything else: a thing they have lost, or a line that is only true today
+  function news(p, early) {
     const key = l => p.id + '_' + p.sometimes.indexOf(l);
     const missing = lost.find(l => l.to === p.id && l.state === 'there');
-    if (missing && p.said === 1 && !triggered.has('hint_' + p.id)) {
+    if (missing && (early || p.said === 1) && !triggered.has('hint_' + p.id)) {
       triggered.add('hint_' + p.id);
       return {
-        iain:t('Tout au bout du quai, la dernière latte. C’est là que la ficelle de mon sifflet a lâché.', 'Last plank, right at the end of the pier. That’s where the string on my whistle went.'),
+        iain:t('Oy ! La corde de mon sifflet a lâché cet été, tout au bout de la jetée. Si tu passes par là, tu peux y jeter un coup d’œil ?', 'Oy! The cord on my whistle snapped this summer, right at the end of the pier. If you’re out that way, could you have a look for it?'),
         effie:t('Je mettais mes bonnes lunettes pour aller lui lire le journal, à la chapelle. Je les cherche depuis dimanche.', 'I wore my good specs to read him the paper by the chapel. Haven’t seen them since Sunday.'),
-        calum:t('Si tu trouves une balle rouge à Tràigh Bhàn, laisse-la. Il m’a déjà fait faire deux allers-retours.', 'If you see a red ball at Tràigh Bhàn, leave it. He’s had me down there twice already.'),
+        calum:t('Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la là-bas. Ça fait deux fois que je vais la chercher et que Roy la rapporte à la plage.', 'If you see a red ball at Tràigh Bhàn, leave it. He’s had me down there twice already.'),
       }[p.id];
     }
-    if (round === 2) return lines[p.said++ % lines.length];
-    const only = p.usual && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
-    p.usual = !only;
-    if (!only) return lines[p.said++ % lines.length];
+    const only = round < 2 && p.usual && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
+    if (!only) return null;
+    p.usual = false;
     triggered.add(key(only));
     return only.say;
+  }
+  // The usual lines in turn, and some news between two of them
+  function usual(p, lines) {
+    p.usual = true;
+    return lines[p.said++ % lines.length];
+  }
+
+  // Questions are held out like books. When few are left you can also just stay.
+  function offer(left, ask, stay) {
+    show($('speech'), false);
+    satchel.open([
+      ...left.map((q) => ({ art: q.art, name: q.name, run() { chose(q.name); ask(q); } })),
+      ...(left.length < 3 ? [{ art: 'ui-thermos', name: 'Rester un peu.', run: stay }] : []),
+    ]);
+  }
+  // Once the visit is over: news, then whatever you ask, then the lines for whoever stays
+  function linger(p, talk) {
+    const { asks = [], lines } = [p, p.winter, p.spring][round];
+    const id = (q) => `${round}:${q.art}`;
+    const left = asks.filter((q) => !p.asked.has(id(q)));
+    const first = news(p, asks.length > 0);
+    if (first) return talk(first);
+    const stay = () => talk(usual(p, lines));
+    if (!left.length) return stay();
+    offer(left, (q) => {
+      p.asked.add(id(q));
+      p.usual = true;
+      talk(q.reply);
+    }, stay);
+  }
+
+  // A line in brackets is a gesture: you see it, nobody says it
+  function gesture(text) {
+    if (!/^\(.*\)$/s.test(text)) return false;
+    const { fr, en } = both(text);
+    const seen = t(fr.slice(1, -1), en.slice(1, -1));
+    show($('speech'), false);
+    aside(seen, 2600 + seen.length * 52);
+    announce(seen);
+    journal.history.push({text:seen});
+    checkpoint();
+    return true;
   }
 
   // What you look at tells you something, once
@@ -310,7 +352,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     const { greet, asks, lines } = v.rounds[round];
     journal.met[v.id] = true;
     const talk = (text, smile = false) => {
-      say(text, v.name, `portrait-${v.id}${smile ? '-2' : ''}`);
+      if (!gesture(text)) say(text, v.name, `portrait-${v.id}${smile ? '-2' : ''}`);
       speaker = v;
     };
     if (journal.stage === 'november' && v.id === 'una' && !journal.reserved) {
@@ -359,10 +401,11 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       talk(lines[v.said++ % lines.length]);
     };
     if (!left.length) return chatter();
-    satchel.open([
-      ...left.map((q) => ({ art: q.art, name: q.name, run() { v.asked.add(q); if (q.art === 'objet-billet' && round === 2) journal.departure = true; chose(q.name); talk(q.reply, q === asks.at(-1)); } })),
-      ...(left.length < 3 ? [{ art: 'ui-thermos', name: 'Rester un peu.', run: chatter }] : []),
-    ]);
+    offer(left, (q) => {
+      v.asked.add(q);
+      if (q.art === 'objet-billet' && round === 2) journal.departure = true;
+      talk(q.reply, q === asks.at(-1));
+    }, chatter);
   }
 
   function returned(p) {
@@ -376,7 +419,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     p.inside = position;
     const talk = (text) => {
       // Iain leans in for his stories. The others only show themselves once they have your book.
-      say(text, p.name, `portrait-${p.id}${(p.id === 'iain' ? /rocher|lanterne|grand-mère|rock|lantern|gran/.test(text) : p.lent) ? '-2' : ''}`);
+      if (!gesture(text)) say(text, p.name, `portrait-${p.id}${(p.id === 'iain' ? /rocher|lanterne|grand-mère|rock|lantern|gran/.test(text) : p.lent) ? '-2' : ''}`);
       if (speaker !== p) audio.cue(`meet:${p.id}`);
       speaker = p;
     };
@@ -396,22 +439,22 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       return talk({
         effie:t('Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien.', 'Leave your coat here. The middle hook’s quite sound.'),
         iain:t('J’ai mis ton courrier avec le nôtre. On gagne un élastique.', 'I put your post in with ours. Saves a rubber band.'),
-        calum:journal.milk === false ? t('Sans lait. J’ai vérifié deux fois.', 'No milk. I checked twice.') : t('Ton thé est là. Le chien a déjà eu le sien.', 'There’s your tea. The dog’s had his.'),
+        calum:journal.milk === false ? t('Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.', 'No milk. I checked twice.') : t('Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.', 'There’s your tea. The dog’s had his.'),
       }[p.id]);
     }
     if (journal.stage === 'november') {
       if (p === calum && !journal.collected) {
         returned(p);
         journal.collected = true;
-        return talk(t('Pour Una, à Kilmoran. J’ai tourné les pages avec le pouce propre.', 'For Una in Kilmoran. I used my clean thumb.'));
+        return talk(t('Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que j’ai tourné toutes les pages avec celui-là.', 'For Una in Kilmoran. I used my clean thumb.'));
       }
-      return talk(nextLine(p,p.lines));
+      return linger(p, talk);
     }
-    if (journal.stage === 'thursday') return talk(nextLine(p,p.winter.lines));
+    if (journal.stage === 'thursday') return linger(p, talk);
     const { greet, choices, lines } = visit(p, round);
     if (round === 1) {
       returned(p);
-      if (p === calum && journal.reserved) greet[0] = t('Elle a trouvé le petit mot, Una ? Je l’avais glissé dans la dernière page. C’est la seule que je sois sûr qu’elle lise.', 'Did Una find my note? I slipped it inside the last page. It’s the only one I know she’ll read.');
+      if (p === calum && journal.reserved) greet[0] = t('Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page, vu que c’est la seule que je sois sûr qu’elle lise.', 'Did Una find my note? I slipped it inside the last page. It’s the only one I know she’ll read.');
     }
     if (round === 2 && p.id === 'iain') {
       const tape = journal.readings.iain;
@@ -423,21 +466,21 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     }
     if (round === 2 && p.id === 'effie') greet.push(lines.at(-1));
     if (round === 2 && p === calum && journal.milk !== undefined) {
-      greet[1] = join(greet[1], journal.milk ? t(' J’ai gardé du lait pour ton thé.', ' I saved you some milk for your tea.') : t(' Sans lait, c’est ça ?', ' No milk, aye?'));
+      greet[1] = join(greet[1], journal.milk ? t(' Je t’ai mis un peu de lait de côté pour ton thé.', ' I saved you some milk for your tea.') : t(' Tu le prends toujours sans lait, ton thé ?', ' No milk, aye?'));
     }
     if (round === 2 && p === calum && journal.roy.mode === 'car' && !journal.roy.rode) {
-      greet[0] = t('Roy a dormi tout le lendemain. Vous avez fait quoi, tous les deux ?', 'Roy slept the whole of Friday. What did you two get up to?');
+      greet[0] = t('Qu’est-ce que vous avez bien pu faire tous les deux ce jeudi-là ? Roy a passé tout le vendredi à dormir.', 'Roy slept the whole of Friday. What did you two get up to?');
     }
     if (round === 2 && p === calum && !journal.roy.pebble && journal.roy.mode === 'beach') {
-      greet[0] = t('Roy a fait le tour de la plage dimanche. Il a vérifié chaque manteau.', 'Roy walked the whole beach on Sunday. Checked every coat.');
+      greet[0] = t('Dimanche, Roy a fait le tour de la plage. Chaque fois qu’il voyait un manteau posé sur le sable, il allait le renifler pour voir si c’était le tien.', 'Roy walked the whole beach on Sunday. Checked every coat.');
     }
     if (p.served) {
       if (p === calum && round === 1 && !journal.beam) {
         journal.beam = true;
-        return talk(t('Le petit bout de poutre, pour toi. Si Iain demande, c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'));
+        return talk(t('Tiens, je t’ai gardé un petit bout d’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'));
       }
       if (p.id === 'iain' && round === 2 && !journal.listened) return scenes.listen();
-      return talk(nextLine(p, lines));
+      return linger(p, talk);
     }
     const finishVisit = () => {
       p.served = true;

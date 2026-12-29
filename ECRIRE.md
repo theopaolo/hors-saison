@@ -14,6 +14,10 @@ Tous les mots du jeu sont dans `src/story.js`, sauf les noms de lieux (`src/worl
 
 Un clic sur un texte permet de le changer, avec sa traduction. L’atelier écrit directement dans `src/`, à la place exacte du texte, puis relance `tools/story.mjs`. Le bouton "Annuler" défait les derniers changements tant que l’atelier reste ouvert.
 
+Dans **Dialogues**, choisis un personnage et ouvre **Fiche personnage**. Le panneau suit le personnage quand tu passes de l’un à l’autre. Clique sur **Modifier**, puis sur **Enregistrer**. Si tu changes de personnage avant d’enregistrer, ton brouillon t’attend dans le même onglet.
+
+Ces fiches de travail restent dans [personnages.json](tools/atelier/personnages.json), hors du jeu et de l’atelier public. Garde les idées à confirmer dans **Pistes à explorer**. La fiche de prêt tenue par Ishbel est un document du jeu et se modifie séparément.
+
 - `notes.json` garde tes avis et tes notes. Une note suit son texte quand il change.
 - `scenes.json` décrit les moments écrits dans le code, comme la cassette d’Iain ou le jeudi avec Roy : qui parle, quel jour, à quelle condition. Une nouvelle scène de ce genre s’ajoute là à la main.
 - `positions.json` contient la place des gens et des objets, relevée une fois dans le jeu. Il faut la relever de nouveau si le décor bouge.
@@ -46,12 +50,18 @@ En octobre, `sometimes` glisse une phrase entre deux répliques habituelles, une
 
 Un nom entre accolades, comme `{voisin}`, est un lieu. Il s’affiche à la main, et l’entendre l’inscrit sur la carte.
 
+## Des questions à choisir
+
+Après la visite, `asks` contient les questions qu’on peut poser à quelqu’un, six au plus. Chacune ne sert qu’une fois et demande un dessin (`art`), la question (`name`, 34 signes) et la réponse (`reply`). Quand il n’y a plus de question, la personne dit ses `lines` dans l’ordre, puis recommence. Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
+
+`asks` peut se trouver en octobre, dans `winter` et dans `spring`. Dans l’atelier, "Ajouter une question" se trouve sous les répliques de chaque journée. On peut aussi cliquer sur une réplique et choisir "En faire la réponse à une question".
+
 ## Exemple : une phrase de plus pour Calum
 
 Tu as laissé la baleine à Effie, et Calum l’apprend. Dans `PEOPLE`, chez Calum, il a suffi d’une ligne dans `sometimes` :
 
 ```js
-{ when: 'baleine', say: 'Effie a pris la baleine. Il y en a eu une vraie en 58, sur la plage. Dix-neuf mètres. Tout le monde est venu voir. Personne n’avait de corde.' },
+{ when: 'baleine', say: 'Alors, Effie a choisi « La Baleine de Stornoway » ? En 58, une baleine de dix-neuf mètres s’est échouée sur notre plage. Toute l’île est venue la voir et personne n’a pensé à prendre une corde.' },
 ```
 
 Lance ensuite `node tools/story.mjs`. Il vérifie les parcours de chaque lecteur, la longueur des répliques, les noms de lieux et les dates des prêts. Pour entendre cette phrase, ouvre le jeu avec `npm run dev`, prête la baleine à Effie, puis reste bavarder avec Calum.
@@ -68,7 +78,7 @@ Lance ensuite `node tools/story.mjs`. Il vérifie les parcours de chaque lecteur
 
 ## Ce qu’on évite
 
-Personne ne dit ce qu’il ressent, et personne n’explique l’île. Si une phrase pourrait finir sur une carte postale, on la remplace par une marée, un gond ou un prix. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
+Personne ne dit ce qu’il ressent, et personne n’explique l’île. On peut taire ce que quelqu’un ressent, mais on dit toujours de quoi il parle : un livre, un moteur, un touriste. Une blague doit se comprendre à la première lecture, sans connaître la suite. Si une phrase pourrait finir sur une carte postale, on la remplace par une marée, un gond ou un prix. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
 
 ## Ce qu’on ne peut pas inventer à ta place
 

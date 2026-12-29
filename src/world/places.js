@@ -8,7 +8,7 @@ import { fromMap } from './island.js';
 //   radius   metres around it that count as being there (none: you can never be there)
 export const PLACES = [
   { id: 'attente', printed: 'Lossay Pier', local: 'l’Attente', map: [846, 412], tag: [6, 20, 'right'], radius: 130 },
-  { id: 'allume', printed: 'Kilmoran', local: 'C’est allumé', map: [792, 372], tag: [4, -10, 'center'], radius: 150 },
+  { id: 'allume', printed: 'Kilmoran', local: 'chez Una', map: [792, 372], tag: [4, -10, 'center'], radius: 150 },
   { id: 'barrieres', printed: 'Glen Ardal', local: 'Trop de barrières', map: [528, 462], tag: [-9, 5, 'right'], radius: 170 },
   {
     id: 'bouilloire', printed: 'Bealach na Gaoithe', local: 'la Bouilloire', map: [566, 338], tag: [10, 4, 'left'], radius: 170,

@@ -15,7 +15,7 @@ const OPEN = /^(tools\/atelier\/[\w-]+\.(html|css|js)|src\/(art|fonts)\/[\w-]+\.
 const check = () => new Promise((done) => {
   execFile('node', [`${root}/tools/story.mjs`], (error, out, err) => done((out || err.split('\n').slice(0, 8).join('\n')).trim().split('\n').filter((l) => l && l !== 'Rien à redire.')));
 });
-const state = async () => ({ ...atelier.state(), check: await check() });
+const state = async () => ({ ...atelier.state(), profiles: atelier.profiles(), check: await check() });
 
 createServer(async (req, res) => {
   const send = (code, body, type = 'application/json') => res.writeHead(code, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' }).end(type === 'application/json' && !Buffer.isBuffer(body) ? JSON.stringify(body) : body);
@@ -26,7 +26,7 @@ createServer(async (req, res) => {
     const { pathname } = new URL(req.url, `http://${host}`);
     if (req.method === 'POST') {
       if (origin !== `http://${host}` || !req.headers['content-type']?.startsWith('application/json')) return send(403, { error: 'Origine refusée.' });
-      const act = /^\/api\/(edit|list|move|note|back)$/.exec(pathname)?.[1];
+      const act = /^\/api\/(edit|list|ask|move|note|profile|back)$/.exec(pathname)?.[1];
       if (!act) return send(404, { error: 'Geste inconnu.' });
       req.setEncoding('utf8');
       let body = '';
