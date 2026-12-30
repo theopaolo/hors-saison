@@ -17,6 +17,7 @@
 }
 
 :root {
+  color-scheme: only light;
   --ink: #33303f;
   --paper: #fbf0d8;
   --red: #97352f;
