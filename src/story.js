@@ -677,7 +677,7 @@ export const VILLAGERS = [
         ],
         lines: [
           'Calum m’a demandé d’examiner Roy. Il paraît qu’il ne dort plus. Le chien, lui, dort très bien.',
-          'Mets tes gants à sécher sur le poêle. Pas à gauche, c’est la place du docteur Fraser.',
+          'Mets tes moufles à sécher sur le poêle. Pas à gauche, c’est la place du docteur Fraser.',
         ],
       },
       {

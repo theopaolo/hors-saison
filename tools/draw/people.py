@@ -971,17 +971,22 @@ WELLIES = ("#5f6e3b", "#3f4e2f", "#9aa368")  # olive: Iain's are greyer
 WELLIES_FAR = ("#46552f", "#334229", "#5f6e3b")
 SKIN = ("#cc9070", "#a87060", "#ebbd9a")
 HAIR = ("#4d3532", "#31242b", "#8a6551")
+WOOL = ("#d9c69c", "#a8926c", "#f1e6c8")  # the mittens you see at the wheel, arm() in cabin.js. Their cuffs are the wool of the scarf.
 
 
 def mitten(c, x, y, turn=0, flip=1, far=False):
-    """A hand at rest: the fingers as one shape, and a thumb on the side flip. (x, y) is the wrist."""
+    """Too cold for bare hands. A thumb on the side flip, and a cuff that goes up the sleeve. (x, y) is the wrist."""
     c.fresh("hand")
     at = rotated(x, y, turn)
-    ink = (SKIN[1], "#7d4d50") if far else SKIN
-    with c.cut([at(flip * 9, 0), at(flip * 20, 14), at(flip * 18, 33), at(flip * 9, 28)], ink[1], 1):
+    sky = 1 if math.cos(math.radians(turn)) >= 0 else -1  # a hand held up has its light on the other side
+    ink, cuff = ((WOOL[1], "#7f6c55", WOOL[0]), (SCARF[1], "#642c36")) if far else (WOOL, SCARF)
+    with c.cut([at(flip * 6, 12), at(flip * 20, 17, 8), at(flip * 27, 34, 9), at(flip * 20, 43, 8), at(flip * 8, 36)], ink[1], 1):
         pass
-    with c.cut([at(-14, -10), at(14, -10), at(16, 20), at(10, 47), at(-7, 51), at(-16, 28)], ink[0], 1):
-        c.facet([at(3, -12), at(30, -12), at(30, 60), at(-1, 60)], turn, ink[1], 50)
+    with c.cut([at(-17, 8), at(17, 8), at(20, 28, 12), at(14, 54, 12), at(-7, 60, 12), at(-20, 36, 14)], ink[0], 1):
+        c.facet([at(sky * 4, 0), at(sky * 34, 0), at(sky * 34, 70), at(0, 70)], turn, ink[1], 50)
+        c.facet([at(sky * -34, 0), at(sky * -11, 0), at(sky * -13, 36), at(sky * -6, 70), at(sky * -34, 70)], turn, ink[2])
+    with c.cut([at(-18, -12), at(18, -12), at(20, 15, 5), at(-20, 15, 5)], cuff[0], 1):
+        c.facet([at(sky * 4, -20), at(sky * 34, -20), at(sky * 34, 24), at(sky * 3, 24)], turn, cuff[1])
 
 
 def book_bag(c, x, y, turn=0, w=150, h=112):
@@ -1527,28 +1532,28 @@ def walker_sitting(c, aside=False, wind=0, up=0, tea=0):
         c.facet([(x + 64, 706), (x + 84, 704), (x + 112, 812), (x + 96, 812)], 180, COAT[3], alpha=0.7)
         c.facet([(n - 34, 520), (n - 56, 574), (n - 76, 640), (x - 80, 698), (x - 122, 744), (x - 184, 790), (x - 230, 790), (x - 140, 600), (n - 110, 520)], 0, COAT[2])
         c.facet([(x - 86, 694), (x - 10, 710), (x + 82, 696), (x + 82, 706), (x - 10, 721), (x - 86, 704)], 90, COAT[3], alpha=0.8)
-    # One hand flat on the wood, fingers over the edge
-    c.fresh("hand down")
-    at = rotated(x - 198, seat - 6, 4)
-    with c.cut([at(-12, -18), at(16, -18), at(18, 4, 8), at(10, 24, 6), at(2, 30, 5), at(-8, 30, 5), at(-18, 28, 5), at(-28, 22, 5), at(-26, 2, 10)], SKIN[0], 1):
-        c.facet([at(4, -30), at(40, -30), at(40, 40), at(0, 40)], 0, SKIN[1])
-        for u in (-17, -7, 3):
-            c.facet([at(u, 10), at(u + 2, 10), at(u + 3, 40), at(u, 40)], 0, SKIN[1])
+    # One hand flat on the wood, its end over the edge
+    with c.moved(about=(x - 198, seat - 18), tall=0.8):
+        mitten(c, x - 198, seat - 18, 8)
     arm(c, [(n - 44, 566), (n - 84, 594), (x - 172, 676), (x - 198, 754)], "arm down")
     strap(c, (n - 50, 548), (n - 8, 640), (x + 86, 700), (x + 134, seat - 88))
     if not tea:  # the other keeps the bag from the wind
-        c.hand(x + 190, seat - 92, 42, 24, [(-0.32, -8, 0.5), (-0.1, 0, 0.62), (0.12, 6, 0.6), (0.33, 14, 0.46)], SKIN, back=True)
+        mitten(c, x + 170, seat - 100, -66)
         arm(c, [(n + 44, 566), (n + 84, 598), (x + 124, 668), (x + 170, seat - 100)], "arm bag", True)
     elif tea < 3:  # 1 the flask comes out, 2 it pours into a cup held on the knees
         c.fresh("flask")
-        with c.moved(*((x + 156, 566) if tea == 1 else (x + 150, 566)), 8 if tea == 1 else -112):
-            with c.cut([(-23, -72, 8), (23, -72, 8), (24, 62, 8), (-24, 62, 8)], "#2f6b66", 1.4):
-                c.facet([(6, -90), (40, -90), (40, 80), (6, 80)], 0, "#1f4a4c")
-                c.facet([(-40, -90), (-14, -90), (-14, 80), (-40, 80)], 0, "#79aaa0")
-                c.facet([(-40, -40), (40, -40), (40, -30), (-40, -30)], 90, "#e2d7bb")
-            with c.cut([(-15, -96, 5), (15, -96, 5), (15, -70), (-15, -70)], "#cbbf9f", 1):
-                pass
-        c.hand(*((x + 152, 596) if tea == 1 else (x + 158, 584)), 38, -84 if tea == 1 else -160, LOOSE, SKIN, back=True)
+        at = rotated(x + (156 if tea == 1 else 150), 566, 8 if tea == 1 else -112)
+        with c.cut([at(-23, -72, 8), at(23, -72, 8), at(24, 62, 8), at(-24, 62, 8)], "#a8483a", 1.4):  # the tartan of thermos() in van.py
+            strip = lambda u0, v0, u1, v1, ink, alpha: c.facet([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], 0, ink, alpha=alpha)
+            strip(-16, -90, -5, 80, "#33283a", 0.5)
+            for v in (-52, -14, 24):
+                strip(-40, v, 40, v + 15, "#33283a", 0.5)
+                strip(-40, v + 25, 40, v + 28, "#e8dcbd", 0.8)
+            strip(1, -90, 4, 80, "#e8dcbd", 0.8)
+            strip(8, -90, 40, 80, "#2a1c2a", 0.6)
+        with c.cut([at(-17, -100, 5), at(17, -100, 5), at(19, -70), at(-19, -70)], "#e4d9ba", 1):
+            c.facet([at(5, -110), at(30, -110), at(30, -60), at(5, -60)], 0, "#b3a57f")
+        mitten(c, *((x + 154, 622, -174) if tea == 1 else (x + 176, 604, 110)))
         if tea == 2:
             with c.rod([(x + 72, 602), (x + 66, 640), (x + 66, 676)], [6, 6, 5], ("#7d4630", "#5a3024", "#a86a48"), (1, 20, 1), 0.5):
                 pass

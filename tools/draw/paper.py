@@ -21,6 +21,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 import brush
 from brush import Canvas, ellipse, rgb, smooth
+from figure import Fig, sleeve
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -1142,20 +1143,7 @@ def thing_camera(c):
 
 @art("ui-thermos", 420, 420)
 def thing_thermos(c):
-    flask = poly((102, 128), (226, 128), (232, 372), (220, 386), (108, 386), (96, 372))
-    c.flat(flask, "#2c5f63")
-    c.plane(flask, (172, 260), (1, 0.12), 80, "#173a42", 0.9)
-    c.flat(poly((110, 146), (118, 146), (116, 364), (109, 364)), "#cfe3d6", 0.75)
-    for y, h, tone in ((210, 22, CREAM), (238, 6, "#c8553d")):
-        c.flat(poly((99, y), (229, y), (229, y + h), (99, y + h)), tone)
-        c.flat(poly((186, y), (229, y), (229, y + h), (186, y + h)), "#1a1f2c", 0.28)
-    for y in (128, 376):
-        c.flat(poly((97, y), (231, y), (231, y + 12), (97, y + 12)), "#8f8c80")
-        c.flat(poly((97, y), (231, y), (231, y + 4), (97, y + 4)), "#e4e0d2")
-    cup = poly((114, 34), (214, 34), (222, 122), (106, 122))
-    c.fill(cup, "#c2a14a", angle=88, size=16, tones=["#d9bd6c", "#a5863a"], feather=2.5)
-    lit(c, cup, 14, 0.45, 0.35)
-    c.stroke([(112, 118), (164, 121), (220, 118)], 8, "#7e6630", dry=0.4, taper=0.05)
+    c.put(skia.Image.open(str(ROOT / "src/art/van-thermos.webp")), 164, 210, 0.74)  # the one on the shelf of the van, see van.py
     # a poured cup, still steaming
     mug = poly((256, 268), (374, 268), (362, 376), (350, 386), (280, 386), (268, 376))
     c.tube([(368, 290), (404, 296), (400, 344), (362, 350)], "#a5863a", 12)
@@ -1865,13 +1853,21 @@ def mark(name):
 
 @mark("main")
 def mark_hand(c):
-    mitt = smooth([(84, 206), (76, 150), (54, 128), (52, 102), (74, 100), (92, 118), (88, 66), (106, 40), (138, 34), (164, 50), (170, 96), (166, 150), (158, 206)])
-    c.fill(mitt, "#e8dcc0", angle=84, size=16, tones=["#f6eedb", "#cdbd9c"], feather=3)
-    lit(c, mitt, 12, 0.35, 0.3, 9)
-    for y in (74, 100, 126):
-        for x in range(98, 164, 13):
-            c.line([(x - 5, y - 4), (x, y + 4), (x + 5, y - 4)], [MADDER, "#2f6f6a", MADDER][(y // 26) % 3], 4)
-    c.fill(poly((78, 176), (164, 174), (166, 214), (78, 216)), "#97352f", angle=88, size=8, tones=["#a94a3f", "#7a2a28"], feather=3)
+    """The walker's own mitten, about to take something. Same wool and same coat as in people.py: ink, shade, light."""
+    wool, red, coat = ("#d9c69c", "#a8926c", "#f1e6c8"), ("#b8574b", "#883a40", "#cf8570"), ("#3e7899", "#24506c", "#acced2")
+    h = Fig(240, 240, 7)
+    with h.rod([(112, 150), (152, 154), (188, 134)], (40, 38, 30), (wool[1], "#85714f", wool[0]), (6, 24, 14)):  # thumb
+        pass
+    with h.cut([(84, 140, 6), (102, 96, 30), (130, 56, 30), (166, 34, 24), (194, 46, 20), (196, 74, 18), (176, 104, 20), (156, 126, 16), (138, 146, 20), (114, 170, 6)], wool[0], 1.2):
+        h.facet([(187, 61), (167, 91), (147, 113), (129, 133), (105, 157), (144, 210), (168, 186), (186, 166), (206, 144), (226, 114)], 240, wool[1], 60, 0.9)
+        h.facet([(64, 116), (82, 72), (110, 32), (146, 10), (174, 22), (199, 54), (171, 42), (135, 64), (107, 104), (89, 148)], 0, wool[2])
+        for rib in ([(98, 136), (116, 98), (140, 66), (170, 48)], [(108, 146), (130, 110), (154, 80), (182, 60)], [(118, 154), (140, 124), (166, 94), (188, 72)]):
+            h.facet(sleeve(rib, [2.6, 3.4, 3.4, 2], (1, 40, 1)), 0, "#8d7850", alpha=0.5)
+    with h.rod([(104, 146), (84, 166)], (54, 57), red, (6, 4, 6)):
+        pass
+    with h.rod([(80, 169), (48, 201)], (58, 66), coat, (3, 4, 3)):
+        pass
+    c.put(h, 120, 114)
 
 
 @mark("parole")

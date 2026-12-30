@@ -885,8 +885,8 @@ const english = {
     'She’s laid in the spoon drawer. I daren’t open it. I’ve been drinking my soup from a cup since Monday.',
   'Calum m’a demandé d’examiner Roy. Il paraît qu’il ne dort plus. Le chien, lui, dort très bien.':
     'Calum had me examine Roy. Apparently he’s not sleeping. The dog sleeps very well.',
-  'Mets tes gants à sécher sur le poêle. Pas à gauche, c’est la place du docteur Fraser.':
-    'Put your gloves on the stove to dry. Not on the left, that’s Dr Fraser’s side.',
+  'Mets tes moufles à sécher sur le poêle. Pas à gauche, c’est la place du docteur Fraser.':
+    'Put your mittens on the stove to dry. Not on the left, that’s Dr Fraser’s side.',
   'Regarde-moi cette baie ! Il fait toujours un temps magnifique, ici. Je ne comprends pas les gens qui se plaignent.':
     'Would you look at that bay! We always get glorious weather here. I can’t understand folk who complain.',
   'Et la pluie de janvier ?':

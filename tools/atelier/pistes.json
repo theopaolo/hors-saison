@@ -277,8 +277,8 @@
     "kind": "pensee",
     "when": "rain",
     "round": 1,
-    "name": "Gants mouillés",
-    "text": "Mes gants sont secs à l’extérieur. Il va falloir que je les retourne pour les faire sécher."
+    "name": "Moufles mouillées",
+    "text": "Mes moufles sont sèches à l’extérieur. Il va falloir que je les retourne pour les faire sécher."
   },
   {
     "id": "la-mer-dans-la-brume",
