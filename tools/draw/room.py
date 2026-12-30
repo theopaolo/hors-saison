@@ -1167,12 +1167,90 @@ def parcel():
     save(c, "cadeau-colis", True)
 
 
+def ferry_poster():
+    """Iain's summer poster. The rock is the one Effie paints, but she never put anybody on it."""
+    c = Fig(300, 410, 107)
+    paper, night, deep, sea, flame = "#e6d9b4", "#1f3d50", "#16303a", "#2b6268", "#ff9a2e"
+    leaf = cut((12, 16), (288, 12), (291, 398), (9, 401))
+    c.flat(leaf, paper)
+    pic = cut((26, 30), (274, 27), (276, 300), (25, 302))
+    c.flat(pic, night)
+    with within(c, pic):
+        c.flat(carve([(20, 20), (280, 20), (280, 96), (190, 74), (104, 104), (20, 84)], 8), "#2f5a6b")
+        for r, ink in ((92, "#355a60"), (66, "#5d6a58"), (42, "#a3804a")):  # what a lantern does to fog
+            c.flat(ellipse(182, 134, r, r), ink, 0.75)
+        c.flat(cut((20, 226), (280, 218), (280, 310), (20, 310)), sea)
+        for pts in ([(20, 250), (120, 240), (280, 252), (280, 268), (110, 260), (20, 270)], [(20, 286), (160, 276), (280, 288), (280, 310), (20, 310)]):
+            c.flat(carve(pts, 6), deep, 0.7)
+        rock = carve([(66, 244), (84, 212), (104, 208), (118, 178), (134, 182), (142, 160), (176, 158), (188, 184), (204, 180), (222, 212), (240, 218), (256, 242)], 4)
+        c.flat(rock, "#14161e")
+        with within(c, rock):
+            for pts in ([(72, 250), (92, 216), (108, 214), (100, 250)], [(120, 250), (126, 186), (138, 188), (146, 166), (156, 166), (146, 250)], [(196, 250), (196, 190), (206, 186), (214, 250)]):
+                c.flat(carve(pts, 3), "#3a4656")
+        # the Lady: a shawl, a skirt the wind takes, one arm out
+        c.flat(carve([(134, 160), (142, 112), (150, 104), (160, 110), (166, 160), (150, 163)], 5), BONE)
+        c.flat(carve([(134, 160), (120, 158), (138, 134)], 3), BONE)
+        c.flat(carve([(138, 124), (142, 94), (150, 82), (160, 90), (163, 122), (150, 130)], 7), "#a8483a")
+        c.flat(carve([(154, 100), (180, 108), (181, 114), (156, 114)], 3), "#a8483a")
+        c.flat(ellipse(153, 90, 6, 7), "#e8cfa8")
+        c.flat(rect(180, 112, 183, 124), "#14161e")
+        c.flat(carve([(174, 122), (190, 122), (192, 144), (172, 144)], 3), "#14161e")
+        c.flat(rect(176, 126, 188, 141, 2), flame)
+        c.flat(ellipse(182, 133, 3.4, 5.4), "#ffe7a6")
+        for x, y in ((74, 258), (228, 256), (150, 268), (52, 292), (204, 294)):
+            c.flat(carve([(x - 20, y), (x, y - 5), (x + 21, y), (x, y + 2)], 3), "#dfe3cf")
+        # Seònaid II, full of people who have paid
+        c.flat(carve([(36, 270), (100, 268), (92, 288), (44, 288)], 4), CORAL)
+        c.flat(cut((36, 270), (100, 268), (99, 273), (37, 275)), BONE)
+        for x in (48, 58, 67, 77, 87):
+            c.flat(ellipse(x, 263 + (x % 3), 4, 4.6), "#e8cfa8" if x % 2 else "#d9b98c")
+            c.flat(rect(x - 4, 266 + (x % 3), x + 4, 271), (TEAL, MOSS, BRICK)[x % 3])
+    ink = lambda k: skia.Paint(AntiAlias=True, Color=skia.Color(38, 48, 74), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=k)
+    c.c.drawPath(word("La Dame à la lanterne", CABIN, 25, 150, 326), ink(0.2))
+    c.c.drawPath(word("Tour du rocher au couchant", CABIN, 16, 150, 352), ink(0))
+    c.c.drawPath(word("tous les soirs, selon", HAND, 32, 136, 379, -2), skia.Paint(AntiAlias=True, Color=skia.Color(168, 60, 48), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=0.8))
+    with within(c, leaf):  # a summer in a window: folded in four, and paler on one side
+        c.flat(rect(148, 0, 150, 410), "#fff6dc", 0.3)
+        c.flat(rect(0, 205, 300, 207), "#fff6dc", 0.3)
+        c.flat(rect(150, 0, 153, 410), "#3a3030", 0.12)
+        c.facet([(212, 0), (300, 0), (300, 410), (170, 410)], 0, "#fff0c8", 110, 0.16)
+    for x, y in ((24, 22), (277, 20), (22, 391), (279, 389)):
+        c.flat(ellipse(x, y, 4.6, 4.6), BRASS[1])
+        c.flat(ellipse(x - 1, y - 1, 3, 3), BRASS[2])
+    save(c, "cadeau-affiche", True)
+
+
+def baler_twine():
+    """Calum's. The orange one, that ties up half the island. Few strands and thick ones, or on a shelf it is a fruit."""
+    c = Fig(320, 220, 108)
+    ink, dark, pale = "#c96f39", "#6f3524", "#efaf72"
+    c.rope([(186, 196), (222, 206), (262, 200), (292, 178), (304, 190), (286, 211), (240, 214)], 11, ink, dark)  # the loose end
+    ball = carve([(58, 34, 40), (134, 16, 50), (196, 44, 44), (218, 112, 50), (196, 186, 44), (128, 218, 60), (52, 204, 40), (12, 142, 50), (22, 72, 40)])
+    strand = lambda y, sag: smooth([(-20, y + sag), (56, y + sag * 0.25), (116, y), (176, y + sag * 0.25), (252, y + sag)], False)
+
+    def wound(shape, turn, y, gap, sag):
+        """One way of winding, strand by strand, with the dark between them."""
+        c.flat(shape, ink)
+        with within(c, shape):
+            for i in range(-10, 11):
+                line = strand(y + i * gap, sag(i))
+                c.c.drawPath(turned(line, turn, 116, 118), stroked(gap * 0.36, dark, 0.92))
+                c.c.drawPath(turned(moved(line, -gap * 0.42), turn, 116, 118), stroked(gap * 0.22, pale, 0.85))
+
+    wound(ball, 62, 118, 15, lambda i: i * 3)
+    with within(c, ball):
+        wound(turned(carve([(-20, 78, 30), (116, 62, 60), (252, 78, 30), (252, 156, 30), (116, 146, 60), (-20, 160, 30)]), -26, 116, 118), -26, 108, 15, lambda i: 14)
+        c.facet([(158, 0), (240, 0), (240, 230), (112, 230), (182, 140)], 0, "#4a2622", 90, 0.5)
+        c.facet([(0, 184), (230, 176), (230, 230), (0, 230)], 90, "#4a2622", alpha=0.45)
+    save(c, "cadeau-ficelle", True)
+
+
 ART = {"chambre-mur-comptoir": wall_counter, "chambre-mur-livres": wall_books, "chambre-drap": ishbel_blanket, "chambre-couverture": una_blanket,
        "cadeau-lampe": lamp, "cadeau-lampe-allumee": lambda: lamp(True), "cadeau-figure": carved_figure, "chambre-cles": van_keys,
        "chambre-plafond": ceiling, "chambre-rideau": drawn_curtain, "chambre-tiroirs": drawers, "chambre-comptoir": counter_top, "chambre-oreiller": pillow, "chambre-livres-1": lambda: cluster(1), "chambre-livres-2": lambda: cluster(2),
        "chambre-livres-3": lambda: cluster(3), "chambre-pile": pile, "chambre-bouilloire": kettle, "chambre-caisse": fish_crate,
        "cadeau-couverture": folded_blanket, "cadeau-linaigrette": bog_cotton, "cadeau-jumelles": binoculars, "cadeau-tableau": effie_seascape, "cadeau-photo": old_photograph,
-       "cadeau-echarpe": folded_scarf, "cadeau-echarpe-pendue": hung_scarf, "cadeau-tasse": own_cup, "cadeau-rouleau": end_of_roll, "cadeau-epreuve": first_proof, "cadeau-colis": parcel,
+       "cadeau-echarpe": folded_scarf, "cadeau-echarpe-pendue": hung_scarf, "cadeau-tasse": own_cup, "cadeau-rouleau": end_of_roll, "cadeau-epreuve": first_proof, "cadeau-colis": parcel, "cadeau-affiche": ferry_poster, "cadeau-ficelle": baler_twine,
        "chambre-rayon-mer": shelf_label("la mer", -2), "chambre-rayon-crimes": shelf_label("crimes", 1.5), "chambre-rayon-tricot": shelf_label("tricot", -1), "cadeau-tasse-ishbel": ishbel_cup}
 
 if __name__ == "__main__":

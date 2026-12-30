@@ -396,6 +396,8 @@ const english = {
   'Les œufs de Rhona': 'Rhona’s eggs',
   'La fin du rouleau de Murdo': 'The end of Murdo’s roll',
   'La première épreuve d’Agnes': 'Agnes’s first proof',
+  'L’affiche d’Iain': 'Iain’s poster',
+  'La ficelle de Calum': 'Calum’s twine',
   'Les biscuits d’Hector': 'Hector’s biscuits',
   'La mer, par Effie': 'The sea, by Effie',
   'Ma tasse': 'My cup',

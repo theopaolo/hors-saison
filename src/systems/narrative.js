@@ -607,7 +607,11 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         audio.cue('lend:'+p.id);
         chose(choice.name);
         note('slip_'+p.id,p.slip);
-        const reply = p === effie ? join(choice.reply, t(' Prends la lampe en sortant.', ' Take the lamp on your way out.')) : choice.reply;
+        const reply = join(choice.reply, { // and what they give you, see GIVEN
+          iain: t(' Et accroche mon affiche au fond du fourgon. Ça me fera de la réclame.', ' And stick my poster up in the back of the van. It’s free advertising.'),
+          calum: t(' Prends la ficelle. Ça sert toujours.', ' Take that twine. Always comes in handy.'),
+          effie: t(' Prends la lampe en sortant.', ' Take the lamp on your way out.'),
+        }[p.id]);
         finishVisit(p);
         talk(p, reply, leans(p, reply));
       };

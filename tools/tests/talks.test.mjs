@@ -85,6 +85,15 @@ for (const stage of ['october', 'january', 'thursday', 'april', 'stay']) {
     });
   }
 }
+test('with their first book each reader gives you something, in a sentence that fits on the card', () => {
+  for (const [id, words] of [['iain', 'mon affiche'], ['calum', 'la ficelle'], ['effie', 'la lampe en sortant']]) {
+    const who = PEOPLE.find((p) => p.id === id);
+    const said = talk(game({ stage: 'october' }), who, id === 'effie', (r) => r[0]).filter((line) => line.includes(words));
+    assert.equal(said.length, 1, id);
+    const more = said[0].length - who.on[who.offers[0]].length;
+    for (const reply of Object.values(who.on)) assert.ok(reply.length + more <= 220, `${id}, ${reply.length + more} signs`);
+  }
+});
 test('what a villager offers in a reply waits in the van', () => {
   for (const [stage, id, gift] of [['october', 'hector', 'disquette'], ['october', 'rhona', 'oeuf'], ['april', 'hector', 'colis'], ['april', 'murdo', 'rouleau'], ['april', 'agnes', 'epreuve']]) {
     const g = game({ stage });

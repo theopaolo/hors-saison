@@ -490,6 +490,8 @@ export const ROOM = {
   oeuf: 'Les œufs de Rhona',
   rouleau: 'La fin du rouleau de Murdo',
   epreuve: 'La première épreuve d’Agnes',
+  affiche: 'L’affiche d’Iain',
+  ficelle: 'La ficelle de Calum',
   colis: 'Les biscuits d’Hector',
   bed: 'Dormir un peu',
   night: 'Dormir jusqu’au matin',
@@ -505,7 +507,7 @@ export const ROOM = {
 
 // morning: what waits on the bed when you wake up. The others give theirs at the end of a visit.
 export const GIVEN = [
-  { morning: [], effie: 'lampe' },
+  { morning: [], iain: 'affiche', calum: 'ficelle', effie: 'lampe' },
   { morning: ['couverture', 'linaigrette', 'echarpe'], effie: 'tableau', calum: 'figure', iain: 'photo' },
   { morning: ['jumelles'], effie: 'tasse' },
 ];

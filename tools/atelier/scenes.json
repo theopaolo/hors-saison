@@ -440,6 +440,30 @@
       ]
     },
     {
+      "who": "iain",
+      "day": "october",
+      "slot": "close",
+      "title": "Il te donne son affiche",
+      "when": "collé à sa réponse sur le livre",
+      "lines": [
+        {
+          "text": " Et accroche mon affiche au fond du fourgon. Ça me fera de la réclame."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "october",
+      "slot": "close",
+      "title": "Il te donne la ficelle",
+      "when": "collé à sa réponse sur le livre",
+      "lines": [
+        {
+          "text": " Prends la ficelle. Ça sert toujours."
+        }
+      ]
+    },
+    {
       "who": "effie",
       "day": "october",
       "slot": "close",

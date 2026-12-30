@@ -11,7 +11,7 @@ import { CASE, createBooks } from './books.js';
 export const ROOM_ART = [
   'mur-comptoir', 'mur-livres', 'plafond', 'rideau', 'tiroirs', 'comptoir', 'drap', 'couverture', 'oreiller', 'bouilloire', 'caisse', 'rayon-mer', 'rayon-crimes', 'rayon-tricot',
 ].map((n) => `chambre-${n}`).concat([
-  'lampe', 'lampe-allumee', 'couverture', 'linaigrette', 'figure', 'jumelles', 'tableau', 'photo', 'echarpe', 'echarpe-pendue', 'tasse', 'tasse-ishbel', 'rouleau', 'epreuve', 'colis',
+  'lampe', 'lampe-allumee', 'couverture', 'linaigrette', 'figure', 'jumelles', 'tableau', 'photo', 'echarpe', 'echarpe-pendue', 'tasse', 'tasse-ishbel', 'rouleau', 'epreuve', 'colis', 'affiche', 'ficelle',
 ].map((n) => `cadeau-${n}`), 'objet-disquette', 'objet-oeuf', 'ui-rond', 'van-fiches', 'van-carnet', 'chambre-valise', Object.keys(BOOKS).map((id) => `livre-${id}`));
 
 const H = Math.PI / 2;
@@ -33,8 +33,10 @@ const GIFTS = {
   jumelles: { w: 0.2, fits: 'top' },
   tasse: { w: 0.115, fits: 'top' },
   'tasse-ishbel': { w: 0.115, fits: 'top' },
-  tableau: { w: 0.42, fits: 'wall' },
-  photo: { w: 0.33, fits: 'wall' },
+  tableau: { w: 0.4, fits: 'wall' },
+  photo: { w: 0.31, fits: 'wall' },
+  affiche: { w: 0.26, fits: 'wall' },
+  ficelle: { w: 0.2, fits: 'top' },
   echarpe: { w: 0.28, fits: 'hook', hung: 'echarpe-pendue', wide: 0.25 },
   couverture: { w: 0.36, fits: 'bed' },
   disquette: { w: 0.115, fits: 'top', art: 'objet-disquette' },
@@ -54,8 +56,10 @@ const SPOTS = {
   mid: { fits: 'top', at: [0.76, COUNTER, 0.8] },
   far: { fits: 'top', at: [0.76, COUNTER, 1.08] },
   ...Object.fromEntries(GAPS.map(([y, z], gap) => [`gap${gap + 1}`, { fits: 'top', at: [-0.85, y, z], gap }])),
-  wall1: { fits: 'wall', at: [0.94, 2.06, 0.62] },
-  wall2: { fits: 'wall', at: [0.94, 2.06, 1.14] },
+  // The widest two just fit side by side, between your own print and the window
+  wall1: { fits: 'wall', at: [0.94, 2.06, 0.53] },
+  wall2: { fits: 'wall', at: [0.94, 2.06, 0.89] },
+  wall3: { fits: 'wall', at: [0.94, 2.06, 1.25] },
   hook: { fits: 'hook', at: [-0.925, 2.27, 1.98] },
   line: { fits: 'line', at: [0.27, ...CORD] },
   bed: { fits: 'bed', at: [0.1, BED + 0.04, 1.75] },
@@ -442,7 +446,7 @@ export function createRoom(body, camera) {
     root.add(wisp);
     return wisp;
   });
-  const print = add(new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.21), lit({color:'#fff2d6'})), [0.94, 1.97, 0.21], [0, -H, 0.07]);
+  const print = add(new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.21), lit({color:'#fff2d6'})), [0.94, 1.97, 0.17], [0, -H, 0.07]);
   const image = add(new THREE.Mesh(new THREE.PlaneGeometry(0.252,0.168), new THREE.MeshBasicMaterial()), [0,0.007,0.003], [0,0,0], print);
   add(new THREE.Mesh(new THREE.BoxGeometry(0.024,0.058,0.015),lit({color:'#a27940'})), [0.052,0.105,0.008], [0,0,-0.1], print);
   print.visible = false;
