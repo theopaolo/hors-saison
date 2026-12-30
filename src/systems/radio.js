@@ -50,8 +50,7 @@ export function createRadio({ audio, journal, narrative, satchel, car, foot, wor
       told[which]++;
       show(wave[which]);
     }
-    const long = wave ? 1.4 + wave[which].length * 0.052 : 5;
-    sound.say(long);
+    const long = sound.say(wave ? 1.4 + wave[which].length * 0.052 : 5, which === 'cut');
     next = long + 1.2;
     return long;
   }

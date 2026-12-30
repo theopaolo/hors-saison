@@ -8,6 +8,7 @@ import cuts from '../sound/index.json'; // how long a loop is, where the takes o
 // Put a file in src/sound/ and it can be played by its name, folder included: play('sea/surf', { bus: 'air', loop: true })
 const urls = Object.fromEntries(Object.entries(import.meta.glob('../sound/**/*.{m4a,mp3}', { eager: true, query: '?url', import: 'default' })).map(([path, url]) => [path.match(/sound\/(.+)\.\w+$/)[1], url]));
 export const loopLength = (name) => cuts.loops[name];
+export const takeLengths = (name) => cuts.sprites[name].map(([, long]) => long);
 export const soundNames = (like) => Object.keys(urls).filter((name) => like.test(name));
 
 const BUSES = { music: 0.8, air: 1.3, far: 1.25, things: 1.2, van: 1.02, paper: 1.1 };

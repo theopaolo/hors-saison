@@ -66,6 +66,42 @@ def drops():
     sprite('rain/hood', fallen(dull, 30, 0.16, 8), -22, kbps=80, even=0.5)
 
 
+def radio():
+    """The wireless of the van: a man who reads, and what lies between two stations."""
+    x = take('voice', 60, 330)
+    env = band(x, 200, 5000)
+    words = [e for e in events(env, gap=0.3, up=14, lo=200) if e[1] - e[0] > 0.5]
+    # Sentences one after the other, the pauses shortened to those of a man who has four minutes before the music
+    out, i = [], 0
+    for want in (3.4, 4.0, 4.4, 4.8, 5.2, 5.6, 6.0, 6.6, 7.2, 8.0):
+        parts, long = [], 0
+        while long < want - 0.6 and i < len(words):
+            a, b = words[i]
+            i += 1
+            if long + b - a > want + 1.4: continue
+            parts += [fade(x[max(0, int((a - 0.04) * SR)) : int((b + 0.12) * SR)], 0.02, 0.08), np.zeros(int(rng.uniform(0.12, 0.3) * SR))]
+            long = sum(len(p) for p in parts) / SR
+        out.append(np.concatenate(parts[:-1]))
+    # An old transmitter: narrow, pressed flat, a little torn at the top
+    def sent(y):
+        y = band(y, 260, 2700, 3)
+        e = np.sqrt(np.convolve(y**2, np.hanning(2400) / np.hanning(2400).sum(), 'same')) + 0.004
+        y = y / e**0.6
+        return band(np.tanh(y / rms(y) * 0.8), 260, 2700, 2)
+    sprite('tape/bulletin', [fade(sent(y), 0.02, 0.06) for y in out], -20, kbps=40, even=0.9)
+    # Here and there a far station whistles in it: the thirteen seconds that whistle least
+    s = band(take('amstatic', 1, 46), 220, 3600, 5)
+    f, t, Z = signal.stft(s, SR, nperseg=4096, noverlap=3072)
+    P = np.abs(Z[(f > 400) & (f < 3200)]) ** 2
+    P /= P.mean(1, keepdims=True)
+    whistle = signal.convolve2d(P, np.ones((1, 9)) / 9, 'same').max(0)  # noise is never on one note for a tenth of a second
+    step = t[1] - t[0]
+    n = int(13 / step)
+    a = min(range(0, len(whistle) - n, 5), key=lambda i: np.percentile(whistle[i : i + n], 98))
+    print(f'   static from {a * step + 1:.1f}s, whistles {np.percentile(whistle[a : a + n], 98):.1f} against {np.percentile(whistle, 98):.1f}')
+    save('tape/static', loopify(steady(s[int(a * step * SR) :][: 13 * SR], 1.5, 0.4), 2), -24, loop=True, kbps=56)
+
+
 def built():
     # Una's shop, from the pavement: talk and warmth, no words
     s = band(take('shop', 5, 115), 120, 620, 3)
@@ -135,4 +171,4 @@ def left():
 
 
 if __name__ == '__main__':
-    for part in sys.argv[1:] or ['sea', 'wind', 'rain', 'drops', 'built', 'left']: globals()[part]()
+    for part in sys.argv[1:] or ['sea', 'wind', 'rain', 'drops', 'radio', 'built', 'left']: globals()[part]()
