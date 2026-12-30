@@ -281,18 +281,20 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     for (const [channel, label] of Object.entries(volumes)) {
       const level = el('output', { value: settings[channel] + ' %' });
       const slider = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings[channel], ariaLabel: label });
+      slider.style.setProperty('--level', settings[channel] + '%');
       function adjust(delta) {
         slider.value = settings[channel] + delta;
         settings[channel] = slider.valueAsNumber;
         level.value = settings[channel] + ' %';
+        slider.style.setProperty('--level', settings[channel] + '%');
         audio.setVolume(channel, settings[channel] / 100);
         save();
       }
       slider.oninput = () => adjust(slider.valueAsNumber - settings[channel]);
       const less = button('−', () => adjust(-5));
       const more = button('+', () => adjust(5));
-      less.ariaLabel = t('Baisser', 'Decrease') + ' · ' + label;
-      more.ariaLabel = t('Monter', 'Increase') + ' · ' + label;
+      less.ariaLabel = t('Baisser', 'Decrease') + ', ' + label;
+      more.ariaLabel = t('Monter', 'Increase') + ', ' + label;
       panel.append(el('div', { className: 'volume' }, el('span', { textContent: label }), less, slider, more, level));
     }
     const keys = button(shortcuts, () => showKeys());

@@ -293,7 +293,7 @@ export function createScenes({ audio, journal, settings }) {
       spread(say('L’allumette est encore là.', 'The match is still there.'), page, [
         action(turn, () => {
           audio.hand('fold');
-          spread(say('Attends, les pages sont attachées. Le couteau à beurre, là.', 'Wait, the pages are joined. The butter knife, there.'), [...page, line(say('140 · 141', '140 · 141'), 'sound')], [
+          spread(say('Attends, les pages sont attachées. Le couteau à beurre, là.', 'Wait, the pages are joined. The butter knife, there.'), [...page, line('140–141', 'sound')], [
             action(say('Passer le couteau', 'Pass the knife'), () => {
               audio.hand('put');
               spread(say('Tiens le livre bien à plat.', 'Hold the book flat.'), [...page, el('i', { className: 'knife' })], [
@@ -377,7 +377,7 @@ export function createScenes({ audio, journal, settings }) {
         const reply = voyage
           ? say('Papa avait dit qu’on dormirait à bord. J’avais déjà mon pyjama sous mon pantalon en quittant la maison.', 'Dad said we’d sleep aboard. I had my pyjamas on under my trousers before we even left the house.')
           : say('À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée, tout doucement.', 'At nine, aye. At eight I could touch the bottom. My sister moved the rope a wee bit every tide.');
-        tape(reply, say('Glasgow · pour le soir', 'Glasgow · for bedtime'), [
+        tape(reply, say('Glasgow, pour le soir', 'Glasgow, for bedtime'), [
           action(say('Garder cette prise', 'Keep this take'), () => {
             audio.hand('switch');
             dialog.close();

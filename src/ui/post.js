@@ -114,10 +114,10 @@ export function createPost({ audio, journal, notebook, room, settings }) {
 
   function credits(line, done) {
     const roll = [
-      [say('Instruments de la bande originale', 'Instruments of the original score'), 'Versilian Studios', 'Sam Gossner · Simon Dalzell · Elan Hickler'],
+      [say('Instruments de la bande originale', 'Instruments of the original score'), 'Versilian Studios', 'Sam Gossner, Simon Dalzell, Elan Hickler'],
       [say('Prises de son sur le terrain', 'Field recordings'), 'radio aporee'],
-      [say('Bruitages', 'Sound effects'), 'Nicholas A. Judy', 'USC Cinema · Sunset Editorial'],
-      [say('À la radio', 'On the wireless'), 'Round the Sofa', 'Elizabeth Gaskell · LibriVox'],
+      [say('Bruitages', 'Sound effects'), 'Nicholas A. Judy', 'USC Cinema, Sunset Editorial'],
+      [say('À la radio', 'On the wireless'), 'Round the Sofa', 'Elizabeth Gaskell, LibriVox'],
     ];
     const photos = notebook.entries.filter((e) => e.type === 'photo' && e.dataUrl);
     const papers = notebook.entries.filter((e) => e.type === 'note' && e.body);

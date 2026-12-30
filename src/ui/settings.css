@@ -36,15 +36,14 @@
 }
 
 #pause-dialog button {
-  --sweep: -0.2rem 0;
+  --sweep: -0.35rem -0.2rem;
   --sweep-width: var(--menu-width);
   flex: none;
   width: 100%;
   min-height: 44px;
   margin: 0;
-  padding: 0.55em 1em;
-  font-weight: 600;
-  line-height: 1.18;
+  padding: 0.2em 0.6em 0.26em;
+  font: 400 calc(1.8rem * var(--reading) * var(--pen)) / 1 var(--hand);
 }
 
 #pause-dialog button[hidden] { display: none; }
@@ -61,7 +60,7 @@
 }
 
 #pause-dialog small {
-  font-size: calc(1.05rem * var(--reading));
+  font-size: calc(1.65rem * var(--reading) * var(--pen));
 }
 
 .cabin .pause-menu .painted { display: none; }
@@ -83,6 +82,7 @@
 }
 
 .pause-panel header {
+  flex-wrap: nowrap;
   align-items: center;
   margin-bottom: 0.6rem;
   padding: 0 0 0.6rem 0.9rem;
@@ -90,27 +90,45 @@
 }
 
 .pause-panel h2 {
-  font: 400 calc(2.35em * var(--pen)) / 1 var(--hand);
-  color: #722e23;
+  font: 400 calc(2.05em * var(--pen)) / 1 var(--hand);
+  color: var(--dark-red);
 }
 
 #pause-dialog .pause-panel header button { width: auto; margin-left: auto; }
-.pause-panel strong { color: #722e23; }
-.pause-panel button strong { margin-left: auto; }
+.pause-panel strong { color: var(--dark-red); }
+
+/* Thin letters on brown paper: bigger, darker, and the pen pressed harder */
+.pause-panel {
+  --dark-red: #5a1c14;
+  color: #2f2018;
+}
+
+:root:not(.cabin) .pause-panel { -webkit-text-stroke: 0.022em; }
+.pause-panel li p { -webkit-text-stroke: 0; }
+
+#pause-dialog .pause-panel button { font-size: calc(2.05rem * var(--reading) * var(--pen)); padding-inline: 0.5em; }
+#pause-dialog .pause-panel button:not(:focus),
+.volume { color: #0e2c33; }
+.pause-panel button strong { margin-left: auto; font-weight: 400; }
+.pause-panel li strong,
+.pause-panel > p,
+.volume,
+#pause-dialog .pad-hint {
+  font: 400 calc(2.05rem * var(--reading) * var(--pen)) / 1 var(--hand);
+}
 .pause-panel button:focus strong { color: inherit; }
 .pause-panel > p:empty { display: none; }
 .pause-panel > p,
 .pause-panel li { padding: 0.6em 1em; }
 .pause-panel ol { list-style: none; }
 .pause-panel li + li { border-top: 1px solid #78533444; }
-.pause-panel li:focus { outline: 2px dotted var(--sea-deep); outline-offset: -2px; }
+.pause-panel li:focus { outline: 0; background: #fbf0d885; }
 
 .volume {
   display: grid;
-  grid-template-columns: 4.7em 44px minmax(2rem, 1fr) 44px 3em;
+  grid-template-columns: 3.2em 44px minmax(2rem, 1fr) 44px 2.2em;
   align-items: center;
-  padding-left: 1em;
-  font-variant-numeric: tabular-nums;
+  padding: 0 0.5em;
 }
 
 #pause-dialog :is(.volume, .key-grid) button {
@@ -122,11 +140,48 @@
 .volume input {
   width: 100%;
   height: 44px;
-  accent-color: var(--sea-deep);
-  outline-color: var(--sea-deep);
+  appearance: none;
+  background: none;
+  outline: 0;
 }
 
-.volume output { text-align: right; }
+/* A line of ink as far as the level, and a cut of the same ink to hold */
+.volume input::-webkit-slider-runnable-track {
+  height: 0.26rem;
+  background: linear-gradient(90deg, var(--sea-deep) var(--level), #7853336b var(--level));
+}
+
+.volume input::-moz-range-track {
+  height: 0.26rem;
+  background: linear-gradient(90deg, var(--sea-deep) var(--level), #7853336b var(--level));
+}
+
+.volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.95rem;
+  height: 1.5rem;
+  margin-top: -0.62rem;
+  background: var(--sea-deep);
+  clip-path: polygon(12% 4%, 92% 0, 100% 52%, 86% 100%, 6% 95%, 0 46%);
+}
+
+.volume input::-moz-range-thumb {
+  width: 0.95rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--sea-deep);
+  clip-path: polygon(12% 4%, 92% 0, 100% 52%, 86% 100%, 6% 95%, 0 46%);
+}
+
+.volume input:is(:hover, :focus-visible)::-webkit-slider-thumb { background: var(--red); }
+.volume input:is(:hover, :focus-visible)::-moz-range-thumb { background: var(--red); }
+
+.volume output { text-align: right; color: var(--dark-red); white-space: nowrap; }
+
+.cabin .volume { grid-template-columns: 4.6em 44px minmax(2rem, 1fr) 44px 3em; }
+.larger .volume { grid-template-columns: 44px 1fr 44px 3em; }
+.larger .volume span { grid-column: 1 / -1; padding-top: 0.4em; }
 
 .key-grid {
   display: grid;
@@ -167,10 +222,9 @@
 }
 
 #pause-dialog .pad-hint {
-  min-height: 2.9em;
+  min-height: 2.2em;
   padding-block: 0.2em;
   text-align: center;
-  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
@@ -185,8 +239,8 @@
 }
 
 @media (max-width: 470px), (max-height: 550px) {
-  .volume {
-    grid-template-columns: 44px 1fr 44px 3.4em;
+  :root .volume {
+    grid-template-columns: 44px 1fr 44px 3em;
     padding: 0.4rem 0.6rem;
   }
   .volume span { grid-column: 1 / -1; }
@@ -195,6 +249,7 @@
 
 /* The labels that are part of the paintings still have to fit their original space. */
 .cabin #start-btn { font-size: calc(var(--unit) * 2.25); line-height: 1; }
+.cabin #start-btn small { font-size: calc(var(--unit) * 1.3); }
 .cabin #place:not(.printed) { font-size: clamp(2.2rem, 4vw, 3.5rem); }
 .cabin .tag .local { font-size: 2.45cqw; }
 .cabin #words em { font-size: 1em; font-weight: 600; }
@@ -238,8 +293,6 @@
   background-attachment: local;
   background-size: 100% 100%;
 }
-
-.larger #letter-dialog footer { font-size: calc(1.075rem * var(--reading)); }
 
 :is(.larger, .cabin) #book-dialog .page { overflow: auto; }
 :is(.larger, .cabin) .note {

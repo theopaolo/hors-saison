@@ -1020,7 +1020,7 @@ function animate(now = 0) {
         const action = special || (narrative.action?.run && foot.state.active && !foot.state.seated && narrative.action);
         $('extra').hidden = !action || room.state.active;
         $('mark').classList.toggle('covered', !!special);
-        if (action) $('extra').textContent = (hands.using === 'keys' ? tr('Espace') + ' · ' : '') + tr(action.name);
+        if (action) $('extra').lastChild.textContent = tr(action.name);
         if (!foot.state.active && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown')) {
           if (journal.stage === 'april' && needsLetter() && lastLetter !== narrative.day) readLetter();
           else remind();
