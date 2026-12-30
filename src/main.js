@@ -263,7 +263,7 @@ function sit() {
   foot.sit();
   audio.cue('sit');
   if (face) watched = true;
-  narrative.once('bench', () => narrative.aside(t('Le soir vient quand tu t’assois pour le regarder.', 'Evening comes when you sit down to watch it.')));
+  narrative.once('bench', () => narrative.aside(t('Je m’assois cinq minutes, et le soir tombe.', 'I sit down for five minutes and evening falls.')));
 }
 
 const eye = new THREE.Vector3();
@@ -395,7 +395,7 @@ function extraAction() {
     return {art:'signe-lettre',name:t('Descendre le journal à Effie', 'Take Effie her paper'),run() {
       journal.paper = 'carried';
       audio.hand('fold');
-      narrative.aside(t('Sur le pli, « pour Effie ».', 'On the fold, “For Effie”.'));
+      narrative.aside(t('Sur le pli, "pour Effie".', 'On the fold, “For Effie”.'));
     }};
   }
   if (!journal.called && pos.distanceTo(props.phone) < 5) {

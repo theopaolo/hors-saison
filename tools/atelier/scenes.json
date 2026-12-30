@@ -71,7 +71,7 @@
       "when": "sur la jetée, avec la valise",
       "lines": [
         {
-          "text": "Le bateau est reparti. J’ai regardé ma valise. Elle avait l’air d’attendre le suivant."
+          "text": "Quand le bateau est reparti, j’ai regardé ma valise. Elle avait l’air d’attendre le suivant."
         }
       ]
     },
@@ -100,10 +100,10 @@
       "when": "quand tu lui apportes l’atlas de Una, en automne ou en hiver",
       "lines": [
         {
-          "text": "Je te rends « Reconnaître un bateau à ses feux ». Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier."
+          "text": "Je te rends \"Reconnaître un bateau à ses feux\". Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier."
         },
         {
-          "text": "« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Sous sa signature, Catriona a mis son âge et l’adresse de l’école.",
+          "text": "\"Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition.\" Sous sa signature, Catriona a mis son âge et l’adresse de l’école.",
           "if": "carnet",
           "by": "toi"
         },
@@ -167,7 +167,7 @@
           "if": "si tu as joint la bruyère, quel que soit le mois"
         },
         {
-          "text": "« ${both(letter.caption).fr} ». J’avais reconnu l’endroit avant de retourner la photo. Elle a fait le tour de la salle. J’ai eu du mal à la récupérer après la visite.",
+          "text": "\"${both(letter.caption).fr}\". J’avais reconnu l’endroit avant de retourner la photo. Elle a fait le tour de la salle. J’ai eu du mal à la récupérer après la visite.",
           "if": "si tu as joint une photo, quel que soit le mois"
         }
       ]
@@ -321,11 +321,11 @@
           "if": "ensuite"
         },
         {
-          "text": "« Départ de Lossay à huit heures dix. »",
+          "text": "\"Départ de Lossay à huit heures dix.\"",
           "if": "sinon"
         },
         {
-          "text": "« Prochain départ pour chez Papi, tout de suite. »",
+          "text": "\"Prochain départ pour chez Papi, tout de suite.\"",
           "if": "ensuite"
         },
         {
@@ -502,7 +502,7 @@
           "text": "La mouette, c’est toi qui la fais."
         },
         {
-          "text": "Une mouette cria. Le Marjory quitta le quai.",
+          "text": "Au premier cri de la mouette, le Marjory s’écarta du quai.",
           "if": "sur la page",
           "by": "page"
         }
@@ -532,12 +532,12 @@
           "if": "bruit"
         },
         {
-          "text": "« À la mer ! » cria le capitaine. Personne ne bougea.",
+          "text": "\"Le canot à la mer !\" cria le capitaine. Personne ne bougea.",
           "if": "sur la page",
           "by": "page"
         },
         {
-          "text": "Il avait encore la bouche pleine de pain grillé.",
+          "text": "Le capitaine avala sa bouchée de pain grillé et répéta son ordre.",
           "if": "sur la page",
           "by": "page"
         },
@@ -589,7 +589,7 @@
       "place": "lampe",
       "lines": [
         {
-          "text": "J’ai trouvé ton onze vertical. C’était « embarcadère ».",
+          "text": "J’ai trouvé ton onze vertical. C’était \"embarcadère\".",
           "if": "si tu lui avais descendu le journal au printemps"
         },
         {
@@ -704,7 +704,7 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Sur la serviette, « le deuxième est pour toi ».",
+          "text": "Sur la serviette, Calum a écrit \"Le deuxième est pour toi\".",
           "if": "si tu as choisi la voiture",
           "by": "toi"
         },
@@ -779,7 +779,7 @@
       "place": "vaches",
       "lines": [
         {
-          "text": "Le soir vient quand tu t’assois pour le regarder."
+          "text": "Je m’assois cinq minutes, et le soir tombe."
         }
       ]
     },
@@ -794,7 +794,7 @@
           "text": "Descendre le journal à Effie"
         },
         {
-          "text": "Sur le pli, « pour Effie »."
+          "text": "Sur le pli, \"pour Effie\"."
         }
       ]
     },
@@ -864,7 +864,7 @@
       "from": "calum.october",
       "to": "catriona.january",
       "title": "La vache rousse",
-      "text": "Avec « La Piste d’Abilene », Catriona complète l’addition de Calum."
+      "text": "Avec \"La Piste d’Abilene\", Catriona complète l’addition de Calum."
     },
     {
       "from": "calum.january",
@@ -939,7 +939,7 @@
       "why": "Le carnet note autre chose depuis que la scène se joue."
     },
     {
-      "text": "« Le port de Bristol, par un matin de mai… » Doucement, tu vas trop vite. On a tout l’après-midi.",
+      "text": "\"Le port de Bristol, par un matin de mai…\" Doucement, tu vas trop vite. On a tout l’après-midi.",
       "why": "La lecture jouée a pris sa place."
     },
     {

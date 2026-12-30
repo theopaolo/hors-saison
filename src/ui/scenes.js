@@ -13,97 +13,91 @@ function shelfBooks() {
   return {
     convois: {
       art: 'objet-compas', page: 62,
-      jacket: say('La route de Mourmansk, tracée à l’encre sur les cartes et au crayon sur les murs du poste.', 'The Murmansk run, in ink on the charts and in pencil on the mess walls.'),
-      left: say('Le photographe avait demandé qu’on se tourne vers lui.', 'The photographer asked the men to face him.'),
-      right: say('Un seul homme continua de regarder la mer. C’était son quart.', 'One man kept his eyes on the water. It was his watch.'),
-      end: say('On rapporta la carte à terre.', 'They took the chart ashore.'),
-      last: say('Il fallut repeindre le poste deux fois pour faire disparaître la route.', 'It took two coats of paint to get the route off the wall.'),
+      jacket: say('Sur les cartes, la route de Mourmansk est tracée à l’encre. Sur la cloison du poste d’équipage, elle est au crayon.', 'On the charts the route to Murmansk is drawn in ink. On the bulkhead in the crew’s quarters it’s in pencil.'),
+      left: say('Pour la photographie, on pria les hommes de se retourner.', 'The men were asked to turn round for the photograph.'),
+      right: say('Un seul resta de dos, les yeux sur la mer. Il était de quart.', 'One man kept his back to the camera and his eyes on the sea. He was on watch.'),
+      end: say('Au retour, on débarqua les cartes.', 'On their return the charts were taken ashore.'),
+      last: say('Sur la cloison, la route de Mourmansk reparut sous la première couche de peinture.', 'On the bulkhead the route to Murmansk showed through the first coat of paint.'),
       mark: say('Papa, de dos, p. 63. Regarde les oreilles.', 'Dad, back to camera, p. 63. Look at the ears.'),
     },
     harengs: {
       art: 'van-hareng', page: 28,
-      jacket: say('De port en port, les filles suivent le banc de harengs. Les photographes suivent les filles.', 'The girls follow the shoals from port to port. The photographers follow the girls.'),
-      left: say('Les trois femmes de gauche viennent des îles.', 'The three women on the left are from the islands.'),
-      right: say('Le temps de poser, elles auraient vidé un demi-baril.', 'They could have gutted half a barrel in the time it took to pose.'),
-      end: say('À Noël, les mains étaient enfin guéries.', 'By Christmas their hands had healed.'),
-      last: say('En janvier, on les appelait déjà pour juin.', 'In January the letters came asking them back for June.'),
-      mark: say('La troisième à gauche. Ma grand-mère.', 'Third from the left. My granny.'),
+      jacket: say('De port en port, les filles suivent les bancs de harengs. Les photographes suivent les filles.', 'The girls follow the shoals of herring from port to port. The photographers follow the girls.'),
+      left: say('Les trois femmes à gauche viennent des îles. Pour la photo, elles ont posé leurs couteaux.', 'The three women on the left are from the islands. They’ve put down their knives for the photograph.'),
+      right: say('Le temps que le photographe règle son appareil, elles auraient vidé un demi-baril de harengs.', 'In the time it took him to set up his camera they could have gutted half a barrel of herring.'),
+      end: say('À Noël, les coupures sur leurs mains avaient enfin cicatrisé.', 'By Christmas the cuts on their hands had finally healed.'),
+      last: say('Dès janvier, on leur écrivait pour savoir si elles reviendraient en juin.', 'In January the letters came asking if they’d be back in June.'),
+      mark: say('Ma grand-mère, la troisième en partant de la gauche.', 'My granny, third from the left.'),
     },
     moteurs: {
       art: 'objet-cle', page: 46,
-      jacket: say('Les pannes les plus courantes, en douze planches détachables.', 'The most common faults, in twelve pull-out diagrams.'),
-      left: say('Planche VII. L’injecteur démonté.', 'Plate VII. The injector in pieces.'),
-      right: say('Disposez chaque pièce sur un linge blanc, dans l’ordre du démontage.', 'Lay the parts on a white cloth in the order you removed them.'),
-      end: say('En cas de doute, consulter la planche VII.', 'If in doubt, refer to plate VII.'),
-      last: say('Pour obtenir une planche de rechange, écrire à l’éditeur.', 'For a replacement diagram, write to the publisher.'),
+      jacket: say('Douze planches détachables pour repérer les pannes courantes et y remédier.', 'Twelve pull-out diagrams for tracing and correcting common faults.'),
+      left: say('Planche VII. Vue éclatée de l’injecteur.', 'Plate VII. Exploded view of the injector.'),
+      right: say('À mesure que vous démontez l’injecteur, alignez les pièces sur un linge blanc.', 'As you dismantle the injector, lay the parts in a row on a white cloth.'),
+      end: say('Pour le remontage, suivez l’ordre inverse. En cas de doute, reportez-vous à la planche VII.', 'Reassemble in reverse order. If in doubt, refer to plate VII.'),
+      last: say('Pour obtenir une nouvelle planche, écrivez à l’éditeur en précisant son numéro.', 'For a replacement plate, write to the publisher quoting the plate number.'),
       mark: say('La planche est chez ma fille. La tache était déjà là.', 'My daughter has the diagram. The stain was there already.'),
     },
     abilene: {
       art: 'vache-brune', page: 84,
-      jacket: say('Trois mille bêtes. Deux rivières en crue. À Abilene, un train de marchandises attend.', 'Three thousand head of cattle. Two rivers in flood. A freight train waits at Abilene.'),
-      left: say('Cent douze bêtes vendues au fort. Soixante-seize emportées par la rivière.', 'A hundred and twelve sold at the fort. Seventy-six swept away in the river.'),
+      jacket: say('Un train de marchandises attend trois mille bêtes à Abilene. Pour y mener le troupeau, il reste deux rivières en crue à franchir.', 'A freight train waits at Abilene for three thousand head of cattle. The herd still has two rivers to cross, both in flood.'),
+      left: say('Au fort, ils avaient vendu cent douze bêtes. La rivière venait de leur en prendre soixante-seize.', 'They’d sold a hundred and twelve head at the fort. The river had just taken another seventy-six.'),
       right: say('Sur l’autre rive, une génisse rousse regardait partir le troupeau.', 'Across the river a red heifer stood watching the herd go.'),
-      end: say('À Abilene, le commis compta deux mille huit cent onze têtes.', 'At Abilene the clerk counted two thousand eight hundred and eleven head.'),
-      last: say('Il mouilla la pointe de son crayon et tira un trait sous le compte.', 'He licked the tip of his pencil and ruled a line under the total.'),
+      end: say('À Abilene, le commis compta deux mille huit cent onze têtes de bétail.', 'At Abilene the clerk counted two thousand eight hundred and eleven head of cattle.'),
+      last: say('Il passa la mine de son crayon sur sa langue et tira un trait sous le total.', 'He ran the tip of his pencil over his tongue and ruled a line under the total.'),
       mark: say('2 811 + 112 + 76 = 2 999. Et la rousse ?', '2,811 + 112 + 76 = 2,999. What about the red one?'),
     },
     canyon: {
       art: 'objet-sifflet', page: 36,
-      jacket: say('Sept hommes descendent dans le canyon. À la nuit, un garçon siffle encore son cheval.', 'Seven men ride into the canyon. At nightfall a boy is still whistling for his horse.'),
-      left: say('Le garçon siffla deux fois, comme pour le faire venir à l’auge.', 'The boy whistled twice, the way he did at feeding time.'),
-      right: say('Le canyon lui rendit quatre coups de sifflet. Puis plus rien.', 'Four whistles came back from the canyon. Then nothing.'),
-      end: say('Le garçon remit le licol à son clou.', 'The boy hung the halter back on its nail.'),
+      jacket: say('Sept hommes descendent dans le canyon. À la nuit tombée, un garçon siffle encore pour appeler son cheval.', 'Seven men ride into the canyon. At nightfall a boy is still whistling for his horse.'),
+      left: say('Le garçon siffla deux fois, comme il le faisait le soir en remplissant l’auge.', 'The boy whistled twice, the way he did every evening as he filled the trough.'),
+      right: say('Le canyon lui rendit quatre coups de sifflet. Il attendit le bruit des sabots.', 'Four whistles came back from the canyon. He waited for the sound of hoofbeats.'),
+      end: say('Le garçon raccrocha le licol à son clou.', 'The boy hung the halter back on its nail.'),
       last: say('Le cheval poussa la porte de la cuisine.', 'The horse nudged the kitchen door open.'),
       mark: say('Pour le prochain qui voudra savoir.', 'For the next one who wants to know.'),
     },
     roses: {
       art: 'aubepine', page: 14,
-      jacket: say('Un calendrier de taille pour les jardins exposés au vent.', 'A pruning calendar for gardens exposed to the wind.'),
-      left: say('En bord de mer, attendez la fin de mars.', 'On the coast, wait until late March.'),
-      right: say('Choisissez un œil tourné vers l’extérieur du buisson.', 'Choose a bud facing outwards.'),
-      end: say('Essuyez les lames du sécateur.', 'Wipe the blades of the secateurs.'),
-      last: say('Une poche profonde cousue au tablier vous évitera de les chercher dans l’herbe.', 'A deep apron pocket will save you hunting for them in the grass.'),
+      jacket: say('Quand et comment tailler vos rosiers si votre jardin est exposé au vent.', 'When and how to prune roses in a windswept garden.'),
+      left: say('En bord de mer, attendez la fin du mois de mars pour tailler vos rosiers.', 'On the coast, wait until the end of March to prune your roses.'),
+      right: say('Choisissez un œil tourné vers l’extérieur du rosier et coupez juste au-dessus.', 'Choose an outward-facing bud and cut just above it.'),
+      end: say('La taille terminée, essuyez les lames du sécateur.', 'When you’ve finished pruning, wipe the blades of your secateurs.'),
+      last: say('Cousez une poche profonde à votre tablier. Vous n’aurez plus à chercher le sécateur dans l’herbe.', 'Sew a deep pocket into your apron. You’ll never have to hunt for your secateurs in the grass again.'),
       mark: say('Fin mars. Elle avait raison.', 'Late March. She was right.'),
     },
     baleine: {
       art: 'objet-coquillage', page: 18,
-      jacket: say('Tout le bourg s’est levé avant le jour. Il y a quelque chose de plus gros que le ferry sur la plage.', 'The whole town is up before dawn. Something bigger than the ferry is on the beach.'),
-      left: say('La maîtresse tenait le bout de la ficelle.', 'The teacher held one end of the string.'),
-      right: say('Elle cria de tirer. À l’autre bout, on ne l’entendait pas.', 'She called out to pull. Nobody at the other end could hear her.'),
+      jacket: say('Avant même le lever du jour, tout Stornoway est sur la plage. Ce qui vient de s’y échouer est plus gros que le ferry.', 'Before daybreak all of Stornoway is on the beach. Whatever’s washed up is bigger than the ferry.'),
+      left: say('La maîtresse tenait un bout de la ficelle contre le nez de la baleine.', 'The teacher held one end of the string against the whale’s nose.'),
+      right: say('"Tirez !" cria-t-elle. Du côté de la queue, les enfants ne l’entendaient pas.', '“Pull!” she called. The children down by the tail couldn’t hear her.'),
       end: say('La marée du soir emporta la baleine.', 'The evening tide carried the whale away.'),
-      last: say('Le lundi, sur le tableau noir, il restait dix-neuf mètres de ficelle.', 'On Monday nineteen metres of string still hung from the blackboard.'),
-      mark: say('Il nous manque la queue. Classe de Kilmoran.', 'We’re short of the tail. Kilmoran School.'),
+      last: say('Le lundi matin, il restait dix-neuf mètres de ficelle accrochés au tableau noir.', 'On Monday morning nineteen metres of string still hung from the blackboard.'),
+      mark: say('Pour la queue, il faudrait agrandir la cour. Classe de Kilmoran.', 'We need a bigger playground for the tail. Kilmoran School.'),
     },
     phares: {
       art: 'phare', page: 72,
-      jacket: say('Les gardiens ont photographié ce qu’on ne voit jamais du rivage.', 'The keepers took photographs of the things you never see from shore.'),
-      left: say('Mercredi. La relève apporte le courrier et six journaux.', 'Wednesday. The relief brings the post and six papers.'),
-      right: say('Nous en lisons un par jour, dans l’ordre. Le dimanche, nous savons déjà qui a gagné.', 'We read one a day, in order. By Sunday we already know who won.'),
+      jacket: say('Les gardiens ont photographié ce qu’on ne voit pas du rivage. Les légendes sont tirées de leurs journaux de bord.', 'The keepers photographed what you can’t see from shore. The captions come from their logbooks.'),
+      left: say('Mercredi. La relève nous a apporté le courrier et six journaux.', 'Wednesday. The relief brought us the post and six newspapers.'),
+      right: say('Nous en lisons un par jour, en commençant par le plus vieux. Pour les résultats du football, nous trichons.', 'We read one a day, oldest first. We cheat for the football scores.'),
       end: say('Dernière relève avant l’automatisation.', 'Last relief before automation.'),
-      last: say('Sur la photographie, le gardien descend avec le journal du lendemain sous le bras.', 'In the photograph the keeper is coming down with tomorrow’s paper under his arm.'),
+      last: say('Le gardien descend l’escalier, le journal du lendemain sous le bras.', 'The keeper comes down the steps with tomorrow’s paper under his arm.'),
       mark: say('Fer doux. Sans vapeur.', 'Cool iron. No steam.'),
     },
     coeur: {
       art: 'signe-lettre', page: 54,
-      jacket: say('Tous les jeudis, à la même heure, une enveloppe vide arrive à Édimbourg.', 'Every Thursday at the same hour an empty envelope arrives in Edinburgh.'),
-      left: say('Elle reconnut son écriture au premier coup d’œil.', 'She knew his hand at once.'),
-      right: say('Il se trompait toujours de numéro. Elle avait fini par déménager au douze.', 'He always got the number wrong. In the end she moved to number twelve.'),
+      jacket: say('À Édimbourg, une femme reçoit chaque jeudi une enveloppe vide.', 'Every Thursday, a woman in Edinburgh receives an empty envelope.'),
+      left: say('Elle aurait reconnu entre mille sa façon d’écrire le chiffre deux.', 'She’d have known the way he wrote the figure two anywhere.'),
+      right: say('Il s’obstinait à lui écrire au numéro douze. Elle avait fini par y emménager.', 'He insisted on addressing his letters to number twelve. In the end she’d moved in.'),
       end: say('Le jeudi suivant, on sonna.', 'The following Thursday the bell rang.'),
-      last: say('Il avait gardé toutes les lettres. Il les lui lut sur le palier.', 'He had kept all the letters. He read them to her on the landing.'),
+      last: say('Il avait gardé toutes les lettres depuis le premier jeudi. Il les lui lut sur le palier.', 'He’d kept every letter since that first Thursday. He read them to her on the landing.'),
       mark: say('Demander la suite. Discrètement.', 'Ask about the sequel. Quietly.'),
     },
   };
 }
 
 function readerCard(reader) {
-  const hint = {
-    una: 'Whatever Calum brings back. Leave the folded corner as it is.',
-    calum: 'Westerns. Read the last two pages first. The horse has to get home.',
-    effie: 'Sea stories in large print. I was saving the Marjory for January. She made me open the van again.',
-    iain: 'Sea battles, with maps. Hide the pencils when he comes by. He drew the sinking of the Bismarck on my oilcloth.',
-  };
   return el('aside', {}, picture('portrait-' + reader.id), el('div', {}, el('strong', {}, reader.name),
-    line(say(CARDS.find(c => c.id === reader.id).hand, hint[reader.id]))));
+    line(CARDS.find(c => c.id === reader.id).hand)));
 }
 
 export function createScenes({ audio, journal, settings }) {
@@ -234,7 +228,7 @@ export function createScenes({ audio, journal, settings }) {
   }
 
   function read({ choice, done }) {
-    const title = say('Le Trois-mâts Marjory', 'The Barque Marjory');
+    const title = say('Le Trois-mâts Marjory', 'The Three-Masted Marjory');
     const chapter = choice === 0;
     const turn = say('Tourner la page', 'Turn the page');
     const back = say('Page précédente', 'Previous page');
@@ -273,7 +267,7 @@ export function createScenes({ audio, journal, settings }) {
               return;
             }
             spread(say('La mouette, c’est toi qui la fais.', 'You do the gull.'), [
-              line(words + end.slice(1)), picture('goeland-pose', 'plate'), line(say('Une mouette cria. Le Marjory quitta le quai.', 'A gull cried. The Marjory slipped her moorings.')), el('small', {}, '2'),
+              line(words.slice(0, -1) + ', ' + end.slice(1)), picture('goeland-pose', 'plate'), line(say('Au premier cri de la mouette, le Marjory s’écarta du quai.', 'At the gull’s first cry the Marjory drew away from the quay.')), el('small', {}, '2'),
             ], [finish({ page: 139, waited, rushed }), action(back, () => first(-1))], 1, 'parle');
           }),
         ], dir);
@@ -311,8 +305,8 @@ export function createScenes({ audio, journal, settings }) {
       spread(say('À toi. Fais la grosse voix.', 'Your turn. Do the deep voice.'), [...page, line(say('Le couteau tinte sur la soucoupe.', 'The knife clinks on the saucer.'), 'sound')], [
         action(turn, () => {
           spread(say('Tiens. Le capitaine a pris ton accent.', 'Well. The captain’s got your accent.'), [
-            line(say('« À la mer ! » cria le capitaine. Personne ne bougea.', '“Lower away!” cried the captain. Nobody moved.')),
-            line(say('Il avait encore la bouche pleine de pain grillé.', 'His mouth was still full of toast.')), el('small', {}, '141'),
+            line(say('"Le canot à la mer !" cria le capitaine. Personne ne bougea.', '“Lower the boat!” cried the captain. Nobody moved.')),
+            line(say('Le capitaine avala sa bouchée de pain grillé et répéta son ordre.', 'The captain swallowed his mouthful of toast and gave the order again.')), el('small', {}, '141'),
           ], [finish({ page: 141, cut: true }), action(back, () => cut(-1))], 1, 'parle');
         }),
       ]);
@@ -418,13 +412,13 @@ export function createScenes({ audio, journal, settings }) {
       later(540, () => {
         if (chair) audio.hand('lie');
         caption.textContent = chair ? say('Une chaise racle le plancher.', 'A chair scrapes across the floor.')
-          : say('« Départ de Lossay à huit heures dix. »', '“Departing Lossay at ten past eight.”');
+          : say('"Départ de Lossay à huit heures dix."', '“Departing Lossay at ten past eight.”');
         const side = say('Face B', 'Side B');
         remember(side, caption.textContent);
         beat(arrival ? 3200 : 1850, () => {
           if (chair) audio.hand('lie',{rate:1.48});
           caption.textContent = chair ? say('Le même grincement, un peu plus aigu.', 'The same creak, a little higher.')
-            : say('« Prochain départ pour chez Papi, tout de suite. »', '“Next sailing to Granda’s, right now.”');
+            : say('"Prochain départ pour chez Papi, tout de suite."', '“Next sailing to Granda’s, right now.”');
           voice.textContent = chair ? say('Elle a traîné sa petite chaise jusqu’à la poste. Pour la suite.', 'She dragged her wee chair all the way to the post office. For the next bit.')
             : say('Elle est montée dans le panier à linge. Elle attend qu’on largue les amarres.', 'She climbed into the washing basket. Waiting for us to cast off.');
           remember(side, caption.textContent);

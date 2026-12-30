@@ -33,7 +33,7 @@ export const ROUNDS = [
     start: 'Pas de livres aujourd’hui. Passe dire au revoir à Iain, Calum et Effie. Je me débrouillerai pour les clés.',
     letter: {
       title: 'Une fiche à mon nom',
-      body: 'J’ai appelé Effie pour avoir ton adresse. C’était la dernière case à remplir sur ta fiche.\n\nJe l’ai entendue fouiller dans ses tiroirs, puis elle m’a lu le dos d’une enveloppe.\n\n« Mais c’est ton adresse, Effie. »\n\n« Je sais, Ishbel. »',
+      body: 'J’ai appelé Effie pour avoir ton adresse. C’était la dernière case à remplir sur ta fiche.\n\nJe l’ai entendue fouiller dans ses tiroirs, puis elle m’a lu le dos d’une enveloppe.\n\n"Mais c’est ton adresse, Effie."\n\n"Je sais, Ishbel."',
     },
   },
 ];
@@ -56,7 +56,7 @@ export const ARRIVAL = {
   who: 'C’est qui, ta mère ?',
   mother: 'Effie. La dernière maison avant la mer. Ne discute pas pour le sucre.',
   walk: { keys: 'Marcher avec les flèches ou Z Q S D', touch: 'Le pouce gauche fait marcher', pad: 'Marcher avec le stick gauche' },
-  left: 'Le bateau est reparti. J’ai regardé ma valise. Elle avait l’air d’attendre le suivant.',
+  left: 'Quand le bateau est reparti, j’ai regardé ma valise. Elle avait l’air d’attendre le suivant.',
   doors: 'Ouvrir les portes arrière',
   pick: 'Choisir un livre pour Iain',
   take: 'Prendre pour Iain',
@@ -66,8 +66,8 @@ export const ARRIVAL = {
 export const ATLAS = {
   name: 'L’atlas de Una, pour Catriona',
   title: 'Atlas du monde',
-  back: 'Je te rends « Reconnaître un bateau à ses feux ». Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier.',
-  slip: { title: 'Reconnaître un bateau à ses feux', body: '« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Sous sa signature, Catriona a mis son âge et l’adresse de l’école.' },
+  back: 'Je te rends "Reconnaître un bateau à ses feux". Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier.',
+  slip: { title: 'Reconnaître un bateau à ses feux', body: '"Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition." Sous sa signature, Catriona a mis son âge et l’adresse de l’école.' },
   thanks: 'J’ai cherché Lossay. On est dans la pliure, entre deux pages. J’ai fait une croix au crayon pour que le bateau nous retrouve.',
 };
 
@@ -98,7 +98,7 @@ export const CARDS = [
     id: 'ishbel',
     name: 'Ishbel Gillies, 60',
     where: 'à l’hôpital',
-    hand: 'La seconde accroche. Je garde dans le carnet ce que je trouve entre les pages des livres. Une fois, j’ai rendu une lettre à la mauvaise femme.',
+    hand: 'La seconde accroche. Glisse dans le carnet ce que tu trouves entre les pages. Une fois, j’ai rendu une lettre à la mauvaise femme.',
     loans: [
       ['Le Large, réservé', '6 oct. 1971'],
       ['Votre hanche et vous', '22 févr. 1995'],
@@ -111,7 +111,7 @@ export const CARDS = [
     id: 'iain',
     name: 'Iain Mackinnon, 58',
     place: 'attente',
-    hand: 'Des batailles navales, avec les plans. Cache les crayons quand il passe. Il m’a dessiné le naufrage du Bismarck sur la toile cirée.',
+    hand: 'Il aime les batailles navales, avec les plans. Cache les crayons. Il m’a coulé le Bismarck sur la toile cirée.',
     loans: [
       ['Contes et récits des îles', '6 févr. 1974'],
       ['Contes et récits des îles', '20 févr. 1974'],
@@ -126,7 +126,7 @@ export const CARDS = [
     id: 'calum',
     name: 'Calum Nicolson, 64',
     place: 'barrieres',
-    hand: 'Des westerns. Lire les deux dernières pages avant de lui en choisir un. Il faut que le cheval rentre.',
+    hand: 'Avant de lui prêter un western, lis les deux dernières pages. Il faut que le cheval rentre à la maison.',
     loans: [
       ['Le Dernier Convoi de Laramie', '8 mars 1995'],
       ['Trente chandails sans patron', '8 mars 1995'],
@@ -142,7 +142,7 @@ export const CARDS = [
     id: 'effie',
     name: 'Effie MacAskill, 88',
     place: 'lampe',
-    hand: 'Des histoires de mer en gros caractères. Je lui gardais le Marjory pour janvier. Elle m’a fait rouvrir la fourgonnette pour le prendre.',
+    hand: 'Des histoires de mer en gros caractères. Je lui gardais le Marjory pour janvier. Elle m’a fait rouvrir le fourgon pour l’avoir dès octobre.',
     loans: [
       ['Le Trois-mâts Marjory', '12 janv. 1994'],
       ['Le Trois-mâts Marjory', '11 janv. 1995'],
@@ -157,7 +157,7 @@ export const CARDS = [
     id: 'una',
     name: 'Una Marsh, 51',
     place: 'allume',
-    hand: 'Pas d’arrêt à la librairie ce mercredi. Una m’a demandé combien ça coûterait de nous renvoyer le plan par la poste, depuis Leeds.',
+    hand: 'Garde-lui le livre de Calum. Laisse le coin plié. Elle m’a demandé combien de timbres il faudrait pour renvoyer le plan depuis Leeds.',
     loans: [
       ['S’installer dans une île', '11 oct. 1978'],
       ['Cinquante façons de cuire un mouton', '3 janv. 1979'],
@@ -171,7 +171,7 @@ export const CARDS = [
     id: 'catriona',
     name: 'Catriona, 10',
     where: 'école de Kilmoran',
-    hand: 'Congé pour les pommes de terre. Six livres par enfant. Les trois autres sont pour son frère. J’oublie comment il s’appelle cette année.',
+    hand: 'Six livres par enfant pour les vacances des pommes de terre. Les trois autres sont pour son frère. Comment s’appelle-t-il, cette année ?',
     loans: [
       ['Les Étoiles à l’œil nu', '1er oct. 1997'],
       ['À quoi servent les nuages', '1er oct. 1997'],
@@ -187,7 +187,7 @@ export const CARDS = [
     name: 'D. Gillies',
     place: 'sorti',
     where: 'au carrefour',
-    hand: 'J’ai fait octobre. Si on te demande encore de le passer dans les perdus, donne-leur mon numéro à l’hôpital.',
+    hand: 'J’ai prolongé le prêt en octobre. Si on te demande encore de déclarer ce livre perdu, donne-leur mon numéro à l’hôpital.',
     loans: [
       ['Le Large', '3 mai 1961'],
       ['rappel', '14 juin 1961'],
@@ -204,7 +204,7 @@ export const MY_CARD = {
   id: 'me',
   name: 'Ma fiche',
   where: 'chez Effie MacAskill',
-  hand: 'Photo de Calum. Sur l’original, on voit un bout de ta manche. Iain a glissé un billet de retour dans le livre.',
+  hand: 'C’est Calum qui a pris la photo. Sur l’original, on voit un bout de ta manche. Iain a glissé ton billet de retour dans le livre.',
   loans: [['Le Trois-mâts Marjory', ROUNDS[2].date]],
 };
 
@@ -408,7 +408,7 @@ export const PEOPLE = [
       choices: [
         {
           art: 'ui-carnet', name: 'Au premier chapitre',
-          reply: '« Le port de Bristol, par un matin de mai… » Doucement, tu vas trop vite. On a tout l’après-midi.',
+          reply: '"Le port de Bristol, par un matin de mai…" Doucement, tu vas trop vite. On a tout l’après-midi.',
           memory: 'J’avais à peine entamé la première phrase qu’Effie la finissait. On a lu comme ça, à deux, jusqu’au départ du navire.',
           april: 'On en est à la page 139. J’ai remis l’allumette à la suivante. Laisse-la là pour aujourd’hui.',
         },
@@ -453,9 +453,9 @@ export function visit(p, round) {
 
 // Things you can read or do on the way. Nothing asks you to.
 export const SIGHTS = [
-  { id: 'postbox', prompt: 'Lire la carte postale', title: 'À Monsieur le Voisin, Sgeir Dhubh', body: '« Est-ce que vous lisez encore le soir ? Je peux vous prêter ma lampe de poche. Elle marche sous l’eau. Catriona. » Le facteur a écrit « Inconnu à cette adresse », puis il a rayé la phrase.' },
-  { id: 'weather', prompt: 'Consulter les relevés', title: 'Cahier de la station', body: 'Quelqu’un a ajouté une colonne au crayon vert, avec un V en haut. En face du 14 octobre, quatre petits traits et « Papa aussi l’a vu ».' },
-  { id: 'lighthouse', prompt: 'Lire le registre du phare', title: 'Registre du gardien', body: '« 14 octobre. Optique nettoyée. Voisin levé à 23 h 10, couché à 23 h 14. » La dernière ligne tracée à la règle est datée du 31 mars. La moitié du cahier est encore vierge.' },
+  { id: 'postbox', prompt: 'Lire la carte postale', title: 'À Monsieur le Voisin, Sgeir Dhubh', body: '"Est-ce que vous lisez encore le soir ? Je peux vous prêter ma lampe de poche. Elle marche sous l’eau. Catriona." Le facteur a écrit "Inconnu à cette adresse", puis il a rayé la phrase.' },
+  { id: 'weather', prompt: 'Consulter les relevés', title: 'Cahier de la station', body: 'Quelqu’un a ajouté une colonne au crayon vert, avec un V en haut. En face du 14 octobre, quatre petits traits et "Papa aussi l’a vu".' },
+  { id: 'lighthouse', prompt: 'Lire le registre du phare', title: 'Registre du gardien', body: '"14 octobre. Optique nettoyée. Voisin levé à 23 h 10, couché à 23 h 14." La dernière ligne tracée à la règle est datée du 31 mars. La moitié du cahier est encore vierge.' },
 ];
 
 // Loose notes Ishbel left on the dashboard. "places" come up the first time you drive in.
@@ -837,94 +837,94 @@ export const INSIDE = {
   attente: {
     enter: 'Entrer dans la salle d’attente',
     what: {
-      horaire: ['Horaire d’hiver. Lundi, mercredi, vendredi, « selon ». Personne n’a écrit selon quoi.'],
+      horaire: ['L’horaire d’hiver dit "lundi, mercredi, vendredi, selon". J’ai eu beau retourner la feuille, ils ne disent pas selon quoi.'],
       perdus: [
-        'Objets perdus. Trois parapluies gauches, une béquille, un dentier avec une étiquette, « pas à Calum ».',
-        'Objets perdus. La béquille est repartie. À sa place, un mot, « merci, je marche ».',
-        'Objets perdus. La caisse est vide et propre. Au fond, l’étiquette « pas à Calum ».',
+        'Aux objets perdus, trois parapluies pour gauchers, une béquille et un dentier étiqueté "pas à Calum".',
+        'Quelqu’un a repris la béquille et laissé un mot à la place. "Merci, je marche."',
+        'La caisse des objets perdus a été nettoyée. Il ne reste au fond que l’étiquette "pas à Calum".',
       ],
       chauffage: ['Le chauffage marche avec des pièces de dix pence. Iain a laissé un tournevis attaché à une ficelle.'],
-      naufrage: ['La photo d’un naufrage, accrochée à l’envers. Au dos, au crayon, « pas celui-là ».'],
+      naufrage: ['La photo du naufrage est accrochée à l’envers. Au dos, quelqu’un a écrit au crayon "pas celui-là".'],
     },
   },
   allume: {
     enter: 'Entrer dans la librairie',
     what: {
-      voyages: ['Le rayon Voyages est vide. Il reste l’étiquette, et la marque plus claire des livres sur le bois.'],
+      voyages: ['Il reste l’étiquette "Voyages". Le bois est plus clair là où étaient les livres.'],
       comptoir: [
-        'Le carnet de reçus est ouvert. « Une planche, quatre vis, un Stevenson offert. »',
-        'Sur la liste du camion, quarante et un cartons de livres et un carton « Moi ».',
-        'Un mot d’Una sur le comptoir. « Ishbel, le poêle tire mieux si on lui parle. Attention à la marche. »',
+        'Le carnet de reçus est ouvert. "Une planche, quatre vis, un Stevenson offert."',
+        'Sur la liste du déménageur, j’ai compté quarante et un cartons de livres et un carton marqué "Moi".',
+        'Un mot d’Una sur le comptoir. "Ishbel, le poêle tire mieux si on lui parle. Attention à la marche."',
       ],
-      leeds: ['Un plan de Leeds punaisé près du poêle. Une rue est entourée. Une autre aussi, plus petite, plus près de la gare.', null, 'Il reste quatre punaises et un rectangle de mur propre, de la taille d’un plan de ville.'],
-      poele: ['Le chat dort sur le fauteuil des clients. Les clients ont droit au tabouret.', 'Le poêle est chaud. Quelqu’un a mis une bouilloire dessus et un marque-page dans le bûcher.', 'Le poêle est encore tiède. Quelqu’un passe.'],
+      leeds: ['Sur le plan de Leeds punaisé près du poêle, deux rues sont entourées. La plus petite est tout près de la gare.', null, 'Il reste quatre punaises et un rectangle de mur propre, de la taille d’un plan de ville.'],
+      poele: ['Le chat dort sur le fauteuil des clients. Les clients ont droit au tabouret.', 'La bouilloire chauffe sur le poêle. Quelqu’un a glissé un marque-page entre deux bûches.', 'J’ai posé la main sur le poêle. Il est encore tiède.'],
     },
   },
   lampe: {
     enter: 'Entrer chez Effie',
     what: {
-      fenetre: ['La lampe est posée au bord de la fenêtre, jamais au milieu. Au milieu, elle cacherait le rocher.'],
-      crochets: ['Trois crochets. Celui du milieu est usé. Les deux autres sont neufs depuis très longtemps.'],
-      sucre: ['Trois sucriers pleins. Sur le quatrième, une étiquette, « visites ».', null, 'Le sucrier des visites est à moitié vide.'],
-      tasses: ['Huit tasses retournées. Une neuvième, à l’endroit.'],
+      fenetre: ['Effie laisse la lampe au bord de la fenêtre. Au milieu, elle lui cacherait le rocher.'],
+      crochets: ['Des trois crochets, seul celui du milieu est usé. Les deux autres sont neufs depuis très longtemps.'],
+      sucre: ['Trois sucriers sont pleins. Sur le quatrième, Effie a collé une étiquette "visites".', null, 'Le sucrier des visites est à moitié vide.'],
+      tasses: ['Sur les neuf tasses, il n’y en a qu’une à l’endroit.'],
     },
   },
   barrieres: {
     enter: 'Entrer chez Calum',
-    shut: 'Personne. Le chien est dehors, donc Calum aussi.',
+    shut: 'Roy est dehors, donc Calum aussi.',
     what: {
       table: ['Une assiette, deux tasses.', 'Une assiette, deux tasses. Dans la deuxième, du thé froid et un poil de chien.', 'Une assiette, trois tasses.'],
-      tablier: ['Un tablier à fleurs pend au clou. La poche tombe, il y a quelque chose de lourd dedans.', 'Le tablier à fleurs est toujours au clou. La cravate est pendue à côté.'],
-      panier: ['Le panier du chien est neuf. Les poils sont sur le vieux manteau, à côté.'],
-      laine: ['Un chandail commencé, les aiguilles encore dedans. Il n’y a pas de poussière sur la pelote.'],
-      westerns: ['Onze westerns sur l’étagère. Ils sont rangés par cheval.'],
+      tablier: ['Le tablier à fleurs pend à un clou. Quelque chose de lourd tire sur la poche.', 'Le tablier à fleurs est toujours au clou. La cravate est pendue à côté.'],
+      panier: ['Le panier de Roy a l’air neuf. C’est le vieux manteau d’à côté qui est couvert de poils.'],
+      laine: ['Les aiguilles sont encore dans les mailles du chandail. Pas un grain de poussière sur la pelote.'],
+      westerns: ['Une étagère entière de westerns. Ils sont rangés par cheval.'],
     },
   },
   epicerie: {
     enter: 'Entrer dans l’épicerie',
     what: {
       caisse: [
-        'Sur l’écran de la caisse, « 6 œufs ». Dessous, au feutre, à même la vitre, « ou 7 ».',
-        'Sur l’écran de la caisse, « 6 œufs ». Dessous, au feutre, à même la vitre, « ou 7 ».',
-        'Sur l’écran de la caisse, « 6 œufs ». La marque de feutre est effacée. Il reste six œufs.',
+        'Sur l’écran de la caisse, "6 œufs". Dessous, au feutre, à même la vitre, "ou 7".',
+        'Sur l’écran de la caisse, "6 œufs". Dessous, au feutre, à même la vitre, "ou 7".',
+        'La caisse affiche toujours "6 œufs". Quelqu’un a effacé le "ou 7" sur la vitre.',
       ],
       colis: [
-        'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus « ne pas pencher ».',
-        'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus « ne pas pencher ».',
+        'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus "ne pas pencher".',
+        'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus "ne pas pencher".',
         'Sur l’étagère, un rectangle sans poussière, de la taille d’un colis.',
       ],
-      tiroirs: ['Vingt-quatre tiroirs de vis, tous étiquetés. Celui qui dit « divers » ne ferme plus.'],
-      guichet: ['Une ardoise au guichet, « Poste ouverte quand je suis à droite ».'],
+      tiroirs: ['Les vingt-quatre tiroirs de vis ont chacun leur étiquette. Celui marqué "divers" ne ferme plus.'],
+      guichet: ['Une ardoise au guichet, "Poste ouverte quand je suis à droite".'],
       annonces: ['Un vélo à vendre, un chiot à donner, une chorale qui cherche une basse. L’annonce du chiot date de 1994.'],
     },
   },
   gravure: {
     enter: 'Entrer dans l’atelier de gravure',
     what: {
-      presse: ['Une presse en fonte, plus haute que moi. Le levier est noir partout, sauf à l’endroit où l’on pose les mains.'],
+      presse: ['La presse en fonte est plus haute que moi. Le levier est noir, sauf là où les mains d’Agnes l’ont poli.'],
       epreuve: [
-        'Une épreuve encore humide. On voit la baie, la route et onze maisons. Il n’y a personne dehors.',
-        'La même vue, avec un fourgon de la taille d’une miette. Le siège du conducteur est vide.',
-        'La même vue. À côté du fourgon, il y a quelqu’un en manteau, pas plus haut qu’un cil.',
+        'L’encre est encore humide. Je reconnais la baie, la route et les onze maisons. Pas un chat dehors.',
+        'Sur la route, Agnes a ajouté un fourgon gros comme une miette. J’arrive même à voir que le siège du conducteur est vide.',
+        'À côté du fourgon, Agnes a gravé une silhouette en manteau, pas plus haute qu’un cil.',
       ],
-      blocs: ['Des dizaines de blocs gravés, rangés debout. Tout y est à l’envers. Le phare se retrouve à l’est.'],
-      chutes: ['Un panier de chutes de buis. Sur chacune, elle a fait un essai. Un œil, une plume, un œil.'],
+      blocs: ['Sur les blocs de bois rangés debout, Agnes a tout gravé à l’envers. J’ai mis un moment à trouver le phare, à l’est.'],
+      chutes: ['Agnes fait ses essais sur les chutes de buis. En fouillant dans le panier, j’ai trouvé un œil, une plume et un autre œil.'],
     },
   },
   tissage: {
     enter: 'Entrer dans l’atelier de tissage',
     what: {
       metier: [
-        'Un métier à tisser avec une selle de vélo. Sur le cadre, un compteur de vélo indique 4 112 kilomètres.',
-        'Le compteur du métier indique 4 518 kilomètres. En octobre, il en avait quatre cents de moins.',
-        'Le compteur du métier indique 5 000 kilomètres. Il y a une bougie d’anniversaire scotchée à côté.',
+        'Sur le métier à tisser, Murdo a installé une selle et un compteur de vélo. Il en est à 4 112 kilomètres.',
+        'Depuis octobre, Murdo a fait quatre cents kilomètres sans quitter la pièce.',
+        'Le compteur marque tout juste 5 000 kilomètres. Murdo a scotché une bougie d’anniversaire à côté.',
       ],
-      bobines: ['Trente-deux bobines, chacune avec un nom de lieu. La plus grosse s’appelle « Pluie, lundi ».'],
-      cassettes: ['Douze cassettes. Sur chacune, un nombre de mètres tissés. Mozart, neuf. Brahms, sept. Wagner, deux, souligné.'],
+      bobines: ['Sur les bobines, je lis des noms de lieux. Sur la plus grosse, "Pluie, lundi".'],
+      cassettes: ['D’après ses cassettes, Murdo a tissé neuf mètres avec Mozart, sept avec Brahms et deux avec Wagner. Le deux est souligné.'],
       couvertures: [
-        'Des couvertures pliées par couleur. Sur la grise, un papier, « Una, à emporter ».',
-        'Des couvertures pliées par couleur. Sur la grise, un papier, « Una, à emporter ».',
-        'Il manque une couverture sur l’étagère. Le papier est resté, « Una, à emporter ».',
+        'Des couvertures pliées par couleur. Sur la grise, un papier, "Una, à emporter".',
+        'Des couvertures pliées par couleur. Sur la grise, un papier, "Una, à emporter".',
+        'La couverture grise n’est plus là. Sur l’étagère, il reste le papier "Una, à emporter".',
       ],
     },
   },
@@ -932,47 +932,47 @@ export const INSIDE = {
     enter: 'Entrer chez Rhona',
     what: {
       fenetre: [
-        'Une grande fenêtre sur la baie. On voit de la brume et un piquet de clôture.',
-        'Une grande fenêtre sur la pluie. Rhona a passé un chiffon sur la buée, juste à la hauteur de ses yeux.',
+        'De la grande fenêtre qui donne sur la baie, je vois un piquet de clôture. Le reste est dans la brume.',
+        'La baie a disparu sous la pluie. Rhona a essuyé un coin de la vitre, juste à la hauteur de ses yeux.',
         'On voit toute la baie. Au bout, sur la pointe, une petite lumière s’allume et s’éteint.',
       ],
       tiroir: [
-        'Le tiroir à cuillères. Elles sont rangées par taille, comme des instruments.',
-        'Le tiroir à cuillères est fermé avec du sparadrap. Dessus, « occupé ».',
+        'Dans le tiroir, les cuillères sont rangées par taille, comme des instruments de chirurgie.',
+        'Une bande de sparadrap tient le tiroir à cuillères fermé. On a écrit "occupé" dessus.',
         'Le tiroir est ouvert. Il y a six cuillères, un peu de paille et une plume rousse.',
       ],
       chaise: [
-        'Une chaise sous une pile de manteaux. On devine les pieds.',
-        'La pile de manteaux a encore grandi. La chaise ne se voit plus du tout.',
+        'Sous les manteaux, on distingue encore les pieds d’une chaise.',
+        'La pile de manteaux a grandi. Même les pieds de la chaise ont disparu.',
         'La deuxième chaise est à table, avec une tasse devant. Les manteaux sont au crochet.',
       ],
-      carnets: ['Trente-cinq carnets, un par année. Au dos de 1961, une étiquette, « hiver long, douze bébés ».'],
-      radio: ['La radio ne prend plus que la météo marine. Rhona lui répond.'],
+      carnets: ['Rhona a rempli trente-cinq carnets, un par an. Au dos de celui de 1961, je lis "hiver long, douze bébés".'],
+      radio: ['La radio ne capte plus que la météo marine. Rhona lui répond.'],
     },
   },
   cafe: {
     enter: 'Entrer au café',
-    shut: 'Fermé. Sur la porte, « De retour à Pâques ». En dessous, au crayon, « Ne nourrissez pas le goéland. Il ment. »',
+    shut: 'Fermé. Sur la porte, "De retour à Pâques". En dessous, au crayon, "Ne nourrissez pas le goéland. Il ment."',
     what: {
       ardoise: [
-        'L’ardoise. Soupe, frites, soupe avec frites. Tout en bas, en petit, « haggis végétarien, s’il vous plaît ».',
+        'L’ardoise propose soupe, frites ou soupe avec frites. Tout en bas, en petit, "haggis végétarien, s’il vous plaît".',
         null,
-        'L’ardoise. En haut, en jaune, « Taco de haggis végétarien ». La soupe est descendue d’une ligne.',
+        'Tout en haut de l’ardoise, en jaune, "Taco de haggis végétarien". La soupe est descendue d’une ligne.',
       ],
       friteuse: [
-        'Une friteuse. À côté, une soucoupe avec une seule frite, et un papier plié, « Réservé ».',
+        'Près de la friteuse, il y a une seule frite dans une soucoupe. Devant, un petit carton plié indique "Réservé".',
         null,
-        'Des frites pour deux. Donnie n’attend personne, mais Gordon est déjà passé trois fois devant la fenêtre.',
+        'Des frites pour deux. Donnie n’attend personne, mais Gordon passe et repasse devant la fenêtre.',
       ],
       fenetre: [
         'La fenêtre ferme avec une ficelle et trois nœuds. Gordon sait en défaire deux.',
         null,
-        'La ficelle de la fenêtre a maintenant quatre nœuds. Elle est par terre.',
+        'Donnie a fait un quatrième nœud à la ficelle de la fenêtre. Je l’ai retrouvée par terre.',
       ],
       batterie: [
-        'Une table ronde sous une nappe, avec le sucre dessus. Dessous, on voit une pédale de batterie.',
+        'À voir le sucrier sur la nappe, j’aurais dit une table ronde. Mais il y a une pédale de batterie qui dépasse.',
         null,
-        'La nappe est partie, c’était bien une batterie. Gordon s’est installé sur la grosse caisse.',
+        'La nappe est partie. C’était bien une batterie, et Gordon s’est installé sur la grosse caisse.',
       ],
     },
   },
@@ -980,30 +980,30 @@ export const INSIDE = {
 
 // Things to look at out of doors. Their places are in world/outside.js.
 export const LOOKS = {
-  filet: 'Un filet de quarante mètres. Quelqu’un l’a raccommodé en bleu jusqu’au milieu, puis a posé la navette et n’est pas revenu.',
-  caisses: 'Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a onze.',
+  filet: 'Quelqu’un a raccommodé le filet en bleu jusqu’au milieu. La navette est restée là.',
+  caisses: 'Toute une pile de caisses. Sur chacune, je lis "Propriété du port de Peterhead. Ne pas emporter."',
   amarre: 'Une amarre, un nœud de chaise à chaque bout. Le bateau est parti avec une autre.',
-  piquet: 'Un piquet propre, avec « 600 m » à la peinture. Dessous, au couteau, « Un mile », et douze signatures.',
-  bocal: 'Un bocal fermé, posé au sec. Dedans, une boîte d’allumettes avec une mouette sur l’étiquette. Il en manque une.',
+  piquet: 'Sur le piquet, on a peint "600 m". En dessous, quelqu’un a gravé "Un mile" au couteau. Douze personnes ont signé.',
+  bocal: 'Dans le bocal bien fermé, une boîte d’allumettes au sec, avec une mouette sur l’étiquette. Il manque une allumette.',
   seonaid: 'À la poupe, SEÒNAID II. Sous la peinture, on lit encore l’ancien nom. C’était déjà Seònaid.',
-  bouteille: 'Un mot dans la bouteille. « Si tu trouves ça, écris-moi d’où. Catriona, Lossay. » Elle a fait deux cents mètres.',
+  bouteille: '"Si tu trouves ça, écris-moi pour me dire où. Catriona, Lossay." La bouteille a fait deux cents mètres.',
   ampoule: 'Une ampoule de soixante watts, intacte. Elle a traversé l’Atlantique. J’en casse deux par an en les dévissant.',
-  botte: 'Une botte gauche, taille 44. Il y a une moule dedans. Elle a l’air d’habiter là.',
-  baleine: 'Une vertèbre. On pourrait s’asseoir dessus à deux. Quelqu’un a gravé 1958, puis la longueur de la corde qui manquait.',
-  cabane: 'Une planche, trois caisses, un bocal de crayons verts. Au mur, les heures de tous les feux. La dernière ligne est de ce matin.',
+  botte: 'Une botte gauche, du 44. La moule que j’ai trouvée dedans a l’air d’habiter là.',
+  baleine: 'On tiendrait à deux sur cette vertèbre. Quelqu’un y a gravé "1958" et la longueur de corde qui manquait.',
+  cabane: 'Un bocal de crayons verts sur une caisse retournée. Au mur, le relevé des feux va jusqu’à ce matin.',
   moufle: 'Une moufle d’enfant enfilée sur un piquet. Le pouce indique le vent.',
-  soucoupe: 'Il n’y a plus de toit. Dans l’évier de pierre, une soucoupe. Elle est propre.',
-  banc: 'Le banc est scellé dans le mur. Il regarde la porte, pas le feu.',
-  galets: 'Un galet blanc sur chaque pierre sans nom. Il y en a neuf, et un dixième dans l’herbe, d’avance.',
-  tracteur: 'Un merle a niché sous le capot. Sur le volant, un carton de la main de Calum, « En réparation ».',
+  soucoupe: 'La maison n’a plus de toit. Dans l’évier en pierre, il reste une soucoupe toute propre.',
+  banc: 'Le banc est scellé dans le mur, face à la porte. Pour voir le feu, il faut tourner la tête.',
+  galets: 'J’ai compté neuf tombes sans nom, chacune avec un galet blanc. Dans l’herbe, il y en a un dixième, d’avance.',
+  tracteur: 'Un merle a fait son nid sous le capot. Calum a accroché au volant un carton où il a écrit "En réparation".',
   poules: 'Une Hillman de 1962. Les poules ont pris les places avant.',
-  bus: 'L’horaire date de 1989. En bas, au stylo, « il passe quand même ».',
-  barrage: 'Un barrage de galets, un drapeau en papier de bonbon. En amont, trois bateaux d’écorce attendent l’ouverture.',
-  morag: 'Gravé sous l’assise du banc, « Pour Morag, qui trouvait la vue surfaite ».',
+  bus: 'L’horaire date de 1989. En bas, au stylo, "il passe quand même".',
+  barrage: 'Un drapeau en papier de bonbon flotte sur le barrage de galets. En amont, trois bateaux d’écorce attendent l’ouverture.',
+  morag: 'Quelqu’un a gravé sous le banc "Pour Morag, qui trouvait la vue surfaite".',
   oeufs: 'Œufs, soixante pence les six. Chaque boîte porte le nom de la poule. Celle du docteur Fraser est vide.',
-  sentier: '« Phare, à pied seulement, une demi-heure. » Dessous, au crayon, « une heure avec Rhona, elle s’arrête pour les oiseaux ».',
-  passerelle: 'Deux planches sur le ruisseau. Pour ne pas glisser, quelqu’un a cloué un paillasson dessus. Il dit « bienvenue ».',
-  veilleuse: 'Un petit phare sans gardien ni escalier. Il s’allume une seconde sur six. Sur la porte, « en cas de panne, prévenir Rhona ».',
+  sentier: '"Phare, à pied seulement, une demi-heure." Dessous, au crayon, "une heure avec Rhona, elle s’arrête pour les oiseaux".',
+  passerelle: 'Deux planches enjambent le ruisseau. Pour qu’on ne glisse pas, quelqu’un y a cloué un paillasson marqué "Bienvenue".',
+  veilleuse: 'Le feu s’allume une seconde sur six. Ni escalier ni gardien. Sur la porte, "En cas de panne, prévenir Rhona".',
 };
 
 // Red cupboards by the road, with cakes in them, a chest for the money, and nobody. see: what there is when you open the door, cakes: one of them for you.
@@ -1011,21 +1011,21 @@ export const LOOKS = {
 export const HUTS = {
   portail: [
     {
-      see: 'Une armoire rouge au bord de la route. Dedans, des gâteaux, un coffret pour la monnaie, et personne.',
+      see: 'Dans l’armoire rouge, des gâteaux et un coffret pour la monnaie. J’ai attendu un peu avant de me servir.',
       cakes: [
-        { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence dans le coffret. Il y avait déjà un bouton. Quelqu’un était à court.' },
-        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. J’ai mis une livre et repris la monnaie. J’ai recompté trois fois, devant un mouton.' },
+        { art: 'objet-sable', name: 'Un sablé', text: 'J’ai mis quarante pence dans le coffret, à côté d’un bouton de manteau.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. J’ai mis une livre et repris la monnaie. Un mouton me regardait, alors j’ai recompté.' },
       ],
     },
     {
-      see: 'Une boîte sur deux est vide. Sur le couvercle, « peu d’œufs cette semaine, voir le docteur Fraser ».',
+      see: 'Une boîte sur deux est vide. Sur un couvercle, je lis "Peu d’œufs cette semaine. Voir le docteur Fraser."',
       cakes: [
         { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Sans œufs. Je l’ai mangé sous la pluie et il a mieux résisté que moi.' },
-        { art: 'objet-sable', name: 'Un sablé', text: 'Le bouton est toujours dans le coffret. J’ai payé et je l’ai remis sur le dessus.' },
+        { art: 'objet-sable', name: 'Un sablé', text: 'Il y a un bouton de manteau parmi les pièces. Après avoir payé, je l’ai remis bien en vue.' },
       ],
     },
     {
-      see: 'Les boîtes sont pleines. Un mot sur le coffret, « à la personne du bouton, merci, le manteau est réparé ».',
+      see: 'Les boîtes sont pleines. Sur le coffret, un mot pour la personne qui a laissé le bouton. "Merci, le manteau est réparé."',
       cakes: [
         { art: 'objet-banane', name: 'Du pain aux bananes', text: 'J’ai payé d’avance pour toute la semaine. Ensuite, j’ai pensé au ferry.' },
         { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'J’ai laissé une livre sans reprendre la monnaie. Le mouton était témoin.' },
@@ -1036,45 +1036,45 @@ export const HUTS = {
     {
       see: 'Une armoire à gâteaux, et pas une maison en vue. Le pain aux bananes est encore tiède.',
       cakes: [
-        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai regardé la route des deux côtés. Je n’ai croisé personne depuis une heure.' },
-        { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Cinquante pence. Au fond du coffret, un franc et dix pfennigs. On vient de loin.' },
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'J’ai laissé soixante pence et regardé des deux côtés de la route. Ça fait une heure que je n’ai croisé personne.' },
+        { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Mes cinquante pence ont rejoint un franc et dix pfennigs au fond du coffret.' },
       ],
     },
     {
-      see: 'Il pleut sur le toit et pas dedans. Il n’y a pas une trace dans la boue. Le gâteau est encore tiède.',
+      see: 'La pluie tambourine sur le toit de l’armoire. Pas une empreinte dans la boue, et le gâteau est encore tiède.',
       cakes: [
-        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai attendu dix minutes, au cas où. J’ai repris une tranche et payé deux fois.' },
-        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'J’ai laissé un mot, « c’est très bon, qui êtes-vous ? ». La pluie a pris la moitié de la question.' },
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'J’ai laissé soixante pence et attendu dix minutes, au cas où. Puis j’ai repris une tranche et laissé soixante pence de plus.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'J’ai laissé un mot. "C’est très bon. Qui êtes-vous ?" La pluie a effacé la moitié de la question.' },
       ],
     },
     {
-      see: 'Le gâteau est encore tiède. Au dos de mon mot de janvier, une réponse, « moins de sucre qu’avant ».',
+      see: 'Le gâteau est encore tiède. Au dos d’un mot de janvier, quelqu’un a répondu "Moins de sucre qu’avant".',
       cakes: [
-        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. Des traces de pas partent vers la maison en ruine. Elles ne reviennent pas.' },
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'J’ai laissé soixante pence. Des traces de pas vont jusqu’à la maison en ruine. Je cherche celles du retour.' },
         { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence. J’en ai laissé un sur le rebord, face à la ruine. Ça m’a paru poli.' },
       ],
     },
   ],
   bois: [
     {
-      see: 'Sur la porte, « fermez bien, le mouton sait ouvrir ». Il manque la moitié du gâteau.',
+      see: 'Sur la porte, on a écrit "Fermez bien, le mouton sait ouvrir". Il manque la moitié du gâteau.',
       cakes: [
         { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Cinquante pence. Un mouton m’a regardé manger jusqu’à la dernière miette.' },
-        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. J’ai bien refermé. Derrière moi, j’ai entendu la poignée.' },
+        { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. J’ai bien refermé la porte. À peine le dos tourné, j’ai entendu la poignée bouger.' },
       ],
     },
     {
-      see: 'Il y a un verrou neuf. À la hauteur d’un museau, la peinture est toute léchée.',
+      see: 'On a posé un verrou neuf. Juste en dessous, à hauteur de museau, la peinture est toute léchée.',
       cakes: [
-        { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence. Le verrou se tire vers la gauche. Je l’ai fait en silence, le mouton était là.' },
+        { art: 'objet-sable', name: 'Un sablé', text: 'Quarante pence. J’ai fait coulisser le verrou vers la gauche sans un bruit. Le mouton regardait.' },
         { art: 'objet-avoine', name: 'Un carré d’avoine', text: 'Cinquante pence. Je l’ai mangé dans le fourgon, vitres fermées.' },
       ],
     },
     {
-      see: 'Une nouvelle pancarte, « fermez bien, l’agneau apprend vite ».',
+      see: 'La pancarte a changé. "Fermez bien, l’agneau apprend vite."',
       cakes: [
         { art: 'objet-brownie', name: 'Un carré au chocolat', text: 'Soixante pence. L’agneau a goûté mon lacet. Il n’a pas laissé de monnaie.' },
-        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai gardé le verrou d’une main et la tranche de l’autre.' },
+        { art: 'objet-banane', name: 'Du pain aux bananes', text: 'Soixante pence. J’ai mangé ma tranche d’une main en tenant le verrou de l’autre.' },
       ],
     },
   ],
@@ -1082,21 +1082,21 @@ export const HUTS = {
 
 // Somebody else's things. You carry them until you meet whoever has lost them.
 export const LOST = [
-  { id: 'lunettes', name: 'Des lunettes', to: 'effie', found: 'Des lunettes dans leur étui, une branche réparée avec du fil. À l’intérieur, « E. MacA. ».', reply: 'Mes lunettes du dimanche ! Elles étaient chez mon mari, alors. De son vivant, il les rangeait déjà n’importe où. Reprends du sucre.' },
+  { id: 'lunettes', name: 'Des lunettes', to: 'effie', found: 'Une branche des lunettes tient avec du fil. À l’intérieur de l’étui, je lis "E. MacA."', reply: 'Mes lunettes du dimanche ! Elles étaient chez mon mari, alors. De son vivant, il les rangeait déjà n’importe où. Reprends du sucre.' },
   { id: 'balle', name: 'Une balle mâchée', to: 'calum', found: 'Une balle en caoutchouc, mâchée d’un seul côté.', reply: 'C’est bien la balle de Roy, mais tant que tu le regarderas, il fera semblant de ne l’avoir jamais vue. Pose-la par terre et tourne un peu la tête.' },
   { id: 'sifflet', name: 'Un sifflet en laiton', to: 'iain', found: 'Un sifflet en laiton au bout d’une corde bleue. Il marche.', reply: 'Le sifflet de {attente} ! Depuis août, je siffle les départs avec les doigts. Les touristes applaudissent. Garde ça pour toi.' },
-  { id: 'torche', name: 'Une lampe de poche', to: 'catriona', found: 'Une lampe de poche, au fond de l’eau. Elle est encore allumée.', reply: 'Alors, soit le Voisin n’a pas pris ma lampe, soit il me l’a rendue. Je vais noter les deux au crayon. Elle marche encore ?' },
+  { id: 'torche', name: 'Une lampe de poche', to: 'catriona', found: 'Au fond de l’eau, une lampe de poche brille encore.', reply: 'Alors, soit le Voisin n’a pas pris ma lampe, soit il me l’a rendue. Je vais noter les deux au crayon. Elle marche encore ?' },
 ];
 
 // What ends up on the roof of the van. Whoever you have helped leaves it by the wheel, and the text comes once it is tied on.
 // When each of them comes is in src/main.js, how it looks in src/vehicle/roof.js.
 export const ROOF = [
-  { id: 'flotteur', name: 'Attacher le flotteur au toit', text: 'Le flotteur est accroché au coin du toit. Iain peut le regarder gratuitement.' },
+  { id: 'flotteur', name: 'Attacher le flotteur au toit', text: 'J’ai accroché le flotteur au coin du toit. Iain, lui, peut le regarder gratuitement.' },
   { id: 'fanion', name: 'Attacher le fanion au toit', text: 'Un fanion de casier, de la part d’Iain. Il veut me voir arriver avant de siffler.' },
-  { id: 'geranium', name: 'Attacher le géranium au toit', text: 'Un géranium, avec un mot d’Effie. « Il n’a jamais vu l’autre côté de l’île. »' },
-  { id: 'moulin', name: 'Attacher le moulin au toit', text: 'Catriona a plié un moulin à vent dans une carte marine. Quand il tourne, elle note que je roule.' },
+  { id: 'geranium', name: 'Attacher le géranium au toit', text: 'Un géranium, avec un mot d’Effie. "Il n’a jamais vu l’autre côté de l’île."' },
+  { id: 'moulin', name: 'Attacher le moulin au toit', text: 'Catriona a fait un moulin à vent avec une carte marine. Chaque fois qu’il tourne, elle note que le fourgon roule.' },
   { id: 'chaise', name: 'Attacher la chaise au toit', text: 'La chaise de la librairie. Una l’a vendue lundi, et je viens d’apprendre à qui.' },
-  { id: 'poutre', name: 'Attacher la poutre au toit', text: 'Le bout de poutre de Calum. Pour le rentrer, il faudrait sortir deux cents livres.' },
+  { id: 'poutre', name: 'Attacher la poutre au toit', text: 'Pour faire entrer le bout de poutre de Calum dans le fourgon, il faudrait en sortir deux cents livres.' },
   { id: 'antenne', name: 'Attacher l’antenne au toit', text: 'Une antenne d’Hector, faite avec un cintre. Quand il pleut, on peut toujours y pendre un manteau.' },
 ];
 
@@ -1110,35 +1110,35 @@ export const RADIO = {
   tune: 'Chercher une station',
   stop: 'Éteindre la radio',
   waves: [
-    { cut: '« Avis de grand vent sur les îles. Les habitants sont priés de… »', full: '« Avis de grand vent sur les îles. Les habitants sont priés de rentrer leur linge. »' },
-    { cut: '« Et le numéro gagnant de ce soir est le quarante… »', full: '« Et le numéro gagnant de ce soir est le quarante-sept. Personne ne l’avait. »' },
-    { cut: '« Le meurtrier, mesdames et messieurs, n’était autre que… »', full: '« Le meurtrier, mesdames et messieurs, n’était autre que le facteur. »' },
-    { cut: '« Pour des scones bien hauts, il suffit d’ajouter… »', full: '« Pour des scones bien hauts, il suffit d’ajouter de la patience. La recette complète, demain. »' },
-    { cut: '« Et maintenant, un message pour Lossay, de la part de… »', full: '« Et maintenant, un message pour Lossay, de la part d’Ishbel, chambre 12. Doucement dans les descentes. »' },
+    { cut: '"Avis de grand vent sur les îles. Les habitants sont priés de…"', full: '"Avis de grand vent sur les îles. Les habitants sont priés de rentrer leur linge."' },
+    { cut: '"Et le numéro gagnant de ce soir est le quarante…"', full: '"Et le numéro gagnant de ce soir est le quarante-sept. Personne ne l’avait."' },
+    { cut: '"Le meurtrier, mesdames et messieurs, n’était autre que…"', full: '"Le meurtrier, mesdames et messieurs, n’était autre que le facteur."' },
+    { cut: '"Pour des scones bien hauts, il suffit d’ajouter…"', full: '"Pour des scones bien hauts, il suffit d’ajouter de la patience. La recette complète, demain."' },
+    { cut: '"Et maintenant, un message pour Lossay, de la part de…"', full: '"Et maintenant, un message pour Lossay, de la part d’Ishbel, chambre 12. Doucement dans les descentes."' },
   ],
   // got: when somebody gives it to you. text: the first time it plays.
   tapes: {
-    ete: { name: 'Kilmoran, août 74', got: 'Hector m’a rendu la cassette d’Ishbel. Elle est encore un peu frisée.', text: 'La cassette d’Ishbel. On entend la mer, un bal derrière une porte, et des gens qui trinquent. C’était l’été.' },
-    brahms: { name: 'Brahms, pour pédaler', got: 'Murdo m’a donné sa cassette de Brahms. Il la connaît par les pieds.', text: 'Une berceuse de Brahms. Derrière, on entend le métier à tisser de Murdo qui bat la mesure.' },
+    ete: { name: 'Kilmoran, août 74', got: 'Hector m’a rendu la cassette d’Ishbel. La bande est encore un peu frisée.', text: 'Sur la cassette d’Ishbel, j’entends la mer, un bal derrière une porte et, tout près du micro, des verres qui trinquent.' },
+    brahms: { name: 'Brahms, pour pédaler', got: 'Murdo m’a donné sa cassette de Brahms. Il la connaît par les pieds.', text: 'J’entends le métier de Murdo battre la mesure derrière la berceuse de Brahms.' },
     selon: { name: 'Selon, les répétitions', got: 'Donnie m’a donné la cassette de son groupe. Il en a trente autres chez sa mère.', text: 'Sur la face A, ils ont laissé un silence à la place de chaque solo de Donnie. Sur la face B, il est rentré.' },
   },
 };
 
 // Doors nobody opens before Easter, one line each
 export const KNOCKS = [
-  'Personne. Un mot sous la poignée, « La clé est sous la brique. La brique est chez Una. »',
-  'Personne. Derrière la porte, une pendule marche encore.',
+  'Sous la poignée, un mot plié en deux. "La clé est sous la brique. La brique est chez Una."',
+  'J’ai collé l’oreille à la porte. Une pendule marche encore.',
   'Un rideau a bougé. La fenêtre était restée ouverte.',
-  'Personne. Quatre bottes dehors, pleines de pluie. Du 36 et du 43.',
-  'Un chien a aboyé une fois. Puis plus rien, comme s’il s’était trompé de maison.',
-  'Personne. Dans la fente du courrier, un dépliant de l’office du tourisme, « Lossay, toute l’année ».',
-  'Personne. Sur la vitre, une affichette, « Fermé pour cause d’hiver ».',
+  'Deux paires de bottes devant la porte, du 36 et du 43. Les quatre sont pleines d’eau de pluie.',
+  'Un chien a aboyé une fois, puis s’est tu, comme s’il s’était trompé de maison.',
+  'Un dépliant de l’office du tourisme dépasse de la boîte aux lettres. "Lossay, toute l’année."',
+  'Une affichette sur la vitre dit "Fermé pour cause d’hiver".',
 ];
 
 export const ASIDES = {
   drive: { keys: 'Conduire avec les flèches ou Z Q S D', touch: 'Le pouce gauche conduit', pad: 'Conduire avec le stick gauche ou les gâchettes' },
   film: 'Pellicule terminée.',
-  deep: 'L’eau est entrée par le haut de la botte gauche.',
+  deep: 'L’eau vient de passer par-dessus ma botte gauche.',
   out: 'Sortir',
   knock: 'Frapper',
   see: 'Regarder',

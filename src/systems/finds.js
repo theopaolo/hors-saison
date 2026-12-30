@@ -11,15 +11,15 @@ export const FINDS = [
   { id: 'verre', family: 'rivage', name: 'Verre de mer', sand: true, map: [377, 282], text: 'Chez nous, l’épicier donnait trois pence par bouteille. Il en fallait dix pour aller au cinéma.' },
   { id: 'coquillage', family: 'rivage', name: 'Buccin', sand: true, map: [396, 280], text: 'J’en avais un pareil sur ma table de nuit. Quand je le collais à mon oreille, j’entendais mes parents dans la cuisine.' },
   { id: 'flotteur', family: 'rivage', name: 'Flotteur en verre', map: [843, 408], text: 'Iain m’en a demandé deux livres. C’est moi qui l’ai trouvé.' },
-  { id: 'plume', family: 'rivage', name: 'Plume de macareux', map: [208, 315], text: 'Dans le guide de l’école, quelqu’un a ajouté « sauf quatre » à côté de « départ en août ».' },
+  { id: 'plume', family: 'rivage', name: 'Plume de macareux', map: [208, 315], text: 'Dans le guide de l’école, quelqu’un a ajouté "sauf quatre" à côté de "départ en août".' },
   { id: 'bruyere', family: 'lande', name: 'Bruyère blanche', map: [562, 331], text: 'Ça tient dans une enveloppe. Le règlement de l’hôpital ne parle que des bouquets.' },
   { id: 'laine', family: 'lande', name: 'Flocon de laine', map: [529, 447], text: 'Dans la boîte à gants, il y a une moufle d’Ishbel. Je reconnais la laine qui a servi à repriser le pouce.' },
   { id: 'ammonite', family: 'lande', name: 'Ammonite', map: [486, 268], text: 'Pour les quatre de Kilmoran. Il faudra leur prêter la loupe en même temps.' },
   { id: 'chardon', family: 'lande', name: 'Chardon', map: [604, 506], text: 'J’ai retiré trois épines de mon mouchoir. La quatrième, je l’ai trouvée en me mouchant.' },
   { id: 'billet', given: true, family: 'gardiens', name: 'Billet de ferry', map: [836, 404], text: 'J’avais demandé un aller-retour. La femme du bateau m’a dit qu’on verrait ça au printemps.' },
-  { id: 'cle', family: 'gardiens', name: 'Clé du local', map: [207, 321], text: 'Au dos de l’étiquette, « double chez Effie ». En dessous, « frapper deux fois ».' },
+  { id: 'cle', family: 'gardiens', name: 'Clé du local', map: [207, 321], text: 'Au dos de l’étiquette, "double chez Effie". En dessous, "frapper deux fois".' },
   { id: 'compas', family: 'gardiens', name: 'Compas de poche', map: [296, 397], text: 'Au pied d’une tombe sans nom. Au dos du boîtier, je distingue très bien le G. Pour le D, j’ai un doute.' },
-  { id: 'lentille', family: 'gardiens', name: 'Éclat de lentille', map: [201, 320], text: 'Le gardien en a toute une caisse à distribuer avant le 31 mars. Il en a mis un de côté pour Catriona.' },
+  { id: 'lentille', family: 'gardiens', name: 'Éclat de lentille', map: [201, 320], text: 'Le gardien en a toute une caisse à distribuer avant de partir. Il en a mis un de côté pour Catriona.' },
 ];
 
 localise({ FAMILIES, FINDS });

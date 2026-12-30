@@ -515,7 +515,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       const next = journal.paper === 'next';
       journal.paper = 'delivered';
       audio.hand('page');
-      if (next) return talk(t('J’ai trouvé ton onze vertical. C’était « embarcadère ».', 'I got your eleven down. It was “landing stage”.'));
+      if (next) return talk(t('J’ai trouvé ton onze vertical. C’était "embarcadère".', 'I got your eleven down. It was “landing stage”.'));
       return talk(t('Garde les mots croisés. J’ai fait les horizontales.', 'Keep the crossword. I’ve done the across clues.'));
     }
     if (p.id === 'effie' && !journal.key && finds.items.some(f => f.id === 'cle' && f.found)) {

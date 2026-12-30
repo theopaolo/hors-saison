@@ -21,7 +21,7 @@
     "art": "objet-carte-postale",
     "family": "gardiens",
     "name": "Carte postale",
-    "text": "Au dos, une adresse à Glasgow et trois mots, « Il fait beau ». La pluie a effacé le reste."
+    "text": "Au dos, une adresse à Glasgow et trois mots, \"Il fait beau\". La pluie a effacé le reste."
   },
   {
     "id": "tasse-ebrechee",
@@ -57,7 +57,7 @@
     "art": "objet-bouilloire",
     "size": 0.5,
     "name": "Bouilloire au sommet",
-    "text": "Une bouilloire, au sommet. Quelqu’un l’a montée jusqu’ici, puis a refusé de la redescendre."
+    "text": "Qui a monté une bouilloire jusqu’ici ? Et moi qui ai laissé le thé en bas."
   },
   {
     "id": "bottes-vertes",
@@ -69,7 +69,7 @@
     "art": "objet-bottes",
     "size": 0.55,
     "name": "Bottes vertes",
-    "text": "Des bottes rangées côte à côte au milieu de rien. J’ai fait le tour en cherchant quelqu’un en chaussettes."
+    "text": "Deux bottes bien rangées côte à côte. J’ai regardé autour de moi pour voir s’il y avait quelqu’un en chaussettes."
   },
   {
     "id": "caisse-de-mallaig",
@@ -81,7 +81,7 @@
     "art": "objet-caisse",
     "size": 0.45,
     "name": "Caisse de Mallaig",
-    "text": "Une caisse du port de Mallaig. Dedans, un nid et trois coquilles d’œuf. Le loyer doit être correct."
+    "text": "Une caisse du port de Mallaig. J’ai failli la retourner pour m’asseoir avant de voir le nid et les trois coquilles d’œuf."
   },
   {
     "id": "la-porte-dans-le-rocher",
@@ -101,7 +101,7 @@
       285
     ],
     "name": "L’aiguille",
-    "text": "Ce rocher penche. J’ai penché la tête pour le remettre droit, et c’est l’horizon qui est parti de travers."
+    "text": "J’ai penché la tête pour remettre le rocher droit. C’est l’horizon qui s’est mis de travers."
   },
   {
     "id": "la-route-vue-d-en-haut",
@@ -111,7 +111,7 @@
       272
     ],
     "name": "La route vue d’en haut",
-    "text": "D’ici, toute la route tient entre mon pouce et mon index. J’ai mis vingt minutes à la faire."
+    "text": "Toute la route tient entre mon pouce et mon index. Il m’a fallu vingt minutes pour aller de l’un à l’autre."
   },
   {
     "id": "le-petit-lac-d-en-haut",
@@ -131,7 +131,7 @@
       416
     ],
     "name": "Fin du sentier",
-    "text": "Le sentier s’arrête ici sans prévenir. La personne qui l’a tracé a dû trouver que ça suffisait."
+    "text": "Le sentier s’arrête net. J’ai fait encore quelques pas pour voir s’il reprenait."
   },
   {
     "id": "la-pointe-nord",
@@ -164,7 +164,7 @@
     ],
     "reach": 60,
     "name": "La côte nord, au vent",
-    "text": "Ce vent n’a rien touché depuis le Groenland. Il a attendu que j’arrive."
+    "text": "Le vent a fait tout le chemin depuis le Groenland pour s’engouffrer dans ma manche."
   },
   {
     "id": "dans-la-foret",
@@ -219,7 +219,7 @@
     ],
     "reach": 45,
     "name": "À l’abri",
-    "text": "J’ai trouvé un endroit sans vent. Il fait un mètre sur deux. J’y ai passé un quart d’heure."
+    "text": "J’ai trouvé un coin à l’abri du vent, un mètre sur deux tout au plus. Ça fait un quart d’heure que je n’en bouge plus."
   },
   {
     "id": "au-bout-du-sentier-de-la-chapell",
@@ -230,7 +230,7 @@
     ],
     "reach": 35,
     "name": "Au bout du sentier de la chapelle",
-    "text": "Une demi-heure de marche depuis la chapelle. Le sandwich, lui, n’a pas passé la première barrière."
+    "text": "De la chapelle jusqu’ici, il y a une bonne demi-heure de marche. Mon sandwich n’a pas passé la première barrière."
   },
   {
     "id": "la-pointe-sud",
@@ -241,7 +241,7 @@
     ],
     "reach": 45,
     "name": "La pointe sud",
-    "text": "C’est le bout le plus au sud de l’île. J’ai cru qu’il y faisait moins froid. J’ai refermé mon col."
+    "text": "Je pensais qu’il ferait un peu plus chaud à la pointe sud de l’île. J’ai remonté mon col."
   },
   {
     "id": "le-cap-de-l-est",
@@ -252,7 +252,7 @@
     ],
     "reach": 45,
     "name": "Le cap de l’est",
-    "text": "On voit le continent, ou alors un nuage. J’ai fait signe à tout hasard."
+    "text": "Là-bas, c’est le continent ou un nuage. J’ai fait signe à tout hasard."
   },
   {
     "id": "l-herbe-couchee",
@@ -278,7 +278,7 @@
     "when": "rain",
     "round": 1,
     "name": "Gants mouillés",
-    "text": "Mes gants sont mouillés à l’intérieur et secs à l’extérieur. Je ne m’explique pas comment."
+    "text": "Mes gants sont secs à l’extérieur. Il va falloir que je les retourne pour les faire sécher."
   },
   {
     "id": "la-mer-dans-la-brume",
@@ -292,7 +292,7 @@
     "kind": "pensee",
     "when": "golden",
     "name": "Un bouton de manteau",
-    "text": "Il fait beau. J’ai ouvert un bouton de mon manteau, puis je l’ai refermé."
+    "text": "J’ai profité de l’éclaircie pour ouvrir mon manteau. Je n’ai eu le temps de défaire qu’un bouton."
   },
   {
     "id": "les-fenetres",
@@ -300,7 +300,7 @@
     "when": "dusk",
     "round": 2,
     "name": "Les fenêtres",
-    "text": "En octobre, je comptais les fenêtres allumées. Maintenant, je sais qui est derrière."
+    "text": "En octobre, je comptais les fenêtres allumées. À présent, je sais qui est derrière."
   },
   {
     "id": "la-grande-ourse",
@@ -314,7 +314,7 @@
     "kind": "pensee",
     "round": 1,
     "name": "Petit nuage",
-    "text": "Quand je souffle, ça fait un petit nuage. Il part du même côté que les grands."
+    "text": "Le petit nuage que je fais en soufflant s’en va du même côté que les grands."
   },
   {
     "id": "les-fleurs-d-avril",
@@ -335,14 +335,14 @@
     "kind": "pensee",
     "when": "still",
     "name": "Le bruit de l’herbe",
-    "text": "Quand mes bottes s’arrêtent, j’entends l’herbe. Elle fait plus de bruit que la mer."
+    "text": "J’entends l’herbe depuis que je ne marche plus. Elle fait plus de bruit que la mer."
   },
   {
     "id": "les-pieds-dans-l-eau",
     "kind": "pensee",
     "when": "water",
     "name": "Les pieds dans l’eau",
-    "text": "On voit le fond comme à travers une vitre. Mes orteils, eux, ont cessé de répondre."
+    "text": "Je vois très bien le bout de mes bottes sous l’eau. J’aimerais bien sentir le bout de mes pieds."
   },
   {
     "id": "le-mouton",
@@ -356,7 +356,7 @@
     "kind": "pensee",
     "when": "vache",
     "name": "La vache",
-    "text": "Elle a les poils devant les yeux. Elle me regarde quand même."
+    "text": "Avec tous ces poils devant les yeux, comment elle fait pour me suivre du regard ?"
   },
   {
     "id": "les-lapins",
@@ -370,7 +370,7 @@
     "kind": "pensee",
     "when": "macareux",
     "name": "Le macareux",
-    "text": "Un macareux passe avec un brin d’herbe dans le bec. Il a l’air en retard."
+    "text": "Le macareux passe avec un brin d’herbe dans le bec. S’il les prend un par un, il en a pour la journée."
   },
   {
     "id": "le-crabe",
@@ -384,7 +384,7 @@
     "kind": "pensee",
     "when": "phoque",
     "name": "Le phoque",
-    "text": "Un phoque me regarde. Je fais un pas, il regarde ailleurs. Je recule, il me regarde."
+    "text": "Chaque fois que j’avance, le phoque regarde ailleurs. Il suffit que je recule pour qu’il s’intéresse à moi."
   },
   {
     "id": "la-loutre",
@@ -398,27 +398,27 @@
     "kind": "pensee",
     "when": "corbeau",
     "name": "Le corbeau",
-    "text": "Le corbeau a dit un mot. J’ai répondu bonjour, à tout hasard."
+    "text": "J’aurais juré que le corbeau venait de me dire bonjour. Je lui ai répondu."
   },
   {
     "id": "les-goelands",
     "kind": "pensee",
     "when": "goeland",
     "name": "Les goélands",
-    "text": "Les goélands se tiennent tous le bec au vent. J’ai fait pareil. On a froid, mais on est coiffés."
+    "text": "J’ai tourné le nez au vent comme les goélands. Ça dégage bien les oreilles."
   },
   {
     "id": "les-becasseaux",
     "kind": "pensee",
     "when": "becasseau",
     "name": "Les bécasseaux",
-    "text": "Ils courent derrière la vague, puis devant. Depuis ce matin, aucun n’a les pieds mouillés."
+    "text": "Ils courent après la vague et, dès qu’elle revient, c’est elle qui leur court après."
   },
   {
     "id": "l-huitrier",
     "kind": "pensee",
     "when": "huitrier",
     "name": "L’huîtrier",
-    "text": "L’huîtrier crie dès que j’avance. J’ai fait un grand détour pour lui. Il crie quand même."
+    "text": "J’ai fait un grand détour pour ne pas déranger l’huîtrier. Il a crié tout le long."
   }
 ]

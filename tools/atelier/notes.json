@@ -71,7 +71,7 @@
   "Tu as laissé le livre sur les phares à Effie ? Il y a une photo de la relève à la fin. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus.": {
     "note": "Proposition : Tu as laissé les phares à Effie ? À la fin, il y a une photo de la relève. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus. (La réponse est chez Effie, en janvier : elle a repassé le pli. Ils lui cachaient donc la photo, et elle l’a trouvée.)"
   },
-  "Des westerns. Lire les deux dernières pages avant de lui en choisir un. Il faut que le cheval rentre.": {
+  "Avant de lui prêter un western, lis les deux dernières pages. Il faut que le cheval rentre à la maison.": {
     "state": "ok",
     "note": "De quel cheval parles-t-on ?"
   },
@@ -99,7 +99,7 @@
   "Le commis compte deux mille huit cent onze bêtes à Abilene. J’ai refait l’addition dans la marge. Il en manque une. Tu te souviens de la génisse rousse, sur l’autre rive ?": {
     "note": "Proposition : J’ai compté les bêtes à l’arrivée : deux mille huit cent sept. Il en manque une dans leur addition. Elle disparaît à la rivière et plus personne n’en parle. (Le compte reste, parce que Calum remarque la seule bête perdue. Seul le onze change.)\n\nProposition d’avant : J’ai compté les bêtes à l’arrivée : deux mille huit cent onze. Il en manque une dans leur addition. Elle disparaît à la rivière et plus personne n’en parle. (La phrase commençait par un nombre sans dire de quoi.)"
   },
-  "Onze westerns sur l’étagère. Ils sont rangés par cheval.": {
+  "Une étagère entière de westerns. Ils sont rangés par cheval.": {
     "note": "Proposition : Une étagère entière de westerns. Ils sont rangés par cheval. (Encore un onze, et c’est le rangement par cheval qui est drôle.)"
   },
   "Essuie tes pieds, le docteur Fraser vient de faire sa tournée dans le salon. Cette pluie va finir par me tuer. Elle essaie depuis que je suis ici.": {
@@ -111,7 +111,7 @@
   "Elles dorment dans la vieille Hillman, au bord de la route. Elle ne roule plus depuis des années, mais elles se disputent encore les places de devant.": {
     "note": "Proposition : Dans la vieille Hillman, au bord de la route. Elle ne démarre plus, mais les poules se disputent encore les places avant. (Rhona garde une seule date, 1951.)"
   },
-  "Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a onze.": {
+  "Toute une pile de caisses. Sur chacune, je lis \"Propriété du port de Peterhead. Ne pas emporter.\"": {
     "note": "Proposition : Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a toute une pile. (Encore un onze.)"
   },
   "Il vient se poser sur le rebord de la fenêtre vers dix heures. Comme je n’ose pas bouger, je grave toujours le même profil.": {
@@ -129,10 +129,10 @@
   "On en a sorti cent exemplaires. J’ai vérifié le gaélique mot à mot et j’ai laissé une faute dans le seul mot anglais.": {
     "note": "Proposition : Elle est sortie, à cent exemplaires. J’ai relu tout le gaélique, mot par mot. Il y a une faute dans le seul mot anglais. (« Trois fois » revient chez six personnages.)"
   },
-  "Des frites pour deux. Donnie n’attend personne, mais Gordon est déjà passé trois fois devant la fenêtre.": {
+  "Des frites pour deux. Donnie n’attend personne, mais Gordon passe et repasse devant la fenêtre.": {
     "note": "Proposition : Des frites pour deux. Donnie n’attend personne, mais Gordon passe et repasse devant la fenêtre. (« Trois fois » revient aussi dans les choses à regarder.)"
   },
-  "Soixante pence. J’ai mis une livre et repris la monnaie. J’ai recompté trois fois, devant un mouton.": {
+  "Soixante pence. J’ai mis une livre et repris la monnaie. Un mouton me regardait, alors j’ai recompté.": {
     "note": "Proposition : Soixante pence. J’ai mis une livre et repris la monnaie. Un mouton me regardait, alors j’ai recompté. (« Trois fois » revient aussi dans les choses à regarder, et on comprend mieux pourquoi tu recomptes.)"
   }
 }

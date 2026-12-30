@@ -19,7 +19,7 @@ export function reply(journal, stage) {
     'The nurse found me a vase for your heather. She had to empty her pencil pot.'
   );
   if (letter.type === 'photo') return say(
-    `« ${both(letter.caption).fr} ». J’avais reconnu l’endroit avant de retourner la photo. Elle a fait le tour de la salle. J’ai eu du mal à la récupérer après la visite.`,
+    `"${both(letter.caption).fr}". J’avais reconnu l’endroit avant de retourner la photo. Elle a fait le tour de la salle. J’ai eu du mal à la récupérer après la visite.`,
     `“${both(letter.caption).en}.” I knew the place before I turned the photo over. It went round the ward. I had a job getting it back after visiting hours.`
   );
   if (previous === 'thursday') return say(
