@@ -10,7 +10,8 @@ const LAST = /^1(er)? oct\.? 1997$/i; // the round before yours
 export function createCards(names, audio, people) {
   const dialog = $('cards-dialog');
   const crate = dialog.querySelector('.crate');
-  const box = [...CARDS];
+  const box = []; // Ishbel's cards keep her order, what comes later goes behind them
+  const rank = (card) => CARDS.indexOf(card) + 1 || Infinity;
   let at = 0;
   const lent = {}; // card id: [title, date]
   const unseen = new Set(); // stamped, but you have not looked at the card since
@@ -58,7 +59,7 @@ export function createCards(names, audio, people) {
       const [name, age] = box[k].name.split(',');
       const textContent = age && box.includes(MY_CARD) ? name.split(' ')[0] : name;
       const tab = el('button', { type: 'button', className: 'tab', tabIndex: -1, ariaHidden: true }, el('span', { textContent }));
-      tab.style.cssText = `--row:${i / (box.length - 2)};--slot:${k / (box.length - 1)}`;
+      tab.style.cssText = `--row:${i / Math.max(1, box.length - 2)};--slot:${k / (box.length - 1)}`;
       tab.addEventListener('click', () => turn(k - at));
       return tab;
     });
@@ -91,10 +92,14 @@ export function createCards(names, audio, people) {
     lent,
     returnUna() { CARDS.find(c => c.id === 'una').closed = true; },
     file(card) {
-      if (!box.includes(card)) box.push(card);
+      if (box.includes(card)) return false;
+      const behind = box.findIndex((c) => rank(c) > rank(card));
+      box.splice(behind < 0 ? box.length : behind, 0, card);
+      if (behind >= 0 && behind <= at) at++; // you still hold the same one
+      return true;
     },
     fileMine() {
-      if (!box.includes(MY_CARD)) box.push(MY_CARD);
+      this.file(MY_CARD);
     },
     // Opens on somebody's card, or on the one you left
     open(from, id) {

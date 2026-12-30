@@ -1,5 +1,5 @@
 import { say as t, tr } from './language.js';
-import { newJournal, owesLetter } from './systems/journey.js';
+import { cardDue, newJournal, notYet, owesLetter } from './systems/journey.js';
 import { createArrival } from './systems/arrival.js';
 import { openAlbum } from './systems/save.js';
 import { createScenes } from './ui/scenes.js';
@@ -187,7 +187,6 @@ if (saved) {
   }
   for (const id of saved.names) names.known.add(id);
   Object.assign(cards.lent, saved.lent);
-  if (journal.mine) cards.fileMine();
   if (journal.reserved && ['april','stay'].includes(journal.stage)) cards.returnUna();
   for (const thing of saved.things) {
     room.put(thing.id, thing.spot);
@@ -199,6 +198,18 @@ if (saved) {
     room.pin(print.dataUrl);
   }
 } else notebook.add({ type: 'note', title: ROUNDS[0].title, body: ROUNDS[0].body });
+
+const filed = (journal.filed ||= []);
+// Puts in the box the cards that are due, and returns them
+function fileCards(at) {
+  const fresh = CARDS.filter((c) => !filed.includes(c.id) && cardDue(c, journal, cards.lent, at));
+  filed.push(...fresh.map((c) => c.id));
+  fresh.forEach(cards.file);
+  return fresh;
+}
+CARDS.filter((c) => filed.includes(c.id)).forEach(cards.file);
+fileCards();
+if (journal.mine) cards.fileMine();
 
 const take = {
   map(from) {
@@ -274,7 +285,7 @@ const atTheWheel = () => [
   { art: 'van-phare', name:t('Appel de phares', 'Flash headlights'), run:take.flash },
   { art: 'ui-klaxon', name: 'klaxonner', run: take.horn },
   { art: 'ui-bottes', name: 'descendre à pied', run: take.leave },
-  { art: 'ui-sacoche', name: t('la sacoche', 'the satchel'), run: () => satchel.open(kept()) },
+  { art: 'ui-sacoche', name: t('la sacoche', 'the satchel'), run: () => satchel.open(useful(kept())) },
   ...(!home.canSleep() ? [{ art: 'chambre-oreiller', name: 'passer à l’arrière', run: take.back }] : []),
   ...home.contents(),
   { art: 'ui-carte', name: 'la carte', run: take.map },
@@ -289,8 +300,10 @@ const kept = () => [
   { art: 'ui-carnet', name: 'le carnet', run: take.book },
   { art: 'ui-photo', name: 'l’appareil photo', run: take.photo },
 ];
+const withheld = () => notYet(journal, narrative.knows);
+const useful = (things) => things.filter(({ art }) => !withheld().includes(art));
 const satchel = createSatchel({
-  contents: () => !foot.state.active && !room.state.active ? atTheWheel() : [
+  contents: () => useful(!foot.state.active && !room.state.active ? atTheWheel() : [
     { art: 'ui-carte', name: 'la carte', run: take.map },
     ...home.contents(),
     ...(extraAction() ? [extraAction()] : []),
@@ -298,7 +311,7 @@ const satchel = createSatchel({
     ...kept(),
     ...(foot.state.room ? [] : foot.state.active ? [{ art: 'ui-thermos', name: 's’asseoir un moment', run: take.sit }] : [{ art: 'ui-bottes', name: 'descendre à pied', run: take.leave }]),
     ...(foot.state.active ? [] : letterToRead()),
-  ],
+  ]),
   // Things come out around you
   centre() {
     if (inside() || passage.state.shot) return { x: innerWidth / 2, y: innerHeight / 2 };
@@ -918,6 +931,7 @@ const clock = new THREE.Clock();
 let elapsed = 0;
 let painted = 0; // when the last picture was
 let lookTimer = -2.6; // the pier first, then its name
+let missing = Infinity; // things the ring still leaves out
 let place = null;
 let here = null;
 let placeSince = -99;
@@ -1049,6 +1063,13 @@ function animate(now = 0) {
         narrative.arrive(place);
       }
       home.tick();
+      const left = withheld().length;
+      if (left < missing && missing < Infinity) $('satchel').classList.add('noted'); // something has joined it
+      missing = left;
+      for (const card of fileCards(here?.id)) {
+        $('satchel').classList.add('noted');
+        narrative.announce(t('Boîte à fiches, ', 'Card box, ') + card.name + '.');
+      }
       if (!isReading() && !satchel.isOpen && !viewfinder.isRaised && !passage.state.shot) {
         if (!room.state.active) narrative.look(activePos, foot, car.state, sit);
         const special = extraAction();

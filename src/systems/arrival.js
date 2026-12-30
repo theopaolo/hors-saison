@@ -221,8 +221,10 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
     }
     if (ashore >= 0) sail(dt);
     if (journal.arrival === 'van' && iain.lent) journal.arrival = 'met';
+    const far = Math.hypot(car.state.position.x - quay.x, car.state.position.z - quay.z) > 90;
+    if (journal.arrival && far) journal.away = true;
     // Once you have driven off he goes back to where he always stands
-    if (journal.arrival === 'met' && Math.hypot(car.state.position.x - quay.x, car.state.position.z - quay.z) > 90) {
+    if (journal.arrival === 'met' && far) {
       journal.arrival = null;
       ashore = -1;
       ferry.visible = false;

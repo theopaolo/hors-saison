@@ -1,8 +1,8 @@
 import { translateTree } from '../../src/english.js';
-import { PEOPLE, VILLAGERS, visit } from '../../src/story.js';
+import { CARDS, PEOPLE, VILLAGERS, visit } from '../../src/story.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { following, canSleep, indoors, newJournal, owesLetter, days } from '../../src/systems/journey.js';
+import { cardDue, following, canSleep, indoors, newJournal, notYet, owesLetter, days } from '../../src/systems/journey.js';
 import { say, join } from '../../src/language.js';
 import { pack, recover, unpack } from '../../src/systems/save.js';
 
@@ -116,4 +116,33 @@ test('Iain and Calum go in when it pours and at night, and nobody misses an erra
   assert.equal(indoors('iain', { stage: 'october', arrival: 'keys' }, night), false, 'he has your keys');
   assert.equal(indoors('iain', { stage: 'january', arrival: null }, dry), true);
   assert.equal(indoors('calum', { stage: 'thursday', arrival: null }, night), false, 'he is at the hospital, Roy waits at the gate');
+});
+
+test('the ring fills up during the first autumn, and holds everything after it', () => {
+  const j = newJournal();
+  const known = new Set();
+  const left = () => notYet(j, (id) => known.has(id));
+  const counts = ['pier', 'keys', 'van', 'met', null].map((arrival) => ((j.arrival = arrival), left().length));
+  assert.deepEqual(counts, [7, 7, 5, 4, 2]);
+  Object.assign(j, { arrival: 'van', away: true }); // off without giving Iain his book
+  assert.deepEqual(left(), ['ui-klaxon', 'van-phare']);
+  known.add('first_sheep').add('spot_traffic');
+  assert.deepEqual(left(), []);
+  assert.deepEqual(notYet({ ...newJournal(), stage: 'january' }, () => false), []);
+});
+
+test('the cards come to hand one by one, and the one of the place you are in is there', () => {
+  const j = newJournal();
+  const lent = {};
+  const box = (here) => CARDS.filter((c) => cardDue(c, j, lent, here)).map((c) => c.id).join(' ');
+  assert.equal(box(), 'ishbel iain');
+  for (const c of CARDS) if (c.place) assert.ok(box(c.place).includes(c.id), c.id);
+  lent.iain = ['', ''];
+  assert.equal(box(), 'ishbel iain calum');
+  lent.calum = ['', ''];
+  assert.equal(box(), 'ishbel iain calum effie');
+  Object.assign(j, { read: true, met: { catriona: true } });
+  assert.equal(box(), 'ishbel iain calum effie una catriona');
+  j.stage = 'january';
+  assert.equal(box(), CARDS.map((c) => c.id).join(' '));
 });

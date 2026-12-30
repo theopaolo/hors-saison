@@ -25,6 +25,7 @@ export function following(journal) {
   return { october: 'january', january: 'thursday', thursday: 'april' }[journal.stage] ?? null;
 }
 
+// away: the van has left the pier.
 // arrival: 'boat' at sea, 'pier' with your suitcase, 'keys' once Iain has given them to you, 'van' while you look for his book, then nothing
 export function newJournal() {
   return { stage: 'october', arrival: 'boat', end: null, history: [], mail: {}, met: {}, roy: {}, watch: {}, returned: [], readings: {} };
@@ -35,6 +36,28 @@ export function newJournal() {
 export function indoors(id, { stage, arrival }, { rain, darkness }, inside) {
   if (id === 'iain' ? arrival : stage === 'thursday') return false;
   return (id === 'iain' && stage === 'january') || darkness > 0.92 || rain > (inside ? 0.1 : 0.5);
+}
+
+// What the ring leaves out during the first autumn, by its picture. A thing joins it once there is a use for it: the box and the books
+// are in the van, the map is for the road. The radio and the camera wait until you have left the pier, the horn for sheep, the headlights for another van.
+export function notYet({ stage, arrival, away }, knows) {
+  if (stage !== 'october') return [];
+  const ashore = ['pier', 'keys'].includes(arrival);
+  const settling = arrival && !away; // you can drive off without giving Iain his book
+  return [
+    ...(ashore ? ['ui-fiches', 'chambre-pile'] : []),
+    ...(settling && arrival !== 'met' ? ['ui-carte'] : []),
+    ...(settling ? ['van-radio', 'ui-photo'] : []),
+    ...(knows('first_sheep') ? [] : ['ui-klaxon']),
+    ...(knows('spot_traffic') ? [] : ['van-phare']),
+  ];
+}
+
+// Ishbel's cards come to hand one by one during the first autumn: her own and Iain's, then somebody's when you are sent to them,
+// or when you find them by yourself. lent: the cards with a stamp of yours. here: the place you are in.
+export function cardDue({ id, place }, { stage, met, read }, lent, here) {
+  if (stage !== 'october' || lent[id] || met[id] || (place && place === here)) return true;
+  return !!{ ishbel: true, iain: true, calum: lent.iain, effie: lent.calum, una: read }[id];
 }
 
 // Is there a letter to Ishbel that has not gone yet?

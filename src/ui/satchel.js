@@ -34,7 +34,7 @@ export function createSatchel({ contents, centre, onToggle, onPick }) {
     isOpen = true;
     // Things keep their size and the ring widens to fit them. They shrink once it reaches the edge of the window.
     const base = Math.min(innerHeight * 0.273, innerWidth * 0.36);
-    const share = Math.min(0.75, 1.8 * Math.sin(Math.PI / things.length)); // size of a thing, as a part of the radius
+    const share = Math.min(0.75, 1.8 * Math.sin(Math.PI / Math.max(2, things.length))); // size of a thing, as a part of the radius
     const widest = (Math.min(innerHeight, innerWidth) * 0.47) / (1 + share / 2);
     const radius = Math.max(base, Math.min((base * 0.75) / share, widest));
     const size = radius * share;
