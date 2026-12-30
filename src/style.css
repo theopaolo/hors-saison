@@ -65,7 +65,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px dotted var(--paper);
+  outline: 2px solid var(--paper);
   outline-offset: 0.25rem;
 }
 
@@ -1735,17 +1735,28 @@ body:has(dialog[open]) :is(#speech, #aside, #thought, #place, #mark, #satchel, #
   transition: translate 0.2s var(--lay);
 }
 
-.stuck:hover {
+.stuck:is(:hover, :focus-visible) {
   translate: 0 -0.25rem;
 }
 
 .stuck span {
+  position: relative;
   display: block;
   font: 400 calc(var(--line) * 0.82) / 1.1 var(--hand);
 }
 
 .stuck:focus-visible {
-  outline-color: var(--sea-deep); /* cream does not show on paper */
+  outline: 0;
+}
+
+/* The pen stroke of the buttons, under its name */
+.stuck:focus-visible span::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 0.3em) 12% auto;
+  height: 0.24em;
+  background: var(--red);
+  mask: url("./art/ui-trait.webp") 0 0 / 100% 100%;
 }
 
 /* Tape */

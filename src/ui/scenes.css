@@ -30,6 +30,7 @@
 #scenes nav button {
   position: relative;
   flex: none;
+  outline: 0;
   transition: translate 0.2s var(--lay);
 }
 
@@ -54,6 +55,10 @@
 
 #scenes nav button:is(:hover, :focus, [aria-pressed="true"]) {
   translate: 0 -0.45rem;
+}
+
+#scenes nav button:focus-visible {
+  box-shadow: 0 0.38rem 0 -0.08rem var(--red);
 }
 
 #scenes nav [aria-pressed="true"] {

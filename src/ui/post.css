@@ -83,7 +83,7 @@
 }
 
 .post-strip:empty { display: none; }
-.post-strip:focus-visible { outline-color: var(--sea-deep); }
+.post-strip:focus-visible { outline-color: var(--sea-deep); } /* cream does not show on paper */
 
 #post-dialog .post-strip button {
   flex: none;
@@ -103,7 +103,7 @@
 }
 
 #post-dialog .post-strip button:focus-visible {
-  outline: 3px dotted var(--sea-deep);
+  box-shadow: 0 0.32rem 0 -0.08rem var(--sea-deep);
 }
 
 #post-dialog .post-strip button[aria-pressed="true"] {
