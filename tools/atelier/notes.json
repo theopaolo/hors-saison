@@ -5,13 +5,13 @@
   "C’est toi l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on te garantit l’heure du départ et pour le jour on fait au mieux.": {
     "state": "ok"
   },
-  "Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert le retour.": {
+  "Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert son billet de retour.": {
     "note": "Proposition : Un Anglais a mesuré {mile}. Il ne fait que six cents mètres, à ce qu’il paraît. Je lui ai offert son billet de retour. (« le retour » seul est vague.)"
   },
   "D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne. Depuis 1974.": {
     "note": "Proposition : Le nouveau guide met un fantôme de gardien sur le rocher. Un gardien, alors qu’il n’y a jamais eu de phare ! Sur mes billets, c’est une dame. Depuis 1974, personne ne s’est plaint. (On ne voyait pas qui était « une femme ».)"
   },
-  "Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il rentre à quelle heure, d’habitude ?": {
+  "Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. On attendra qu’il ait pris le bateau.": {
     "note": "Proposition : Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Un jour où il n’est pas chez lui. (La fin d’avant ne dit pas s’il faut que Calum soit là ou absent.)"
   },
   "Cette pluie nous arrive tout droit de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.": {
@@ -78,7 +78,7 @@
   "Sous la pièce d’une livre, un ticket de bateau de 1974. \"La Dame à la lanterne. Tour du rocher au couchant, 75 pence.\" Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.": {
     "note": "Proposition : Sous la pièce d’une livre, un vieux ticket. « Tour en bateau, 1974. Fantôme garanti, 75 pence. » Au dos, trois prénoms. Morag et Flora sont barrés. Seònaid est souligné deux fois. (« Billet », juste sous une pièce, se lit comme un billet de banque. C’est le ticket de la promenade en mer qu’Iain vendait aux touristes.)"
   },
-  "Tu vois la maison en ruine au carrefour ? Le facteur l’appelle « {sorti} ». Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.": {
+  "Tu vois la maison en ruine au carrefour ? Le facteur l’appelle \"{sorti}\". Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.": {
     "note": "Proposition : Tu vois la maison en ruine au carrefour ? Le facteur l’appelle « {sorti} ». Quand j’ai enlevé les dernières ardoises, Ishbel a voulu qu’on laisse la boîte aux lettres. (L’année ne sert à rien ici, et en avril il dit déjà que la maison n’a plus de toit depuis trente ans.)"
   },
   "En 86, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.": {
@@ -102,31 +102,31 @@
   "Onze westerns sur l’étagère. Ils sont rangés par cheval.": {
     "note": "Proposition : Une étagère entière de westerns. Ils sont rangés par cheval. (Encore un onze, et c’est le rangement par cheval qui est drôle.)"
   },
-  "Essuie tes pieds, le docteur Fraser vient de faire le tour du salon. Cette pluie va me tuer. Elle essaie depuis 1951.": {
+  "Essuie tes pieds, le docteur Fraser vient de faire sa tournée dans le salon. Cette pluie va finir par me tuer. Elle essaie depuis que je suis ici.": {
     "note": "Proposition : Essuie tes pieds, le docteur Fraser vient de faire le tour du salon. Cette pluie va me tuer. Elle essaie depuis que je suis arrivée. (Le joueur apprend 1951 juste après, quand il lui demande si elle a toujours vécu ici.)"
   },
-  "C’est le docteur Fraser. Elle a pris froid en 94 et elle n’est jamais ressortie. Je leur donne des noms de médecins. Elles non plus ne s’excusent jamais.": {
+  "C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je donne à mes poules des noms de médecins. Elles non plus ne s’excusent jamais.": {
     "note": "Proposition : C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je leur donne des noms de médecins. Elles non plus ne s’excusent jamais. (Rhona garde une seule date, 1951.)"
   },
-  "Dans la vieille Hillman, au bord de la route. Je l’ai garée là en 81. Elles se disputent les places avant.": {
+  "Elles dorment dans la vieille Hillman, au bord de la route. Elle ne roule plus depuis des années, mais elles se disputent encore les places de devant.": {
     "note": "Proposition : Dans la vieille Hillman, au bord de la route. Elle ne démarre plus, mais les poules se disputent encore les places avant. (Rhona garde une seule date, 1951.)"
   },
   "Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a onze.": {
     "note": "Proposition : Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a toute une pile. (Encore un onze.)"
   },
-  "Il se pose sur la fenêtre vers dix heures. Je n’ose pas bouger. J’ai gravé onze fois le même côté de sa tête.": {
+  "Il vient se poser sur le rebord de la fenêtre vers dix heures. Comme je n’ose pas bouger, je grave toujours le même profil.": {
     "note": "Proposition : Il se pose sur la fenêtre vers dix heures. Je n’ose pas bouger, alors je grave toujours le même côté de sa tête. (Encore un onze, et on comprend mieux pourquoi c’est toujours le même côté.)"
   },
   "Celle de Stornoway, je ne sais pas. Celle qui s’est échouée ici sentait si fort qu’on a dû laver les rideaux. Ferme bien le sucrier.": {
     "note": "Proposition : Celle de Stornoway, je ne sais pas. Celle qui s’est échouée ici sentait si fort qu’on a dû laver tous les rideaux. Ferme bien le sucrier. (« Trois fois » revient chez six personnages. La date n’est pas nécessaire, elle est gravée sur la vertèbre.)\n\nProposition d’avant : La nôtre s’est échouée en 58. Elle sentait si fort qu’on a lavé les rideaux trois fois. Ferme bien le sucrier. (Il manquait l’odeur, donc on ne voyait pas le rapport avec les rideaux.)"
   },
-  "Un millimètre et demi, avec le manteau. J’ai recommencé trois fois. Si ça ne te plaît pas, je peux encore mettre un mouton devant.": {
+  "Oui. Un millimètre et demi, avec le manteau. J’aurais dû te demander avant. Si ça t’ennuie, je peux encore mettre un mouton devant.": {
     "note": "Proposition : Un millimètre et demi, avec le manteau. J’ai gâché un bloc entier avant d’y arriver. Si ça ne te plaît pas, je peux encore mettre un mouton devant. (« Trois fois » revient chez six personnages.)"
   },
-  "Il m’a attendu tout l’hiver sur le toit. C’est ce qu’il me fait croire. Rhona l’a vu trois fois manger avec ses poules.": {
+  "D’après lui, il a passé tout l’hiver de garde sur le toit. Rhona l’a vu manger avec ses poules.": {
     "note": "Proposition : Il m’a attendu tout l’hiver sur le toit. C’est ce qu’il me fait croire. Rhona l’a vu manger avec ses poules. (« Trois fois » revient chez six personnages, et une seule fois suffit pour le démentir.)"
   },
-  "Elle est sortie, à cent exemplaires. J’ai relu trois fois tout le gaélique. Il y a une faute dans le seul mot anglais.": {
+  "On en a sorti cent exemplaires. J’ai vérifié le gaélique mot à mot et j’ai laissé une faute dans le seul mot anglais.": {
     "note": "Proposition : Elle est sortie, à cent exemplaires. J’ai relu tout le gaélique, mot par mot. Il y a une faute dans le seul mot anglais. (« Trois fois » revient chez six personnages.)"
   },
   "Des frites pour deux. Donnie n’attend personne, mais Gordon est déjà passé trois fois devant la fenêtre.": {
