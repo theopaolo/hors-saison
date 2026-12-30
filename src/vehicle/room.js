@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { artTexture } from '../world/paint.js';
 import { clamp, lerp } from '../world/noise.js';
+import { bulbMaterial } from './van.js';
 import { ROOM } from '../story.js';
 
 // The back of the library: a bed under the two back windows, a counter, a wall of books. What people give you finds its place here.
@@ -166,7 +167,7 @@ export function createRoom(body, camera) {
   luggage.rotation.set(-0.1, Math.PI, 0);
   luggage.visible = false;
   const bulb = stand('van-lampe', 0.2, [BULB.x, BULB.y - 0.13, BULB.z]);
-  bulb.material = new THREE.MeshBasicMaterial({ map: artTexture('van-lampe'), alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide });
+  bulb.material = bulbMaterial({ alphaToCoverage: true });
 
   // Dark under what stands, or it floats
   const dab = new THREE.MeshBasicMaterial({ map: artTexture('van-lueur'), color: '#120c14', transparent: true, depthWrite: false });
@@ -417,7 +418,7 @@ export function createRoom(body, camera) {
 
     for (const mesh of [kettle, cards, book, pile, bulb]) if (mesh.userData.turned) mesh.rotation.y = Math.atan2(eye.x - mesh.position.x, eye.z - mesh.position.z);
     book.rotation.x = -0.62;
-    bulb.material.color.setScalar(0.42 + 0.58 * bright);
+    bulb.material.light(bright, dark);
     for (const t of things) {
       const { mesh } = t;
       if (t === held) {

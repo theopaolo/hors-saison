@@ -271,6 +271,7 @@ export function createVan(scene, world, start) {
     lived = lerp(lived, state.home, clamp(dt * 4, 0, 1));
     reading.intensity = darkness * darkness * 26 * flicker * lived;
     for (const m of home) m.material.color.setScalar(lerp(0.16, 0.74 + darkness * 0.42, lived));
+    lamp.children[0].material.light(lived, darkness);
     halo.material.opacity = (0.06 + darkness * 0.5) * flicker * lived;
     tailGlass.color.set(state.braking && state.speed > 0.1 ? '#ff3a28' : state.headlights ? '#b92c22' : '#6e2420');
 

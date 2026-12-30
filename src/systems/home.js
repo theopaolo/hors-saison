@@ -177,6 +177,7 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     get dozing() { return doze > 0; },
     // Every frame
     update(dt) {
+      if (!car.state.asleep) car.state.home = room.bulb || room.things.some((t) => t.lit) ? 1 : 0; // the road sees the light you left on, or none
       if (doze <= 0 || (doze -= dt) > 0) return;
       document.body.classList.remove('dozing');
       if (canSleep()) night();

@@ -129,7 +129,7 @@ export function createVanModel() {
   const home = [lit('van-rayons', 2.02, 0, 1.78, 1.35), lit('van-rideaux', 1.84, 0, 1.92, 2.33)];
   const lamp = new THREE.Group();
   lamp.position.set(0.36, 2.68, 1.8);
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.87).translate(0, -0.435, 0), new THREE.MeshBasicMaterial({ map: artTexture('van-lampe'), alphaTest: 0.5, side: THREE.DoubleSide }));
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.87).translate(0, -0.435, 0), bulbMaterial());
   lamp.add(shade);
   body.add(lamp);
 
@@ -154,6 +154,23 @@ export function createVanModel() {
   }));
 
   return { root, body, lining, step, ladder, tarp, lamp, home, wheels, halo, headGlass, tailGlass };
+}
+
+// The reading lamp is painted alight. Switched off, what is yellow turns to frosted glass.
+export function bulbMaterial(more) {
+  const mat = new THREE.MeshBasicMaterial({ map: artTexture('van-lampe'), alphaTest: 0.5, side: THREE.DoubleSide, ...more });
+  const uLit = { value: 1 };
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uLit = uLit;
+    shader.fragmentShader = `uniform float uLit;\n${shader.fragmentShader}`.replace('#include <map_fragment>', `#include <map_fragment>
+      vec3 painted = sampledDiffuseColor.rgb;
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * (vec3(0.1, 0.13, 0.13) + vec3(0.3, 0.34, 0.33) * smoothstep(0.45, 0.95, painted.g)), smoothstep(0.3, 0.5, painted.r) * (1.0 - uLit));`);
+  };
+  mat.light = (lit, dark) => {
+    uLit.value = lit;
+    mat.color.setScalar(THREE.MathUtils.lerp(0.62 - 0.4 * dark, 1, lit));
+  };
+  return mat;
 }
 
 // An old sail thrown over boxes and lashed down. Height of the load at x, z.
