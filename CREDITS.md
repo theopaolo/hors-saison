@@ -146,3 +146,16 @@ The USC recordings (the gold tapes, the Red Library and the SSE Library) are the
 | FOLYProp, CU_Seashell, Clatter 07 | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
 
 Made from nothing: the exhaust pipe of the van and of the post van, the horn, the gearbox, the ticking of the hot engine, the slipping belt, the tubes of the cattle grid, the tin roof under the feet of the gulls, the lamp of the lighthouse, the thud of the boots, the seat springs, the tea being poured.
+
+## Fonts
+
+| Font | By | Licence | Source |
+| --- | --- | --- | --- |
+| Cabin, roman and italic | The Cabin Project Authors, 2018 | [SIL OFL 1.1](src/fonts/cabin-OFL.txt) | [impallari/Cabin](https://github.com/impallari/Cabin) |
+| Reenie Beanie | James Grieshaber, Typeco, 2010 | [SIL OFL 1.1](src/fonts/reenie-beanie-OFL.txt) | [Google Fonts](https://fonts.google.com/specimen/Reenie+Beanie) |
+
+## Code
+
+The 3D is drawn with [three.js](https://threejs.org), under the MIT licence.
+
+The build copies these three licences into `licences/`, next to the game. `vite.config.js` has the list.
