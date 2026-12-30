@@ -271,6 +271,7 @@ export function createCabin(body) {
     // From the elbow to the shoulder, only seen from outside
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 1, 6, 14).rotateX(Math.PI / 2), g.userData.wool[2]);
     cab.add(g, upper);
+    g.visible = upper.visible = false; // update() puts them on the wheel. Before that, on the title, they would lie on the road.
     return { g, side, upper, elbow: new THREE.Vector3(0.42 + side * 0.3, 1.13, -0.56), shoulder: new THREE.Vector3(0.42 + side * 0.18, 1.46, SEAT[1]) };
   });
   const driver = createCutout(VIEWS[4], TALL);

@@ -15,11 +15,12 @@
     <canvas id="last-shot" aria-hidden="true"></canvas>
     <div id="lids" aria-hidden="true"></div>
 
-    <!-- The front board of a picture book, with a hole in it. It opens on the island. -->
+    <!-- A printed picture with a hole in it, and the island behind. src/ui/cover.js gives it light and water. -->
     <div id="title-screen">
       <div class="cover">
+        <div class="board"><img class="ewe" src="/src/art/titre-mouton.webp" alt="" draggable="false" /></div>
         <h1><span class="read">Hors-saison</span></h1>
-        <p>Ishbel savait déjà que j’aimais lire. Elle m’a demandé si j’avais le permis.</p>
+        <p></p>
         <button id="start-btn" type="button" disabled>Prendre le bateau<small>Lossay, octobre 1997</small></button>
         <nav>
           <button type="button" id="language">English</button>
@@ -28,6 +29,7 @@
           <button type="button" id="restart" hidden>Recommencer</button>
         </nav>
       </div>
+      <img class="gull" src="/src/art/goeland-pose.webp" alt="" draggable="false" />
     </div>
 
     <button id="extra" type="button" hidden></button>

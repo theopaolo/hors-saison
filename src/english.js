@@ -707,8 +707,6 @@ const english = {
   'Hors-saison, sur l’île de Lossay': 'Off Season, on the Isle of Lossay',
   'À bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998.':
     'Aboard the Lossay mobile library, October 1997 to April 1998.',
-  'Ishbel savait déjà que j’aimais lire. Elle m’a demandé si j’avais le permis.':
-    'Ishbel already knew I liked reading. She asked if I had a driving licence.',
   'Prendre le bateau': 'Take the boat',
   'Lossay, octobre 1997': 'Lossay, October 1997',
   'Voilà les clés. Je l’ai fait rouler tous les dimanches pour la batterie. Elle connaît la jetée par cœur. Le reste de l’île, il faudra lui rappeler.':

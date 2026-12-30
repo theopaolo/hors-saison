@@ -219,8 +219,8 @@ kbd {
   clip-path: inset(50%);
 }
 
-/* Title: the front board of a picture book */
-/* The island comes up in the window of the cover once it is there */
+/* Title: a printed picture with a hole in it */
+/* The island comes up in the hole once it is there */
 #game-canvas {
   transition: opacity 1.2s;
 }
@@ -243,9 +243,65 @@ kbd {
   width: calc(var(--unit) * 100);
   aspect-ratio: 2000 / 1190;
   margin-top: calc(var(--unit) * -29.75);
-  background: url("./art/ui-couverture.webp") 0 0 / 100% 100%;
   color: #f0e4c8;
 }
+
+.board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 2000 / 1190;
+}
+
+/* The painted board waits for the canvas behind it to show the same one, with its light and its water */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./art/ui-couverture.webp") 0 0 / 100% 100%;
+}
+
+.live .board::before {
+  opacity: 0;
+  transition: opacity 0.8s 1.2s;
+}
+
+.ewe {
+  position: absolute;
+  left: 40%;
+  bottom: 18.7%;
+  width: 10.4%;
+}
+
+.gull {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.held {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+#title-screen:not(.live) .gull {
+  visibility: hidden;
+}
+
+/* The paper margin of the print. The gull may fly over it. */
+#title-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.75rem solid transparent;
+  border-image: url("./art/ui-estampe.webp") 44 stretch;
+  pointer-events: none;
+}
+
 
 #title-screen.gone {
   opacity: 0;
@@ -256,16 +312,16 @@ kbd {
 
 .cover h1 {
   position: absolute;
-  left: 7.65%;
-  top: 6%;
-  width: min(82%, 100vw - var(--unit) * 11); /* all of it, on a square screen too */
+  left: 6%;
+  top: max(7.4%, (var(--unit) * 59.5 - 100vh) / 2 + 5vh); /* all of it, on a very wide screen too */
+  width: min(86%, 153vh);
 }
 
 .cover p {
   position: absolute;
-  left: 9.45%;
-  top: 34.5%;
-  width: 25%;
+  left: 36%;
+  top: 41%;
+  width: 24%;
   font-size: calc(var(--unit) * 1.42);
   line-height: 1.45;
 }
@@ -273,8 +329,8 @@ kbd {
 #start-btn {
   --sweep-width: max(100vw, 50vh);
   position: absolute;
-  left: 8.7%;
-  top: 46%;
+  left: 7%;
+  top: 36.5%;
   isolation: isolate;
   width: 27%;
   aspect-ratio: 700 / 250;
@@ -2515,8 +2571,9 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
 
 .cover nav {
   position: absolute;
-  top: 65%;
-  left: 9.45%;
+  top: 55%;
+  left: 7.8%;
+  max-width: 16%;
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.4em;
@@ -2540,23 +2597,34 @@ body:not([data-hands="touch"]) #speech.manual kbd { display: block; opacity: 1; 
 #aside.shown.manual { pointer-events: auto; cursor: pointer; }
 #mark.covered { visibility: hidden !important; }
 
-@media (max-aspect-ratio: 4/5) {
+/* Taller than the board: it stands at the bottom, and cover.js goes on with the sky */
+@media (max-aspect-ratio: 8/5) {
   .cover {
-    width: 100vw;
-    height: 100dvh;
+    --unit: 1vw;
     inset: 0;
+    width: auto;
     margin: 0;
-    background-size: auto 100%;
-    background-position: min(0px, 16vw - 9vh) 0;
+    aspect-ratio: auto;
+    background: #14404a;
   }
-  .cover :is(h1, p, nav), .cover #start-btn {
-    left: 22vw;
-    width: 72vw;
+  .live .cover { background: none; transition: background 0.8s 1.2s; }
+  .board {
+    top: auto;
+    bottom: 0;
+    width: 105.06%;
+    height: auto;
   }
-  .cover h1 { top: 10%; }
-  .cover p { top: 24%; font-size: clamp(16px, 2.4vh, 23px); }
-  .cover #start-btn { top: 45%; font-size: 9vw; }
-  .cabin .cover #start-btn { font-size: 6vw; }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .board {
+    left: -29%;
+    width: 140%;
+  }
+  .cover :is(h1, p, #start-btn) { left: 8vw; }
+  #title-screen .cover h1 { top: 9%; width: 84vw; }
+  .cover p { top: 20%; width: 84vw; font-size: clamp(16px, 2.2vh, 23px); }
+  .cover #start-btn { top: 29%; width: 76vw; font-size: 9.6vw; }
   .cover #start-btn small { font-size: max(13px, 3.2vw); }
-  .cover nav { top: 63%; font-size: 16px; }
+  .cover nav { top: calc(29% + 31vw); left: 10vw; max-width: none; font-size: 16px; }
 }

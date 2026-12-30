@@ -83,7 +83,21 @@ def lidded(c, at, w, flip=1):
     c.facet([at(-w * 1.35 * flip, 0), at(-w * 0.2 * flip, -w * 0.95), at(w * 1.3 * flip, w * 0.1), at(w * 1.1 * flip, w * 0.3), at(-w * 0.1 * flip, -w * 0.12), at(-w * 1.1 * flip, w * 0.2)], 90, "#0f0d14")
 
 
-def sheep_head(c, x, y, turn=0, k=1.0, ear=0, jaw=0, shut=False):
+def spectacles(c, at, rings, arm, w=4.6):
+    """Brass wire. Nobody knows whose they are."""
+    c.fresh("spectacles")
+    wire = "#d9b04a"
+    for x, y, rx, ry in rings:
+        round_ = [at(x + math.cos(a * math.tau / 12) * rx, y + math.sin(a * math.tau / 12) * ry) for a in range(12)]
+        c.glaze(round_, "#f3e8cd", 0.22, 1)
+        with c.cut(sleeve(round_ + round_[:2], [w] * 14, (1, 9, 1)), wire, 0.3):
+            pass
+    for pts in arm:
+        with c.cut(sleeve([at(*p) for p in pts], [w] * len(pts), (1, 9, 1)), wire, 0.3):
+            pass
+
+
+def sheep_head(c, x, y, turn=0, k=1.0, ear=0, jaw=0, shut=False, reads=False):
     """Side view, going right. (x, y) is where the skull meets the wool. ear: -1 flat back, 1 pricked. jaw: 0 to 1, open and a little askew, which is how they chew."""
     q = rotated(x, y, turn)
     at = lambda u, v, *r: q(u * k, v * k, *r)
@@ -99,6 +113,8 @@ def sheep_head(c, x, y, turn=0, k=1.0, ear=0, jaw=0, shut=False):
         c.facet([at(38, -14), at(52, -8), at(68, -12), at(52, -4)], 90, "#0f0d14")
     else:
         lidded(c, lambda u, v, *r: at(52 + u, -14 + v, *r), 14)
+    if reads:
+        spectacles(c, at, [(56, -11, 24, 23)], [[(79, -14), (92, -22), (102, -14)], [(33, -15), (12, -22), (-8, -24)]])
     e = rotated(4, -32, {1: 52, 0: 0, -1: -26, 2: 26}[ear])
     lobe = lambda u, v, *r: at(*e(u - 4, v + 32), *r)
     c.fresh("ear")
@@ -230,7 +246,7 @@ def sheep_shaking(c, way):
         sheep_front(c, 604, 186, 0.98, yaw=0.5, ears=way)
 
 
-def sheep_front(c, x, y, k=1.0, tilt=0, key="front", yaw=0.0, jaw=0, shut=False, ears=0):
+def sheep_front(c, x, y, k=1.0, tilt=0, key="front", yaw=0.0, jaw=0, shut=False, ears=0, reads=False):
     """Head on, which is how they settle a matter. (x, y): between the eyes. yaw: 1 is three quarters to the right. jaw: which way it chews, -1 to 1."""
     q = rotated(x, y, tilt)
     turned = lambda u, v: u * (1 - 0.2 * abs(yaw)) + yaw * (6 + 0.28 * max(v + 10, -20))  # the muzzle comes out further than the brow
@@ -255,6 +271,8 @@ def sheep_front(c, x, y, k=1.0, tilt=0, key="front", yaw=0.0, jaw=0, shut=False,
             c.facet([at(s * 14, -11), at(s * 25, -6), at(s * 36, -9), at(s * 25, -3)], 90, "#0f0d14")
         else:
             lidded(c, lambda u, v, *r: at(s * 25 + u, -12 + v + s * u * 0.1, *r), 11, -s)
+    if reads:
+        spectacles(c, at, [(-25, -8, 21, 21), (25, -8, 21, 21)], [[(-5, -10), (0, -14), (5, -10)], [(-45, -11), (-56, -16)], [(45, -11), (56, -16)]])
     for s in (-1, 1):
         horn(c, lambda u, v: at(s * (40 - u * 0.8), -50 + v), 27 * k, HORN if s < 0 else (HORN[1], "#5f5148", HORN[0]))
     c.fresh(key + "fringe")
@@ -343,6 +361,9 @@ ewe("-quart", quarter)
 ewe("-quart-dos", quarter, back=True)
 ewe("-dos", end_on, back=True)
 ewe("-dos-marche", end_on, back=True, lift=1)
+# The one on the title picture has found a pair of glasses
+for name, pose in {"": {}, "-mache": dict(jaw=1), "-oreille": dict(ear=1, turn=-6), "-oreille-2": dict(ear=-1), "-regarde": dict(look=0.55), "-regarde-2": dict(look=0.55, jaw=1), "-leve": dict(turn=-19), "-leve-2": dict(turn=-19, jaw=0.7)}.items():
+    drawing(760, 580, 520, "titre-mouton" + name, SHEEP, reads=True, **pose)(sheep)
 
 
 @drawing(620, 1160, 900, "moutons-cabine", crop=(50, 20, 570, 1140))

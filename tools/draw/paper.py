@@ -315,45 +315,6 @@ def lumpy(cx, cy, rx, ry, n, bump, rng, turn=0.0):
     return smooth(pts)
 
 
-@motif(340, 280)
-def sheep(s, glasses=False):
-    for x, back in ((118, 1), (206, 1), (100, 0), (224, 0)):
-        s.fill(poly((x, 176), (x + 20, 176), (x + 15, 262), (x + 3, 262)), "#2a2530" if back else "#3b3440", angle=88, size=9, feather=2)
-    body = lumpy(174, 124, 104, 74, 15, 0.07, s.rng)
-    s.fill(body, "#e6dcc4", angle=24, size=26, tones=["#d9cdb3", "#f3ebd8", "#cfc3b0"], light=0.25, feather=4)
-    with s.within(body):
-        s.fill(smooth([(64, 150), (170, 186), (290, 140), (300, 230), (60, 230)]), "#a99fa6", angle=18, size=22, tones=["#948b9a", "#b9afae"], feather=12, under=0.55)
-        for _ in range(26):
-            x, y = s.rng.uniform(80, 268), s.rng.uniform(62, 184)
-            r = s.rng.uniform(7, 13)
-            s.line([(x - r, y + 2), (x - r * 0.4, y - r * 0.7), (x + r * 0.6, y - r * 0.5), (x + r * 0.7, y + r * 0.3), (x + r * 0.1, y + r * 0.4)], "#a8987f" if y > 120 else "#c3b496", 3.2, alpha=0.8)
-    s.fill(smooth([(272, 108), (296, 104), (300, 122), (280, 134)]), "#d9cdb3", size=8, feather=3)
-    s.fill(smooth([(58, 78), (28, 62), (20, 70), (40, 90)]), "#2a2530", size=7, feather=2)
-    head = smooth([(56, 66), (84, 72), (92, 100), (72, 142), (50, 158), (32, 148), (34, 112), (40, 80)])
-    s.fill(head, "#3a3340", angle=70, size=13, tones=["#4a4250", "#2c2632"], light=0.35, feather=2.5)
-    s.fill(smooth([(82, 76), (112, 66), (120, 76), (96, 92)]), "#332c38", size=8, feather=2)
-    s.fill(lumpy(74, 64, 28, 17, 7, 0.12, s.rng), "#ece2cc", size=10, tones=["#d9cdb3"], feather=3)
-    s.line([(48, 104), (55, 109), (63, 105)], "#e9dcc0", 3)
-    s.line([(37, 140), (44, 146), (52, 143)], "#8d7f86", 2.4)
-    if glasses:
-        for x in (42, 66):
-            s.tube(ellipse(x, 105, 12, 11), "#c2a14a", 3)
-        s.tube([(54, 103), (56, 102)], "#c2a14a", 3)
-
-
-@motif(360, 200)
-def gull(s, flying=True):
-    wing = smooth([(180, 108), (150, 66), (96, 40), (22, 44), (70, 62), (112, 92), (150, 124)])
-    s.fill(smooth([(180, 108), (206, 60), (262, 30), (338, 36), (286, 58), (244, 88), (208, 126)]), "#cdd3d3", angle=-24, size=11, tones=["#b7c0c4", "#e4e6e0"], feather=2.5)
-    s.fill(wing, "#eceadd", angle=24, size=11, tones=["#dcdfd8", "#fbf7ea"], feather=2.5)
-    for a, b in (((22, 44), (74, 54)), ((338, 36), (290, 46))):
-        s.line([a, ((a[0] + b[0]) / 2, a[1] + 3), b], "#2e3440", 12)
-    s.fill(smooth([(120, 118), (160, 98), (206, 100), (236, 116), (262, 112), (240, 132), (190, 142), (146, 136)]), "#f6f1e2", angle=6, size=11, tones=["#dfe0d8"], light=0.4, feather=2.5)
-    s.fill(smooth([(100, 112), (118, 100), (140, 108), (136, 126), (114, 128)]), "#f8f4e6", size=8, feather=2)
-    s.fill(poly((104, 112), (84, 120), (106, 122)), OCHRE, size=5, feather=1)
-    s.tube(ellipse(116, 111, 1.6, 1.6), "#262130", 3)
-
-
 @motif(420, 230)
 def herring(s):
     s.fill(poly((330, 112), (404, 60), (386, 116), (402, 172)), "#5c7f86", angle=0, size=11, tones=["#7fa0a2"], feather=2.5)
@@ -440,73 +401,86 @@ def knife(*pts, off=2.0, rng=None):
     return poly(*[(x + rng.normal(0, off), y + rng.normal(0, off)) for x, y in pts])
 
 
-# Lossay from the south: the moor climbs to the Kettle, and the cliff falls straight into the sea
-ISLAND = [(742, 1034), (800, 1000), (872, 978), (936, 930), (1010, 900), (1074, 838), (1160, 792), (1222, 716), (1300, 662), (1346, 580), (1420, 520), (1476, 452), (1560, 430), (1650, 412), (1742, 428), (1800, 470), (1826, 566), (1862, 640), (1870, 760), (1908, 852), (1914, 960), (1948, 1034)]
+# Lossay from the south: a ledge for whoever waits, the moor climbs to the Kettle, and the cliff falls straight into the sea
+ISLAND = [(742, 1034), (782, 1000), (822, 976), (1010, 966), (1048, 904), (1090, 842), (1166, 792), (1222, 716), (1300, 662), (1346, 580), (1420, 520), (1476, 452), (1560, 430), (1636, 412), (1704, 432), (1748, 482), (1764, 574), (1786, 648), (1792, 764), (1802, 850), (1806, 958), (1822, 1034)]
 
 
-@art("ui-couverture", 2000, 1190, 84)
+@art("ui-couverture", 2800, 1666, 86)
 def cover(c):
-    """Front board of the picture book. The island is cut out of it, and shows the real one."""
+    """The title picture, 2000 by 1190 before it is enlarged. The island is cut out of it, and shows the real one.
+    No light in it but the lamp: src/ui/cover.js turns the beam on, and moves the water."""
+    c.c.scale(1.4, 1.4)
     whole = poly((-20, -20), (2020, -20), (2020, 1210), (-20, 1210))
     sea = 906
-    c.flat(whole, "#1b464e")
-    c.plane(whole, (1000, sea), (0.06, -1), 330, "#143740", 0.9)
-    # one light on the rock, and the sweep of its beam over the whole board
-    lamp = (452, 838)
-    beam = knife(lamp, (2040, 250), (2040, 800), off=0)
-    c.flat(beam, "#24585d")
-    c.plane(beam, lamp, (1, -0.2), 620, "#3b7674", 0.9)
-    back = knife(lamp, (-20, 660), (-20, 850), off=0)
-    c.flat(back, "#24585d")
-    c.plane(back, lamp, (-1, -0.2), 300, "#3b7674", 0.9)
+    c.flat(whole, "#1b474f")
+    c.plane(whole, (300, -330), (0.22, 1), 900, "#123742", 0.95)
+    c.plane(whole, (1000, sea), (0.05, -1), 300, "#24565d", 0.9)
+    # Long clouds, low over the sea
+    for x, y, w, h, tone, k in ((-60, 806, 420, 20, "#215059", 0.9), (150, 846, 700, 16, "#2a6067", 0.7), (640, 782, 560, 26, "#205059", 0.9), (1080, 700, 380, 18, "#1f4e57", 0.9), (1850, 610, 300, 24, "#205059", 0.9)):
+        cloud = knife((x, y + h * 0.4), (x + w * 0.3, y - h * 0.4), (x + w * 0.62, y - h * 0.6), (x + w, y + h * 0.1), (x + w * 0.7, y + h * 0.6), (x + w * 0.24, y + h * 0.7), off=2, rng=c.rng)
+        c.flat(cloud, tone, k)
+        c.plane(cloud, (x + w * 0.4, y + h * 0.7), (0.1, -1), h * 1.3, "#17404a", 0.7)
+    # Other islands
+    for pts, tone in (([(-20, 870), (40, 858), (96, 866), (150, 886), (214, 892), (262, sea + 2), (-20, sea + 2)], "#163d47"), ([(700, sea + 2), (764, 892), (838, 884), (902, 862), (960, 872), (1100, sea + 2)], "#173f49")):
+        far = knife(*pts, off=1, rng=c.rng)
+        c.flat(far, tone)
+        c.plane(far, (pts[2][0], pts[2][1]), (-1, 0.5), 90, "#2a5f66", 0.6)
 
-    # the sea in four cuts
-    for y, tone, dark in ((sea, "#2a6869", "#215459"), (978, "#235a5f", "#1b474f"), (1062, "#1b4851", "#153a44"), (1140, "#143740", "#102d37")):
-        n = 9
-        edge = [(-20 + 2060 * i / n, y + (9 if i % 2 else -6) + c.rng.normal(0, 5)) for i in range(n + 1)] if y > sea else [(-20, y), (2040, y)]
-        band = poly(*edge, (2040, 1210), (-20, 1210))
+    # The sea in five cuts
+    for y, tone, dark, reach in ((sea, "#28666a", "#1f535a", 60), (944, "#235c62", "#1c4b54", 66), (1000, "#1f525a", "#184450", 80), (1072, "#1a4752", "#143a46", 80), (1142, "#153c48", "#0f2f3a", 70)):
+        n = 11
+        edge = [(-60 + 2120 * i / n + c.rng.normal(0, 30), y + (7 if i % 2 else -6) * (y - sea) / 160 + c.rng.normal(0, 3)) for i in range(n + 1)] if y > sea else [(-60, y), (2060, y)]
+        band = poly((-60, edge[0][1]), *edge, (2060, edge[-1][1]), (2060, 1210), (-60, 1210))
         c.flat(band, tone)
-        c.plane(band, (900, y + 74), (0.02, -1), 74, dark, 0.7)
+        c.plane(band, (900, y + reach), (0.02, -1), reach, dark, 0.8)
 
-    crag = knife((292, 918), (318, 876), (352, 862), (384, 800), (420, 786), (446, 828), (476, 826), (500, 862), (548, 880), (584, 918), off=2, rng=c.rng)
-    c.flat(crag, "#16212f")
-    c.plane(crag, (424, 850), (-1, -0.25), 90, "#3d5263", 0.9)
-    for y, a, b in ((932, 330, 560), (950, 372, 520), (972, 408, 496)):
-        c.flat(knife((a, y), (b, y - 3), (b - 26, y + 6), (a + 30, y + 8), rng=c.rng), "#16212f", 0.75)
-    for r, k in ((58, 0.16), (30, 0.28)):
-        c.shade(ellipse(*lamp, r, r), LAMP, k, r * 0.5)
-    c.flat(knife((442, 846), (443, 830), (452, 822), (462, 830), (462, 846), off=0.6, rng=c.rng), "#ffb347")
-    for y, w in ((926, 26), (944, 17), (962, 24), (988, 12), (1012, 16)):
-        c.flat(knife((452 - w, y), (452 + w, y - 1), (452 + w * 0.5, y + 6), (452 - w * 0.6, y + 7), off=1, rng=c.rng), LAMP, 0.9)
+    # The rock, the light and the keepers' house
+    crag = knife((300, 922), (326, 900), (372, 890), (404, 862), (446, 846), (600, 844), (650, 850), (676, 878), (722, 892), (760, 922), off=2, rng=c.rng)
+    c.flat(crag, "#15202d")
+    c.plane(crag, (520, 850), (-1, 0.35), 150, "#3d5263", 0.95)
+    c.plane(crag, (700, 890), (-1, 0.5), 60, "#2c3f50", 0.8)
+    c.flat(knife((404, 862), (446, 846), (600, 844), (650, 850), (640, 856), (450, 854), off=0.5, rng=c.rng), "#5b7076")
+    house = poly((574, 846), (574, 818), (640, 818), (640, 846))
+    c.flat(house, "#d9cfb6")
+    c.plane(house, (612, 830), (1, 0.2), 40, "#8d9490", 0.8)
+    c.flat(poly((568, 820), (580, 800), (634, 800), (646, 820)), "#26313f")
+    c.flat(poly((622, 802), (622, 790), (631, 790), (631, 802)), "#26313f")
+    c.flat(poly((588, 838), (588, 826), (598, 826), (598, 838)), "#ffb347")
+    c.flat(poly((614, 838), (614, 826), (624, 826), (624, 838)), "#26313f")
+    tower = lambda t: 23 - 8 * t  # half as wide, from the foot (0) to the gallery (1)
+    foot, top = 850, 762
+    side = poly((540 - tower(0), foot), (540 - tower(1), top), (540 + tower(1), top), (540 + tower(0), foot))
+    c.flat(side, "#ece2ca")
+    for a, b in ((0.2, 0.4), (0.6, 0.8)):
+        y = lambda t: foot + (top - foot) * t
+        c.flat(poly((540 - tower(a), y(a)), (540 - tower(b), y(b)), (540 + tower(b), y(b)), (540 + tower(a), y(a))), "#a53b31")
+    c.plane(side, (548, 800), (1, 0.05), 26, "#33424f", 0.75, hold=0.2)
+    c.flat(poly((519, 764), (519, 758), (561, 758), (561, 764)), "#26313f")
+    c.flat(poly((529, 758), (529, 734), (551, 734), (551, 758)), "#ffb347")
+    c.flat(poly((539, 758), (539, 734), (541, 734), (541, 758)), "#26313f")
+    c.flat(poly((525, 735), (532, 724), (540, 719), (548, 724), (555, 735)), "#a53b31")
+    c.flat(poly((539, 720), (539, 708), (541, 708), (541, 720)), "#26313f")
 
     # the island: a pale cut edge, then nothing
     shape = knife(*ISLAND, off=2.5, rng=c.rng)
     rim = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=26, StrokeJoin=skia.Paint.kMiter_Join)
     with c.moved(12, 12):
-        rim.setColor4f(skia.Color4f(*rgb("#0f2a30"), 0.6))
+        rim.setColor4f(skia.Color4f(*rgb("#0d2831"), 0.6))
         c.c.drawPath(shape, rim)
     rim.setColor4f(skia.Color4f(*rgb("#efe2c4"), 1))
     c.c.drawPath(shape, rim)
+    edge = skia.Path()
+    rim.getFillPath(shape, edge)
+    c.plane(edge, (1730, 700), (1, 0.12), 200, "#c9b183", 0.8, hold=0.3)
     c.c.drawPath(shape, skia.Paint(AntiAlias=True, BlendMode=skia.BlendMode.kClear))
-    c.flat(knife((690, 1026), (2040, 1024), (2040, 1050), (1500, 1056), (1100, 1050), (716, 1048), rng=c.rng), "#1b4851")
-    # what the pale edge leaves on the water
-    for y, a, b, k in ((1052, 760, 1930, 0.85), (1078, 900, 1850, 0.6), (1104, 1060, 1790, 0.4), (1134, 1230, 1700, 0.25)):
-        x0 = a
-        while x0 < b:
-            x1 = min(b, x0 + c.rng.uniform(60, 420))
-            lean = c.rng.uniform(0.2, 0.8)
-            c.flat(knife((x0, y), (x0 + (x1 - x0) * lean, y - 3), (x1, y), (x0 + (x1 - x0) * (1 - lean), y + 5), off=1, rng=c.rng), "#cfd9c4", k * 0.8)
-            x0 = x1 + c.rng.uniform(20, 160)
-    c.put(sheep(True), 846, 916, 0.62, -9, flip=True)
-    c.put(gull(), 1240, 470, 0.5, 6)
+    c.flat(knife((700, 1028), (2060, 1025), (2060, 1052), (1500, 1057), (1100, 1052), (716, 1050), off=1, rng=c.rng), "#1c4c56")
 
-    # spine: older cloth, and the hinge
-    c.flat(poly((-20, -20), (92, -20), (92, 1210), (-20, 1210)), "#6b4231")
-    c.plane(poly((-20, -20), (92, -20), (92, 1210), (-20, 1210)), (34, 600), (-1, 0.02), 60, "#4d2f28", 0.8)
-    c.flat(poly((92, -20), (106, -20), (106, 1210), (92, 1210)), "#0f2a30", 0.7)
-    c.flat(poly((106, -20), (109, -20), (109, 1210), (106, 1210)), "#3d7f7d", 0.8)
-    for y in (70, 96, 1094, 1120):
-        c.flat(poly((-4, y), (92, y + 1), (92, y + 8), (-4, y + 7)), OCHRE)
+
+@art("ui-estampe", 1600, 1000, 80)
+def margin(c):
+    """The margin of the print on the title screen, a border-image cut at 44. The knife stays between 34 and 42."""
+    c.paper("#efe2c4", grain=0.012, mottle=0.014)
+    c.cut(poly((35, 38), (610, 35), (1563, 39), (1559, 610), (1565, 964), (900, 959), (37, 965), (41, 440)), out=True)
 
 
 @art("ui-kraft", 900, 1200, 80)

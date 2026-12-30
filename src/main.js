@@ -36,6 +36,7 @@ import { createNames, placeAt } from './world/places.js';
 import { POINTS } from './points.js';
 import { ASIDES, CARDS, ENVELOPE, LOST, ROUNDS } from './story.js';
 import { createCards } from './ui/cards.js';
+import { createCover } from './ui/cover.js';
 import { $, centreOf } from './ui/dom.js';
 import { createMap } from './ui/map.js';
 import { createNotebook } from './ui/notebook.js';
@@ -56,7 +57,7 @@ const albumReady = openAlbum().catch(error => { console.warn('Lossay', error); }
 document.title = tr(document.title);
 const description = document.querySelector('meta[name=description]');
 description.content = tr(description.content);
-for (const node of document.querySelectorAll('kbd, .cover p, .cover h1 span, #start-btn, #start-btn small')) {
+for (const node of document.querySelectorAll('kbd, .cover h1 span, #start-btn, #start-btn small')) {
   node.firstChild.data = tr(node.firstChild.data);
 }
 for (const node of document.querySelectorAll('[aria-label]')) node.ariaLabel = tr(node.ariaLabel);
@@ -527,6 +528,8 @@ function handleStartGame() {
   if (over) return take.book(centreOf($('start-btn')));
   if (gameStarted) return;
   gameStarted = true;
+  view.render();
+  cover.hold();
   document.body.dataset.mode = saved ? 'drive' : 'crossing';
   weather.restore(saved?.weather,narrative.day.weather);
   if (saved) {
@@ -550,8 +553,9 @@ function handleStartGame() {
 }
 
 // Behind the shoulder of whoever looks at the cover
-const cover = car.state.yaw + 1.15;
-weather.show('golden', new THREE.Vector3(Math.sin(cover), 0.42, Math.cos(cover)).normalize());
+const shoulder = car.state.yaw + 1.15;
+weather.show('golden', new THREE.Vector3(Math.sin(shoulder), 0.42, Math.cos(shoulder)).normalize());
+const cover = createCover(renderer, board);
 $('start-btn').addEventListener('click', handleStartGame);
 // The first touch of anything opens the sound, and the title gets its tune
 for (const touch of ['pointerdown', 'keydown']) {
@@ -838,6 +842,10 @@ function changeShot() {
   Object.assign(last, { width: canvas.width, height: canvas.height });
   view.render(); // read back in the same frame
   last.getContext('2d').drawImage(canvas, 0, 0);
+  if (opening) {
+    camera.clearViewOffset();
+    resize(); // the camera has the whole screen again
+  }
   last.classList.remove('melting');
   void last.offsetWidth; // restart the animation
   last.classList.add('melting');
@@ -888,7 +896,10 @@ function animate(now = 0) {
   if (now - painted < (pace?.hold ?? 0)) return;
   painted = now;
   const frame = clock.getDelta();
-  if (!CAST.length) (pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize)).feel(frame);
+  if (!CAST.length) {
+    pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize);
+    if (gameStarted) pace.feel(frame); // the title costs more than the island
+  }
   else renderer.initTexture(artTexture(CAST.pop())); // one a frame, behind the title, or a new pose costs a couple of milliseconds the first time
   const soft = 1 - Math.exp(-frame * 14);
   flow += ((satchel.isOpen ? 0.1 : 1) - flow) * soft;
@@ -926,13 +937,13 @@ function animate(now = 0) {
     if (car.state.bump) audio.hand('books',{gain:0.22 + car.state.bump * 0.65, rate:0.65});
     walkOver(Math.min(frame, 0.05));
   } else if (!gameStarted) {
-    // Title: the car waits on the pier road, the island behind it
-    const back = car.state.yaw + 0.5 + Math.sin(elapsed * 0.05) * 0.12;
-    const cx = car.state.position.x + Math.sin(back) * 21;
-    const cz = car.state.position.z + Math.cos(back) * 21;
-    camera.position.set(cx, Math.max(world.getTerrainHeight(cx, cz) + 2.4, car.state.position.y + 3.6), cz);
-    // Aim to one side so the title has room
-    camera.lookAt(car.state.position.x - Math.cos(back) * 7.2, car.state.position.y + 4.2, car.state.position.z + Math.sin(back) * 7.2);
+    // Title: the car waits on the pier road, under the hill
+    const back = car.state.yaw + 0.62 + Math.sin(elapsed * 0.05) * 0.09;
+    const cx = car.state.position.x + Math.sin(back) * 24.5;
+    const cz = car.state.position.z + Math.cos(back) * 24.5;
+    camera.position.set(cx, Math.max(world.getTerrainHeight(cx, cz) + 1.6, car.state.position.y + 2.7), cz);
+    camera.lookAt(car.state.position.x - Math.cos(back) * 2.6, car.state.position.y + 3.3, car.state.position.z + Math.sin(back) * 2.6);
+    cover.frame(camera);
   }
 
   viewfinder.update(frame);
@@ -1027,9 +1038,10 @@ function animate(now = 0) {
   foot.walker.visible = foot.state.active && !viewfinder.isRaised; // you are the one holding the camera
   leaveOut();
   view.render(dt);
+  if (!gameStarted) cover.render(dt);
 }
 
 // Handle for the browser console
-if (import.meta.env.DEV) window.hs = { arrival, roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
+if (import.meta.env.DEV) window.hs = { cover, arrival, roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
 
 animate();
