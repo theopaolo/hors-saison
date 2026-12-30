@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { LAND_GLSL } from './island.js';
+import { BANK } from './lochs.js';
 import { CLOUD_GLSL, lin, wind } from './paint.js';
 import { SKY_GLSL } from './skyAndWater.js';
 
@@ -84,15 +85,16 @@ const FRAGMENT = /* glsl */ `
     gl_FragColor *= smoothstep(0.0, 0.05 + pixel * 0.1, deep);
   }`;
 
-// One flat sheet for all of them, a little wider than the water: the ground hides the rest. sky: the uniforms of the sky.
+// One flat sheet for all of them, up to the top of the bank and no further: past it the land may fall below the water. sky: the uniforms of the sky.
 export function createLochs(scene, world, sky) {
   const pos = [];
-  for (const { x, z, r, long, level } of world.lochs) {
-    const wide = r * long * 1.35;
-    for (let k = 0; k < 32; k++) {
-      const [a, b] = [(k / 32) * Math.PI * 2, ((k + 1) / 32) * Math.PI * 2];
-      pos.push(x, level, z, x + Math.cos(b) * wide, level, z + Math.sin(b) * wide, x + Math.cos(a) * wide, level, z + Math.sin(a) * wide);
-    }
+  for (const { x, z, level, across } of world.lochs) {
+    const bank = (k) => {
+      const [c, s] = [Math.cos((k / 64) * Math.PI * 2), Math.sin((k / 64) * Math.PI * 2)];
+      const wide = BANK / across(x + c, z + s);
+      return [x + c * wide, level, z + s * wide];
+    };
+    for (let k = 0; k < 64; k++) pos.push(x, level, z, ...bank(k + 1), ...bank(k));
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

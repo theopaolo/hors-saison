@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smoothstep } from './noise.js';
 import { CLOUD_GLSL, lin, paint, wind } from './paint.js';
-import { pressLochs } from './lochs.js';
+import { BANK, pressLochs } from './lochs.js';
 import { carveBurns } from './burns.js';
 import roads from '../island/roads.json';
 import heightUrl from '../island/height.bin?url';
@@ -264,7 +264,7 @@ export async function loadIsland() {
   function depthAt(x, z) {
     const y = getTerrainHeight(x, z);
     if (y < 0) return -y;
-    for (const l of lochs) if (Math.hypot(x - l.x, z - l.z) < l.r * l.long * 1.35 && y < l.level) return l.level - y;
+    for (const l of lochs) if (y < l.level && l.across(x, z) < BANK) return l.level - y;
     return burnAt(x, z) ? 0.13 : 0;
   }
   // Puddles lie where the brush says. The shader reads the same picture (puddle in GROUND_COLOR).

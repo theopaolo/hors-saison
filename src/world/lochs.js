@@ -12,6 +12,7 @@ const LOCHS = [
   { map: [665, 351], r: 13, long: 1.25, turn: 1.2 },
 ];
 
+export const BANK = 1.12; // the top of the bank, as across() counts
 // 0 in the middle, 1 on the shore, which wanders in and out
 function across({ x, z, r, long, turn }, px, pz) {
   const [dx, dz, c, s] = [px - x, pz - z, Math.cos(turn), Math.sin(turn)];
@@ -68,7 +69,8 @@ export function pressLochs(fromMap, heightAt, change) {
       const q = across(loch, px, pz);
       const off = (q - 1) * loch.r; // metres from the shore
       if (off < 0) return loch.level - Math.min(1.5, 0.03 - off * 0.16);
-      return lerp(loch.level + off * 0.09, Math.max(y, loch.level + 0.15), smoothstep(0, loch.r * 0.55, off));
+      const bank = loch.level + 0.15 - off * off * 0.016; // where the land falls away, it holds the water and then comes down to the slope
+      return lerp(loch.level + off * 0.09, Math.max(y, bank), smoothstep(0, loch.r * 0.55, off));
     });
     return { ...loch, across: (px, pz) => across(loch, px, pz) };
   });
