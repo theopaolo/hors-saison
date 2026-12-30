@@ -244,6 +244,8 @@ export function createView(renderer, scene, camera) {
       pixel.value.set(1 / tw, 1 / th);
     };
     fit(full, 1 / share, fullPixel);
+    // three gives its depth the new size only when it is painted. Whoever reads it before that, like the camera in your hand, would bring it back at the old size, and the picture would stay black.
+    Object.assign(full.depthTexture.image, { width: full.width, height: full.height });
     // The outline of what is out of focus comes from the half-size picture. It keeps its size until the scene has less than three quarters, or the rim of the dashboard turns into steps.
     const most = Math.min(1, share / 0.75);
     fit(half, 2 / most, halfPixel);
