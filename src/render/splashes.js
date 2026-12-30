@@ -4,7 +4,7 @@ import { wind } from '../world/paint.js';
 import { RIPPLE_GLSL } from '../world/water.js';
 
 // Water that boots, birds and rain throw about: drops that fly and fall back, and rings on whatever lies flat. The oldest make room for the new ones.
-const COUNT = 220;
+const COUNT = 420;
 const [DROP, RING] = [0, 1];
 
 export function createSplashes(scene, sea) {
@@ -89,6 +89,14 @@ export function createSplashes(scene, sea) {
       }
       if (open) sea.ring(x, z, 0.16 + much * 0.2);
       else this.ring(x, y, z, 0.28 + much * 0.8);
+    },
+    // A wheel throws a low sheet of water to its side
+    sheet(x, y, z, way, much, back) {
+      const [dx, dz] = [-Math.sin(way), -Math.cos(way)];
+      for (let k = 0; k < (back ? 3 : 2) + much * 6; k++) {
+        const [out, up] = [0.5 + much * (1 + Math.random() * 3.4), 0.5 + much * (0.6 + Math.random() * 2)];
+        put(x + dx * 0.12 + some(0.2), y, z + dz * 0.12 + some(0.2), dx * out + some(0.35), up, dz * out + some(0.35), DROP, 0.012 + Math.random() * 0.024 * (0.6 + much), 0.8, y);
+      }
     },
     ring: (x, y, z, size) => put(x, y + 0.012, z, 0, 0, 0, RING, size, 1.1 + size),
     drip: (x, y, z, floor) => put(x, y, z, some(0.08), 0, some(0.08), DROP, 0.013, 1, floor),

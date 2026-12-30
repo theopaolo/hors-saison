@@ -1172,10 +1172,130 @@ def map_icon():
     c.save(ROOT + "art/carte-van.webp", 92)
 
 
+def cassette(name, title, under, plastic, stripe, pencil="#33303f"):
+    """One of the tapes that go in the wireless. The label is written by whoever made it."""
+    c = Canvas(440, 288, sum(map(ord, name)))
+    shell = rect(8, 10, 432, 278, 20)
+    c.fill(shell, plastic, angle=4, size=22, tones=[toward(plastic, 0.12), toward(plastic, -0.16)], feather=2, light=0.25)
+    c.fill([(96, 278), (112, 226), (328, 226), (344, 278)], toward(plastic, -0.2), angle=2, size=12, feather=1.5)
+    for x, y in ((28, 30), (412, 30), (28, 258), (412, 258), (220, 252)):
+        c.flat(ellipse(x, y, 6, 6), toward(plastic, -0.35))
+        c.flat(ellipse(x - 1, y - 1.5, 3, 2.4), toward(plastic, 0.4))
+    paper = rect(38, 28, 402, 206, 9)
+    c.fill(paper, "#e9dfc3", angle=3, size=20, tones=["#f3ebd4", "#d8caa6"], feather=1.6)
+    c.flat(rect(38, 100, 402, 116), stripe)
+    c.flat(rect(38, 122, 402, 126), stripe, 0.7)
+    c.flat(word(title, HAND, min(62, 920 / len(title)), 220, 66, -1.5), pencil)
+    if under:
+        c.flat(word(under, HAND, 34, 220, 188, 1), pencil, 0.85)
+    hole_ = rect(112, 108, 328, 172, 30)
+    c.fill(hole_, "#2a2a33", angle=0, size=10, feather=1.4)
+    c.fill(rect(170, 116, 270, 164, 8), "#574637", angle=88, size=9, tones=["#6a5644"], feather=1)  # the tape, more of it on one side
+    for x, r in ((144, 21), (296, 21)):
+        c.fill(ellipse(x, 140, r, r), "#e6dcc0", angle=30, size=7, feather=1)
+        c.flat(ellipse(x, 140, 9, 9), "#2a2a33")
+        for k in range(6):
+            a = k * math.pi / 3
+            c.flat(turned(rect(x - 2.5, 140 - 14, x + 2.5, 140 - 8), math.degrees(a), x, 140), "#2a2a33")
+    save(c, f"van-cassette-{name}", True)
+
+
+def cassettes():
+    cassette("ete", "Kilmoran, août 74", "Ishbel", "#4b6d6a", "#c9a24a")
+    cassette("brahms", "Brahms, pour pédaler", "", "#3b3a44", "#7d3b34", "#2c3f5a")
+    cassette("selon", "SELON", "sans D. / avec D.", "#b5a98c", "#2f5561", "#7d3b34")
+
+
+def wireless():
+    """The set in the dashboard, taken out of it, for the satchel."""
+    c = Canvas(440, 300, 81)
+    r = rect(10, 60, 430, 268, 16)
+    c.fill(r, "#3a332f", angle=0, size=20, tones=["#463d37", "#2c2623"], feather=2, light=0.3)
+    c.fill(rect(88, 86, 352, 148, 6), "#d9c995", angle=0, size=14, tones=["#e6d9ae", "#c9b67d"], feather=1.6)
+    for i in range(13):
+        c.pencil([(106 + i * 19, 98), (106 + i * 19, 116 if i % 3 else 126)], "#4a3a30", 2.6, 0.85)
+    c.stroke([(196, 90), (197, 145)], 6, "#a33d34", dry=0)
+    c.fill(rect(120, 168, 320, 190, 5), "#1f1b1c", angle=0, size=8, feather=1)  # where the tapes go in
+    for x in (48, 392):
+        c.fill(ellipse(x, 164, 29, 29), "#b8ae95", angle=45, size=10, tones=["#d0c6ab", "#938a74"], feather=1.6)
+        c.stroke([(x, 164), (x + 12, 146)], 5, "#4a3a30", dry=0)
+    for i in range(4):
+        c.fill(rect(126 + i * 50, 208, 164 + i * 50, 236, 5), "#c9bd9c", angle=90, size=8, tones=["#ded3b4"], feather=1.2)
+    save(c, "van-radio", True)
+
+
+def corner():
+    """The van from behind, the way you see it on the road. It takes the place of the satchel in the corner while you drive."""
+    c = Canvas(460, 560, 58)
+    for x in (92, 368):
+        c.fill(rect(x - 40, 470, x + 40, 552, 14), "#2a2a33", angle=88, size=18, tones=["#383843", "#1f1f27"], feather=2)
+    # the load, under its tarpaulin, on the rack
+    load = [(96, 92), (120, 46), (178, 20), (262, 16), (330, 44), (362, 92)]
+    c.fill(load, "#7a4a3c", angle=12, size=26, tones=["#925d49", "#5a3430"], feather=3, light=0.3)
+    c.stroke([(176, 24), (168, 56), (172, 92)], 6, "#d9c7a0", dry=0.1, taper=0.1)
+    c.stroke([(276, 20), (290, 56), (288, 92)], 6, "#d9c7a0", dry=0.1, taper=0.1)
+    for x in (70, 160, 300, 390):
+        c.c.drawPath(smooth([(x, 72), (x, 108)], False), stroked(8, RUBBER))
+    c.c.drawPath(smooth([(58, 76), (402, 76)], False), stroked(9, RUBBER))
+    shape = skia.Path()
+    shape.moveTo(28, 500)
+    shape.lineTo(28, 300)
+    shape.cubicTo(28, 200, 34, 160, 50, 134)
+    shape.cubicTo(66, 104, 110, 94, 230, 94)
+    shape.cubicTo(350, 94, 394, 104, 410, 134)
+    shape.cubicTo(426, 160, 432, 200, 432, 300)
+    shape.lineTo(432, 500)
+    shape.quadTo(430, 516, 412, 516)
+    shape.lineTo(48, 516)
+    shape.quadTo(30, 516, 28, 500)
+    shape.close()
+    c.fill(shape, CREAM, angle=84, size=34, tones=CREAMS, feather=3, light=0.25)
+    c.c.save()
+    c.c.clipPath(shape, skia.ClipOp.kIntersect, True)
+    c.fill(rect(10, 352, 450, 540), GREEN, angle=6, size=30, tones=GREENS, feather=2, light=0.2)
+    c.flat(rect(10, 344, 450, 352), "#1b3236")
+    c.flat(rect(10, 338, 450, 344), "#fbf3da")
+    c.plane(rect(10, 352, 450, 540), (230, 530), (0.04, -1), 90, "#7f8570", 0.6)  # road dust
+    c.c.restore()
+    c.flat(word("Lossay Library", CABIN, 40, 232, 143), "#b7a67c")
+    c.flat(word("Lossay Library", CABIN, 40, 230, 141), "#26504f")
+    joint(c, rect(58, 170, 402, 482, 14))
+    c.flat(rect(227, 170, 233, 482), "#1b3236")
+    c.flat(rect(233, 170, 235, 482), "#efe6c9", 0.5)
+    for x0 in (74, 246):
+        pane = rect(x0, 190, x0 + 140, 316, 22)
+        c.fill(pane, "#f0932e", angle=70, size=22, tones=["#ffb347", "#c45a10"], feather=1.5, light=0.3)
+        c.c.save()
+        c.c.clipPath(pane, skia.ClipOp.kIntersect, True)
+        for y in (252, 312):  # the shelves
+            x = x0 + 24
+            while x < x0 + 114:
+                w, h = c.rng.uniform(8, 14), c.rng.uniform(32, 44)
+                c.flat(rect(x, y - h, x + w - 1.5, y), BOOKS[c.rng.integers(len(BOOKS))])
+                x += w
+            c.flat(rect(x0, y, x0 + 140, y + 6), "#5d3529")
+        for a, b in ((x0 - 4, x0 + 30), (x0 + 144, x0 + 110)):  # the curtains
+            c.fill([(a, 184), (b, 184), ((a + b) / 2 + (b - a) * 0.12, 252), (b - (b - a) * 0.3, 322), (a, 322)], "#a8554a", angle=88, size=10, tones=["#c06f5d", "#873f3b"], feather=1.5)
+        c.c.restore()
+        rim(c, pane, 9, RUBBER)
+        c.stroke([(x0 + 20, 204), (x0 + 58, 200)], 5, "#fff4d8", dry=0.4, alpha=0.7)
+    c.c.drawPath(smooth([(246, 372), (246, 408)], False), stroked(9, "#c9c2ae"))
+    c.c.drawPath(smooth([(248, 376), (274, 388)], False), stroked(8, "#d6d0bd"))
+    plate = rect(262, 432, 390, 464, 4)
+    c.flat(plate, "#17191d")
+    c.flat(word("BJS 284K", CABIN, 25, 326, 448), "#dcd6c4")
+    for x in (43, 417):
+        c.fill(rect(x - 11, 392, x + 11, 446, 8), "#97352f", angle=80, size=9, tones=["#c4504a", "#70262a"], feather=1.4)
+        c.flat(rect(x - 5, 399, x - 1, 414, 2), "#f0b8a0", 0.8)
+    bumper = rect(12, 498, 448, 526, 12)
+    c.fill(bumper, "#b9b4a2", angle=2, size=14, tones=["#d9d4c0", "#8b887b"], feather=1.6, light=0.4)
+    save(c, "van-coin", True)
+
+
 PROPS = {"fiches": card_box, "tampon": stamp, "crayons": pencils, "carte": chart, "carnet": notebook, "photo": camera, "thermos": thermos, "tasse": mug, "coquillage": shell_,
          "laine": wool, "frere": brother, "hareng": herring, "vignette": tax_disc, "marees": tides, "postale": postcard, "nocturne": night_card, "pare-soleil": visor, "retro": mirror, "siege": seat, "plancher": boards, "paroi": panel,
          "livres": strapped, "rideau": curtain, "pommeau": knob, "tricot": knit, "vitre": grime}
-ART = {**PROPS, "poste": post_van, "doigts": two_fingers, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}
+ART = {**PROPS, "cassettes": cassettes, "radio": wireless, "coin": corner, "poste": post_van, "doigts": two_fingers, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ART:

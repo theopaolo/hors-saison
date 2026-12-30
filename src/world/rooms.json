@@ -300,5 +300,57 @@
       { "who": "dehors", "at": [-0.55, 0.02, -0.55], "when": ["april", "stay"] }
     ],
     "looks": { "fenetre": [-0.25, 2.3, -1], "tiroir": [2.75, 2.15, -0.85], "chaise": [2.6, 1.75, 0.95], "carnets": [-1.6, 2.3, -0.55], "radio": [2, 2.25, 0.75] }
+  },
+  "cafe": {
+    "inks": { "wall": "#eadfc3", "dado": "#2f6a70", "floor": "#8a7358", "roof": "#e4dcc8", "beam": "#7a5a40", "frame": "#c4513f", "door": "#c4513f", "cut": "#dfd3b8" },
+    "things": [
+      { "id": "ardoise", "what": "drawing", "name": "Ardoise d’octobre", "art": "ardoise-cafe", "w": 1.42, "at": [2.45, 1.86, -2.15], "when": ["october", "november"], "look": "ardoise" },
+      { "id": "ardoise-2", "what": "drawing", "name": "Ardoise d’avril", "art": "ardoise-cafe-2", "w": 1.42, "at": [2.45, 1.86, -2.15], "when": ["april", "stay"], "look": "ardoise" },
+      { "id": "cuisiniere", "what": "range", "at": [0.12, 0, -1.82], "solid": true },
+      { "id": "bouilloire", "what": "drawing", "name": "Bouilloire", "art": "chambre-bouilloire", "w": 0.3, "at": [0.36, 0.9, -1.75], "stands": true },
+      { "id": "poeles", "what": "pans", "at": [0.35, 1.62, -2.15], "n": 4 },
+      { "id": "etagere", "what": "plank", "at": [2.45, 1.02, -2.05], "w": 1.7, "d": 0.26, "ink": "#8a6545", "name": "Étagère" },
+      { "id": "pot", "what": "jar", "at": [1.78, 1.06, -2.05], "ink": "#a8483c", "name": "Pot de piments" },
+      { "id": "pot-2", "what": "jar", "at": [1.95, 1.06, -2.02], "ink": "#6d7f58", "name": "Pot de cornichons" },
+      { "id": "pot-3", "what": "jar", "at": [2.12, 1.06, -2.06], "ink": "#d9ab3f", "name": "Pot de maïs" },
+      { "id": "livres-de-cuisine", "what": "books", "at": [2.5, 1.06, -2.03], "w": 0.36, "name": "Livres de cuisine" },
+      { "id": "galettes-en-reserve", "what": "tortillas", "at": [2.95, 1.06, -2.04], "name": "Galettes en réserve", "n": 12 },
+      { "id": "comptoir", "what": "counter", "at": [0.75, 0, -0.42], "ink": "#c4513f", "solid": true },
+      { "id": "comptoir-2", "what": "counter", "at": [2.55, 0, -0.42], "ink": "#c4513f", "solid": true },
+      { "id": "planche", "what": "plank", "at": [0.95, 0.91, -0.36], "w": 0.46, "h": 0.025, "d": 0.28, "ink": "#c2a26a", "name": "Planche à découper" },
+      { "id": "chou", "what": "box", "at": [1.05, 0.935, -0.34], "w": 0.12, "h": 0.05, "d": 0.1, "ink": "#8fa860", "name": "Chou coupé" },
+      { "id": "sauces", "what": "sauces", "at": [0.05, 0.91, -0.2] },
+      { "id": "galettes", "what": "tortillas", "at": [0.42, 0.91, -0.38], "n": 7 },
+      { "id": "caisse", "what": "terminal", "at": [1.78, 0.91, -0.5], "turn": -14, "name": "Caisse, un vieil ordinateur" },
+      { "id": "friteuse", "what": "fryer", "at": [2.75, 0.91, -0.46], "look": "friteuse" },
+      { "id": "soucoupe", "what": "plate", "at": [3.24, 0.91, -0.3], "name": "Soucoupe de Gordon" },
+      { "id": "frite", "what": "box", "at": [3.24, 0.935, -0.3], "w": 0.1, "h": 0.018, "d": 0.018, "ink": "#e3b04a", "turn": 24, "name": "Frite de Gordon" },
+      { "id": "assiette-du-taco", "what": "plate", "at": [0.62, 0.91, -0.16], "name": "Assiette du taco", "when": ["april", "stay"] },
+      { "id": "taco", "what": "drawing", "name": "Taco de haggis", "art": "objet-taco", "w": 0.2, "at": [0.62, 0.925, -0.15], "stands": true, "when": ["april", "stay"] },
+      { "id": "tabouret", "what": "stool", "at": [1.95, 0, 0.32], "ink": "#8a6545" },
+      { "id": "tabouret-2", "what": "stool", "at": [3.15, 0, 0.3], "ink": "#8a6545" },
+      { "id": "table", "what": "table", "at": [-1.35, 0, -0.55], "w": 0.9, "d": 0.7, "ink": "#a5845e", "solid": true },
+      { "id": "chaise", "what": "chair", "at": [-2.05, 0, -0.5], "turn": 90, "ink": "#2f6a70" },
+      { "id": "chaise-2", "what": "chair", "at": [-0.65, 0, -0.55], "turn": -90, "ink": "#c98f4a" },
+      { "id": "sucre", "what": "jar", "at": [-3, 0.745, -1.35], "ink": "#e8dfcc", "name": "Sucre", "when": ["october", "november"] },
+      { "id": "sauces-2", "what": "sauces", "at": [-1.45, 0.74, -0.7], "name": "Sauces de la table" },
+      { "id": "tasse", "what": "cup", "at": [-1.15, 0.74, -0.45], "ink": "#3f7f7a", "when": ["october", "november"] },
+      { "id": "batterie-couverte", "what": "drums", "at": [-3, 0, -1.35], "name": "Batterie sous une nappe", "covered": true, "when": ["october", "november"], "look": "batterie", "solid": true },
+      { "id": "batterie", "what": "drums", "at": [-3, 0, -1.35], "when": ["april", "stay"], "look": "batterie", "solid": true },
+      { "id": "affiche", "what": "drawing", "name": "Affiche du groupe", "art": "affiche-groupe", "w": 0.52, "at": [-3.05, 1.68, -2.15] },
+      { "id": "horloge", "what": "clock", "at": [3.42, 1.62, -2.15] },
+      { "id": "pot-de-peinture", "what": "jar", "at": [-2.35, 0, -1.7], "ink": "#a8432f", "name": "Pot de peinture", "when": ["april", "stay"] },
+      { "id": "balai", "what": "broom", "at": [3.5, 0, -1.9] },
+      { "id": "caisse-de-pommes-de-terre", "what": "tray", "at": [-0.55, 0, -1.85], "w": 0.6, "h": 0.26, "d": 0.42, "name": "Cageot", "ink": "#a08357" },
+      { "id": "lampe-au-plafond", "what": "lamp", "at": [0.95, 2.25, -0.1], "w": 0.4 },
+      { "id": "lampe-au-plafond-2", "what": "lamp", "at": [-1.4, 2.25, -0.3], "w": 0.36 },
+      { "id": "ficelle", "what": "box", "at": [-1.55, 1.38, -2.11], "name": "Fenêtre et sa ficelle", "w": 0.03, "h": 0.34, "d": 0.02, "ink": "#e6d6a8", "tilt": 4, "look": "fenetre" }
+    ],
+    "people": [
+      { "who": "donnie", "at": [0.98, 0, -1.02], "talk": 1.2 },
+      { "who": "gordon", "at": [-1.75, 0.97, -1.98], "when": ["october", "november"] },
+      { "who": "gordon", "at": [-3.02, 0.6, -1.3], "when": ["april", "stay"] }
+    ],
+    "looks": { "ardoise": [2, 2.35, 0.45], "friteuse": [3.05, 1.75, 0.5], "fenetre": [-1.45, 2.15, 0.35], "batterie": [-2.95, 1.55, -0.35] }
   }
 }

@@ -2,7 +2,7 @@
 
 ## Music
 
-The score of Hors-saison was written for the game. The notes are in `tools/sound/score.py`, with the main tune in ABC notation at the top.
+The score of Hors-saison was written for the game. The notes are in `tools/sound/score.py`, with the main tune in ABC notation at the top. What the radio of the van plays and the cassettes are in `tools/sound/score_tapes.py`. One of them is the cradle song of Johannes Brahms, opus 49 no. 4 (1868), which is in the public domain.
 
 The instruments are real recordings, note by note, from two libraries given to the public domain. Licence of every file below: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 

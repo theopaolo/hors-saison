@@ -135,6 +135,45 @@
   padding-top: 0.6rem;
 }
 
+.pad-picture {
+  position: relative;
+}
+
+.pad-picture img { display: block; width: 100%; }
+
+.pad-picture svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: #e9dcb8;
+}
+
+.pad-picture text {
+  fill: #26364f;
+  font: 700 25px Cabin, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.pad-picture .well { fill: #17323a; }
+.pad-picture .on { fill: #f0932e; }
+
+/* The triggers fill up as they go down */
+.pad-picture .fill {
+  fill: #f0932e;
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  scale: 1 var(--in, 0);
+}
+
+#pause-dialog .pad-hint {
+  min-height: 2.9em;
+  padding-block: 0.2em;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 @media (max-aspect-ratio: 5/4) {
   #pause-dialog .torn { display: none; }
   #pause-dialog .kraft {
@@ -159,7 +198,7 @@
 .cabin #place:not(.printed) { font-size: clamp(2.2rem, 4vw, 3.5rem); }
 .cabin .tag .local { font-size: 2.45cqw; }
 .cabin #words em { font-size: 1em; font-weight: 600; }
-.cabin #ring-name { font-size: calc(var(--radius) * 0.14); line-height: 1.12; }
+.cabin #ring-name { font-size: calc(var(--base) * 0.14); line-height: 1.12; }
 .cabin .tab span { font-size: calc(var(--u) * 1.8); }
 .cabin .loan-card h3 { font-size: 1.55em; }
 .cabin .loan-card header b,

@@ -192,11 +192,11 @@ export function createSoundscape({ world, props, sheep, camera }) {
 
   const playShutter = () => mixer.on && mixer.play('paper/shutter', { bus: 'paper', gain: 0.9 });
 
-  // scene, for the music: { place (id or undefined), person (id of who is talking, or null), reading (a page or the map is open), seated, onFoot, inside (at the wheel), speed, running, weather (weather.current), elevation }
-  function update(dt, elapsed, car, weather, view, foot, elevation, { place: here, person, reading, rummaging, room: indoors, traffic: other } = {}) {
+  // scene, for the music: { place (id or undefined), person (id of who is talking, or null), reading (a page or the map is open), seated, onFoot, inside (at the wheel), speed, running, weather (weather.current), elevation, radio (the wireless is on and you can hear it) }
+  function update(dt, elapsed, car, weather, view, foot, elevation, { place: here, person, reading, rummaging, room: indoors, traffic: other, radio } = {}) {
     if (!mixer.on) return;
     const inside = (!foot.active && view === 'cockpit') || !!indoors; // four walls are four walls
-    music.update(dt, { place: here, person, reading, seated: foot.seated, onFoot: foot.active, inside, speed: Math.abs(car.speed), running: car.running, weather, elevation });
+    music.update(dt, { place: here, person, reading, seated: foot.seated, onFoot: foot.active, inside, speed: Math.abs(car.speed), running: car.running, weather, elevation, radio });
 
     // Thirty times a second is enough for ears. In real time: the world slows down while you rummage, the wind does not.
     if (mixer.now - before < 0.033) return;

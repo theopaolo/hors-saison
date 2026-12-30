@@ -151,8 +151,14 @@ const SETS = {
     windows: [[0.5, 0.82, 2.4, 1.28, -1]],
     lights: { lamp: [-0.9, 2.0, 0.7], power: 3, reach: 8, ink: '#ffb66a', key: [0.3, 0.85, 0.8] },
   },
+  // Donnie's café, between the last customers and the first ones. The window is where Gordon does business.
+  cafe: {
+    at: 8, w: 7.4, d: 4.4, h: 2.6,
+    windows: [[-1.55, 0.95, 1.6, 1.12, 0]],
+    lights: { lamp: [0.8, 2.1, 0.8], power: 3.3, reach: 9, ink: '#ffb866', key: [-0.5, 0.85, 0.8] },
+  },
 };
-const TALL = { catriona: 1.45, iain: 1.86, una: 1.74, effie: 1.45, hector: 1.76, agnes: 1.5, murdo: 1.85, rhona: 1.66 };
+const TALL = { catriona: 1.45, iain: 1.86, una: 1.74, effie: 1.45, hector: 1.76, agnes: 1.5, murdo: 1.85, rhona: 1.66, donnie: 1.78 };
 const ROUND = '. 3, 2 3, 3 3, 4 3'; // one turn of Murdo's pedals
 const turns = (n) => Array.from({ length: n }, () => ROUND).join(', ');
 const ACTS = {
@@ -164,6 +170,7 @@ const ACTS = {
   effie: { still: 'effie-fauteuil', idle: says('effie-fauteuil', '. 44, cligne 1, . 22', '. 12, regarde 40, . 14', 'livre 34, livre-2 9, livre 40', '. 10, boit 12, . 20'), near: says('effie-fauteuil', '. 34, cligne 1, . 16', '. 14, boit 11, . 18'), talks: says('effie-fauteuil', 'parle 5, parle-2 6, . 4', 'parle-2 6, parle 6, cligne 1, parle 4') },
   hector: { still: 'hector', idle: says('hector', 'tape 7, tape-2 4, tape 5, tape-2 3, tape 8, . 26', '. 34, cligne 1, . 20', 'tape 4, tape-2 4, tape 4, tape-2 4, tape 30, tape-2 3, . 18'), near: says('hector', '. 30, cligne 1, . 20', '. 14, tape 6, tape-2 4, tape 6, . 16'), talks: says('hector', 'parle 6, parle-2 6, . 4', 'parle-2 7, cligne 1, parle 6') },
   rhona: { still: 'rhona', idle: says('rhona', '. 40, cligne 1, . 24', '. 14, the 26, the-2 12, the 18, . 12', '. 30, cligne 1, . 8, cligne 1, . 26'), near: says('rhona', '. 32, cligne 1, . 18', 'the 20, the-2 10, the 14'), talks: says('rhona', 'parle 6, parle-2 7, . 5', 'parle-2 6, cligne 1, parle 6, . 3') },
+  donnie: { still: 'donnie', idle: says('donnie', 'hache 3, hache-2 2, hache 2, hache-2 2, hache 2, hache-2 2, hache 9, . 26', '. 34, cligne 1, . 20', 'hache 4, hache-2 2, hache 3, hache-2 2, hache 24, . 14'), near: says('donnie', '. 30, cligne 1, . 18', '. 12, tend 16, cligne 1, . 16'), talks: says('donnie', 'parle 6, tend 5, parle-2 6, . 4', 'parle-2 6, cligne 1, parle 7, tend 4') },
   // She looks up last
   agnes: { still: 'agnes', idle: says('agnes', '. 16, grave 7, grave-2 7, grave 9, . 12, grave-2 8', 'grave 12, grave-2 6, . 20, grave 8', '. 30, leve 16, cligne 1, leve 10, . 12'), near: says('agnes', 'leve 34, cligne 1, leve 22', 'leve 14, . 16, grave 7, leve 20'), talks: says('agnes', 'parle 6, leve 5, parle-2 6', 'parle-2 8, cligne 1, parle 5, leve 6') },
   murdo: { still: 'murdo-face', idle: says('murdo', turns(8), turns(12)), near: says('murdo', 'face 34, cligne 1, face 18', 'face 20, cligne 1, face 30'), talks: says('murdo', 'parle 6, parle-2 7, face 4', 'parle-2 6, parle 6, cligne 1, parle-2 5') },
@@ -174,6 +181,8 @@ export const PETS = {
   chat: { still: 'chat-dort', tall: 0.44, acts: says('chat', 'dort 14, dort-2 12', 'dort 16, dort-2 13', 'dort 12, dort-2 14, assis 20, assis-2 5, assis 16, leche 7, assis 4, leche 7, assis 18, dort 12') },
   // Doctor Fraser. In April she has got up.
   poule: { still: 'poule-assise', tall: 0.74, acts: says('poule', 'assise 40, dort 2, assise 26, dort 2, assise 18', 'dort 50, assise 14, dort 30', 'assise 24, dort 1, assise 3, dort 1, assise 30') },
+  // Gordon does nothing for a long time, and then he has a chip
+  gordon: { still: 'goeland-pose', tall: 0.52, acts: says('goeland', 'pose 40, frite 14, pose 22', 'pose 12, pose-2 3, pose 3, pose-2 12, pose 18', 'pose 26, crie 2, pose 1, crie 3, pose 20') },
   dehors: { still: 'poule', tall: 0.58, acts: says('poule', '. 16, regarde 12, . 10', '. 8, picore 3, picore-2 3, picore 3, picore-2 4, . 14', 'regarde 22, . 9, picore 4, picore-2 3, . 12') },
 };
 

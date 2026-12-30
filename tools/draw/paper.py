@@ -1096,6 +1096,19 @@ def thing_wheel(c):
     c.stroke([(184, 200), (206, 188), (232, 194)], 8, "#a9c9bd", dry=0.6)
 
 
+@art("ui-manette", 640, 440)
+def thing_pad(c):
+    """The pad on the settings page. Its buttons are drawn over it by src/ui/padPicture.js, which knows where they go."""
+    for s in (1, -1):
+        x = lambda v: 320 + s * (v - 320)
+        c.fill(smooth([(x(86), 66), (x(146), 46), (x(208), 60), (x(214), 116), (x(82), 122)]), "#1d3d44", angle=4, size=14, tones=["#26505a"], feather=2.5)
+    body = smooth([(74, 128), (126, 92), (214, 88), (320, 96), (426, 88), (514, 92), (566, 128), (602, 236), (614, 344), (588, 408), (540, 410),
+                   (492, 356), (430, 326), (320, 322), (210, 326), (148, 356), (100, 410), (52, 408), (26, 344), (38, 236)])
+    c.fill(body, SEA, angle=12, size=36, tones=["#3a847e", "#286663"], light=0.3, feather=3)
+    lit(c, body, 24, 0.5, 0.32, 16)
+    c.stroke([(112, 112), (208, 100), (320, 107), (428, 100), (526, 112)], 9, "#a9c9bd", dry=0.6, taper=0.6)
+
+
 @art("ui-carnet", 420, 420)
 def thing_book(c):
     with c.moved(0, 0):
@@ -1181,7 +1194,8 @@ def thing_thermos(c):
 
 @art("ui-bottes", 420, 420)
 def thing_boots(c):
-    for dx, dy, k, base in ((116, -14, 0.94, "#3f5a3c"), (0, 8, 1.0, "#55713f")):
+    """The walker's own: WELLIES in people.py."""
+    for dx, dy, k, base in ((116, -14, 0.94, "#46552f"), (0, 8, 1.0, "#5f6e3b")):
         q = lambda x, y: (dx + x * k + 14, dy + y * k + 20)
         sock = poly(q(56, 14), q(140, 10), q(144, 62), q(54, 62))
         c.fill(sock, "#b7a996", angle=88, size=9, tones=["#d5cab6", "#93857a"], feather=4)

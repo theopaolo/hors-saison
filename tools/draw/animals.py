@@ -671,7 +671,7 @@ def flying(c, wings, inks):
     gull_body(c, white, inks["bill"])
 
 
-def landed(c, inks, feet=(0, 0), wings=0, cry=False, preen=False, lean=0):
+def landed(c, inks, feet=(0, 0), wings=0, cry=False, preen=False, lean=0, chip=False):
     """Side on, on its feet, which are on the bottom edge. wings: 1 half open to leave, 2 high and braking."""
     white, grey, dark = inks["white"], inks["grey"], inks["dark"]
     for k, x in ((1, 372), (0, 400)):
@@ -715,6 +715,9 @@ def landed(c, inks, feet=(0, 0), wings=0, cry=False, preen=False, lean=0):
             else:
                 with c.cut([(548, 126, 4), (590, 134, 8), (602, 152, 3), (588, 150, 4), (548, 152, 4)], inks["bill"], 0.8):
                     pass
+            if chip:
+                with c.cut([(560, 142, 2), (640, 128, 2), (644, 143, 2), (566, 157, 2)], "#e3b04a", 0.8):
+                    c.facet([(556, 152), (650, 136), (650, 150), (560, 162)], 90, "#b97a34")
             c.blot(526, 130, 5.4, 5.4, INK if inks is GULL else "#8d94a6", rough=0.03)
 
 
@@ -723,7 +726,7 @@ for name, inks in (("goeland", GULL), ("corbeau", RAVEN)):
         drawing(800, 400, 220, f"{name}-{wings}", wings=wings, inks=inks)(flying)
     down = {"-pose": {}, "-crie": dict(cry=True), "-envol": dict(wings=1, lean=-12)}
     if inks is GULL:
-        down |= {"-pose-2": dict(preen=True), "-pas": dict(feet=(34, -30)), "-pas-2": dict(feet=(-26, 24)), "-freine": dict(wings=2, feet=(30, 26), lean=-24)}
+        down |= {"-pose-2": dict(preen=True), "-frite": dict(chip=True), "-pas": dict(feet=(34, -30)), "-pas-2": dict(feet=(-26, 24)), "-freine": dict(wings=2, feet=(30, 26), lean=-24)}
     for suffix, how in down.items():
         drawing(800, 400, 220, name + suffix, (90, 0, 690, 400), inks=inks, **how)(landed)
 

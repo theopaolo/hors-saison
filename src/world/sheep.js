@@ -28,6 +28,7 @@ const LOOKING = [0, 1, 2, 3, 4];
 const VIEWS = ['', '-quart', '-face', '-quart', '', '-quart-dos', '-dos', '-quart-dos'].map((v) => `mouton${v}`);
 const FACES_LEFT = [false, false, false, true, true, true, false, false];
 const STRIDE = 0.5; // length of one turn of the feet, for a sheep one metre high: STRIDE over the height of the drawing, in animals.py
+const ROOM = 1.8; // metres they keep from the middle line of the van, wool included
 const FAR = 450; // metres. Beyond, they are two pixels and stay home.
 
 // Scottish Blackface flocks. They graze the hills, stand on the road, and leave it when it suits them.
@@ -251,8 +252,18 @@ export function createSheepFlocks(scene, world) {
     sh.mesh.show(frame, flip);
   }
 
+  // Which way leads away from the van, and how far off it is
+  function offVan({ position, yaw }, x, z) {
+    const [dx, dz] = [x - position.x, z - position.z];
+    const along = clamp(-dx * Math.sin(yaw) - dz * Math.cos(yaw), -1.5, 1.5);
+    const [ox, oz] = [dx + Math.sin(yaw) * along, dz + Math.cos(yaw) * along];
+    const d = Math.hypot(ox, oz) || 0.01;
+    return { d, x: ox / d, z: oz / d };
+  }
+
   let wet = 0;
-  function update(dt, carPos, camera, onNearRoadSheep) {
+  // carPos: where you are, in the van or on foot. van: { position, yaw }
+  function update(dt, carPos, camera, onNearRoadSheep, van) {
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     camera.getWorldDirection(ahead);
     let closeToRoadSheep = false;
@@ -365,7 +376,10 @@ export function createSheepFlocks(scene, world) {
         const nx = sh.x - Math.sin(sh.yaw) * sh.speed * dt;
         const nz = sh.z - Math.cos(sh.yaw) * sh.speed * dt;
         const ny = world.getTerrainHeight(nx, nz);
-        if (ny > 2.0) {
+        const off = offVan(van, sh.x, sh.z).d;
+        const next = offVan(van, nx, nz).d;
+        if (next < ROOM && next < off) sh.targetYaw += 0.9 * (sh.homeX % 2 > 0 ? 1 : -1); // round it, not through it
+        else if (ny > 2.0) {
           sh.x = nx;
           sh.z = nz;
           sh.y = ny + (world.queryRoad(nx, nz).dist < ROAD_HALF_WIDTH + 0.4 ? 0.06 : 0);
@@ -373,6 +387,14 @@ export function createSheepFlocks(scene, world) {
           sh.targetYaw += Math.PI * 0.8;
         }
         sh.walkPhase += (sh.speed * dt) / (STRIDE * sh.tall);
+      }
+      // The van swings round and its side comes closer: it makes room
+      const off = offVan(van, sh.x, sh.z);
+      if (off.d < ROOM) {
+        const give = Math.min(ROOM - off.d, dt * 3);
+        sh.x += off.x * give;
+        sh.z += off.z * give;
+        sh.y = world.getTerrainHeight(sh.x, sh.z);
       }
       draw(sh, dt, camera);
       if (calm) sh.mesh.scale.y *= 1 + Math.sin(wind.uTime.value * 1.5 + sh.homeX) * 0.008;

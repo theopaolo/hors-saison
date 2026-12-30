@@ -292,6 +292,7 @@ export function createParticles(scene, world, chimneys) {
     turned = car.wheelSpin;
     if (speed < 2 || rolled < 0.55) return;
     rolled = 0;
+    if (now.rain < 0.1 && car.onRoad && world.puddleAt(car.position.x, car.position.z)) return; // no dust out of a puddle
     const [s, c] = [Math.sin(car.yaw), Math.cos(car.yaw)];
     const loose = car.onRoad ? 0.5 : 1; // tarmac gives little dust
     for (const side of [-0.95, 0.95]) {
@@ -306,12 +307,13 @@ export function createParticles(scene, world, chimneys) {
     from.needsUpdate = go.needsUpdate = true;
   }
 
-  function shop(open) {
-    const index = chimneys.findIndex(c => c.shop);
+  // The chimneys that go out for a season: who is 'shop' or 'cafe'
+  function hearth(who, open) {
+    const index = chimneys.findIndex((c) => c[who]);
     if (index < 0) return;
     const points = smoke.geometry.attributes.aSpot;
     for (let i = 0; i < PUFFS; i++) points.setY(index * PUFFS + i, open ? chimneys[index].y : -100);
     points.needsUpdate = true;
   }
-  return { update, shop };
+  return { update, hearth };
 }

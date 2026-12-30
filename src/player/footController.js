@@ -433,7 +433,8 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     else if (held > 0 && !soaked) frame = walking ? view.starts : view.stops;
     else if (walking) frame = blown((soaked ? view.soaked : view.walk)[Math.floor((state.bobPhase / (Math.PI * 2)) * FRAMES + 0.5) % FRAMES]);
     else frame = stand(dt, view);
-    walker.show(frame, seen > 0 && seen < 4);
+    const blinks = /-(face|quart)$/.test(frame) && elapsed % 4.1 < 0.13;
+    walker.show(blinks ? `${frame}-cligne` : frame, seen > 0 && seen < 4);
 
     // Leans where it goes, rolls from one boot to the other, and swings back when it stops
     const roll = Math.abs(seen) === 2 ? 0 : -Math.sin(state.bobPhase) * 0.02;

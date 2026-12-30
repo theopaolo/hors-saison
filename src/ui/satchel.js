@@ -32,8 +32,13 @@ export function createSatchel({ contents, centre, onToggle, onPick }) {
   function open(things = contents()) {
     if (isOpen) return;
     isOpen = true;
-    const radius = Math.min(innerHeight * 0.273, innerWidth * 0.36);
-    const margin = radius * 1.36;
+    // Things keep their size and the ring widens to fit them. They shrink once it reaches the edge of the window.
+    const base = Math.min(innerHeight * 0.273, innerWidth * 0.36);
+    const share = Math.min(0.75, 1.8 * Math.sin(Math.PI / things.length)); // size of a thing, as a part of the radius
+    const widest = (Math.min(innerHeight, innerWidth) * 0.47) / (1 + share / 2);
+    const radius = Math.max(base, Math.min((base * 0.75) / share, widest));
+    const size = radius * share;
+    const margin = radius + size / 2 + 8;
     const c = centre();
     mid = {
       x: Math.min(Math.max(c.x, margin), innerWidth - margin),
@@ -42,7 +47,7 @@ export function createSatchel({ contents, centre, onToggle, onPick }) {
     const pair = things.length === 2;
     root.classList.toggle('pair', pair);
     const label = things.length === 3 ? 0.66 : 0.24;
-    root.style.cssText = `--x:${mid.x}px;--y:${mid.y}px;--radius:${radius}px;--name:${label}`;
+    root.style.cssText = `--x:${mid.x}px;--y:${mid.y}px;--radius:${radius}px;--base:${base}px;--size:${size}px;--name:${label}`;
     root.querySelectorAll('.tool').forEach((n) => n.remove());
     tools = things.map((item, i, all) => {
       const t = { ...item, name: tr(item.name) };

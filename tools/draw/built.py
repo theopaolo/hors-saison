@@ -532,10 +532,63 @@ def bandb(c, w, h):
         flat(c, r, "#35506e")
 
 
+def stolen(c, w, h, twice):
+    """The board of the café: a gull running away with a chip. In April a second one, from life."""
+    c.c.clear(skia.Color(238, 226, 196) if twice else skia.Color(214, 203, 180))
+    c.plane(rect(0, 0, w, h), (w * 0.6, 0), (0.95, 0.2), w * 0.4, "#d8c79c" if twice else "#b3a894", 0.7)
+    letters(c, "THE STOLEN CHIP", w * 0.585, h * 0.61, 56, 4)
+
+    def bird(x, y, k, ink, chip):
+        q = lambda *p: poly(*[(x + u * k, y + v * k) for u, v in p])
+        flat(c, q((-70, 6), (-20, -24), (40, -26), (58, -48), (84, -58), (104, -46), (138, -38), (104, -30), (84, -14), (50, 16), (-10, 28)), ink)
+        for u in (-4, 20):
+            flat(c, q((u, 22), (u + 6, 22), (u + 8, 54), (u + 26, 58), (u, 58)), ink)
+        if chip:
+            flat(c, q((132, -50), (184, -66), (190, -54), (138, -36)), "#d9952f")
+    bird(92, h * 0.56, 0.74, "#2b3a4a", True)
+    if twice:  # he sat down before it was dry
+        for u, v, r in ((810, 132, 20), (834, 127, 24), (858, 131, 17)):
+            flat(c, ellipse(u, v, r, r * 0.6), "#b9a888")
+        bird(826, h * 0.5, 0.42, "#a8967a", False)
+        for u in (796, 868):
+            for t in (-10, 0, 10):
+                flat(c, poly((u, 164), (u + t, 150), (u + t + 3, 151), (u + 3, 164)), "#8f7d66")
+    for r in (rect(0, 0, w, 8), rect(0, h - 8, w, h), rect(0, 0, 8, h), rect(w - 8, 0, w, h)):
+        flat(c, r, "#a8432f")
+
+
+@cell(0, 1780, 900, 180)
+def chip(c, w, h):
+    stolen(c, w, h, False)
+
+
+@cell(904, 1780, 900, 180)
+def chips(c, w, h):
+    stolen(c, w, h, True)
+
+
+@cell(1808, 1780, 236, 264)
+def aboard(c, w, h):
+    """On the pavement, in chalk, when there is somebody inside."""
+    c.c.clear(skia.Color(44, 54, 54))
+    c.plane(rect(0, 0, w, h), (w * 0.6, 0), (0.8, 0.5), w * 0.6, "#262e2e", 0.7)
+    font = lambda n: skia.Font(skia.Typeface("Times New Roman", skia.FontStyle.Bold()), n)
+    for text, y, n, ink in (("OPEN", 78, 56, "#ece7da"), ("mind", 142, 34, "#b9c9c2"), ("the gull", 180, 34, "#b9c9c2")):
+        c.c.drawString(text, w / 2 - font(n).measureText(text) / 2, y, font(n), skia.Paint(AntiAlias=True, Color=skia.Color(*[int(ink[k:k + 2], 16) for k in (1, 3, 5)])))
+    flat(c, poly((56, 216), (180, 206), (180, 212), (56, 222)), "#e8b84a")
+
+
+@cell(0, 1964, 420, 80)
+def easter(c, w, h):
+    """Pinned to the door in November. The rain has had some of it."""
+    c.c.clear(skia.Color(240, 233, 214))
+    letters(c, "BACK AT EASTER", w / 2, 52, 36, 2)
+
+
 @job
 def maison():
     """No rim here: every piece fills its cell, and the walls, roofs and boards are drawn by the shader in builders.js."""
-    sheet = np.zeros((1776, 2048, 4), np.uint8)
+    sheet = np.zeros((2048, 2048, 4), np.uint8)
     for k, (x, y, w, h, draw) in enumerate(CELLS.values()):
         c = Canvas(w, h, seed=70 + k)
         draw(c, w, h)

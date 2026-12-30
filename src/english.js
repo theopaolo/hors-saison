@@ -148,36 +148,36 @@ const english = {
   // Iain
   'C’est toi l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on te garantit l’heure du départ et pour le jour on fait au mieux.':
     'So you’re this winter’s Ishbel? Welcome to {attente}. We guarantee the time of departure here. We do our best with the day.',
-  'Tiens, je te rends Narvik. Tu diras à Ishbel que sa pièce est à la page 112. \nAlors, tu m’as apporté quoi comme guerre navale ?':
+  'Tiens, je te rends le livre sur Narvik. Tu diras à Ishbel que sa pièce est à la page 112. \nAlors, tu m’as apporté quoi comme guerre navale ?':
     'Here’s Narvik back. Tell Ishbel her pound’s on page 112. So, what war have you brought me?',
   'Mourmansk ! Mon père y est allé deux fois, pendant la guerre. Il n’a jamais voulu en parler. Alors, quand on me demande, j’invente.':
     'Murmansk! My father went twice, in the war. He never would talk about it. So when people ask, I make it up.',
   'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?':
     'My granny could gut sixty herring a minute. I tell the tourists eighty. Is there a picture of her in there?',
-  'Cache la couverture ! Si les passagers voient que j’apprends encore le moteur, personne ne prendra le billet de retour.':
-    'Hide the cover! If the passengers see I’m still learning the engine, nobody will buy a ticket back.',
-  'Sous la pièce d’une livre, un billet de 1974. « La Dame à la lanterne. Tour du rocher au couchant, 75 pence. » Au dos, les prénoms Morag et Flora sont barrés. Seònaid est souligné deux fois.':
+  'Retourne le livre ! Si les passagers voient que je cherche encore comment marche le moteur, je peux faire une croix sur les billets de retour.':
+    'Turn the book over! If the passengers see I’m still figuring out how the engine works, I can forget about selling returns.',
+  'Sous la pièce d’une livre, un ticket de bateau de 1974. "La Dame à la lanterne. Tour du rocher au couchant, 75 pence." Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.':
     'Under the pound coin, a ticket from 1974. ‘The Lady with the Lantern. Round the rock at sunset, 75 pence.’ On the back, Morag and Flora are crossed out. Seònaid is underlined twice.',
-  'C’est à Kilmoran. Ici, tout le monde dit {allume}. Elle vend des livres, des timbres et, depuis mardi, des étagères aussi ! En pin massif, si ça t’intéresse.':
-    'Kilmoran? Everyone here just says {allume}. She sells books, stamps and, since Tuesday, shelves too! Solid pine, if you’re interested.',
-  'Un Anglais m’a mesuré {mile}. Six cents mètres, il m’a dit. Je lui ai offert son billet de retour.':
-    'An Englishman measured {mile} for me. Six hundred metres, he said. I let him go back for nothing.',
-  'Le nouveau guide met un fantôme de gardien sur le rocher. Il n’y a jamais eu de phare là-bas ! Et puis le fantôme, c’était une femme. Enfin, sur mes billets.':
-    'The new guidebook’s got a keeper haunting the rock. There’s never been a lighthouse out there. Besides, it was a woman. On my tickets, anyway.',
-  'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il faut que je sache s’il est chez lui.':
-    'Calum’s beams came out of a Spanish Armada galleon. Another pound and I’ll take you to see them. I’ll need to know if he’s in.',
-  'Direct de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.':
-    'Straight from Newfoundland, non-stop. Hold out your glass, I’ve a sleeveful.',
+  'À Kilmoran. Demande {allume}, tout le monde connaît. Elle vend des livres, des timbres et, depuis mardi, des étagères. Du pin massif, si ça t’intéresse.':
+    'Kilmoran. Ask for {allume}, everybody knows it. She sells books, stamps and, since Tuesday, shelves. Solid pine, if you’re interested.',
+  'Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert le retour.':
+    'An Englishman measured {mile}. Only six hundred metres, apparently. I let him go back for nothing.',
+  'D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne. Depuis 1974.':
+    'The new guidebook says it’s the ghost of a lighthouse keeper. There’s never been a lighthouse on that rock! My tickets say the Lady with the Lantern. Have done since 1974.',
+  'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Il rentre à quelle heure, d’habitude ?':
+    'Calum’s beams came off a Spanish Armada galleon. Another pound and I’ll take you to see them. What time does he usually get home?',
+  'Cette pluie nous arrive tout droit de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.':
+    'This rain’s come all the way from Newfoundland, non-stop. Hold out your glass, I’ve a sleeveful.',
   'En juillet, à cette heure-ci, je sors le bateau. Six livres pour voir la Dame à la lanterne. Les enfants la voient les premiers. Ils ne paient pas.':
     'In July I take the boat out about now. Six pounds to see the Lady with the Lantern. The children always spot her first. They go free.',
   'Effie t’a parlé de ma grand-mère ? Même juste un prénom ? C’est pour la prochaine édition.':
     'Did Effie say anything about my granny? Even a first name? It’s for the next edition.',
   'Un roman d’amour pour Effie ! Ça reste entre nous. Au moins jusqu’au bateau de six heures.':
     'A romance for Effie! It’ll go no further. Anyway, there’s no boat till six.',
-  'Tu as laissé les phares à Effie ? À la fin, il y a une photo de la relève. Ishbel et moi, on avait plié la page.':
-    'Did you leave Effie the one on lighthouses? There’s a photo of the relief crew at the back. Ishbel and I turned the corner down.',
-  'Trois allers-retours en septembre, notre Calum. Pour ses dents, à ce qu’il dit. Trois fois la cravate.':
-    'Three return trips in September, our Calum. His teeth, he says. Wore a tie all three times.',
+  'Tu as laissé le livre sur les phares à Effie ? Il y a une photo de la relève à la fin. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus.':
+    'Did you leave Effie the one on lighthouses? There’s a photo of the relief crew at the back. Ishbel and I folded the page over so she wouldn’t see it.',
+  'Calum m’a pris trois allers-retours en septembre. Il allait chez le dentiste, à ce qu’il dit. Tu mets une cravate, toi, pour aller chez le dentiste ?':
+    'Calum bought three returns off me in September. Off to the dentist, he said. Do you wear a tie to the dentist?',
   'Page 63, j’ai trouvé mon père. De dos, évidemment. J’ai fait agrandir la photo pour ma fille. Elle l’a reconnu à ses oreilles.':
     'Found my father on page 63. Back to the camera, of course. I had the photo blown up for my daughter. She knew him by his ears.',
   'La troisième en partant de la gauche, c’est ma grand-mère. Ma fille a les mêmes mains. Tiens, je t’ai marqué la page.':
@@ -202,8 +202,8 @@ const english = {
     'We had to ring his sister to find out what colour the rope was. Half an hour in, we turned the tape over.',
   'Ma sœur m’a réveillé à six heures pour me dire que la petite avait fait trois brasses. À six heures cinq, tout le quai était au courant.':
     'My sister woke me at six to say the wee one had managed three strokes. By five past six the whole pier knew.',
-  'Tu veux écouter ? Attends, je rembobine. C’est long, la première minute. Je croyais qu’il fallait attendre le déclic.':
-    'Want a listen? Hang on, I’ll wind it back. That first minute’s a long one. I thought you had to wait for the click.',
+  'Tu veux écouter ? Attends, je rembobine. Pendant la première minute, tu vas surtout m’entendre respirer. Je croyais qu’il fallait attendre le déclic.':
+    'Want a listen? Hang on, I’ll wind it back. That first minute’s mostly me breathing. I thought you had to wait for the click.',
   'Elle a quatre ans. Au téléphone, elle me tend des choses.':
     'She’s four. She holds things out to me over the phone.',
   'Tu sais ce qu’elle réclame quand on lui passe la cassette ? Le tout début, là où tu tires ta chaise et où tu me demandes si ça tourne.':
@@ -214,48 +214,48 @@ const english = {
     'Keep to the left on the boat. That’s the side I’ll be on.',
   'Elle m’a répondu sur la face B. Tu veux entendre le bout où elle dit mon nom ?':
     'She sent me an answer on side B. Want to hear the bit where she says my name?',
-  'Elle m’a demandé quel bruit ça faisait, {mile}. J’ai passé une matinée sous les sapins avec le magnétophone.':
-    'She asked me what {mile} sounded like. I spent a morning under the firs with the tape recorder.',
-  'J’ai enregistré la clochette de la porte, {allume}. Pour elle, cette fois. Elle me l’a demandée de Leeds.':
-    'I taped the bell on the door at {allume}. For her, this time. She rang from Leeds to ask me for it.',
+  'La petite m’a demandé quel bruit ça faisait, {mile}. J’ai passé la matinée sous les sapins avec le magnétophone.':
+    'The wee one asked me what {mile} sounded like. I spent the morning under the firs with the tape recorder.',
+  'J’ai aussi enregistré la clochette de la porte, {allume}. C’est Una qui m’a téléphoné de Leeds pour me demander ça.':
+    'I taped the bell on the door at {allume} as well. Una rang me from Leeds to ask me for that one.',
 
   // Calum
-  'Le facteur appelle le coin « {barrieres} ». Il faut dire qu’il y en a onze rien que sur ce chemin. Mon chien en saute dix et passe sous la quatrième.':
-    'The postman calls it ‘{barrieres}’. The dog jumps ten. Goes under the fourth.',
-  'Tiens, je te rends « Le Shérif de Dry Creek ». Je l’avais emprunté pour le chien. Moi, je ne lis pas. Il l’a fini cette nuit, à deux heures et quart.':
-    'Me, I don’t read. The Sheriff was for the dog. He finished it at quarter past two this morning.',
-  'Ils comptent mener trois mille bêtes jusqu’au Kansas ? Ici, on s’y mettait à deux pour rentrer trente-huit moutons. Pose le livre là, que je voie comment ils s’y prennent.':
-    'Three thousand head of cattle to drive to Kansas. Took two of us here for thirty-eight. Put it there.',
-  'Tu as regardé si le garçon retrouve son cheval à la fin ? Ishbel vérifiait toujours avant de me laisser un western. C’est le chien qui s’inquiète.':
-    'Does the horse get home? Ishbel always checked the last page. For the dog.',
+  'Il y a onze barrières pour arriver ici. Le facteur appelle ça "{barrieres}". Roy les saute toutes sauf la quatrième. Là, il passe dessous.':
+    'Eleven gates to get here. The postman calls it ‘{barrieres}’. Roy jumps all but the fourth. He goes under that one.',
+  'Je te rends "Le Shérif de Dry Creek". Moi, je ne lis pas, c’était pour le chien. Il l’a fini cette nuit, à deux heures et quart.':
+    'Here’s The Sheriff of Dry Creek back. I don’t read myself. It was for the dog. He finished it at quarter past two this morning.',
+  'Trois mille bêtes à mener au Kansas ? Ici, on s’y mettait à deux pour rentrer trente-huit moutons. Pose le livre là.':
+    'Three thousand head of cattle to drive to Kansas? Took two of us here to bring in thirty-eight sheep. Put the book there.',
+  'Le cheval rentre, à la fin ? Ishbel regardait toujours avant de me laisser un western. C’est le chien qui s’inquiète.':
+    'Does the horse get home in the end? Ishbel always checked before she left me a western. It’s the dog that worries.',
   'On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?':
     'She used to prune in March. The secateurs should still be in her apron pocket. Leave the book.',
   'En marge du Shérif': 'In the margin of The Sheriff',
-  '« Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie. » Rien pendant les onze pages du duel.':
-    '‘Tuesday, westerly, rain. Thursday, westerly, rain. Friday, dry, a man with a tape measure. Saturday, westerly, rain.’ Nothing for the eleven pages of the duel.',
+  '"Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie." Rien pendant tout le duel.':
+    '‘Tuesday, westerly, rain. Thursday, westerly, rain. Friday, dry, a man with a tape measure. Saturday, westerly, rain.’ Nothing all through the duel.',
   'Tu vois la maison en ruine au carrefour ? Le facteur l’appelle « {sorti} ». Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.':
     '‘{sorti}’, at the crossroads. It’s what the postman used to say. I took the last of the slates off in ’68. Ishbel wanted the letterbox left where it was.',
   'En 86, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.':
     'In ’86 Ishbel picked up a Dutchman at {arret}. He’d been waiting four hours. He still writes to her at Christmas.',
-  'Tu diras à Iain que les Espagnols construisaient leurs galions en chêne. S’il veut savoir à quoi ressemble une poutre en pin, il peut venir voir les miennes.':
-    'The Spanish built in oak. My beams are pine. You can tell Iain that.',
-  'L’an dernier, on me payait quarante et une livres par agneau. Cette année, on m’en propose vingt-neuf. Depuis quelques nuits, quand je me lève, je trouve le chien couché en travers de la porte.':
-    'Twenty-nine pounds a lamb. Forty-one last year. The dog’s taken to sleeping across the doorway lately.',
-  'Il est déjà tombé douze millimètres de pluie depuis ce matin. Donne-moi le livre, je vais le mettre à l’abri sous ma veste.':
-    'Twelve millimetres since this morning. Here, the book’ll fit under my jacket.',
-  'Le soleil ne se couche qu’à dix-huit heures vingt, mais chez Effie, la lampe est allumée depuis trois heures de l’après-midi.':
-    'Sunset’s at twenty past six. Effie put the light on at three.',
+  'Tu diras à Iain que les galions espagnols, c’était du chêne. Mes poutres, c’est du pin.':
+    'Tell Iain the Spanish built their galleons out of oak. My beams are pine.',
+  'On me propose vingt-neuf livres par agneau. L’an dernier, j’en touchais quarante et une. Le chien dort mal, ces jours-ci. Je l’entends chaque fois que je me lève.':
+    'They’re offering me twenty-nine pounds a lamb. I got forty-one last year. The dog’s not sleeping well lately. I hear him every time I get up.',
+  'Donne-moi le livre, il va gondoler avec cette pluie. Il tient sous ma veste.':
+    'Here, the pages’ll buckle in this rain. I can fit the book under my jacket.',
+  'Il fait à peine nuit. Chez Effie, la lampe est allumée depuis trois heures de l’après-midi.':
+    'It’s barely dark. Effie’s had the light on since three this afternoon.',
   'Dis-moi, combien Iain t’a fait payer pour venir voir mes poutres ?': 'How much did Iain charge you to see my beams?',
   'Tu sais à quelle page Iain en est dans son manuel de diesel ? C’est que je prends le bateau jeudi, moi.':
     'What page is Iain up to in his diesel manual? I’m on the boat on Thursday.',
   'J’ai fait quatre voyages pour apporter douze cents mottes de tourbe à Effie. Je lui ai demandé si ça suffirait. Elle m’a dit que ça irait pour la semaine.':
     'Twelve hundred peats for Effie. Four trips. She said that’d see her through the week.',
-  'Alors, Effie a choisi « La Baleine de Stornoway » ? En 58, une baleine de dix-neuf mètres s’est échouée sur notre plage. Toute l’île est venue la voir et personne n’a pensé à prendre une corde.':
-    'Effie took the whale. We had a real one on the beach in ’58. Nineteen metres. Everybody came to see it. Nobody had a rope.',
-  'Ils arrivent à Abilene avec deux mille huit cent onze bêtes. J’ai refait le compte dans la marge et il m’en manque une. Après la traversée de la rivière, on n’entend plus parler de la génisse rousse.':
-    'Two thousand eight hundred and eleven when they got there. I did the sums again in the margin. There’s one missing they never mention after the river.',
-  'Tu sais comment on apprend que le cheval est rentré ? C’est lui qui pousse la porte de la cuisine. J’ai plié le coin de la page pour le prochain qui voudra savoir.':
-    'The horse gets home. I turned the corner down for the next person who wants to know.',
+  'Tu as laissé la baleine à Effie ? Celle qui s’est échouée ici faisait dix-neuf mètres. Toute l’île est descendue sur la plage et personne n’a pensé à prendre une corde.':
+    'Did you leave Effie the whale book? The one that washed up here was nineteen metres long. The whole island came down to the beach and nobody thought to bring a rope.',
+  'Le commis compte deux mille huit cent onze bêtes à Abilene. J’ai refait l’addition dans la marge. Il en manque une. Tu te souviens de la génisse rousse, sur l’autre rive ?':
+    'The clerk counts two thousand eight hundred and eleven head at Abilene. I did the sums again in the margin. One short. Remember the red heifer on the far bank?',
+  'Le cheval est rentré. C’est lui qui pousse la porte de la cuisine. J’ai corné la page pour le prochain qui voudra savoir.':
+    'The horse gets home. He’s the one that nudges the kitchen door open. I turned the corner down for the next person who wants to know.',
   'J’ai retrouvé le sécateur dans la poche du tablier, avec un bonbon à la menthe collé au fond. J’ai lavé le tablier.':
     'The secateurs were there. A mint too, stuck to the bottom of the pocket. I washed the apron.',
   'Tu crois qu’ils me laisseraient entrer à l’hôpital avec le chien ?': 'Do they let dogs into the hospital?',
@@ -266,19 +266,19 @@ const english = {
     'Put my old coat on the seat. You can make a pot of tea while he makes up his mind.',
   'Calum est revenu en courant avec une serviette pour les pattes de Roy. En la dépliant, j’ai trouvé deux biscuits. Un pour chacun.':
     'Calum came running back with a towel for Roy’s paws. When I unfolded it I found two biscuits. One each.',
-  'Depuis votre tour en voiture en janvier, Roy reconnaît le bruit de ta seconde qui accroche. Même si tu ne fais que passer, il file me chercher mon vieux manteau.':
+  'Depuis janvier, Roy reconnaît ton fourgon au bruit de la seconde qui accroche. Même si tu ne fais que passer, il va me chercher mon vieux manteau.':
     'Since January, every time he hears second gear stick, he fetches me my old coat. Even if you’re just passing.',
   'On ira à la plage.': 'We’ll go to the beach.',
-  'Si Roy t’apporte un galet, c’est celui-là qu’il faut lui lancer. Tu peux en trouver dix pareils sur la plage, il verra tout de suite si tu en prends un autre.':
-    'If he gives you something, mind what you do with it. He won’t take another one in its place.',
+  'Si Roy t’apporte un galet, lance-lui celui-là. Tu peux en aligner dix pareils, il saura si tu en as pris un autre.':
+    'If Roy brings you a pebble, throw him that very one. Line up ten just like it and he’ll know if you’ve picked up another.',
   'Calum m’a fait un plan de la plage pour demain. Il y a une croix à l’endroit où Roy aime qu’on s’assoie.':
     'Calum drew me a map of the beach for tomorrow. There’s a cross where Roy likes you to sit.',
   'Tu reconnais le galet sur le muret, celui avec un trait noir tout autour ? Roy est allé le chercher à la plage dimanche.':
     'Roy brought me a stone from the beach on Sunday. Put it on the wall. Do you recognise it?',
   'L’infirmière m’a dit que je pouvais passer voir Ishbel après deux heures. Avec les horaires du bateau, ça me laisse quarante minutes à tuer en ville.':
     'The nurse told me to come after two. That’s forty minutes to kill in town.',
-  'Chaque fois que je mets la bouilloire sur le feu, je me dis que je dois te demander comment tu prends ton thé. Tu mets du lait, toi ?':
-    'I’ve been meaning to ask you for a while. How do you take your tea?',
+  'Chaque fois que je mets la bouilloire sur le feu, je me dis qu’il faut que je te demande. Tu prends du lait dans ton thé ?':
+    'Every time I put the kettle on I think I must ask you. Do you take milk in your tea?',
   'Je lisais un chapitre à Ishbel quand la dame du lit d’à côté a écarté le rideau pour nous écouter. Le jeudi suivant, on a fini le livre à trois.':
     'I read Ishbel a chapter. The woman in the next bed drew the curtain back. I went again the following Thursday. The three of us finished the book.',
   'Je t’ai noté mon numéro de téléphone. Tu peux m’appeler même après sept heures, tu sais. Le chien se couche tard.':
@@ -294,20 +294,20 @@ const english = {
   // Effie
   'Deux sucres, Ishbel ? Oh. Reste là, je vais te chercher une autre tasse. Celle-ci, c’est la sienne.':
     'Two sugars, Ishbel? Oh. Stay there, I’ll get you another cup. This one’s hers.',
-  'Reprends le Marjory. Je l’avais déjà lu quand je l’ai pris. Fais voir les autres.':
-    'Take the Marjory back. I’d read it before I borrowed it. Let’s see the others.',
-  'Celle de Stornoway, je ne sais pas. Après la nôtre, on a dû laver les rideaux trois fois. Ferme bien le sucrier.':
-    'Can’t say about the one at Stornoway. After ours we had to wash the curtains three times. Put the lid back on the sugar bowl.',
-  'Le nôtre, ils l’ont bâti en 1889. En avril, ils y mettent une machine. Qui est-ce qui va me descendre le journal ?':
-    'They built ours in 1889. They’re putting a machine in come April. Who’s going to bring my paper down?',
+  'Reprends "Le Trois-mâts Marjory". Je l’avais déjà lu quand je l’ai pris. Fais voir les autres.':
+    'Take The Three-Masted Marjory back. I’d read it before I borrowed it. Let’s see the others.',
+  'Celle de Stornoway, je ne sais pas. Celle qui s’est échouée ici sentait si fort qu’on a dû laver les rideaux. Ferme bien le sucrier.':
+    'Can’t say about the one at Stornoway. The one that washed up here smelt so bad we had to wash the curtains. Put the lid back on the sugar bowl.',
+  'Notre phare date de 1889. En avril, ils remplacent le gardien par une machine. Et mon journal, qui va me le descendre ?':
+    'They built our lighthouse in 1889. Come April they’re replacing the keeper with a machine. Who’s going to bring my paper down?',
   'Une histoire d’amour ? Reprends ça. Attends. C’est écrit gros comment ? Lâche un peu, que je voie.':
     'A love story? Take it back. Wait. How big’s the print? Let go a minute, let me see.',
-  'Une allumette brûlée à la page 140. Le chapitre s’appelle « Le canot à la mer ». À partir de là, les pages ne sont pas coupées.':
-    'A spent match on page 140. The chapter’s called ‘Lower the Boat’. From there on the pages are uncut.',
-  'Ma mère attendait que {voisin} réponde avant de souffler la lampe. Des fois, elle brûlait encore au petit déjeuner. Tu as assez de sucre ?':
+  'Une allumette brûlée à la page 140, au début du chapitre "Le canot à la mer". À partir de là, les pages sont encore attachées entre elles.':
+    'A spent match on page 140, at the start of ‘Lower the Boat’. From there on the pages are still joined together.',
+  'Le soir, ma mère attendait que {voisin} réponde avant de souffler la lampe. Certains matins, la lampe brûlait encore au petit déjeuner. Tu as assez de sucre ?':
     'My mother used to wait for {voisin} to answer before she blew the lamp out. Some days it was still lit at breakfast. Have you enough sugar?',
-  'Passe au pas devant {compagnie}. Mon mari y est depuis novembre. Il dormait si mal.':
-    'Go slowly past {compagnie}. My husband’s been there since November. He slept so badly.',
+  'Roule doucement devant {compagnie}. Mon mari y est depuis novembre. Il a le sommeil léger.':
+    'Go slowly past {compagnie}. My husband’s been there since November. He’s a light sleeper.',
   'Ne lave pas la tasse d’Ishbel. Elle dit qu’on sent le savon. Passe-la sous l’eau, ça suffit.':
     'Don’t wash Ishbel’s cup. She says she can taste the soap. Run it under the tap, that’ll do.',
   'Pousse-toi un peu, tu me caches le rocher. Il n’y a rien à voir. Pousse-toi quand même.':
@@ -316,19 +316,19 @@ const english = {
     'Take your coat off. Middle hook. I keep the other two free.',
   'Allume tes phares, Ishbel. Et demain, rapporte-moi le Marjory. Tu me le gardes, hein ?':
     'Put your headlights on, Ishbel. And bring me the Marjory back tomorrow. You’ll keep it for me, won’t you?',
-  'Seònaid n’a jamais mis les pieds sur ce rocher. Je ne sais pas ce qu’Iain t’a raconté. Reprends du sucre.':
-    'Seònaid never set foot on that rock. I don’t know what Iain’s been telling you. Have some more sugar.',
+  'La Dame à la lanterne ! Je ne sais pas ce qu’Iain t’a raconté, mais Seònaid n’a jamais mis les pieds sur ce rocher. Reprends du sucre.':
+    'The Lady with the Lantern! I don’t know what Iain’s been telling you, but Seònaid never set foot on that rock. Have some more sugar.',
   'Calum a mis une cravate pour me livrer la tourbe. Je n’ai rien dit. Passe-moi le sucre.':
     'Calum put on a tie to bring me my peats. I didn’t say a word. Pass the sugar.',
-  'Pour les roses, dis à Calum que c’était en mars. Vers la fin mars. Ne lui dis pas que c’est moi qui te l’ai dit.':
-    'About the roses, tell Calum it was March. Towards the end of March. Don’t tell him I told you.',
-  'J’ai prêté ton livre aux petits de l’école. Avec une ficelle, ils ont mesuré la cour pour y tracer la baleine en entier. La queue dépassait.':
-    'I lent your whale to the children at the school. They measured out the playground with string. They’re short by a tail.',
+  'Dis à Calum qu’on taillait les rosiers en mars. Vers la fin mars. Ne lui dis pas que c’est moi qui te l’ai dit.':
+    'Tell Calum the roses were pruned in March. Towards the end of March. Don’t tell him I told you.',
+  'J’ai prêté ton livre aux petits de l’école. Ils ont pris une ficelle pour tracer la baleine en grandeur nature dans la cour. La queue ne rentrait pas.':
+    'I lent your book to the children at the school. They used a piece of string to mark out a life-size whale in the playground. There wasn’t room for the tail.',
   'Pour la photo de la relève, tu diras à Iain que j’ai un fer à repasser. On ne voit presque plus le pli.':
     'About that photo of the relief crew, tell Iain I’ve got an iron. You can hardly see the crease now.',
   'Si on te demande pour Édimbourg, dis que je n’ai pas aimé. Et regarde s’il y a une suite.':
     'If anyone asks about Edinburgh, say I didn’t like it. And see if there’s a sequel.',
-  'J’ai ressorti le Marjory. Mon mari me le lisait tous les ans, le jour de ma fête. Il faisait les voix, même celle de la mouette.':
+  'J’ai ressorti le Marjory. Mon mari me le lisait tous les ans pour mon anniversaire. Il faisait les voix, même celle de la mouette.':
     'I’ve got the Marjory out again. My husband used to read it to me every year on my birthday. He did all the voices, even the seagull.',
   'Assieds-toi de ce côté, que je t’entende. L’allumette, c’est là qu’on s’était arrêtés. Tu veux commencer où ?':
     'Sit this side so I can hear you. The match is where we got to. Where do you want to start?',
@@ -337,8 +337,8 @@ const english = {
     '‘Bristol harbour, one morning in May…’ Steady, you’re going too fast. We’ve got all afternoon.',
   'J’avais à peine entamé la première phrase qu’Effie la finissait. On a lu comme ça, à deux, jusqu’au départ du navire.':
     'I’d barely begun the first sentence when Effie finished it for me. We read like that, the two of us, until the ship set sail.',
-  'Page 139. J’ai remis l’allumette à la suivante. On va la laisser là pour aujourd’hui.':
-    'Page 139. I put the match back on the next page. We’ll leave it there for today.',
+  'On en est à la page 139. J’ai remis l’allumette à la suivante. Laisse-la là pour aujourd’hui.':
+    'We’re on page 139. I put the match back on the next page. Leave it there for today.',
   'À la page 140': 'On page 140',
   'Attends, les pages sont encore attachées. Passe-moi le couteau à beurre. Tiens le livre bien à plat.':
     'Wait, the pages are still joined together. Pass me the butter knife. Hold the book flat.',
@@ -346,14 +346,14 @@ const english = {
     'Effie cut the pages one by one. Each time I waited for her to put down the knife before I went on with the sentence.',
   'J’ai essayé de finir le Marjory sans toi. Le capitaine a pris ta voix. Il a gardé ton accent aussi.':
     'I tried to finish the Marjory without you. The captain’s got your voice now. He’s kept your accent too.',
-  'Encore une page. Après je te laisse partir.': 'One more page. Then I’ll let you go.',
+  'Encore une page et je te laisse partir.': 'One more page. Then I’ll let you go.',
   'Ton thé est à gauche. Tu allais prendre le mien.': 'Your tea’s on the left. You were about to take mine.',
   'J’ai emballé ta tasse dans du papier journal. Ne la mets pas au fond de la valise.':
     'I’ve wrapped your cup in newspaper. Don’t put it at the bottom of your case.',
   'Celle d’Ishbel ? Elle est là, en haut. La tienne, c’est celle qui a le petit éclat. Du côté où tu ne bois pas.':
     'Ishbel’s? It’s up there. Yours is the one with the little chip. On the side you don’t drink from.',
   'Tu me feras savoir si elle arrive entière.': 'Let me know if it gets there in one piece.',
-  'Laisse la porte comme ça, je vais te suivre des yeux.': 'Leave the door like that. I’ll watch you go.',
+  'Laisse la porte ouverte, que je te voie partir.': 'Leave the door like that. I’ll watch you go.',
   'Si le bateau passe assez près, tu verras {voisin} de l’autre côté. Moi, je ne l’ai vu que d’ici.':
     'If the boat goes close enough you’ll see {voisin} from the other side. I’ve only ever seen him from here.',
   'Quand tu passeras devant {compagnie}, donne un petit coup de klaxon pour mon mari. Il aimait bien qu’on lui dise au revoir.':
@@ -713,6 +713,7 @@ const english = {
   'Lossay, le 15 octobre 1997': 'Lossay, 15 October 1997',
   'Espace': 'Space',
   'Ouvrir la sacoche': 'Open the satchel',
+  'Commandes de la camionnette': 'Van controls',
   'Carte de l’île': 'Island map',
   'Carnet': 'Notebook',
   'Fiches d’Ishbel': 'Ishbel’s cards',
@@ -724,6 +725,7 @@ const english = {
   'Dormir jusqu’au matin': 'Sleep until morning',
   'Reprendre le volant': 'Get back behind the wheel',
   'Passer à l’arrière': 'Go into the back',
+  'Voir la route de loin': 'See the road from further back',
   'Replier le mot': 'Fold the note',
   'Bibliothèque ambulante de Lossay': 'Lossay Mobile Library',
   'Roy, le chien de Calum, seul sur la photo.': 'Roy, Calum’s dog, on his own in the photograph.',
@@ -799,8 +801,8 @@ const english = {
     'So, are you not away yet?',
   '(Iain sifflote en regardant la mer.)':
     '(Iain whistles a tune and looks out to sea.)',
-  'Bouge le van, j’ai un bateau qui arrive bientôt.':
-    'Shift the van, I’ve a boat due in soon.',
+  'Tu peux pousser ton fourgon un peu plus loin ? J’ai un bateau à décharger.':
+    'Could you move the van along a bit? I’ve a boat to unload.',
   'Entre. À gauche, c’est l’épicerie, et à droite, la poste. Pour les vis, il faut se baisser.':
     'Come in. Groceries on the left, post office on the right. For screws, you’ll have to crouch.',
   'C’est quoi, cette caisse ?':
@@ -1197,4 +1199,108 @@ const english = {
     'You’ve a room to let?',
   'Celle du fond, depuis que je suis à la retraite. Les gens viennent pour la vue et ils ont de la pluie. Alors je leur prends la tension, c’est compris dans le prix.':
     'The one at the back, ever since I retired. People come for the view and they get rain. So I take their blood pressure, it’s included in the price.',
+  'Entrer au café':
+    'Go into the café',
+  'Fermé. Sur la porte, « De retour à Pâques ». En dessous, au crayon, « Ne nourrissez pas le goéland. Il ment. »':
+    'Closed. On the door, “Back at Easter”. Below it, in pencil, “Do not feed the gull. He is lying.”',
+  'L’ardoise. Soupe, frites, soupe avec frites. Tout en bas, en petit, « haggis végétarien, s’il vous plaît ».':
+    'The slate. Soup, chips, soup with chips. At the very bottom, small, “veggie haggis, please”.',
+  'L’ardoise. En haut, en jaune, « Taco de haggis végétarien ». La soupe est descendue d’une ligne.':
+    'The slate. At the top, in yellow, “Veggie haggis taco”. The soup has moved down a line.',
+  'Une friteuse. À côté, une soucoupe avec une seule frite, et un papier plié, « Réservé ».':
+    'A fryer. Next to it, a saucer with a single chip on it, and a folded paper, “Reserved”.',
+  'Des frites pour deux. Donnie n’attend personne, mais Gordon est déjà passé trois fois devant la fenêtre.':
+    'Chips for two. Donnie isn’t expecting anyone, but Gordon has already walked past the window three times.',
+  'La fenêtre ferme avec une ficelle et trois nœuds. Gordon sait en défaire deux.':
+    'The window is held shut with string and three knots. Gordon can undo two of them.',
+  'La ficelle de la fenêtre a maintenant quatre nœuds. Elle est par terre.':
+    'The string on the window has four knots now. It is on the floor.',
+  'Une table ronde sous une nappe, avec le sucre dessus. Dessous, on voit une pédale de batterie.':
+    'A round table under a cloth, with the sugar on it. Underneath, you can see the pedal of a bass drum.',
+  'La nappe est partie, c’était bien une batterie. Gordon s’est installé sur la grosse caisse.':
+    'The cloth is gone, and it was a drum kit after all. Gordon has settled on the bass drum.',
+  'Attacher le flotteur au toit':
+    'Tie the float to the roof',
+  'Le flotteur est accroché au coin du toit. Iain peut le regarder gratuitement.':
+    'The float hangs from the corner of the roof. Iain can look at it for free.',
+  'Attacher le fanion au toit':
+    'Tie the flag to the roof',
+  'Un fanion de casier, de la part d’Iain. Il veut me voir arriver avant de siffler.':
+    'A creel flag, from Iain. He wants to see me coming before he whistles.',
+  'Attacher le géranium au toit':
+    'Tie the geranium to the roof',
+  'Un géranium, avec un mot d’Effie. « Il n’a jamais vu l’autre côté de l’île. »':
+    'A geranium, with a note from Effie. “It’s never seen the other side of the island.”',
+  'Attacher le moulin au toit':
+    'Tie the windmill to the roof',
+  'Catriona a plié un moulin à vent dans une carte marine. Quand il tourne, elle note que je roule.':
+    'Catriona folded a windmill out of a sea chart. When it turns, she writes down that I’m driving.',
+  'Attacher la chaise au toit':
+    'Tie the chair to the roof',
+  'La chaise de la librairie. Una l’a vendue lundi, et je viens d’apprendre à qui.':
+    'The chair from the bookshop. Una sold it on Monday, and I’ve just found out who to.',
+  'Attacher la poutre au toit':
+    'Tie the beam to the roof',
+  'Le bout de poutre de Calum. Pour le rentrer, il faudrait sortir deux cents livres.':
+    'Calum’s bit of beam. To get it inside, two hundred books would have to come out.',
+  'Attacher l’antenne au toit':
+    'Tie the aerial to the roof',
+  'Une antenne d’Hector, faite avec un cintre. Quand il pleut, on peut toujours y pendre un manteau.':
+    'An aerial from Hector, made from a coat hanger. If it rains, you can always hang a coat on it.',
+  'La radio s’est allumée toute seule. Un bout de bande dépasse. Elle a avalé une cassette.':
+    'The radio has come on by itself. There’s a bit of tape sticking out. It has swallowed a cassette.',
+  'Ma radio grésille.':
+    'My radio’s crackling.',
+  'Gare-toi devant ma porte. Je répare tout, mais je ne promène pas mes tournevis sous la pluie.':
+    'Park outside my door. I’ll mend anything, but I don’t take my screwdrivers for walks in the rain.',
+  'J’ai regardé pendant que tu lisais les étiquettes. Elle avait une cassette d’Ishbel dans la gorge. Je l’ai rembobinée au crayon, et il me reste une vis. Elle marche mieux sans.':
+    'I had a look while you were reading the labels. It had one of Ishbel’s tapes stuck in its throat. I wound it back with a pencil, and I’ve a screw left over. It works better without.',
+  'Chercher une station':
+    'Look for a station',
+  'Éteindre la radio':
+    'Turn the radio off',
+  '« Avis de grand vent sur les îles. Les habitants sont priés de… »':
+    '“Strong winds over the islands. Residents are asked to…”',
+  '« Avis de grand vent sur les îles. Les habitants sont priés de rentrer leur linge. »':
+    '“Strong winds over the islands. Residents are asked to take in their washing.”',
+  '« Et le numéro gagnant de ce soir est le quarante… »':
+    '“And tonight’s winning number is forty…”',
+  '« Et le numéro gagnant de ce soir est le quarante-sept. Personne ne l’avait. »':
+    '“And tonight’s winning number is forty-seven. Nobody had it.”',
+  '« Le meurtrier, mesdames et messieurs, n’était autre que… »':
+    '“The murderer, ladies and gentlemen, was none other than…”',
+  '« Le meurtrier, mesdames et messieurs, n’était autre que le facteur. »':
+    '“The murderer, ladies and gentlemen, was none other than the postman.”',
+  '« Pour des scones bien hauts, il suffit d’ajouter… »':
+    '“For nice tall scones, all you need to add is…”',
+  '« Pour des scones bien hauts, il suffit d’ajouter de la patience. La recette complète, demain. »':
+    '“For nice tall scones, all you need to add is patience. The full recipe tomorrow.”',
+  '« Et maintenant, un message pour Lossay, de la part de… »':
+    '“And now a message for Lossay, from…”',
+  '« Et maintenant, un message pour Lossay, de la part d’Ishbel, chambre 12. Doucement dans les descentes. »':
+    '“And now a message for Lossay, from Ishbel in room 12. Go easy on the hills.”',
+  'Kilmoran, août 74':
+    'Kilmoran, August 74',
+  'Hector m’a rendu la cassette d’Ishbel. Elle est encore un peu frisée.':
+    'Hector gave me Ishbel’s tape. It’s still a bit curly.',
+  'La cassette d’Ishbel. On entend la mer, un bal derrière une porte, et des gens qui trinquent. C’était l’été.':
+    'Ishbel’s tape. You can hear the sea, a dance behind a door, and people clinking glasses. It was summer.',
+  'Brahms, pour pédaler':
+    'Brahms, for pedalling',
+  'Murdo m’a donné sa cassette de Brahms. Il la connaît par les pieds.':
+    'Murdo gave me his Brahms tape. His feet know it by heart.',
+  'Une berceuse de Brahms. Derrière, on entend le métier à tisser de Murdo qui bat la mesure.':
+    'A lullaby by Brahms. Behind it you can hear Murdo’s loom beating time.',
+  'Selon, les répétitions':
+    'Selon, the rehearsals',
+  'Donnie m’a donné la cassette de son groupe. Il en a trente autres chez sa mère.':
+    'Donnie gave me his band’s tape. There are thirty more at his mother’s.',
+  'Sur la face A, ils ont laissé un silence à la place de chaque solo de Donnie. Sur la face B, il est rentré.':
+    'On side A they left a silence for each of Donnie’s solos. On side B he’s back.',
+  'C’est quoi, cette cassette ?':
+    'What’s this tape?',
+  'C’est mon groupe, « Selon ». Sur la face A, ils ont répété sans moi et ils ont laissé un silence à chaque solo. Sur la face B, je suis rentré.':
+    'That’s my band, Selon. On side A they rehearsed without me and left a silence for every solo. On side B I’m back.',
+  'La radio':
+    'The radio',
 };

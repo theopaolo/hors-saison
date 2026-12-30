@@ -97,6 +97,12 @@ export const KINDS = {
   doctorbag: { name: 'Trousse d’infirmière', as: { ink: '#5b3a30' }, make: (o) => f.doctorbag(o.ink) },
   plaster: { name: 'Sparadrap', as: { w: 0.26 }, make: ({ w }) => [-0.5, 0.5].map((t) => piece(box(w, 0.045, 0.006).rotateZ(t), PLAIN, '#e8c9a8')) },
 
+  drums: { name: 'Batterie', ground: true, as: { covered: false }, make: (o) => f.drums(o.covered) },
+  fryer: { name: 'Friteuse', as: {}, make: f.fryer },
+  pans: { name: 'Poêles au mur', as: { n: 4 }, make: (o) => f.pans(o.n) },
+  tortillas: { name: 'Galettes de maïs', as: { n: 9 }, make: (o) => f.tortillas(o.n) },
+  sauces: { name: 'Sauces', as: {}, make: f.sauces },
+
   press: { name: 'Presse à bras', ground: true, as: { ink: '#33333d' }, make: (o) => f.press(o.ink) },
   inking: { name: 'Table à encrer', ground: true, as: {}, make: f.inking },
   blocks: { name: 'Blocs gravés', ground: true, as: { w: 1.2, h: 1.9, rows: 6 }, make: (o) => f.blocks(o.w, o.h, o.rows) },

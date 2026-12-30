@@ -4,7 +4,7 @@ import { both, join, say as t, tr } from '../language.js';
 import * as THREE from 'three';
 import { artUrl } from '../world/paint.js';
 import { PLACES } from '../world/places.js';
-import { ASIDES, BEACH, BOOKS, HUTS, INSIDE, KNOCKS, LOOKS, LOST, NOTES, ROUNDS, VILLAGERS, visit } from '../story.js';
+import { ASIDES, BEACH, BOOKS, HUTS, INSIDE, KNOCKS, LOOKS, LOST, NOTES, RADIO, ROUNDS, VILLAGERS, visit } from '../story.js';
 import { $, el, show } from '../ui/dom.js';
 import { hurry, isTalking } from '../ui/speech.js';
 
@@ -12,7 +12,7 @@ const SIGN = { postbox: 'signe-lettre', weather: 'signe-releve', lighthouse: 'si
 const TEACH = 3; // the key is shown under the first marks, then you know it
 
 // Voices, handwritten asides, and the paper mark that floats over whatever is in reach
-export function createNarrative(props, finds, notebook, names, cards, satchel, audio, sky, rooms, foot, onRound, { journal, scenes, settings, ready, checkpoint }) {
+export function createNarrative(props, finds, notebook, names, cards, satchel, audio, sky, rooms, foot, onRound, { journal, scenes, settings, ready, checkpoint, radio }) {
   const { landmarks, people } = props;
   const mark = $('mark');
   const triggered = new Set();
@@ -20,6 +20,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   let speaker = null; // who is talking to your face
   let used = 0;
   let here = null; // the place you last walked or drove into
+  let van = null; // where it is parked
   const lost = LOST.map((l) => ({ ...l, state: 'there', ...props.outside.lost[l.id] })); // there, carried, back
   const looks = [...Object.entries(LOOKS).map(([id, text]) => ({ id, text, ...props.outside.looks[id] })), ...finds.looks].map((l) => ({ ...l, seen: false }));
   const villagers = VILLAGERS.map((v) => ({ ...v, said: 0, met: -1, asked: new Set(), position: null }));
@@ -377,6 +378,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     rooms.leave(foot);
   }
 
+  const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   // Somebody you find indoors. A greeting, then whatever you ask, then the rest of their talk.
   function chat(v, position) {
     if (speaker === v && isTalking()) return hurry();
@@ -432,9 +434,16 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       }
       talk(lines[v.said++ % lines.length]);
     };
+    // He cannot mend what he cannot reach
+    if (v.id === 'hector' && journal.radio === 'heard') {
+      const near = apart(rooms.active.door, van.position) < 45;
+      left.unshift({ art: 'van-radio', name: RADIO.ask, reply: near ? RADIO.reply : RADIO.far, mends: near });
+    }
     if (!left.length) return chatter();
     offer(left, (q) => {
       v.asked.add(q);
+      if (q.mends) radio().mend();
+      if (q.tape || q.mends) radio().give(q.tape || 'ete', 3200 + q.reply.length * 40); // once it is said
       if (q.art === 'objet-billet' && round === 2) journal.departure = true;
       talk(q.reply, q === asks.at(-1));
     }, chatter);
@@ -581,6 +590,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   const textOf = (l) => (l.text.length === 1 ? (round && l.seen.size ? null : l.text[0]) : l.text[round] === undefined ? l.text.at(-1) : l.text[round]);
 
   function look(pos, foot, car, sit) {
+    van = car;
     const you = foot.state.room ? foot.state.position : pos;
     const dist = (p) => Math.hypot(you.x - p.x, you.z - p.z);
     if (calls.length && !foot.state.active && !$('speech').classList.contains('shown')) {
@@ -618,7 +628,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         ...looks.filter((l) => !l.seen && l.position).map((l) => [dist(l.position), l.reach || 2.4, { art: 'signe-main', name: ASIDES.see, at: l.position, lift: l.lift, run() { l.seen = true; see(l.text); } }]),
         ...huts.filter((h) => !h.taken.has(round)).map((h) => [dist(h.at.position), 2.3, { art: h.at.open ? 'objet-coffret' : 'signe-main', name: h.at.open ? ASIDES.cake : ASIDES.hut, at: h.at.position, lift: h.at.lift, run: () => (h.at.open ? chooseCake(h) : openHut(h)) }]),
         ...doors.map((d) => {
-          const shut = (d.id === 'lampe' && !people.find((p) => p.id === 'effie').lent) || (d.id === 'barrieres' && !people.find((p) => p.id === 'calum').lent);
+          const shut = (d.id === 'lampe' && !people.find((p) => p.id === 'effie').lent) || (d.id === 'barrieres' && !people.find((p) => p.id === 'calum').lent) || (d.id === 'cafe' && round === 1);
           if (shut) return d.id === 'lampe' || d.knocked ? null : [dist(d.position), 1.5, { art: 'signe-main', name: ASIDES.knock, at: d.position, lift: 2.2, run: () => knock(Object.assign(d, { text: INSIDE[d.id].shut })) }];
           return [dist(d.position) - 0.6, 2.9, { art: 'signe-cle', name: INSIDE[d.id].enter, at: d.position, lift: 2.2, run: () => enter(d.id) }];
         }),

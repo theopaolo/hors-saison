@@ -78,6 +78,7 @@ export function createLocalTraffic(scene, world) {
     flashTimer: 0,
     waveCooldown: 0,
     wheelSpin: 0,
+    yaw: 0,
     position: new THREE.Vector3(),
   };
 
@@ -151,7 +152,7 @@ export function createLocalTraffic(scene, world) {
     state.position.set(wx, wy, wz);
     vanGroup.position.copy(state.position);
 
-    const yaw = Math.atan2(-fwd.x, -fwd.z);
+    const yaw = (state.yaw = Math.atan2(-fwd.x, -fwd.z));
     const hAhead = world.getTerrainHeight(wx + fwd.x * 1.6, wz + fwd.z * 1.6);
     const hBehind = world.getTerrainHeight(wx - fwd.x * 1.6, wz - fwd.z * 1.6);
     const pitch = Math.atan2(hAhead - hBehind, 3.2);

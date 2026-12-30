@@ -1,6 +1,6 @@
 # L'automne
 
-*Première version, 29 décembre 2026, à relire. Rien de ceci n'est dans le jeu.*
+*Deuxième version, 30 décembre 2026. Theo a validé la fille d'Effie sur le bateau, la tasse qui devient la tienne au printemps, les titres de livres inventés et les fiches des six qui n'empruntent pas, trouvées plus tard et remplies de refus. La fiche de Murdo est un essai à juger. Rien de ceci n'est dans le jeu.*
 
 Ce document raconte l'automne du bateau jusqu'à la lettre qui amène l'hiver. Les répliques sont celles que le joueur lirait. Quand une réplique existe déjà dans le jeu, je le signale au lieu de la recopier. La boucle qui les relie est expliquée dans [BOUCLE.md](BOUCLE.md).
 
@@ -68,21 +68,15 @@ On ouvre les portes arrière. L'ampoule s'allume sur les livres, le lit, la boui
 
 Iain est juste dehors. On choisit donc son livre dans le fourgon, puis on le lui tend. Le geste principal du jeu est appris avant d'avoir roulé.
 
-Au fond de la boîte, six fiches n'ont rien d'écrit. Un papier les tient ensemble.
-
-> **Ishbel** : Ces six-là ne m'ont jamais rien emprunté. J'ai insisté jusqu'en 89. Depuis, je klaxonne en passant.
-
-Voilà la deuxième envie de l'automne, et elle est facultative : prêter un livre à quelqu'un qui n'en veut pas.
-
 ## Les trois lecteurs d'Ishbel
 
 Leurs trois visites ouvrent l'hiver. Leurs dialogues et leurs neuf livres restent tels quels. Chacun rend un livre ce jour-là, et le papier oublié dedans mène maintenant quelque part.
 
 ### Iain, à la jetée
 
-**Dans Narvik**, on trouve la pièce d'une livre d'Ishbel et un vieux ticket. Ce n'est pas un billet de banque : c'est le ticket d'une promenade en mer que le jeune Iain vendait aux touristes, avec un fantôme de son invention. Le mot "billet", juste sous une pièce, prête à confusion. Je propose :
+**Dans Narvik**, on trouve la pièce d'une livre d'Ishbel et un vieux ticket. Ce n'est pas un billet de banque : c'est le ticket d'une promenade en mer que le jeune Iain vendait aux touristes, avec un fantôme de son invention, la dame à la lanterne. Le mot "billet", juste sous une pièce, prête à confusion. Je propose :
 
-> **Papier trouvé** : Sous la pièce d'une livre, un vieux ticket. « Tour en bateau, 1974. Fantôme garanti, 75 pence. » Au dos, trois prénoms. Morag et Flora sont barrés. Seònaid est souligné deux fois.
+> **Papier trouvé** : Sous la pièce d'une livre, un vieux ticket. « Tour du rocher, 1974. Dame à la lanterne garantie, 75 pence. » Au dos, trois prénoms. Morag et Flora sont barrés. Seònaid est souligné deux fois.
 
 **Où il mène.** Le bateau d'Iain est à vingt mètres, et son nom est déjà peint à l'arrière : Seònaid II. On gagne une question pour lui.
 
@@ -150,9 +144,15 @@ Una attend aussi le livre de Calum. Il devient disponible quand Calum l'a lu, c'
 
 ## Les cinq qui n'empruntent jamais
 
-La sixième, Eilidh, a fermé sa boutique. On ne la rencontre qu'en hiver.
+On apprend leur existence sur la route. Après la première visite qui suit la jetée, on remonte dans le fourgon pour ranger la fiche du jour. Au fond de la boîte, un papier tient six fiches ensemble. Elles ne portent que des livres refusés.
 
-Pour chacun, le jeu a déjà une première phrase et des questions. J'ajoute la raison de ne pas lire, deux livres au choix, une chose à emporter et la fiche que l'on écrit soi-même. L'un des deux livres vient de l'étagère actuelle. S'il est déjà sorti, sa place est vide, avec le nom de la personne qui l'a.
+> **Ishbel** : Ces six-là ne m'ont jamais pris un seul livre. J'ai insisté jusqu'en 89. Depuis, je klaxonne en passant.
+
+Voilà la deuxième envie de l'automne, et elle est facultative : prêter un livre à quelqu'un qui n'en veut pas. Si cette première visite est justement chez l'un d'eux, on trouve les fiches au moment où l'on en a besoin.
+
+La sixième personne, Eilidh, a fermé sa boutique. On ne la rencontre qu'en hiver.
+
+Pour chacun, le jeu a déjà une première phrase et des questions. J'ajoute la raison de ne pas lire, deux livres au choix, une chose à emporter et la phrase que l'on ajoute soi-même sur la fiche. L'un des deux livres vient de l'étagère actuelle. S'il est déjà sorti, sa place est vide, avec le nom de la personne qui l'a.
 
 ### Murdo, à Glen Ardal
 
@@ -160,19 +160,68 @@ On entend son métier à tisser dans la brume avant de voir la maison. Calum peu
 
 > **Calum** : Tu passes devant chez Murdo ? Prends ce sac de laine. Dis-lui que c'est le prix de l'an dernier. Non, ne dis rien. Pose le sac et recule.
 
+#### Sa fiche
+
+Elle a la même forme que les autres, avec un tampon "refusé" sur les trois premières lignes. La dernière reste ouverte, comme un livre qui n'est pas revenu.
+
+> **Murdo Ferguson, 53**, à Glen Ardal, on l'entend de la route
+
+> **Ishbel** : De la laine, il en voit toute la journée. Et il n'a jamais une main libre. Je lui ai prêté un lutrin pour poser un livre dessus. Il y range ses bobines.
+
+| Proposé | Le | |
+|---|---|---|
+| La Laine et ses maladies | 20 mars 1974 | refusé |
+| Les Grands Tisserands | 10 févr. 1982 | refusé |
+| Cent nœuds à faire soi-même | 29 mars 1989 | refusé |
+| Un lutrin | 12 avr. 1989 | pas rendu |
+
+La fiche dit donc deux choses : il n'a pas besoin d'un livre sur la laine, et il lui en faut un qui se lit sans les mains.
+
+#### Quand on lui propose un livre
+
 > **Murdo** : Un livre ? Et je le tiens avec quoi ? J'ai les deux mains prises, et les deux pieds aussi.
 
-> **Murdo, pour Le Tour du monde à bicyclette** : Quarante mille kilomètres ? Avec le vent dans le dos, ou pas ? Cale-le contre la sonnette. Je le lirai dans les descentes.
+> **Toi, si l'on a lu sa fiche** : Et le lutrin d'Ishbel ?
 
-> **Murdo, pour Tailler ses rosiers** : Montre les photos. Ce rose-là, je ne l'ai pas en laine. Laisse-moi le livre, je vais embêter le teinturier.
+> **Murdo** : Il est parfait ! Douze bobines, et pas une ne roule par terre. Tu as vu ?
+
+Il refuse trois sortes de livres. Deux de ses refus indiquent un bon livre, et le troisième dit pourquoi il ne veut pas de roman.
+
+> **Pour un livre sur les bêtes** : Des bêtes ? J'en tisse toute la journée. Moi, je cherche du rose. Ça ne pousse pas sur les moutons.
+
+> **Pour un livre sur les machines** : Ça marche à quoi ? Ici, le moteur, c'est moi. J'ai fait quatre mille kilomètres sur cette selle et je n'ai pas vu un virage.
+
+> **Pour un roman ou un récit** : Il y a une fin ? Alors non. Si je m'arrête de pédaler pour la connaître, Calum n'entend plus le métier et il appelle Rhona.
+
+Le livre refusé retourne sur l'étagère. On peut en proposer un autre tout de suite ou revenir plus tard.
+
+#### Quand c'est le bon
+
+Deux livres lui plaisent. Si l'on tombe juste du premier coup, il commence par s'étonner :
+
+> **Murdo** : Ishbel a cherché pendant quinze ans, et toi, tu trouves en passant la porte ? Ne le lui dis pas. Enfin, si. Mais attends que sa hanche aille mieux.
+
+Si l'on a d'abord essayé autre chose :
+
+> **Murdo** : Ah, voilà ! Tu vois, quand on explique bien ?
+
+Puis il parle du livre.
+
+> **Pour Le Tour du monde à bicyclette** : Quarante mille kilomètres ? Avec le vent dans le dos, ou pas ? Tiens-moi ces bobines, je libère le lutrin. Je le lirai dans les descentes.
+
+> **Pour Tailler ses rosiers** : Montre les photos. Ce rose-là, je ne l'ai pas en laine. Tiens-moi ces bobines, je libère le lutrin. Demain, j'embête le teinturier.
+
+Le livre reste ouvert sur le lutrin, et on le voit en revenant. Le tampon tombe sous les trois refus, puis on ajoute une phrase sous celle d'Ishbel :
+
+> **De ma main** : Il lit en pédalant. Éviter les livres qui se referment tout seuls.
+
+#### Ce qu'on emporte
 
 > **Murdo** : Cette écharpe est pour Eilidh, à Kilmoran. C'est fermé, mais frappe quand même. Si personne n'ouvre, garde-la. Eilidh a l'habitude que je sois en retard.
 
 > **À la porte d'Eilidh** : Personne. Une pancarte dit « Je reviens ». Quelqu'un a ajouté « nous aussi ».
 
 L'écharpe reste donc accrochée dans le fourgon jusqu'à l'hiver.
-
-> **Sa fiche, de ma main** : Il lit en pédalant. Éviter les livres qui se referment tout seuls.
 
 ### Hector, au carrefour avant chez Effie
 
@@ -208,21 +257,23 @@ La suite existe déjà : en hiver, il a ouvert la radio et tout va bien, c'est l
 
 ### Agnes, près des pierres levées
 
-> **Agnes** : J'ai lu un livre en 1970. Il y avait une faute à la page 212. Je n'ai pas eu le courage de recommencer.
+> **Agnes** : Oh, un livre. C'est gentil. J'en ai lu un en 1970. Il y avait une faute à la page 212. Depuis, j'ai peur d'en trouver une autre.
 
-> **Agnes, pour Les Insectes à la loupe** : Page 31, cette mouche a sept pattes. Laisse-moi le livre. Je vais compter les autres.
+> **Agnes, pour Les Insectes à la loupe** : Excuse-moi, mais page 31, cette mouche a sept pattes. C'est peut-être voulu. Tu peux me le laisser ? Je voudrais compter les autres.
 
-> **Agnes, pour Gardiens de phare** : Sur ce dessin, notre phare a onze marches de trop. J'irai les compter, mais je connais déjà la réponse.
+> **Agnes, pour Gardiens de phare** : Sur ce dessin, notre phare a onze marches de trop. Je me trompe sûrement. Tu me le laisses ? J'irai compter, si ça ne dérange pas le gardien.
 
-> **Agnes** : Prends la loupe. Tu vois cette butte, à l'ouest ? J'y ai gravé une tasse, sur une pierre. Va voir si elle y est encore.
+> **Agnes** : Prends la loupe. Tu vois cette tasse, sur la butte ? Je l'ai gravée sans demander à qui elle était. Si tu passes à l'ouest, tu veux bien regarder si elle y est encore ?
 
 C'est la tasse ébréchée, l'une des pistes de la carte. On peut aussi la trouver sans elle.
 
 > **Toi** : La tasse y est toujours.
 
-> **Agnes** : Avec un éclat à gauche de l'anse ? Bien. Alors, ma gravure est juste.
+> **Agnes** : Oh, tant mieux. Et l'éclat, il est bien à gauche de l'anse ? Merci. Je me demandais depuis cet été si je l'avais inventé.
 
-> **Effie, si on lui montre la tasse** : Celle-là me manque depuis le pique-nique de 71. Donne, je la passe sous l'eau. Ce sera la tienne, puisque c'est toi qui l'as retrouvée.
+> **Effie, si on lui montre la tasse** : Celle-là me manque depuis le pique-nique de 71. Donne, je la passe sous l'eau. Ça suffit. Tu prends deux sucres ?
+
+Effie garde la tasse et te sert dedans à chaque visite, tout l'hiver. Au printemps, elle l'emballe dans du papier journal avec les phrases qui existent déjà : "La tienne, c'est celle qui a le petit éclat. Du côté où tu ne bois pas." Si on n'a pas trouvé la tasse, Effie en sort une autre du même service, ébréchée elle aussi. Le dessin reste donc le même.
 
 > **Sa fiche, de ma main** : Vérifier le nombre de pattes avant de prêter.
 
@@ -236,7 +287,7 @@ C'est la tasse ébréchée, l'une des pistes de la carte. On peut aussi la trouv
 
 > **Donnie** : Tiens, un taco pour Calum. Dis-lui que c'est du mouton. Non, dis-lui la vérité. Mais laisse-le finir d'abord.
 
-> **Calum** : C'est un porridge qui a mal tourné. Je l'ai fini par politesse. Roy en voudrait un deuxième, pour être sûr.
+> **Calum** : Sans mouton ? J'en ai trente-huit dehors, il suffisait de demander. Je l'ai fini par politesse. Roy en voudrait un deuxième, pour être sûr.
 
 > **Sa fiche, de ma main** : Il lit avec un goéland sur l'épaule. Pas de photos de poissons.
 
@@ -265,22 +316,20 @@ Quand Iain, Calum et Effie ont chacun un livre, la lettre pour Ishbel est prête
 
 > **Sur l'enveloppe** : Après cette lettre, ce sera l'hiver. Ce que tu transportes reste dans le fourgon.
 
-On y joint la liste seule, la bruyère ou une photo, comme aujourd'hui. Si l'on a rempli une fiche vierge, on peut aussi la raconter :
+On y joint la liste seule, la bruyère ou une photo, comme aujourd'hui. Si l'un des cinq a pris un livre, on peut aussi le raconter :
 
-> **Toi, à Ishbel** : Murdo a une fiche. J'ai écrit son nom en appuyant fort, pour que tu y croies.
+> **Toi, à Ishbel** : Murdo a pris un livre. J'ai appuyé fort sur le tampon, pour que tu y croies.
 
-> **Ishbel, en hiver** : Murdo ? Vingt-six ans que je klaxonne devant chez lui ! Comment tu as fait ? Ne me dis rien, je suis vexée. Raconte quand même.
+> **Ishbel, en hiver** : Murdo ? Quinze ans que j'insiste et huit que je klaxonne ! Comment tu as fait ? Ne me dis rien, je suis vexée. Raconte quand même. Et laisse-lui le lutrin.
 
 Puis on s'endort dans le fourgon. Les nuits passent, vues de la colline, avec la scène qui existe déjà. Au réveil, il pleut, et la neige est sur les sommets.
 
 ## Ce qu'il faudrait fabriquer
 
-**Pour un premier essai**, je ne prendrais que l'arrivée, Iain, Calum, Effie, Catriona et Una. Leurs maisons existent. Le plan du départ en mer existe aussi, avec sa rambarde, et l'arrivée peut le jouer dans l'autre sens. Il faut dessiner la femme du bateau, l'atlas, la valise, le piquet et le bocal.
+**Pour un premier essai**, je ne prendrais que l'arrivée, Iain, Calum, Effie, Catriona et Una. Leurs maisons existent. Le plan du départ en mer existe aussi, avec sa rambarde, et l'arrivée peut le jouer dans l'autre sens. Il faut dessiner la femme du bateau, l'atlas, la valise, le piquet et le bocal. Il faut aussi redessiner la tasse du fourgon. Elle a déjà un éclat et une bande verte, mais il lui manque les fleurs, le pied et le bord clair de celle de la butte.
 
-**Ensuite**, chaque nouvel habitant demande une maison et une couverture de livre. Je commencerais par Murdo, parce qu'on peut le trouver à l'oreille.
+**Ensuite**, je ferais les habitants un par un. Hector, Agnes, Murdo, Rhona et Donnie ont déjà leur maison, leur portrait et leurs premières répliques. Il manque leur fiche, leurs courses et cinq couvertures de livres : le tour du monde, la radio, les poules, les insectes et le mouton. Je commencerais par Murdo, parce qu'on peut le trouver à l'oreille.
 
 ## À décider
 
-1. La femme du bateau peut-elle être la fille d'Effie ?
-2. La tasse trouvée sur la butte devient-elle la tienne chez Effie ? Il faudrait redessiner celle du fourgon, qui est droite, avec un bord bleu, alors que la trouvée a des fleurs.
-3. Quels livres de cette liste veux-tu remplacer par de vrais titres que tu aimes ?
+**La fiche de Murdo est-elle le bon modèle ?** La réponse dépend du livre et pas du nombre de visites. Le bon livre est accepté tout de suite, même par hasard, et chaque refus aide à choisir le suivant. Si le modèle convient, Hector, Rhona, Agnes et Donnie auront leur fiche de la même façon. Leurs scènes sont encore dans la première version, où ils acceptent tout de suite.

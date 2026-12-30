@@ -1,23 +1,25 @@
 import { tr } from '../language.js';
 import { artUrl } from '../world/paint.js';
 import { $, el } from '../ui/dom.js';
-import { readable } from './pad.js';
+import { family, NAMES, readable } from './pad.js';
 
 // A gamepad, a mouse that drags, or thumbs on glass. The keyboard is in main.js.
 // Whatever moves you ends up in input.x and input.y, from -1 to 1, y going forward.
 const REACH = 58; // pixels from the middle of the thumb stick to full speed
 const DEAD = 0.18;
-const LABEL = { keys: tr('Espace'), pad: 'A' };
 
 export const looking = { held: false }; // somebody is dragging the view: the cameras wait before they come back to the road
 
-// to: { turn(dx, dy), act, back, satchel, seat, horn, step(dir), aim(x, y), free() }
+// to: { turn(dx, dy), act, back, satchel, seat, horn, flash, step(dir), aim(x, y), free(), settings, feel(pad, pressed, dt) }
 //   free: nothing is open, so sticks move you. Otherwise they choose, with aim and step.
+//   feel: sees the pad first, and says true when it keeps the presses for itself (the settings page of the pad).
 export function createHands(canvas, input, to) {
   let hands = ''; // what is being used: keys, touch or pad
-  function use(what, label = LABEL[what]) {
-    if (hands === what) return;
+  let written = '';
+  function use(what, label = what === 'keys' ? tr('Espace') : '') {
+    if (hands === what && written === label) return;
     hands = document.body.dataset.hands = what;
+    written = label;
     if (label) for (const key of document.querySelectorAll('kbd')) key.textContent = label;
   }
   use(matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys');
@@ -64,9 +66,10 @@ export function createHands(canvas, input, to) {
   addEventListener('keydown', () => use('keys'));
 
   /* ---------- Gamepad ---------- */
-  const BUTTONS = { 0: 'act', 1: 'back', 2: 'satchel', 3: 'seat', 5: 'horn', 9: 'back' };
   const STEPS = { 12: -1, 14: -1, 13: 1, 15: 1 };
   let down = [];
+  let running = false; // one press on the stick, until you stop
+  let still = 0;
   const soft = (x, y) => {
     const far = Math.hypot(x, y);
     const k = far < DEAD ? 0 : Math.min(1, (far - DEAD) / (0.95 - DEAD)) / far;
@@ -74,16 +77,20 @@ export function createHands(canvas, input, to) {
   };
 
   function readPad(dt) {
-    const pad = readable(navigator.getGamepads?.() || []);
+    const pad = readable(navigator.getGamepads?.() || [], to.settings.family);
     if (!pad) return [0, 0];
     const now = pad.buttons.map((b) => b.pressed);
     const [x, y] = soft(pad.axes[0], pad.axes[1]);
     const [rx, ry] = soft(pad.axes[2], pad.axes[3]);
-    if (now.some(Boolean) || x || y || rx || ry) use('pad', /playstation|dualshock|dualsense|054c/i.test(pad.id) ? '✕' : LABEL.pad);
+    if (now.some(Boolean) || x || y || rx || ry) use('pad', NAMES[family(pad.id, to.settings.family)][to.settings.pad.act]);
     const pressed = now.map((on, i) => on && !down[i]);
     down = now;
-    for (const [i, name] of Object.entries(BUTTONS)) if (pressed[i]) to[name](i === '9');
+    if (to.feel(pad, pressed, dt)) return [0, 0];
+    const { run, ...does } = to.settings.pad;
+    for (const [name, i] of Object.entries(does)) if (pressed[i]) to[name]();
+    if (pressed[9]) to.back(true);
     if (!to.free()) {
+      running = false;
       for (const [i, dir] of Object.entries(STEPS)) if (pressed[i]) to.step(dir);
       if (x || y) to.aim(x, y);
       if (rx || ry) to.turn(rx * 700 * dt, ry * 500 * dt);
@@ -94,7 +101,10 @@ export function createHands(canvas, input, to) {
     const pedals = (pad.buttons[7]?.value || 0) - (pad.buttons[6]?.value || 0);
     const push = to.walking() ? -y : Math.sign(-y) * Math.max(0, Math.abs(y) - 0.35) / 0.65;
     const cross = [(now[15] ? 1 : 0) - (now[14] ? 1 : 0), (now[12] ? 1 : 0) - (now[13] ? 1 : 0)];
-    input.run = to.walking() && pedals > 0.4;
+    if (pressed[run]) running = to.walking() && !running;
+    still = pressed[run] || x || y || cross[0] || cross[1] ? 0 : still + dt;
+    if (still > 0.4 || !to.walking()) running = false; // turning round lets go of the stick for a moment
+    input.run = to.walking() && (pedals > 0.4 || running);
     return [x + cross[0], (to.walking() ? 0 : pedals) + push + cross[1]];
   }
 

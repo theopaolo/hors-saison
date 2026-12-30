@@ -744,7 +744,20 @@ body[data-mode="cab"] #place.printed {
 #satchel img {
   position: relative;
   width: 100%;
-  transition: translate 0.24s var(--lay);
+  transition: translate 0.24s var(--lay), transform 0.32s var(--lay), opacity 0.2s, visibility 0.32s;
+}
+
+/* At the wheel it is the van that opens, so the van stands there. One goes down while the other comes up. */
+#satchel .van {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+body:is([data-mode="drive"], [data-mode="cab"]) #satchel img:not(.van),
+body:not([data-mode="drive"], [data-mode="cab"]) #satchel .van {
+  transform: translateY(45%);
+  opacity: 0;
+  visibility: hidden;
 }
 
 #satchel:hover img,
@@ -851,7 +864,7 @@ body[data-mode="seat"] #satchel,
   position: absolute;
   left: var(--x);
   top: var(--y);
-  font-size: calc(var(--radius) / 14); /* everything in the ring shrinks with it, or things pile up in a low window or at 200% */
+  font-size: calc(var(--size) / 10.5); /* everything in the ring shrinks with it, or things pile up in a low window or at 200% */
   width: 10.5em;
   height: 10.5em;
   margin: -5.25em;
@@ -897,7 +910,7 @@ body[data-mode="seat"] #satchel,
   translate: -50% 0;
   width: max-content;
   max-width: calc(var(--radius) * 1.5);
-  font-size: calc(var(--radius) * 0.205);
+  font-size: calc(var(--base) * 0.205);
   line-height: 0.85;
   text-align: center;
 }
@@ -2212,6 +2225,12 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
 .tool > img {
   aspect-ratio: 1;
   object-fit: contain;
+}
+
+/* The headlight fills its picture, the other things leave a margin */
+.tool > img[src*="van-phare"] {
+  box-sizing: border-box;
+  padding: 10%;
 }
 
 @media (max-width: 860px) {

@@ -959,9 +959,12 @@ COAT = ("#3e7899", "#24506c", "#acced2", "#163449")  # ink, shade, light, the in
 CORAL = ("#d9604f", "#a33f45", "#f2a084")
 SCARF = ("#b8574b", "#883a40", "#cf8570")  # the same wool, duller: the game warms and saturates it
 CAP = ("#c3ab80", "#9a805f", "#e9d9b4")
-CANVAS = ("#c6ac7e", "#a08562", "#ead9b2", "#5b4236")
+LEATHER = ("#935b3f", "#6a3d2c", "#c99a72", "#4a281f")  # and the brass of its buckle: the satchel of paper.py, which opens the menu
+BRASS = "#d3bf86"
 TROUSERS = ("#353a4b", "#222531", "#687082")
 BOOTS = ("#503a36", "#30252b", "#8b6e60")
+WELLIES = ("#5f6e3b", "#3f4e2f", "#9aa368")  # olive: Iain's are greyer
+WELLIES_FAR = ("#46552f", "#334229", "#5f6e3b")
 SKIN = ("#cc9070", "#a87060", "#ebbd9a")
 HAIR = ("#4d3532", "#31242b", "#8a6551")
 
@@ -978,34 +981,58 @@ def mitten(c, x, y, turn=0, flip=1, far=False):
 
 
 def book_bag(c, x, y, turn=0, w=150, h=112):
-    """A flat canvas bag. (x, y) is the corner the strap pulls on, top left. Two books are taller than it is."""
+    """A flat leather bag. (x, y) is the corner the strap pulls on, top left. Two books are taller than it is."""
     c.fresh("bag")
     at = rotated(x, y, turn)
-    for u0, u1, v, ink in ((w * 0.36, w * 0.66, -17, ("#2f6b66", "#1f4a4c", "#79aaa0")), (w * 0.69, w * 0.87, -30, ("#8a4a35", "#5f3230", "#c08a66"))):
+    for u0, u1, v, ink in ((w * 0.36, w * 0.66, -17, ("#2f6b66", "#1f4a4c", "#79aaa0")), (w * 0.69, w * 0.87, -30, ("#e3d6b4", "#b8a582", "#f6edd3"))):
         with c.cut([at(u0, v, 4), at(u1, v + 3, 4), at(u1, 30, 2), at(u0, 30, 2)], ink[0], 1):
             c.facet([at(u1 - 12, v - 9), at(u1 + 9, v - 9), at(u1 + 9, 40), at(u1 - 12, 40)], turn, ink[1])
             c.facet([at(u0 - 9, v - 9), at(u0 + 7, v - 9), at(u0 + 7, 40), at(u0 - 9, 40)], turn, ink[2])
-    with c.cut([at(0, 0, 6), at(w * 0.45, 5, 60), at(w, 0, 6), at(w + 4, h * 0.5, 60), at(w + 2, h, 18), at(w * 0.5, h + 5, 60), at(-4, h, 18), at(-6, h * 0.5, 60)], CANVAS[1], 2):
-        c.facet([at(w * 0.6, h * 0.5), at(w + 20, h * 0.5), at(w + 20, h + 20), at(w * 0.52, h + 20)], turn, CANVAS[3], w * 0.9, 0.4)
+    with c.cut([at(0, 0, 6), at(w * 0.45, 5, 60), at(w, 0, 6), at(w + 4, h * 0.5, 60), at(w + 2, h, 18), at(w * 0.5, h + 5, 60), at(-4, h, 18), at(-6, h * 0.5, 60)], LEATHER[1], 2):
+        c.facet([at(w * 0.6, h * 0.5), at(w + 20, h * 0.5), at(w + 20, h + 20), at(w * 0.52, h + 20)], turn, LEATHER[3], w * 0.9, 0.4)
         # The flap comes down over most of it
-        c.facet([at(-20, -20), at(w + 20, -20), at(w + 20, h * 0.63), at(w * 0.7, h * 0.72), at(w * 0.3, h * 0.72), at(-20, h * 0.63)], turn, CANVAS[0])
-        c.facet([at(w * 0.66, -20), at(w + 20, -20), at(w + 20, h * 0.63), at(w * 0.7, h * 0.72), at(w * 0.58, h * 0.72)], turn, CANVAS[1], w, 0.8)
-        c.facet([at(-20, -20), at(9, -20), at(6, h * 0.66), at(6, h + 20), at(-20, h + 20)], turn, CANVAS[2])
-        c.facet([at(-20, -20), at(w * 0.62, -20), at(w * 0.62, 11), at(-20, 7)], 90 + turn, CANVAS[2], alpha=0.7)
-    with c.cut([at(w * 0.45, h * 0.5, 2), at(w * 0.53, h * 0.5, 2), at(w * 0.53, h * 0.86, 3), at(w * 0.45, h * 0.86, 3)], CANVAS[3], 0.6):
+        c.facet([at(-20, -20), at(w + 20, -20), at(w + 20, h * 0.63), at(w * 0.7, h * 0.72), at(w * 0.3, h * 0.72), at(-20, h * 0.63)], turn, LEATHER[0])
+        c.facet([at(w * 0.66, -20), at(w + 20, -20), at(w + 20, h * 0.63), at(w * 0.7, h * 0.72), at(w * 0.58, h * 0.72)], turn, LEATHER[1], w, 0.8)
+        c.facet([at(-20, -20), at(9, -20), at(6, h * 0.66), at(6, h + 20), at(-20, h + 20)], turn, LEATHER[2])
+        c.facet([at(-20, -20), at(w * 0.62, -20), at(w * 0.62, 11), at(-20, 7)], 90 + turn, LEATHER[2], alpha=0.7)
+    with c.cut([at(w * 0.45, h * 0.5, 2), at(w * 0.53, h * 0.5, 2), at(w * 0.53, h * 0.86, 3), at(w * 0.45, h * 0.86, 3)], LEATHER[3], 0.6):
+        pass
+    with c.cut([at(w * 0.43, h * 0.66, 2), at(w * 0.55, h * 0.66, 2), at(w * 0.55, h * 0.79, 2), at(w * 0.43, h * 0.79, 2)], BRASS, 0.6):
         pass
 
 
 def strap(c, *pts):
     c.fresh("strap")
-    with c.cut(sleeve(pts, [14] * len(pts), (3, 60, 3)), CANVAS[3], 0.8):
-        c.facet(sleeve([(x - 5, y - 2) for x, y in pts], [5] * len(pts), (1, 60, 1)), 0, CANVAS[1])
+    with c.cut(sleeve(pts, [14] * len(pts), (3, 60, 3)), LEATHER[3], 0.8):
+        c.facet(sleeve([(x - 5, y - 2) for x, y in pts], [5] * len(pts), (1, 60, 1)), 0, LEATHER[1])
+
+
+def shaft(c, pts, far=False):
+    """A wellington goes up the calf, whichever way the foot is tilted. pts: the leg, as in leg()."""
+    (x0, y0), (x1, y1) = pts[-2:]
+    k = 84 / math.hypot(x1 - x0, y1 - y0)
+    c.fresh("shaft")
+    with c.rod([(x1 + (x0 - x1) * k, y1 + (y0 - y1) * k), (x1, y1 + 6)], [59, 50], WELLIES_FAR if far else WELLIES, (5, 40, 4), 1.2):
+        pass
+
+
+def wellie_side(c, knee, x, y, turn=0, far=False):
+    """Shaft and foot in one piece, bent at the ankle. (x, y) is the ankle, the sole is 34 below when the foot is flat."""
+    c.fresh("boot side")
+    at = rotated(x, y, turn)
+    up = rotated(x, y, math.degrees(math.atan2(knee[0] - x, y - knee[1])))
+    ink = WELLIES_FAR if far else WELLIES
+    with c.cut([up(-30, -104, 5), up(30, -104, 5), up(25, -34, 34), at(30, -6, 20), at(64, 8, 14), at(70, 28, 6), at(-28, 28, 6), at(-27, 4, 16), up(-25, -34, 34)], ink[0], 1.2):
+        c.facet([up(5, -124), up(50, -124), up(44, -34), at(44, -20), at(90, 6), at(90, 40), at(34, 40), at(12, 6), up(3, -34)], turn, ink[1], 120)
+        c.facet([up(-50, -124), up(-18, -124), up(-15, -34), at(-16, 6), at(-20, 40), at(-50, 40), up(-50, -34)], turn, ink[2])
+    with c.cut([at(-29, 24, 3), at(72, 24, 3), at(70, 34, 4), at(-27, 34, 4)], "#1f1a22", 0.8):
+        pass
 
 
 def boot_back(c, x, y, sole=0.0, far=False):
     """From behind, toes or heel on the ground at y. sole: how much of the underside you see, 1 when the toes point straight down."""
     c.fresh("boot")
-    ink = (BOOTS[1], "#1f1920", BOOTS[0]) if far else BOOTS
+    ink = WELLIES_FAR if far else WELLIES
     top = y - 70 * sole  # where the heel is
     with c.cut([(x - 24, top - 76 + 14 * sole, 6), (x + 24, top - 76 + 14 * sole, 6), (x + 25, top - 24, 8), (x + 26, top, 7), (x - 26, top, 7), (x - 25, top - 24, 8)], ink[0], 1.2):
         c.facet([(x + 4, top - 90), (x + 40, top - 90), (x + 40, top + 6), (x - 2, top + 6)], 0, ink[1], 90)
@@ -1158,7 +1185,9 @@ def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quart
         # Heel down in front, flat, flat, off the toes, trailing, through
         ground, sole = ((866, 0), (876, 0), (888, 0), (890, 0.55), (872, 0.95), (846, 0))[round(step * 6 + (0 if side > 0 else 3)) % 6] if go else (886, 0)
         fx = 450 + side * (32 - lift * 7)
-        leg(c, [(x + side * 33, y(630)), (fx, ground - 56 * sole - 58)], far=ahead[side] > 0.3)
+        calf = [(x + side * 33, y(630)), (fx, ground - 56 * sole - 58)]
+        leg(c, calf, far=ahead[side] > 0.3)
+        shaft(c, calf, far=ahead[side] > 0.3)
         boot_back(c, fx, ground, sole, ahead[side] > 0.3)
     if sheet:  # paper sticks out on both sides of whoever reads it
         c.fresh("the map")
@@ -1254,8 +1283,9 @@ def _walker_side(c, step, wind, wet, about_to):
 
     def one_leg(i):
         foot, knee, turn = feet[i]
-        leg(c, [hip, knee, (foot[0] - 4, foot[1] - 20)], far=bool(i))
-        boot_side(c, *foot, turn, far=bool(i))
+        k = 84 / math.dist(knee, foot)  # the trousers go into the boot
+        leg(c, [hip, knee, (foot[0] + (knee[0] - foot[0]) * k, foot[1] + (knee[1] - foot[1]) * k)], far=bool(i))
+        wellie_side(c, knee, *foot, turn, far=bool(i))
 
     def one_arm(i):
         k = -math.cos(a + i * math.pi) if go else 0.12 - (0.5 if i else -0.4) * about_to
@@ -1308,9 +1338,11 @@ def _walker_side(c, step, wind, wet, about_to):
         c.facet([(hx - 40, Y(210)), (hx - 40, Y(150)), (hx + 6, Y(166)), (hx + 22, Y(178)), (hx + 48, Y(180)), (hx + 48, Y(210))], 90, SKIN[1], 90)
         c.facet([(hx + 10, Y(80)), (hx + 70, Y(80)), (hx + 70, Y(117)), (hx + 34, Y(121)), (hx + 10, Y(112))], 90, SKIN[1], 70, 0.8)
         c.facet([(hx + 41, Y(112)), (hx + 66, Y(136)), (hx + 66, Y(140)), (hx + 48, Y(134))], 90, SKIN[2])
-        c.facet([(hx + 33, Y(162)), (hx + 52, Y(160)), (hx + 52, Y(165)), (hx + 34, Y(166))], 90, "#7a4348")
-    with c.cut([(hx + 29, Y(122), 2), (hx + 39, Y(121), 2), (hx + 39, Y(130), 3), (hx + 31, Y(130), 3)], INK, 0.6):
-        pass
+        c.facet(ellipse(hx + 24, Y(150), 10, 7), 0, "#cf6f5c", alpha=0.42)
+        c.facet(curve((hx + 27, Y(157), 2.2), (hx + 37, Y(163.5), 4.2), (hx + 52, Y(163), 4.4)), 0, "#7a3f44")
+        c.facet(curve((hx + 25, Y(119), 2.4), (hx + 34, Y(114.5), 4), (hx + 43, Y(118), 3)), 0, HAIR[1])
+    c.blot(hx + 35, Y(130), 4.4, 6, INK, rough=0.03)
+    c.blot(hx + 36, Y(127.6), 1.5, 1.5, "#fbf3e4", rough=0)
     fly = -wind - late * 0.25 * bool(wind)
     scarf(c, ch + 6, y(188), 46, fly, -1)
     c.fresh("head")
@@ -1324,13 +1356,50 @@ def _walker_side(c, step, wind, wet, about_to):
     c.c.restore()
 
 
-def walker_face(c, step=None, wind=0.0, fill=0, wet=False, dip=0, quarter=False):
+def curve(a, b, d):
+    """A stroke through three points, each with its width: (x, y, w)."""
+    pts = [[p * (1 - t) * (1 - 2 * t) + q * 4 * t * (1 - t) + r * t * (2 * t - 1) for p, q, r in zip(a, b, d)] for t in (i / 8 for i in range(9))]
+    return sleeve([p[:2] for p in pts], [p[2] for p in pts], (1, 30, 1))
+
+
+def features(c, x, y, mood=""):
+    """Eyes, brows, cheeks and mouth from the front. (x, y): between the eyes. mood: nothing at rest, which is already half a smile, then cligne, sourit, grimace."""
+    line = lambda ink, *pts: c.facet(curve(*pts), 0, ink)
+    glad, sore = mood == "sourit", mood == "grimace"
+    for side in (-1, 1):
+        at = lambda u, v: (x + side * u, y + v)
+        c.facet(ellipse(*at(25, 19 - 2 * glad), 9.5, 6.5), 0, "#cf6f5c", alpha=0.6 if glad else 0.42)
+        if glad:  # the cheeks push them shut
+            line(INK, (*at(11.5, 3.5), 2), (*at(19, -4.5), 4.6), (*at(26.5, 3.5), 2))
+        elif sore:
+            line(INK, (*at(11, 4), 2.4), (*at(19, 1.5), 4.6), (*at(27, 2.5), 2))
+        elif mood == "cligne":
+            line(INK, (*at(12, 1), 2), (*at(19, 4.5), 4), (*at(26, 1), 2))
+        else:
+            c.blot(*at(19, 0), 5, 6.2, INK, rough=0.03)
+            c.blot(x + side * 19 - 1.7, y - 2.4, 1.7, 1.7, "#fbf3e4", rough=0)
+        lift = 2 if glad else 0
+        if sore:
+            line(HAIR[1], (*at(10, -6), 3.6), (*at(19, -9.5), 4), (*at(29, -9), 2.2))
+        else:  # an arch: its end by the nose is no higher than the other, or they look worried
+            line(HAIR[1], (*at(10.5, -9.5 - lift), 3.2), (*at(19, -14.5 - lift), 4), (*at(29, -9 - lift), 2.2))
+    lip = "#7a3f44"
+    if glad:
+        with c.cut([(x - 13, y + 33, 2), (x + 1, y + 36, 20), (x + 15, y + 32, 2), (x + 8, y + 42, 9), (x - 5, y + 43, 9)], "#6b3038", 0.5):
+            c.facet([(x - 20, y + 28), (x + 20, y + 28), (x + 20, y + 36.5), (x - 20, y + 37.5)], 0, "#ead9c0")
+    elif sore:
+        line(lip, (x - 11, y + 38, 3), (x + 1, y + 35.5, 4.6), (x + 13, y + 37, 3))
+    else:  # one corner goes up more than the other
+        line(lip, (x - 12, y + 35, 2.4), (x + 1, y + 41, 4.4), (x + 15, y + 32, 2.4))
+
+
+def walker_face(c, step=None, wind=0.0, fill=0, wet=False, dip=0, quarter=False, mood=""):
     """Coming towards you."""
     with soaked(c, wet), c.moved(0, 0, 0, (450, 900), 0.88 if quarter else 1):
-        _walker_face(c, step, wind, fill, wet, dip, quarter)
+        _walker_face(c, step, wind, fill, wet, dip, quarter, mood)
 
 
-def _walker_face(c, step, wind, fill, wet, dip, quarter):
+def _walker_face(c, step, wind, fill, wet, dip, quarter, mood=""):
     go = step is not None
     a = (step or 0) * 2 * math.pi
     s = -math.sin(a) if go else 0
@@ -1344,9 +1413,11 @@ def _walker_face(c, step, wind, fill, wet, dip, quarter):
         lift = max(0, -side * s)
         fx, fy = 450 + side * (32 - lift * 7), 880 - lift * 30 + near[side] * 9
         far = near[side] < -0.3
-        leg(c, [(x + side * 33, y(630)), (fx, fy - 56)], far=far)
+        calf = [(x + side * 33, y(630)), (fx, fy - 56)]
+        leg(c, calf, far=far)
+        shaft(c, calf, far=far)
         c.fresh("toe")
-        ink = (BOOTS[1], "#1f1920", BOOTS[0]) if far else BOOTS
+        ink = WELLIES_FAR if far else WELLIES
         with c.cut([(fx - 23, fy - 72, 6), (fx + 23, fy - 72, 6), (fx + 25, fy - 32, 12), (fx + 32, fy - 4, 12), (fx + 28, fy + 8, 8), (fx - 28, fy + 8, 8), (fx - 32, fy - 4, 12), (fx - 25, fy - 32, 12)], ink[0], 1.2):
             c.facet([(fx + 4, fy - 90), (fx + 40, fy - 90), (fx + 40, fy + 16), (fx + 2, fy + 16)], 0, ink[1], 90)
             c.facet([(fx - 40, fy - 90), (fx - 15, fy - 90), (fx - 17, fy - 30), (fx - 22, fy + 16), (fx - 40, fy + 16)], 0, ink[2])
@@ -1392,10 +1463,7 @@ def _walker_face(c, step, wind, fill, wet, dip, quarter):
         c.facet([(hx + 5, y(80)), (hx + 60, y(80)), (hx + 60, y(200)), (hx + 2, y(200)), (hx + 6, y(164)), (hx + 12, y(148))], 0, SKIN[1], 100, 0.85)
         c.facet([(hx - 60, y(80)), (hx + 60, y(80)), (hx + 60, y(119)), (hx - 60, y(119))], 90, SKIN[1], 60, 0.8)
         c.facet([(hx - 2, y(120)), (hx + 5, y(120)), (hx + 12, y(149)), (hx - 6, y(150))], 0, SKIN[2])
-        c.facet([(hx - 11, y(166)), (hx + 13, y(165)), (hx + 11, y(169)), (hx - 9, y(170))], 90, "#7a4348")
-        for side in (-1, 1):
-            c.blot(hx + 1 + side * 19, y(130), 4.4, 4.8, INK)
-            c.facet([(hx + 1 + side * 28, y(121)), (hx + 1 + side * 11, y(120)), (hx + 1 + side * 11, y(123)), (hx + 1 + side * 28, y(125))], 90, HAIR[1])
+        features(c, hx + 1, y(132), mood)
     hx -= 9 * quarter
     cap(c, hx, y(100))
     scarf(c, hx, y(190), 54, fly)
@@ -1509,6 +1577,9 @@ walker("dos-pluie-plein", walker_back, fill=1, wet=True)
 for suffix, wet in (("", False), ("-pluie", True)):
     walker("quart-dos" + suffix, walker_back, quarter=True, wet=wet)
     walker("quart" + suffix, walker_face, quarter=True, wet=wet)
+for mood in ("cligne", "sourit", "grimace"):  # at the wheel, see cabin.js
+    walker("face-" + mood, walker_face, mood=mood)
+    walker("quart-" + mood, walker_face, quarter=True, mood=mood)
 walker("geste-1", walker_back, gesture=0.5)
 READS = lambda side: [(side * 44, 230), (side * 86, 262), (side * 128, 356), (side * 134, 300)]
 walker("carte-2", walker_back, sheet=2, arms=lambda side: [(side * 44, 230), (side * 82, 264), (side * 122, 374), (side * 134, 340)])
@@ -1518,6 +1589,20 @@ for suffix, wind in (("", 0), ("-vent", 0.55), ("-gauche", -0.55)):
     walker("geste" + suffix, walker_back, gesture=1, wind=wind)
     walker("carte" + suffix, walker_back, sheet=1, bow=13, arms=READS, wind=wind)
     walker("poches" + suffix, walker_back, arms=POCKETS, wind=wind)
+
+
+@drawing(900, 900, 320, "van-miroir", (366, 2, 534, 270))
+@drawing(900, 900, 320, "van-miroir-cligne", (366, 2, 534, 270), mood="cligne")
+@drawing(900, 900, 320, "van-miroir-sourit", (366, 2, 534, 270), mood="sourit")
+@drawing(900, 900, 320, "van-miroir-grimace", (366, 2, 534, 270), mood="grimace")
+def in_the_mirror(c, mood=""):
+    """Whoever drives, in the wing mirror of the van."""
+    whole = [(300, -60, 2), (600, -60, 2), (600, 340, 2), (300, 340, 2)]
+    c.fresh("glass")
+    with c.cut(whole, "#8fa7a6", 1):
+        c.facet([(300, 176), (600, 160), (600, 340), (300, 340)], 90, "#5f7f74")
+        c.facet([(300, -60), (430, -60), (330, 340), (300, 340)], 0, "#b9c9c4", 60)
+    _walker_face(c, None, 0.0, 0, False, 0, False, mood)
 
 
 @drawing(900, 900, 512, "marcheur-accroupi", WALKER)

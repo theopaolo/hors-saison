@@ -1,4 +1,4 @@
-"""The six who came later: Hector, Rhona, Murdo, Agnes, Donnie, Eilidh. Hector in his shop, Murdo at his loom, Agnes at her bench and Rhona at home too. uv run -q --with skia-python --with numpy tools/draw/people3.py [part of a name ...]"""
+"""The six who came later: Hector, Rhona, Murdo, Agnes, Donnie, Eilidh. Hector in his shop, Murdo at his loom, Agnes at her bench, Rhona at home and Donnie in his kitchen too. uv run -q --with skia-python --with numpy tools/draw/people3.py [part of a name ...]"""
 import math
 import sys
 
@@ -740,22 +740,12 @@ def taco(c, x, y, k=1.0):
             c.blot(*q(u, v), 7, 5, YELLOW[1])
 
 
-@drawing(900, 900, 700)
-def portrait_donnie(c):
-    body(c, "donnie", BRICK, 1.06, 726)
-    c.fresh("donnie apron")
-    with c.cut([(330, 990), (352, 846, 16), (610, 842, 16), (634, 990)], "#e3dccb", 2):
-        c.facet([(540, 820), (680, 820), (680, 1000), (560, 1000)], 0, "#aaa39b", 130)
-        for k in range(6):
-            c.facet([(352 + k * 52, 830), (362 + k * 52, 830), (358 + k * 54, 1000), (346 + k * 54, 1000)], 0, SEA[0])
-    line(c, [(362, 850), (392, 740)], 17, "#e3dccb")
-    line(c, [(602, 846), (590, 736)], 17, "#aaa39b")
-    neck(c, "donnie", OLIVE, 396, 576)
+def donnie_head(c, mood="calm", look=0.9, shut=False, down=False):
     with c.moved(0, 14, 2, (470, 700), 1.02, 0.98):
         c.fresh("donnie hairback")
         with c.cut([(346, 560, 14), (290, 560, 20), (250, 480, 40), (250, 360, 50), (340, 300), (640, 300), (660, 420, 10), (480, 420)], SOOT[1], 2.2):
             pass
-        face(c, "donnie", OLIVE, "#b8604a", 0.9, "calm", SOOT[1], 0, 16, 1.08, blush=0.55)
+        face(c, "donnie", OLIVE, "#b8604a", look, mood, SOOT[1], 0, 16, 1.08, blush=0.55, shut=shut, down=down)
         c.fresh("donnie beard")
         with c.cut([(330, 500, 10), (352, 540, 20), (420, 590, 40), (470, 594, 14), (530, 584, 16), (596, 574, 14), (630, 540, 10), (640, 590, 20), (606, 686, 26), (550, 726, 20), (486, 722, 28), (396, 668, 40), (336, 584, 40)], SOOT[0], 2):
             c.facet([(570, 540), (680, 540), (680, 740), (550, 740), (590, 650)], 0, SOOT[1])
@@ -771,10 +761,160 @@ def portrait_donnie(c):
         for pts in ([(316, 372, 6), (268, 350, 14), (214, 372, 6), (246, 392, 6), (300, 398, 6)], [(306, 392, 6), (262, 410, 14), (226, 460, 6), (270, 448, 8), (316, 410, 6)]):
             with c.cut(pts, TEAL[0], 1.6):
                 c.facet([(200, 390), (330, 384), (330, 470), (200, 470)], 90, TEAL[1])
+
+
+@drawing(900, 900, 700)
+def portrait_donnie(c):
+    body(c, "donnie", BRICK, 1.06, 726)
+    c.fresh("donnie apron")
+    with c.cut([(330, 990), (352, 846, 16), (610, 842, 16), (634, 990)], "#e3dccb", 2):
+        c.facet([(540, 820), (680, 820), (680, 1000), (560, 1000)], 0, "#aaa39b", 130)
+        for k in range(6):
+            c.facet([(352 + k * 52, 830), (362 + k * 52, 830), (358 + k * 54, 1000), (346 + k * 54, 1000)], 0, SEA[0])
+    line(c, [(362, 850), (392, 740)], 17, "#e3dccb")
+    line(c, [(602, 846), (590, 736)], 17, "#aaa39b")
+    neck(c, "donnie", OLIVE, 396, 576)
+    donnie_head(c)
     taco(c, 726, 800, 1.06)
     c.fresh("donnie hand")
     c.hand(722, 890, 126, -90, [(-0.33, -9, 0.44), (-0.11, -3, 0.52), (0.12, 3, 0.5), (0.34, 10, 0.4)], OLIVE, thumb=(-0.2, -0.3, -50, 0.62), back=True)
     cuffed(c, "donnie", [(780, 1020), (764, 990), (734, 948)], BRICK, (146, 138, 118))
+
+
+DONNIE = {
+    "": {}, "-cligne": dict(shut=True), "-hache": dict(pose="chop"), "-hache-2": dict(pose="chop2"), "-tend": dict(pose="offer"), "-parle": dict(pose="offer", mood="talk"), "-parle-2": dict(pose="tell", mood="grin"),
+}
+
+
+def donnie(c, pose="rest", mood="smile", shut=False):
+    """Behind his counter, a board of cabbage in front of him. The hands are at the height of the board."""
+    lean = {"offer": 5, "tell": -4}.get(pose, 0)
+    chop = pose.startswith("chop")
+    trousers(c, "donnie", SLATE, 336, 584)
+    c.fresh("donnie shirt")
+    with c.cut([(384 + lean, 222, 12), (524 + lean, 222, 12), (606 + lean, 252, 44), (636, 360, 60), (624, 520, 60), (610, 690, 12), (456, 704, 60), (300, 690, 12), (292, 520, 60), (280, 360, 60), (308 + lean, 252, 44)], BRICK[0], 2.2):
+        c.facet([(530, 190), (690, 190), (690, 720), (566, 720), (556, 420)], 0, BRICK[1], 180)
+        c.facet([(250, 190), (376, 210), (328, 280), (312, 380), (316, 720), (240, 720)], 0, BRICK[2])
+    c.fresh("donnie bib")
+    with c.cut([(366, 348, 10), (548, 344, 10), (560, 470, 20), (604, 500, 20), (612, 760, 14), (302, 760, 14), (304, 500, 20), (354, 470, 20)], "#e3dccb", 1.8):
+        c.facet([(520, 330), (640, 330), (640, 780), (548, 780)], 0, "#aaa39b", 90)
+        for k in range(8):
+            c.facet([(310 + k * 38, 340), (317 + k * 38, 340), (315 + k * 39, 770), (307 + k * 39, 770)], 0, SEA[0])
+    for a, b, ink in (((374, 352), (414 + lean, 226), "#e3dccb"), ((540, 348), (498 + lean, 226), "#aaa39b")):
+        line(c, [a, b], 12, ink)
+    with c.small((478, 784), (456 + lean, 226), 0.282, {"offer": 5, "tell": -5, "chop": 7, "chop2": 9}.get(pose, 0), bold=1.5):
+        neck(c, "donnie", OLIVE, 396, 576)
+        donnie_head(c, mood, 0.5, shut, chop)
+    rest = [(-0.3, -6, 0.5), (-0.1, 0, 0.62), (0.12, 4, 0.6), (0.32, 8, 0.46)]
+    near, far, elbows = (400, 420, 50, 22), (556, 418, 48, 158), ((286, 396), (650, 392))
+    if chop:
+        k = -26 if pose == "chop2" else 0
+        near, far = (420, 428, 48, 10), (534, 416 + k, 48, 172)
+    elif pose == "offer":
+        far, elbows = (748, 356, 50, -14), (elbows[0], (650, 398))
+    elif pose == "tell":
+        far, elbows = (752, 272, 52, -50), (elbows[0], (662, 382))
+    if pose == "chop" or pose == "chop2":  # a big knife, and no hurry
+        c.fresh("donnie knife")
+        x, y = far[0] - 34, far[1] + 8
+        c.facet([(x - 86, y - 6), (x + 6, y - 16), (x + 6, y + 14), (x - 70, y + 14)], 90, STEEL[0])
+        c.facet([(x - 86, y - 6), (x + 6, y - 16), (x + 6, y - 8), (x - 80, y + 1)], 90, STEEL[2])
+    if pose == "offer":
+        taco(c, 770, 312, 0.52)
+    knit_arm(c, [(566, 290), elbows[1], wrist(far)], "donnie far arm", (BRICK[1], BRICK[3], BRICK[0], BRICK[3]), (100, 92, 70), BRICK[3])
+    c.fresh("donnie hands")
+    wide = pose == "tell"
+    c.hand(*far, OPEN if wide else rest, OLIVE, back=not wide, **(dict(thumb=(-0.1, -0.3, -72, 0.6)) if wide else {}))
+    c.hand(*near, rest, OLIVE, back=True)
+    knit_arm(c, [(340, 292), elbows[0], wrist(near)], "donnie near arm", BRICK, (102, 94, 70), BRICK[1])
+
+
+for suffix, how in DONNIE.items():
+    drawing(900, 900, 512, name="donnie" + suffix, crop=(140, 0, 860, 900), **how)(donnie)
+
+
+# ---------- What hangs in the café ----------
+HAND = None
+
+
+def chalked(c, text, x, y, size, ink="#ece7da", turn=0):
+    import os
+    import tempfile
+    from fontTools.ttLib import TTFont
+    global HAND
+    if HAND is None:
+        font = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/fonts/reenie-beanie.woff2"))
+        font.flavor = None
+        path = os.path.join(tempfile.gettempdir(), "reenie-beanie.ttf")
+        font.save(path)
+        HAND = skia.Typeface.MakeFromFile(path)
+    f = skia.Font(HAND, size)
+    c.c.save()
+    c.c.rotate(turn, x, y)
+    c.c.drawString(text, x - f.measureText(text) / 2, y, f, skia.Paint(AntiAlias=True, Color=skia.Color(*[int(ink[k:k + 2], 16) for k in (1, 3, 5)])))
+    c.c.restore()
+
+
+def gull(c, x, y, k=1.0, ink="#ece7da", chip=True, turn=0):
+    """In four strokes: he has been drawn often."""
+    at = rotated(x, y, turn)
+    q = lambda *pts: [at(u * k, v * k) for u, v in pts]
+    line(c, q((-70, 10), (-20, 30), (40, 14), (62, -30), (92, -44), (110, -30)), 6 * k, ink)
+    line(c, q((-70, 10), (-10, -22), (44, -30), (62, -30)), 6 * k, ink)
+    line(c, q((110, -30), (146, -22), (110, -18)), 6 * k, ink)
+    for u in (-6, 16):
+        line(c, q((u, 26), (u + 2, 58), (u + 18, 60)), 5 * k, ink)
+    c.blot(*at(94 * k, -34 * k), 4 * k, 4 * k, ink)
+    if chip:
+        c.facet(q((140, -36), (186, -50), (190, -40), (144, -26)), 0, "#e8b84a")
+
+
+def board(c, lines, extra=None):
+    c.fresh("board")
+    c.facet([(20, 20), (880, 20), (880, 680), (20, 680)], 0, "#8a6545")
+    c.facet([(20, 640), (880, 640), (880, 680), (20, 680)], 90, "#6b4b36")
+    c.facet([(50, 50), (850, 50), (850, 646), (50, 646)], 0, "#2f3a3a")
+    c.facet([(500, 50), (850, 50), (850, 646), (700, 646)], 0, "#28302f", 200)
+    for _ in range(9):  # what was rubbed out
+        x, y = c.rng.uniform(120, 700), c.rng.uniform(110, 600)
+        c.facet([(x, y), (x + 160, y - 10), (x + 170, y + 22), (x + 6, y + 30)], 0, "#465250", 80, 0.35)
+    for text, x, y, size, ink in lines:
+        chalked(c, text, x, y, size, ink, c.rng.uniform(-1, 1))
+    if extra:
+        extra(c)
+
+
+@drawing(900, 700, 560)
+def ardoise_cafe(c):
+    board(c, [("today", 450, 134, 74, "#b9c9c2"), ("SOUP", 450, 244, 116, "#ece7da"), ("CHIPS", 450, 352, 116, "#ece7da"), ("SOUP WITH CHIPS", 450, 458, 104, "#ece7da"), ("veggie haggis, please", 450, 574, 82, "#e8b84a")], lambda c: gull(c, 700, 330, 0.9))
+
+
+@drawing(900, 700, 560)
+def ardoise_cafe_2(c):
+    def more(c):
+        line(c, [(120, 252), (450, 262), (786, 246)], 7, "#e8b84a")
+        for a in range(7):
+            t = math.radians(200 + a * 23)
+            line(c, [(98 + math.cos(t) * 20, 158 + math.sin(t) * 20), (98 + math.cos(t) * 38, 158 + math.sin(t) * 38)], 6, "#e8b84a")
+        gull(c, 660, 560, 0.72)
+    board(c, [("VEGGIE HAGGIS TACO", 474, 226, 92, "#e8b84a"), ("soup", 360, 352, 92, "#ece7da"), ("chips", 360, 446, 92, "#ece7da"), ("soup with chips", 360, 540, 92, "#ece7da")], more)
+
+
+@drawing(700, 900, 480)
+def affiche_groupe(c):
+    """The band, by the hand of the shop next door: a drum, and somebody who counts."""
+    c.facet([(40, 40), (660, 30), (664, 868), (36, 872)], 0, "#e8ddc4")
+    c.facet([(66, 66), (634, 58), (638, 640), (64, 642)], 0, SEA[0])
+    c.facet([(380, 62), (634, 58), (638, 640), (500, 641)], 0, SEA[1], 160)
+    c.flat(ellipse(352, 420, 176, 172), "#7f2b32")
+    c.flat(ellipse(350, 414, 158, 156), "#efe6d2")
+    c.flat(ellipse(350, 414, 158, 156), "#efe6d2")
+    gull(c, 322, 420, 1.15, SOOT[0], chip=False)
+    for x0, x1 in ((110, 250), (600, 456)):
+        line(c, [(x0, 130), (x1, 262)], 17, YELLOW[0])
+        c.flat(ellipse(x1, 262, 15, 12), YELLOW[2])
+    chalked(c, "LIVE, AND LOUD", 350, 740, 108, SOOT[0])
+    chalked(c, "drummer back in April", 350, 826, 76, BRICK[0])
 
 
 # ---------- Eilidh: she draws the words so that people wear them ----------

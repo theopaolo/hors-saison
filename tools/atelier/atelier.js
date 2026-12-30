@@ -112,6 +112,10 @@ const RULES = [
   [/^KNOCKS/, null, 'porte fermée', 'toi'],
   [/^LOST\.(\d+)\.reply/, null, 'retrouve un objet perdu', (m) => plain(S.tables.LOST[m[1]].to)],
   [/^LOST/, null, 'objet perdu', 'toi'],
+  [/^ROOF/, null, 'sur le toit du fourgon', 'toi'],
+  [/^RADIO\.(reply|far)/, null, 'répare la radio du fourgon', 'hector'],
+  [/^RADIO\.(ask|first|tapes\.\w+\.(got|text))/, null, 'la radio du fourgon', 'toi'],
+  [/^RADIO/, null, 'la radio du fourgon', 'la radio'],
   [/^FINDS/, null, 'trouvaille', 'toi'],
   [/^POINTS/, null, 'point de la carte', 'toi'],
   [/^PAGES\.(\w+)/, null, (m) => `« ${bookTitle(m[1])} »`, 'livres'],
@@ -122,7 +126,8 @@ const RULES = [
 ];
 function limitOf(path, who) {
   if (/^HUTS.*\.name$/.test(path)) return 34;
-  if (/^(LOOKS|KNOCKS|HUTS)|^POINTS\.\d+\.text|^LOST\.\d+\.found|^INSIDE\.\w+\.what/.test(path)) return 150;
+  if (/^RADIO\.ask|^ROOF\.\d+\.name|^RADIO\.tapes\.\w+\.name/.test(path)) return 34;
+  if (/^(LOOKS|KNOCKS|HUTS|ROOF)|^RADIO\.(first|waves|tapes)|^POINTS\.\d+\.text|^LOST\.\d+\.found|^INSIDE\.\w+\.what/.test(path)) return 150;
   if (/\.asks\.\d+\.name/.test(path)) return 34;
   if (/^PEOPLE\.\d+\.(slip|winter\.choices\.\d\.(name|memory))|title$|\.letter\./.test(path)) return 0;
   return /^(PEOPLE|VILLAGERS|NOTES|ENDING\.offer|LOST)|start$/.test(path) || PEOPLED.includes(who) ? 220 : 0;
@@ -842,11 +847,11 @@ function things() {
   }
   for (const v of VILLAGERS) {
     const id = plain(v.id);
-    if (v.rounds[round].greet) add('gens', id, at.homes[id] ?? at.doors[{ una: 'allume', catriona: 'attente', hector: 'epicerie', agnes: 'gravure', murdo: 'tissage', rhona: 'baie' }[id]], `portrait-${id}`, plain(v.name), [T(ROUND.includes(mapDay) ? v.rounds[round].greet : v.rounds[round].lines[0])], { href: `#dialogues/${id}/${mapDay}`, pending: homeless(id) });
+    if (v.rounds[round].greet) add('gens', id, at.homes[id] ?? at.doors[{ una: 'allume', catriona: 'attente', hector: 'epicerie', agnes: 'gravure', murdo: 'tissage', rhona: 'baie', donnie: 'cafe' }[id]], `portrait-${id}`, plain(v.name), [T(ROUND.includes(mapDay) ? v.rounds[round].greet : v.rounds[round].lines[0])], { href: `#dialogues/${id}/${mapDay}`, pending: homeless(id) });
   }
   if (mapDay === 'thursday') add('gens', 'roy', at.people.calum, 'chien-face', 'Roy', beats('roy', 'thursday').slice(0, 1).map(beatNode), { href: '#dialogues/roy' });
   for (const [id, room] of Object.entries(INSIDE)) {
-    add('portes', id, at.doors[id], 'signe-cle', plain(room.enter), [room.shut && T(room.shut, { cond: 'avant le premier prêt' }), ...Object.values(room.what).map((list) => T(list.length === 1 ? list[0] : list[round] === undefined ? list.at(-1) : list[round]))], { href: `#interieurs/${id}` });
+    add('portes', id, at.doors[id], 'signe-cle', plain(room.enter), [room.shut && T(room.shut, { cond: id === 'cafe' ? 'en janvier, quand Donnie est à Inverness' : 'avant le premier prêt' }), ...Object.values(room.what).map((list) => T(list.length === 1 ? list[0] : list[round] === undefined ? list.at(-1) : list[round]))], { href: `#interieurs/${id}` });
   }
   for (const beat of S.scenes.beats) {
     if (beat.place && beat.day === mapDay) add('gestes', beat.title, { bureau: at.phone, vaches: at.beach }[beat.place] ?? (beat.title === 'Monter à bord' ? at.gangway : place(beat.place).map), 'signe-parole', `${beat.who === 'toi' ? '' : `${nameOf(beat.who)}, `}${beat.title}`, [beatNode(beat)]);
@@ -1181,7 +1186,7 @@ const CHESTS = [
   ['Animaux', /^(mouton|vache|chien|chat|poule|goeland|corbeau|macareux|huitrier|becasseau|crabe|phoque|loutre|lapin|vol)/],
   ['Plantes', /^(ajonc|aubepine|bruyere|epicea|fougere|herbe|linaigrette|mousse|ombelle|oyat|pre|ronce|roseaux|sorbier|varech|champignon)$/],
   ['Décor', /^(barriere|casier|maison|mur|panneau|phare|linge|rideau|store|ombre|fond)/],
-  ['Les gens', /^(portrait|iain|calum|effie|una|catriona|hector|agnes|murdo|rhona|marcheur)/],
+  ['Les gens', /^(portrait|iain|calum|effie|una|catriona|hector|agnes|murdo|rhona|donnie|marcheur)/],
   ['Le fourgon', /^(van|chambre|carte)-/],
   ['Papier et interface', /./],
 ];

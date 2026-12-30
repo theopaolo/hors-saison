@@ -270,6 +270,7 @@ export async function loadIsland() {
   // Puddles lie where the brush says. The shader reads the same picture (puddle in GROUND_COLOR).
   let still = null; // the brush is loaded after this
   function puddleAt(x, z) {
+    if ((linesPx.data[texel(linesPx, x, z)] / 255) * LINE_RANGE > 2.4) return false; // the verge drinks it
     still ||= tileOf(wind.uBrush.value.image);
     return (1 - still(x * 0.043 + 0.1, z * 0.043 + 0.1, 1)) * 0.75 + (1 - still(z * 0.011, x * 0.011, 4)) * 0.25 > PUDDLE - 0.09 * wind.uWet.value;
   }
@@ -405,6 +406,11 @@ export const LAND_GLSL = /* glsl */ `
   vec3 landNormal(vec4 relief) { vec2 n = relief.xy * 2.0 - 1.0; return normalize(vec3(n.x, sqrt(max(0.02, 1.0 - dot(n, n))), n.y)); }
   vec2 landLines(vec4 lines) { return lines.xy * ${LINE_RANGE.toFixed(1)}; }
   vec2 linesUv(vec2 p) { return (p - LAND_0) / LAND_SPAN; }
+  // 1 where a puddle lies. Without the crumbs of GROUND_COLOR along its rim.
+  float puddleAt(vec2 p, float wet) {
+    float low = (1.0 - textureLod(uBrush, p * 0.043 + 0.1, 1.0).b) * 0.75 + (1.0 - textureLod(uBrush, p.yx * 0.011, 4.0).b) * 0.25;
+    return smoothstep(0.012, 0.0, ${PUDDLE.toFixed(3)} - 0.09 * wet - low) * smoothstep(2.6, 2.3, landLines(textureLod(uLines, linesUv(p), 0.0)).x);
+  }
 
   // Four inks, printed one over the other. t runs from the darkest to the palest. rough: grain, 0 to 1, eats into the edges.
   vec3 four(vec3 a, vec3 b, vec3 c, vec3 d, float t, float rough) {

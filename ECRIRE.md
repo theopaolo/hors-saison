@@ -39,7 +39,7 @@ Le jeu laisse 14 secondes de silence entre deux pensées, et 80 secondes avant u
 
 ## Les intérieurs
 
-L’onglet **Intérieurs** montre les huit pièces telles que le jeu les construit : la salle d’attente, la librairie, chez Effie, chez Calum, l’épicerie d’Hector, l’atelier de gravure d’Agnes, l’atelier de tissage de Murdo et chez Rhona. Choisis un jour en haut pour voir ce qui change d’un mercredi à l’autre.
+L’onglet **Intérieurs** montre les neuf pièces telles que le jeu les construit : la salle d’attente, la librairie, chez Effie, chez Calum, l’épicerie d’Hector, l’atelier de gravure d’Agnes, l’atelier de tissage de Murdo, chez Rhona et le café de Donnie. Choisis un jour en haut pour voir ce qui change d’un mercredi à l’autre.
 
 - Fais glisser un objet pour le déplacer. Ce qui est posé dessus suit, et son texte aussi. Une tasse lâchée au-dessus d’une table se pose sur la table. Avec Maj, l’objet monte et descend. Les flèches le déplacent d’un centimètre.
 - "D’en haut" enlève le toit. C’est la vue la plus commode pour placer un meuble en profondeur. La molette agrandit l’image.
@@ -61,12 +61,18 @@ Une nouvelle chose à poser demande un nom dans `ROOM`, une ligne dans `GIVEN`, 
 
 ## Ce qu’on trouve en marchant
 
-- `VILLAGERS` : les gens qu’on trouve à l’intérieur, Una, Catriona, Hector, Agnes, Murdo et Rhona. Donnie et Eilidh y sont aussi, mais ils n’ont pas encore de maison. Le jeu les ignore tant qu’ils ne sont pas dans une pièce de `src/world/rooms.json`, et l’atelier montre leur place prévue sur la carte (`homes` dans `positions.json`). Pour chaque mercredi, `greet` est la première phrase, `asks` les questions qu’on peut poser (une seule fois chacune) et `lines` le reste de la conversation. Un mercredi vide `{}` veut dire que la personne n’est pas là.
-- `INSIDE` : les huit endroits où l’on entre. Dans `what`, chaque chose a une phrase pour les trois mercredis, ou une phrase par mercredi. `null` veut dire qu’il n’y a rien à voir ce jour-là. La place de chaque texte est dans `src/world/rooms.json`, sous le même nom.
+- `VILLAGERS` : les gens qu’on trouve à l’intérieur, Una, Catriona, Hector, Agnes, Murdo, Rhona et Donnie. Eilidh y est aussi, mais elle n’a pas encore de maison. Le jeu l’ignore tant qu’elle n’est pas dans une pièce de `src/world/rooms.json`, et l’atelier montre sa place prévue sur la carte (`homes` dans `positions.json`). Pour chaque mercredi, `greet` est la première phrase, `asks` les questions qu’on peut poser (une seule fois chacune) et `lines` le reste de la conversation. Un mercredi vide `{}` veut dire que la personne n’est pas là.
+- `INSIDE` : les neuf endroits où l’on entre. Dans `what`, chaque chose a une phrase pour les trois mercredis, ou une phrase par mercredi. `null` veut dire qu’il n’y a rien à voir ce jour-là. La place de chaque texte est dans `src/world/rooms.json`, sous le même nom.
 - `LOOKS` : les choses à regarder dehors, sous 150 signes, car on les lit debout. Leur place est dans `src/world/outside.js`.
 - `LOST` : les objets perdus. `found` est ce que tu vois en le ramassant, `reply` ce que répond la personne quand tu le lui rends.
 - `HUTS` : les trois armoires rouges à gâteaux du bord de la route. Pour chaque mercredi, `see` est ce qu’on voit en ouvrant et `cakes` les deux gâteaux au choix, avec la phrase qui suit. On en prend un par tournée. Leur place est dans `src/world/outside.js`.
 - `KNOCKS` : une phrase par porte fermée jusqu’à Pâques.
+
+## Le fourgon
+
+- `ROOF` : ce qu’on attache sur le toit. L’objet attend près de la roue quand on revient au fourgon. `name` est l’action proposée et `text` la phrase qui suit. Le flotteur vient quand on l’a ramassé, le fanion, le géranium et le moulin quand on a rendu son objet perdu à Iain, Effie ou Catriona, la chaise en janvier si on connaît Una, la poutre quand Calum en parle, et l’antenne après la réparation de la radio. Ces conditions sont dans `src/main.js`, les formes dans `src/vehicle/roof.js`.
+- `RADIO` : la radio du tableau de bord. Elle s’allume toute seule après une minute et demie de route. Dans `waves`, chaque annonce a deux versions : `cut` s’arrête avant le mot important, et `full` finit la phrase une fois la radio réparée. `ask`, `reply` et `far` sont la conversation avec Hector (`far` si le fourgon est garé trop loin de l’épicerie).
+- `RADIO.tapes` : les cassettes. `got` s’affiche quand on la reçoit, `text` la première fois qu’elle passe. Dans `VILLAGERS`, une question qui porte `tape: 'brahms'` donne cette cassette. Une nouvelle cassette demande une entrée ici, un dessin `van-cassette-<nom>` et un son `src/sound/tape/<nom>.m4a`.
 
 ## Trois visites chez la même personne
 

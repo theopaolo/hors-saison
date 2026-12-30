@@ -2,12 +2,15 @@ import { english as en, say as t } from '../language.js';
 import { artUrl } from '../world/paint.js';
 import { $, el } from './dom.js';
 import { painted } from './painted.js';
+import { createPadPicture } from './padPicture.js';
+import { ACTIONS as PAD, FREE, NAMES, family, rebind, validButtons } from '../player/pad.js';
 import './settings.css';
 
 const STORAGE = 'hors-saison.settings';
 const QUALITY = ['auto', 'low', 'high'];
 const SIZES = [100, 120, 140];
-const KEYS = { map: 'm', book: 'c', cards: 'f', horn: 'h', photo: 'p', leave: 'e', seat: 'v', flash: 'l', shelf: 'b' };
+const FAMILIES = ['auto', ...Object.keys(NAMES)];
+const KEYS = { map: 'm', book: 'c', cards: 'f', horn: 'h', photo: 'p', leave: 'e', seat: 'v', flash: 'l', radio: 'r', shelf: 'b' };
 const ACTIONS = Object.keys(KEYS);
 // Letters only: the digits of a French keyboard need Shift
 const available = (key) => typeof key === 'string' && /^[a-z]$/.test(key) && !'wazqsd'.includes(key);
@@ -19,7 +22,7 @@ function preferences() {
   } catch {
     // Private browsing can block storage. The controls still work for this session.
   }
-  const keys = Object.fromEntries(ACTIONS.map((action) => [action, saved?.keys?.[action]]));
+  const keys = Object.fromEntries(ACTIONS.map((action) => [action, saved?.keys?.[action] ?? KEYS[action]]));
   const valid = Object.values(keys).every(available) && new Set(Object.values(keys)).size === ACTIONS.length;
   const volume = (v) => Number.isInteger(v) && v >= 0 && v <= 100 ? v : 100;
   return {
@@ -27,6 +30,7 @@ function preferences() {
     engine: volume(saved?.engine), ambient: volume(saved?.ambient), music: volume(saved?.music),
     size: SIZES.includes(saved?.size) ? saved.size : 100,
     quality: QUALITY.includes(saved?.quality) ? saved.quality : 'auto',
+    pad: validButtons(saved?.pad) ? saved.pad : { ...PAD }, family: FAMILIES.includes(saved?.family) ? saved.family : 'auto',
     muted: saved?.muted === true, manual: saved?.manual === true, cabin: saved?.cabin === true,
   };
 }
@@ -35,12 +39,16 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
   const how = {
     keys: t('Flèches ou Z Q S D pour se déplacer. Espace pour agir ou ouvrir la sacoche. Molette pour changer de vue.', 'Move with the arrows or W A S D. Press Space to act or open the satchel. Scroll to change the view.'),
     touch: t('Le pouce gauche pour se déplacer, l’autre pour regarder. Toucher une chose pour s’en servir.', 'Move with your left thumb and look around with your right. Tap an object to use it.'),
-    pad: t('Stick gauche et gâchettes pour se déplacer, stick droit pour regarder. A pour agir, X pour la sacoche, Y pour changer de vue.', 'Move with the left stick and triggers. Look around with the right stick. A to act, X for the satchel, Y to change the view.'),
+    get pad() {
+      const [act, bag, seat] = ['act', 'satchel', 'seat'].map((action) => padName(settings.pad[action]));
+      return t(`Stick gauche et gâchettes pour se déplacer, stick droit pour regarder. ${act} pour agir, ${bag} pour la sacoche, ${seat} pour changer de vue.`,
+        `Move with the left stick and triggers. Look around with the right stick. ${act} to act, ${bag} for the satchel, ${seat} to change the view.`);
+    },
   };
   const labels = {
     map: t('Carte', 'Map'), book: t('Carnet', 'Notebook'), cards: t('Fiches', 'Loan cards'),
     horn: t('Klaxon', 'Horn'), photo: t('Appareil photo', 'Camera'), leave: t('Descendre', 'Get out'),
-    seat: t('Changer de vue', 'Change view'), flash: t('Appel de phares', 'Flash headlights'), shelf: t('Rayon de livres', 'Bookshelf'),
+    seat: t('Changer de vue', 'Change view'), flash: t('Appel de phares', 'Flash headlights'), radio: t('Radio', 'Radio'), shelf: t('Rayon de livres', 'Bookshelf'),
   };
   const settings = preferences();
   const shortcut = (key) => ACTIONS.find((action) => settings.keys[action] === key) || null;
@@ -54,6 +62,9 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
   let back;
   let direct = false; // one page opened from the cover, with no menu behind it
   let binding;
+  let padId = ''; // the last pad that was held
+  let padPage = null; // while it is on screen: what to do with the pad
+  const padName = (i) => NAMES[family(padId, settings.family)][i];
 
   function applyText() {
     const root = document.documentElement;
@@ -79,7 +90,7 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
   $('resume').after(history, options);
 
   function main(focus) {
-    back = binding = null;
+    back = binding = padPage = null;
     panel.hidden = true;
     menu.hidden = false;
     dialog.ariaLabel = 'Pause';
@@ -93,7 +104,7 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     panel.hidden = false;
     dialog.ariaLabel = title;
     back = previous;
-    binding = null;
+    binding = padPage = null;
     const leave = button(t('Retour', 'Back'), back);
     panel.replaceChildren(el('header', {}, el('h2', { textContent: title }), leave), notice);
     panel.scrollTop = 0;
@@ -148,25 +159,125 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     showKeys(binding);
   }
 
+  const padTitle = t('Manette', 'Controller');
+  const padLabels = {
+    act: t('Agir', 'Interact'), back: t('Fermer', 'Close'), satchel: t('Sacoche', 'Satchel'), seat: labels.seat,
+    flash: labels.flash, horn: labels.horn, run: t('Courir', 'Run'),
+  };
+  const move = t('Se déplacer', 'Move');
+  const padFixed = { 6: t('Freiner et reculer', 'Brake and reverse'), 7: t('Accélérer', 'Accelerate'), 9: 'Pause', 12: move, 13: move, 14: move, 15: move };
+
+  function showPad() {
+    let waiting = null; // the action that wants a button
+    let testing = false;
+    let held = 0;
+    page(padTitle, () => (waiting || testing ? rest() : showSettings('pad')));
+    const picture = createPadPicture();
+    const hint = el('p', { className: 'pad-hint', role: 'status' });
+    const test = button('', () => {
+      const start = !testing;
+      rest();
+      if (!start) return;
+      testing = true;
+      held = 0;
+      panel.scrollTop = 0;
+      written();
+      hint.textContent = padId ? t('Appuyer partout.', 'Press everything.') : noPad;
+    });
+    const noPad = t('Brancher une manette et appuyer sur un de ses boutons.', 'Connect a controller and press one of its buttons.');
+    const rows = Object.keys(PAD).map((action) => {
+      const row = button(padLabels[action], () => {
+        const start = waiting !== action;
+        rest();
+        if (!start) return;
+        waiting = action;
+        written();
+        hint.textContent = padId ? '' : noPad;
+      });
+      return { action, row, key: row.appendChild(el('strong')) };
+    });
+
+    function written() {
+      picture.name(family(padId, settings.family), padId);
+      test.textContent = testing ? t(`Garder ${padName(settings.pad.back)} appuyé pour finir`, `Hold ${padName(settings.pad.back)} to finish`) : t('Tester les boutons', 'Test the buttons');
+      for (const { action, key } of rows) key.textContent = waiting === action ? t('Appuyer sur un bouton', 'Press a button') : padName(settings.pad[action]);
+    }
+    function rest() {
+      waiting = null;
+      testing = false;
+      hint.textContent = padId.replace(/ *\(.*/, '');
+      written();
+    }
+    function bind(i) {
+      if (!FREE.includes(i)) {
+        hint.textContent = t(`${padName(i)} sert déjà à autre chose : ${padFixed[i]}. Choisir un autre bouton.`, `${padName(i)} is already used: ${padFixed[i]}. Choose another button.`);
+        return;
+      }
+      settings.pad = rebind(settings.pad, waiting, i);
+      save();
+      rest();
+    }
+
+    panel.append(picture.node, hint, test, ...rows.map(({ row }) => row));
+    choice('family', t('Noms des boutons', 'Button names'), FAMILIES, ['Auto', 'Xbox', 'PlayStation', 'Nintendo'], rest);
+    panel.append(button(t('Rétablir les boutons par défaut', 'Restore default buttons'), () => {
+      settings.pad = { ...PAD };
+      save();
+      rest();
+    }));
+    rest();
+    test.focus();
+
+    // Every frame. true: the page keeps what was pressed.
+    padPage = (pad, pressed, dt) => {
+      picture.light(pad);
+      const i = pressed.findIndex((on, n) => on && n < 16);
+      if (testing) {
+        if (i >= 0) {
+          const action = Object.keys(PAD).find((a) => settings.pad[a] === i);
+          hint.textContent = padName(i) + t(' : ', ': ') + (padLabels[action] || padFixed[i] || t('ne sert à rien pour le moment', 'does nothing yet'));
+        }
+        held = pad.buttons[settings.pad.back]?.pressed ? held + dt : 0;
+        if (held > 1) rest();
+        return true;
+      }
+      if (!waiting) return false;
+      if (i === 9) rest();
+      else if (i >= 0) bind(i);
+      return true;
+    };
+    padPage.found = rest;
+  }
+
+  // The pad, before the game gets it
+  function feel(pad, pressed, dt) {
+    const found = padId !== pad.id;
+    padId = pad.id;
+    if (!dialog.open || !padPage) return false;
+    if (found) padPage.found();
+    return padPage(pad, pressed, dt);
+  }
+
+  function choice(name, label, values, names, then) {
+    const value = el('strong', { ariaLive: 'polite' });
+    const row = button(label, () => {
+      settings[name] = values[(values.indexOf(settings[name]) + 1) % values.length];
+      value.textContent = names[values.indexOf(settings[name])];
+      applyText();
+      save();
+      then?.();
+    });
+    value.textContent = names[values.indexOf(settings[name])];
+    row.append(value);
+    panel.append(row);
+  }
+
   function showSettings(focus) {
     page(options.textContent, () => home(options));
-    function choice(name, label, values, names) {
-      const value = el('strong', { ariaLive: 'polite' });
-      const row = button(label, () => {
-        settings[name] = values[(values.indexOf(settings[name]) + 1) % values.length];
-        value.textContent = names[values.indexOf(settings[name])];
-        applyText();
-        save();
-        if (name === 'quality') onQuality?.();
-      });
-      value.textContent = names[values.indexOf(settings[name])];
-      row.append(value);
-      panel.append(row);
-    }
     choice('size', t('Taille du texte', 'Text size'), SIZES, SIZES.map((v) => v + ' %'));
     choice('cabin', t('Écriture', 'Typeface'), [false, true], [t('Manuscrite', 'Handwriting'), 'Cabin']);
     choice('manual', t('Dialogues', 'Dialogue'), [false, true], [t('Automatiques', 'Automatic'), t('Manuels', 'Manual')]);
-    choice('quality', t('Qualité graphique', 'Graphics quality'), QUALITY, [t('Auto', 'Auto'), t('Basse', 'Low'), t('Haute', 'High')]);
+    choice('quality', t('Qualité graphique', 'Graphics quality'), QUALITY, [t('Auto', 'Auto'), t('Basse', 'Low'), t('Haute', 'High')], () => onQuality?.());
     for (const [channel, label] of Object.entries(volumes)) {
       const level = el('output', { value: settings[channel] + ' %' });
       const slider = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings[channel], ariaLabel: label });
@@ -185,9 +296,11 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
       panel.append(el('div', { className: 'volume' }, el('span', { textContent: label }), less, slider, more, level));
     }
     const keys = button(shortcuts, () => showKeys());
-    panel.append(keys);
+    const pad = button(padTitle, showPad);
+    panel.append(keys, pad);
     if (onLanguage) panel.append(button(t('Jouer en anglais', 'Play in French'), () => onLanguage(en ? 'fr' : 'en')));
     if (focus === 'keys') keys.focus();
+    if (focus === 'pad') pad.focus();
   }
 
   function label(id, word, rest, english) {
@@ -270,5 +383,5 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     step(dir);
   });
 
-  return { dialog, open, step, settings, shortcut };
+  return { dialog, open, step, settings, shortcut, feel, back: () => (back ? back() : dialog.close()) };
 }

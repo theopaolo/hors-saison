@@ -304,6 +304,21 @@ export const coats = (h = 0.75, inks = ['#59603f', '#35506e', '#7f3d43', '#8a7a5
   ];
 });
 // The bag that has been to every bedroom on the island
+// Donnie's. Under its cloth it is a table for the sugar.
+export function drums(covered = false) {
+  const skin = (r, x, y, z, h, ink) => [round(r, r, h, x, y, z, ink, PLAIN, 18), round(r * 1.03, r * 1.03, 0.025, x, y + h, z, '#c9c5c5', PLAIN, 18), round(r * 0.96, r * 0.96, 0.006, x, y + h + 0.024, z, '#efe6d2', PLAIN, 18)];
+  const lying = (r, h, z, ink) => piece(new THREE.CylinderGeometry(r, r, h, 22).rotateX(Math.PI / 2).translate(0, 0.3, z), PLAIN, ink);
+  const big = [lying(0.29, 0.34, 0, '#7f2b32'), lying(0.3, 0.03, 0.17, '#c9a24e'), lying(0.265, 0.012, 0.19, '#efe6d2')];
+  if (covered) return [...big, piece(new THREE.CylinderGeometry(0.46, 0.56, 0.42, 18, 1, true).translate(0, 0.52, -0.02), PLAIN, '#c9d2cc'), round(0.46, 0.46, 0.012, 0, 0.73, -0.02, '#dfe6e2', PLAIN, 18), ...[0, 1, 2, 3, 4, 5].map((k) => b(0.05, 0.4, 0.006, -0.36 + k * 0.145, 0.32, 0.535 - Math.abs(k - 2.5) * 0.055, '#b8574f', PLAIN))];
+  return [...big, ...skin(0.17, -0.36, 0.42, 0.06, 0.13, '#7f2b32'), ...skin(0.15, 0.16, 0.62, -0.02, 0.15, '#7f2b32'), ...[-0.36, 0.16].map((x) => b(0.025, 0.6, 0.025, x, 0, 0, '#55535f', PLAIN)),
+    b(0.02, 1.12, 0.02, 0.42, 0, -0.1, '#a3a3a8', PLAIN), piece(new THREE.CylinderGeometry(0.02, 0.22, 0.03, 18).rotateZ(0.16).translate(0.42, 1.13, -0.1), PLAIN, '#d9ab3f')];
+}
+export const fryer = () => [b(0.62, 0.3, 0.42, 0, 0, 0, '#b9bcbf', PLAIN), b(0.5, 0.02, 0.32, 0, 0.29, 0, '#6b4b2c', PLAIN), b(0.62, 0.2, 0.03, 0, 0.3, -0.2, '#a3a7ab', PLAIN), ...[-0.16, 0.16].map((x) => round(0.03, 0.03, 0.03, x, 0.1, 0.215, '#26262f', PLAIN, 10)),
+  b(0.26, 0.12, 0.26, -0.1, 0.31, 0.02, '#8a8f94', PLAIN), piece(box(0.03, 0.03, 0.3).rotateX(0.35).translate(-0.1, 0.46, 0.27), PLAIN, '#26262f'), ...Array.from({ length: 16 }, (_, k) => piece(box(0.018, 0.018, 0.1).rotateY(rand() * 3).rotateX((rand() - 0.5) * 1.2).translate(-0.1 + (rand() - 0.5) * 0.2, 0.44 + (k % 4) * 0.012, 0.02 + (rand() - 0.5) * 0.18), PLAIN, k % 3 ? '#e3b04a' : '#c98a35'))];
+export const pans = (n = 4) => [b(n * 0.27, 0.05, 0.03, 0, 0.3, -0.02, OAK), ...Array.from({ length: n }, (_, k) => [(k - (n - 1) / 2) * 0.26, 0.085 + (k % 3) * 0.022]).flatMap(([x, r], k) => [b(0.025, 0.2, 0.015, x, 0.12, 0.01, '#26262f', PLAIN), piece(new THREE.CylinderGeometry(r, r * 0.86, 0.05, 16).rotateX(Math.PI / 2).translate(x, 0.12 - r, 0.03), PLAIN, k % 2 ? '#8a5a3a' : '#33333d')])];
+export const tortillas = (n = 9) => Array.from({ length: n }, (_, k) => round(0.115, 0.115, 0.011, (rand() - 0.5) * 0.02, k * 0.012, (rand() - 0.5) * 0.02, k % 2 ? '#e3b75a' : '#cf9c42', PLAIN, 14));
+export const sauces = () => [['#b2332a', -0.09], ['#d9a02f', 0], ['#4d7a4a', 0.09]].flatMap(([ink, x]) => [round(0.034, 0.036, 0.15, x, 0, 0, ink, PLAIN, 10), round(0.008, 0.026, 0.055, x, 0.15, 0, ink, PLAIN, 8)]);
+
 export const doctorbag = (ink = '#5b3a30') => [
   piece(softBox(0.42, 0.22, 0.2, 0.05).translate(0, 0.12, 0), PLAIN, ink), piece(new THREE.CylinderGeometry(0.1, 0.1, 0.4, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0.21, 0), PLAIN, paler(ink, 0.08)),
   piece(new THREE.TorusGeometry(0.07, 0.012, 6, 12, Math.PI).translate(0, 0.3, 0), PLAIN, '#40272a'), b(0.06, 0.04, 0.02, 0, 0.2, 0.1, '#c9a24e', PLAIN),

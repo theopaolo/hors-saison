@@ -3,6 +3,7 @@ import { newJournal } from './systems/journey.js';
 import { openAlbum } from './systems/save.js';
 import { createScenes } from './ui/scenes.js';
 import { createPost } from './ui/post.js';
+import { createRadio } from './systems/radio.js';
 import { createRoy } from './systems/roy.js';
 import { createSeasons } from './world/seasons.js';
 import * as THREE from 'three';
@@ -17,6 +18,7 @@ import { createVan } from './vehicle/car.js';
 import { createCameraRig } from './vehicle/rig.js';
 import { VAN_ART } from './vehicle/van.js';
 import { createRoom, ROOM_ART } from './vehicle/room.js';
+import { createRoof } from './vehicle/roof.js';
 import { createFootController } from './player/footController.js';
 import { createHands } from './player/hands.js';
 import { createWeatherSystem } from './systems/weather.js';
@@ -98,7 +100,7 @@ sunLight.shadow.intensity = 0.68;
 scene.add(sunLight, sunLight.target);
 
 // 2. World
-const CAST = artNames(/^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie|hector|agnes|murdo|rhona|poule|becasseau|huitrier|crabe|loutre|lapin|chat|vol|linge|rideau|store|ombre)/); // every pose
+const CAST = artNames(/^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat|vol|linge|rideau|store|ombre)/); // every pose
 const fonts = Promise.all(['46px "Reenie Beanie"', '700 20px Cabin'].map((f) => document.fonts.load(f)));
 const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...CAST,
@@ -121,13 +123,13 @@ const finds = createFinds(scene, world, props.settle);
 const car = createVan(scene, world, props.start);
 const room = createRoom(car.bodyGroup, camera);
 const particles = createParticles(scene, world, props.chimneys);
-const tracks = createTracks(scene, world);
+const splashes = createSplashes(scene, skyAndWater.swell);
+const tracks = createTracks(scene, world, splashes.sheet);
 props.outside.prints(tracks);
 const cameraRig = createCameraRig(camera, car, world);
 const sheep = createSheepFlocks(scene, world);
 const traffic = createLocalTraffic(scene, world);
 const audio = createSoundscape({ world, props, sheep, camera });
-const splashes = createSplashes(scene, skyAndWater.swell);
 const foot = createFootController(camera, world, props.beachSeat, audio, scene, splashes);
 const weather = createWeatherSystem(scene, sunLight, hemiLight, skyAndWater);
 const rooms = createRooms(scene, world, skyAndWater.sky);
@@ -215,6 +217,7 @@ const take = {
   },
   horn() {
     audio.playHorn();
+    car.smile();
     traffic.answer(car.state);
     if (journal.stage === 'april' && currentPlace()?.id === 'compagnie' && props.people.find(p => p.id === 'effie').served && !journal.horn) {
       journal.horn = true;
@@ -228,6 +231,7 @@ const take = {
     car.cycleWipers();
     audio.hand('switch');
   },
+  radio: () => radio.touch(),
   window() {
     car.state.windowOpen = !car.state.windowOpen;
     audio.hand('window');
@@ -258,25 +262,37 @@ function sit() {
 }
 
 const eye = new THREE.Vector3();
+const letterToRead = () => (needsLetter() ? [{ art: 'signe-lettre', name: 'le mot d’Ishbel', run: readLetter }] : []);
+// At the wheel, what you need on the road comes first. The rest is one step further, in the satchel.
+const atTheWheel = () => [
+  { art: 'ui-roue', name: cameraRig.getMode() === 'cockpit' ? 'voir la route de loin' : 's’asseoir au volant', run: take.seat },
+  { art: 'van-phare', name:t('Appel de phares', 'Flash headlights'), run:take.flash },
+  { art: 'ui-klaxon', name: 'klaxonner', run: take.horn },
+  { art: 'ui-bottes', name: 'descendre à pied', run: take.leave },
+  { art: 'ui-sacoche', name: t('la sacoche', 'the satchel'), run: () => satchel.open(kept()) },
+  ...(!home.canSleep() ? [{ art: 'chambre-oreiller', name: 'passer à l’arrière', run: take.back }] : []),
+  ...home.contents(),
+  { art: 'ui-carte', name: 'la carte', run: take.map },
+  { art: 'van-radio', name: 'La radio', run: take.radio },
+  ...letterToRead(),
+];
+const kept = () => [
+  { art: 'ui-fiches', name: 'les fiches d’Ishbel', run: take.cards },
+  ...(journal.tape ? [{art:'portrait-iain-2', name:t('Écouter la face B', 'Play side B'), run:scenes.listen}] : []),
+  ...narrative.carried(),
+  { art: 'chambre-pile', name:t('le rayon', 'the bookshelf'), run:take.shelf },
+  { art: 'ui-carnet', name: 'le carnet', run: take.book },
+  { art: 'ui-photo', name: 'l’appareil photo', run: take.photo },
+];
 const satchel = createSatchel({
-  contents: () => [
+  contents: () => !foot.state.active && !room.state.active ? atTheWheel() : [
     { art: 'ui-carte', name: 'la carte', run: take.map },
-    { art: 'ui-fiches', name: 'les fiches d’Ishbel', run: take.cards },
     ...home.contents(),
-    ...(journal.tape ? [{art:'portrait-iain-2', name:t('Écouter la face B', 'Play side B'), run:scenes.listen}] : []),
     ...(extraAction() ? [extraAction()] : []),
-    ...narrative.carried(),
-    ...(foot.state.active ? [] : room.state.active ? [{ art: 'ui-roue', name: 'reprendre le volant', run: take.seat }] : [
-      { art: 'van-phare', name:t('Appel de phares', 'Flash headlights'), run:take.flash },
-      { art: 'ui-klaxon', name: 'klaxonner', run: take.horn },
-      { art: 'ui-roue', name: cameraRig.getMode() === 'cockpit' ? 'voir la route de loin' : 's’asseoir au volant', run: take.seat },
-      ...(!home.canSleep() ? [{ art: 'chambre-oreiller', name: 'passer à l’arrière', run: take.back }] : []),
-    ]),
-    { art: 'chambre-pile', name:t('le rayon', 'the bookshelf'), run:take.shelf },
-    { art: 'ui-carnet', name: 'le carnet', run: take.book },
+    ...(room.state.active ? [{ art: 'ui-roue', name: 'reprendre le volant', run: take.seat }, { art: 'van-radio', name: 'La radio', run: take.radio }] : []),
+    ...kept(),
     ...(foot.state.room ? [] : foot.state.active ? [{ art: 'ui-thermos', name: 's’asseoir un moment', run: take.sit }] : [{ art: 'ui-bottes', name: 'descendre à pied', run: take.leave }]),
-    { art: 'ui-photo', name: 'l’appareil photo', run: take.photo },
-    ...(needsLetter() && !foot.state.active ? [{ art: 'signe-lettre', name: 'le mot d’Ishbel', run: readLetter }] : []),
+    ...(foot.state.active ? [] : letterToRead()),
   ],
   // Things come out around you
   centre() {
@@ -295,9 +311,19 @@ const satchel = createSatchel({
   onPick: () => audio.hand('touch'),
 });
 
-const narrative = createNarrative(props, finds, notebook, names, cards, satchel, audio, weather.current, rooms, foot, (round, stage) => { flora.season(round); particles.shop(stage !== 'april'); },
-  {journal, scenes, settings:pause.settings, ready:() => roy.ready, checkpoint});
+const narrative = createNarrative(props, finds, notebook, names, cards, satchel, audio, weather.current, rooms, foot, (round, stage) => { flora.season(round); particles.hearth('shop', stage !== 'april'); particles.hearth('cafe', round !== 1); },
+  {journal, scenes, settings:pause.settings, ready:() => roy.ready, checkpoint, radio:() => radio});
+const radio = createRadio({ audio, journal, narrative, satchel, car, foot, world, checkpoint });
+Object.assign(car.state, { radio: radio.state, tapes: journal.tapes });
 const roy = createRoy({scene, world, car, foot, props, audio, narrative, journal, camera, cameraRig, room});
+const given = (id) => () => narrative.lost.find((l) => l.id === id).state === 'back';
+const roof = createRoof({ car, world, foot, journal, audio, narrative, checkpoint, had: {
+  flotteur: () => finds.items.find((f) => f.id === 'flotteur').found,
+  fanion: given('sifflet'), geranium: given('lunettes'), moulin: given('torche'),
+  chaise: () => journal.met.una && narrative.season > 0,
+  poutre: () => journal.beam,
+  antenne: () => journal.radio === 'fixed',
+} });
 const seasons = createSeasons({scene, world, car, foot, props, rooms, weather, room, passage, journal, narrative});
 narrative.restore(saved?.visits);
 foot.state.onDeep = () => narrative.once('deep', () => narrative.aside(ASIDES.deep));
@@ -374,7 +400,7 @@ function extraAction() {
       narrative.note('phone',{title:names.local('bureau'),body});
     }};
   }
-  return roy.action();
+  return roof.action() || roy.action();
 }
 $('extra').onclick = () => act();
 
@@ -595,7 +621,7 @@ window.addEventListener('keydown', (e) => {
     if (e.repeat || (viewfinder.isRaised && shortcut !== 'photo')) return;
     e.preventDefault();
     if (shortcut === 'photo' && viewfinder.isRaised) return viewfinder.lower();
-    if (foot.state.active && ['horn','seat','leave','flash'].includes(shortcut)) {
+    if (foot.state.active && ['horn','seat','leave','flash','radio'].includes(shortcut)) {
       if (shortcut === 'leave' && !foot.state.room && foot.state.position.distanceTo(car.state.position) < 4) foot.exitToCar();
       return;
     }
@@ -612,7 +638,8 @@ window.addEventListener('keydown', (e) => {
 // Out of whatever is open. menu: with nothing left to close, the pause.
 function back(menu) {
   const reading = dialogs.find((d) => d.open);
-  if (reading) reading.close();
+  if (reading === pause.dialog && !menu) pause.back();
+  else if (reading) reading.close();
   else if (satchel.isOpen) satchel.close();
   else if (viewfinder.isRaised) viewfinder.lower();
   else if (room.held) room.drop(room.held.wasAt);
@@ -641,6 +668,8 @@ function choose(dir) {
 let stepped = 0; // a stick that stays pushed goes on to the next thing, at a walking pace
 const hands = createHands(canvas, input, {
   free,
+  settings: pause.settings,
+  feel: pause.feel,
   walking: () => foot.state.active,
   act() {
     if (!gameStarted && !isReading()) handleStartGame();
@@ -651,6 +680,7 @@ const hands = createHands(canvas, input, {
   satchel: () => gameStarted && !isReading() && !passage.state.shot && !home.dozing && !viewfinder.isRaised && (satchel.isOpen ? satchel.close() : satchel.open()),
   seat: () => free() && !foot.state.active && cameraRig.toggleMode(),
   horn: () => free() && !foot.state.active && take.horn(),
+  flash: () => free() && !foot.state.active && take.flash(),
   step: choose,
   aim(x, y) {
     if (satchel.isOpen) return satchel.point(x, y);
@@ -721,6 +751,11 @@ shelves.position.set(0, 1.7, 0.5);
 shelves.userData.touch = { name: 'Passer à l’arrière', act: 'back' };
 car.bodyGroup.add(shelves);
 car.touchables.push(shelves);
+// Seen from outside, the whole van is the way in. The mirror is the way out.
+const hull = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.6, 4.9), shelves.material);
+hull.position.set(0, 1.5, 0);
+hull.userData.touch = { name: '', act: 'seat' }; // no name, or it would follow your pointer along the road
+car.bodyGroup.add(hull);
 
 // Where the name of a thing is written: next to the pointer, or on the thing when keys chose it
 const onScreen = { x: 0, y: 0 };
@@ -741,16 +776,17 @@ function feelRoom() {
 
 function feelDashboard(dt) {
   if (room.state.active) return feelRoom();
-  const near = gameStarted && inside() && !satchel.isOpen && !viewfinder.isRaised && !isReading();
+  const near = gameStarted && !foot.state.active && !passage.state.shot && !satchel.isOpen && !viewfinder.isRaised && !isReading();
   let hit = null;
   if (near) {
     ray.setFromCamera(pointer, camera);
-    hit = ray.intersectObjects(car.touchables, true)[0]?.object;
+    hit = ray.intersectObjects(inside() ? car.touchables : [hull], true)[0]?.object;
     while (hit && !hit.userData.touch) hit = hit.parent;
   }
   if (hit !== touched) {
     touched = hit || null;
     $('touch-name').textContent = touched ? tr(touched.userData.touch.name) : '';
+    canvas.style.cursor = touched === hull ? 'pointer' : '';
   }
   const k = Math.min(1, dt * 14);
   for (const t of car.touchables) t.scale.setScalar(t.scale.x + ((t === touched ? 1.04 : 1) - t.scale.x) * k);
@@ -862,19 +898,19 @@ function animate(now = 0) {
   let hurry = foot.state.seated || (room.state.active && room.state.lying) ? 8 : 1; // time runs faster sitting down
   if (gameStarted && going > 0.02) {
     if (passage.state.shot) {
-      car.update(mine, PARKED, [], null);
+      car.update(mine, PARKED);
       hurry = passage.update(mine, elapsed);
     } else if (room.state.active) {
-      car.update(mine, PARKED, [], null);
+      car.update(mine, PARKED);
       car.root.updateMatrixWorld(true);
       room.lookOut(mine);
     } else if (foot.state.active) {
       // Keep car parked gently with handbrake while player explores on foot
-      car.update(mine, PARKED, sheep.sheepList, traffic.state.position);
+      car.update(mine, PARKED);
       foot.update(mine, elapsed, input, car.state);
       if (rooms.active) rooms.frame(camera, foot.state, mine);
     } else {
-      car.update(mine, parked ? PARKED : input, sheep.sheepList, traffic.state.position);
+      car.update(mine, parked ? PARKED : input, [[sheep.sheepList, 0.75], [props.people.filter((p) => p.mesh.visible).map((p) => p.position), 0.45], [[props.animals.roy], 0.45]], traffic.state);
       if (parked && Math.abs(car.state.speed) < 0.5) {
         car.state.speed = 0;
         satchel.close(); // it may be open again, with the things of the van in it
@@ -907,6 +943,7 @@ function animate(now = 0) {
   );
   car.followWeather(weather.current.rain, weather.current.darkness);
   car.showRoom(inside(), room.state.active);
+  car.sit(camera.position, !inside() && !foot.state.active && !car.state.asleep);
   room.update(dt, elapsed, weather.current, inside());
   home.update(mine);
   if (gameStarted && !isReading()) seasons.update(mine);
@@ -918,6 +955,7 @@ function animate(now = 0) {
   wind.uPress.value[1].set(foot.state.position.x, foot.state.position.z, foot.state.active ? 0.9 : 0, 0);
   props.update(dt, elapsed, weather.current.wind, weather.current.darkness, camera, activePos, car.state);
   if (gameStarted && !isReading()) roy.update(mine);
+  roof.update(mine, weather.current.wind);
   finds.update(elapsed);
   rooms.update(dt, foot.state.position, narrative.speaker);
   rooms.light(weather.current, sunLight, hemiLight, props.lighthouse.userData.light, elapsed);
@@ -930,15 +968,17 @@ function animate(now = 0) {
     onFriendlyPass: () => {
       if (!gameStarted) return;
       audio.playFriendlyTap();
+      car.wave();
       narrative.announce(ASIDES.wave);
     },
   });
 
   sheep.update(mine, activePos, camera, () => {
     if (gameStarted) narrative.once('first_sheep', () => narrative.announce(ASIDES.sheep));
-  });
+  }, car.state);
 
-  audio.update(dt, elapsed, car.state, weather.current, inside() ? 'cockpit' : 'exterior', foot.state, world.getTerrainHeight(activePos.x, activePos.z), { place: here?.id, room: rooms.active, person: narrative.speaker, reading: isReading() || home.dozing, rummaging: satchel.isOpen, traffic: traffic.state });
+  audio.update(dt, elapsed, car.state, weather.current, inside() ? 'cockpit' : 'exterior', foot.state, world.getTerrainHeight(activePos.x, activePos.z), { place: here?.id, room: rooms.active, person: narrative.speaker, reading: isReading() || home.dozing, rummaging: satchel.isOpen, traffic: traffic.state, radio: radio.heard });
+  if (gameStarted) radio.update(dt, { inside: inside(), busy: !!narrative.speaker || isReading() || home.dozing });
   if (gameStarted) {
     if (input.y || satchel.isOpen || foot.state.active) lookTimer = Math.max(lookTimer, 0); // you did not wait for the end of the opening
     lookTimer += dt;
@@ -982,6 +1022,6 @@ function animate(now = 0) {
 }
 
 // Handle for the browser console
-if (import.meta.env.DEV) window.hs = { journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
+if (import.meta.env.DEV) window.hs = { roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
 
 animate();

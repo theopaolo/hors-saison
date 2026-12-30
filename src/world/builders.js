@@ -23,13 +23,14 @@ export const manyDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBAD
 
 /* ---------- One material for everything built ---------- */
 // Pieces cut out of maison.webp: x, y, width and height in pixels (CELLS in tools/draw/built.py)
-const SHEET = [2048, 1776];
+const SHEET = [2048, 2048];
 const CELLS = {
   lamp: [0, 0, 384, 480], shelves: [388, 0, 384, 480], cat: [776, 0, 384, 480], empty: [1164, 0, 384, 480], drawn: [1552, 0, 384, 480],
   door: [0, 484, 320, 640], glazed: [324, 484, 320, 640], shop: [648, 484, 720, 550],
   louvre: [1372, 484, 256, 256], sign: [1632, 484, 256, 256], kiosk: [1372, 744, 512, 116], ring: [1372, 864, 256, 256], board: [1632, 864, 256, 256],
   notices: [0, 1132, 384, 480], shopdoor: [388, 1132, 320, 640], stores: [712, 1132, 960, 118], engraver: [712, 1254, 640, 190], tweed: [1356, 1254, 330, 420], post: [1690, 1132, 256, 256],
   cakes: [1700, 1400, 320, 220], nurse: [1700, 1630, 320, 130], onfoot: [712, 1460, 560, 300], eggs: [1356, 1680, 330, 92], bandb: [1950, 1136, 96, 96],
+  chip: [0, 1780, 900, 180], chips: [904, 1780, 900, 180], aboard: [1808, 1780, 236, 264], easter: [0, 1964, 420, 80],
 };
 // What a piece is made of. Drawn pieces come from the sheet, the shader draws the others, crisp from any distance.
 const [DRAWN, LIME, SLATE, THATCH, BOARDS, LIT, PLAIN, GLOW] = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -522,6 +523,30 @@ const WORK = {
       return parts;
     },
   },
+  // Donnie's café. What changes with the season is in cafeFront.
+  cafe: {
+    look: (w, dim) => ({
+      front: [{ x: -w * 0.3, y: 0.85, w: 1.7, h: 1.36, cell: 'lamp', lit: true }, { x: 0, y: 0.05, w: 1.06, h: 2.08, cell: 'door', ink: '#c4513f' }, { x: w * 0.3, y: 0.85, w: 1.7, h: 1.36, cell: 'shelves', lit: true }],
+      back: [{ x: -w * 0.28, y: 0.95, w: 1.0, h: 1.25, cell: dim() }, { x: w * 0.28, y: 0.95, w: 1.0, h: 1.25, cell: dim() }],
+      left: [], right: [{ x: 0.3, y: 1.1, w: 0.86, h: 1.07, cell: dim() }],
+    }),
+    around(w, d, ground, H, rise) {
+      const z = -d / 2;
+      const at = (x, out) => ground(-x, z - out);
+      const parts = [-1, 1].map((s) => piece(box(0.05, 0.05, 0.36).translate(s * 1.6, 2.72, z - 0.19), PLAIN, '#26262f'));
+      // The foot of the wall, in the blue he had left
+      for (const s of [-1, 1]) parts.push(piece(box(w / 2 - 0.75, 0.42, 0.05, 4, 1, 1).translate(s * (w / 4 + 0.35), 0.24, z - 0.02), LIME, '#2f6a70'));
+      // Where the smell of chips comes out
+      parts.push(pole(0.11, H + 1.9, w / 2 + 0.2, 0, 0.9, '#8d8a92', 10), pole(0.17, 0.07, w / 2 + 0.2, H + 2.0, 0.9, '#55535f', 10), pole(0.13, 0.05, w / 2 + 0.2, 1.4, 0.9, '#55535f', 10));
+      // A table for two, for the three days when one can sit outside
+      const [tx, tz] = [w * 0.3, z - 1.35];
+      const ty = at(tx, 1.35);
+      parts.push(slab(1.5, 0.06, 0.62, tx, ty + 0.72, tz, '#8a7a66'), ...[-0.6, 0.6].flatMap((s) => [slab(0.08, 0.74, 0.5, tx + s, ty - 0.05, tz, '#6d5a4c')]), ...[-0.62, 0.62].map((s) => slab(1.5, 0.05, 0.24, tx, ty + 0.42, tz + s, '#8a7a66')), slab(0.07, 0.05, 1.4, tx - 0.6, ty + 0.36, tz, '#6d5a4c'), slab(0.07, 0.05, 1.4, tx + 0.6, ty + 0.36, tz, '#6d5a4c'));
+      parts.push(...barrel(-w * 0.45, at(-w * 0.45, 0.55), z - 0.55));
+      for (const k of [0, 1]) parts.push(pole(0.16, 0.6, w / 2 + 0.4, at(w * 0.5, 0) - 0.02, -0.5 - k * 0.4, k ? '#b23a33' : '#c9762f', 12), pole(0.09, 0.12, w / 2 + 0.4, at(w * 0.5, 0) + 0.58, -0.5 - k * 0.4, '#55535f'));
+      return parts;
+    },
+  },
   // White, low, with two eyes in the roof
   gravure: {
     look: (w, dim) => ({
@@ -659,6 +684,24 @@ export function beacon() {
   g.add(mesh(parts), lamp);
   g.userData.lamp = lamp;
   return g;
+}
+// The front of the café, by season: its board before and after Gordon sat on it, the slate on the road, and the shutters
+export function cafeFront(w, d, ground = () => 0) {
+  const z = -d / 2;
+  const group = new THREE.Group();
+  const add = (name, parts) => { const o = mesh(parts); o.name = name; group.add(o); };
+  add('before', plate('chip', 3.7, 0.74, 0, 2.6, z - 0.38));
+  add('after', plate('chips', 3.7, 0.74, 0, 2.6, z - 0.38));
+  const [ax, az] = [-1.75, z - 1.7];
+  const lean = (g, s) => g.translate(0, 0.42, 0).rotateX(s * 0.2).translate(-ax, ground(-ax, az), az + s * -0.19);
+  add('open', [lean(piece(box(0.72, 0.8, 0.04), PLAIN, '#8a6545'), 1), lean(piece(box(0.72, 0.8, 0.04), PLAIN, '#6b4b36'), -1), lean(piece(new THREE.PlaneGeometry(0.66, 0.74).rotateY(Math.PI).translate(0, 0, -0.024), DRAWN, '#ffffff', { cell: 'aboard' }), 1)]);
+  const shutters = [...plate('easter', 0.66, 0.126, 0, 1.52, z - 0.1)];
+  for (const s of [-1, 1]) for (const t of [-1, 1]) {
+    const x = s * w * 0.3 + t * 0.455;
+    shutters.push(piece(box(0.89, 1.52, 0.05).translate(-x, 1.53, z - 0.13), BOARDS, '#2f6a70'), ...[-0.48, 0.48].map((v) => slab(0.8, 0.09, 0.03, x, 1.5 + v, z - 0.165, '#24525a')));
+  }
+  add('shut', shutters);
+  return group;
 }
 export function footSign() {
   return mesh([slab(0.1, 1.5, 0.1, -0.42, -0.3, 0.05, '#7d7069'), slab(0.1, 1.5, 0.1, 0.42, -0.3, 0.05, '#7d7069'), ...plate('onfoot', 1.12, 0.6, 0, 1.12, -0.02)]);

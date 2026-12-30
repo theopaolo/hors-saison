@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { clamp, lerp } from '../world/noise.js';
 import { artTexture } from '../world/paint.js';
 import { createCabin, spring } from './cabin.js';
-import { createExhaust, createVanModel } from './van.js';
+import { safeSpeed, steer } from './careful.js';
+import { createExhaust, createVanModel, WHEEL } from './van.js';
 
 const WIPER_REST = -1.38;
 
@@ -54,6 +55,8 @@ export function createVan(scene, world, start) {
     inCab: false,
     home: 1, // 0: no light in the back
     asleep: false,
+    radio: { on: false, clear: 0, tape: null, fixed: false }, // systems/radio.js puts its own here
+    tapes: [],
   };
 
   root.position.copy(state.position);
@@ -70,6 +73,8 @@ export function createVan(scene, world, start) {
   let darkness = 0;
   let lived = 1;
   let held = false; // something was in the way a moment ago
+  let easing = false; // it slows down by itself
+  const near = []; // sheep, people and the post van, close enough to matter
   let flashLeft = 0;
 
   function headlightsAtRest() {
@@ -100,7 +105,8 @@ export function createVan(scene, world, start) {
     }
   }
 
-  function update(dt, input, sheepList, trafficPos = null) {
+  // walkers: [who, how wide] for whoever stands about. post: the state of the other van.
+  function update(dt, input, walkers = [], post = null) {
     if (flashLeft > 0) {
       flashLeft = Math.max(0, flashLeft - dt);
       if (!flashLeft) headlightsAtRest();
@@ -142,8 +148,6 @@ export function createVan(scene, world, start) {
     // Subtle slope gravity feel!
     const fwdX = -Math.sin(state.yaw);
     const fwdZ = -Math.cos(state.yaw);
-    const rightX = Math.cos(state.yaw);
-    const rightZ = -Math.sin(state.yaw);
 
     const hAhead = world.getTerrainHeight(state.position.x + fwdX * 1.8, state.position.z + fwdZ * 1.8);
     const hBehind = world.getTerrainHeight(state.position.x - fwdX * 1.8, state.position.z - fwdZ * 1.8);
@@ -160,69 +164,51 @@ export function createVan(scene, world, start) {
     const dirSign = state.speed >= 0 ? 1 : -1;
     // Slightly gentler steering at higher speed so winding roads feel effortless
     const highSpeedDamp = lerp(1.0, 0.62, clamp(Math.abs(state.speed) / 16, 0, 1));
-    state.yaw += state.steerAngle * 1.95 * speedFactor * highSpeedDamp * dirSign * dt;
+    const turn = state.steerAngle * 1.95 * speedFactor * highSpeedDamp * dirSign;
 
-    // Proposed movement
-    const nextX = state.position.x + (-Math.sin(state.yaw)) * state.speed * dt;
-    const nextZ = state.position.z + (-Math.cos(state.yaw)) * state.speed * dt;
-    const nextH = world.getTerrainHeight(nextX, nextZ);
-    const nextNorm = world.getTerrainNormal(nextX, nextZ);
-
-    // Soft shoreline & steep cliff guardrails
-    const tooWet = nextH < 1.35 && nextH < world.getTerrainHeight(state.position.x, state.position.z); // towards dry land is always allowed
-    const tooSteep = nextNorm.y < 0.72;
-    const outOfBounds = !world.inBounds(nextX, nextZ);
-
-    // You cannot drive any closer, but you can always drive away: a sheep that comes up to the van does not pin it down
-    const hits = (p, r) => {
-      const d = Math.hypot(nextX - p.x, nextZ - p.z);
-      return d < r && d < Math.hypot(state.position.x - p.x, state.position.z - p.z);
-    };
-    const closer = (s) => world.offSolid(s, nextX, nextZ) < world.offSolid(s, state.position.x, state.position.z);
-    const solid = world.blockedBy(nextX, nextZ, 1, closer);
-    const blocked = solid || sheepList.some((sh) => hits(sh, 2.25)) || (trafficPos && hits(trafficPos, 3.4));
-
-    state.bump = !held && solid?.climb && Math.abs(state.speed) > 0.8 ? Math.min(1, Math.abs(state.speed) / 8) : 0;
+    // It looks where it goes, and brakes for you
+    near.length = 0;
+    const { x, z } = state.position;
+    for (const [list, r] of walkers) for (const w of list) if (Math.abs(w.x - x) < 16 && Math.abs(w.z - z) < 16) near.push({ x: w.x, z: w.z, r });
+    if (post && Math.hypot(post.position.x - x, post.position.z - z) < 20) for (const d of [1.2, 0, -1.2]) near.push({ x: post.position.x - Math.sin(post.yaw) * d, z: post.position.z - Math.cos(post.yaw) * d, r: 0.95 });
+    const pace = Math.abs(state.speed);
+    const most = safeSpeed(world, { x, z, yaw: state.yaw }, state.speed, pace > 0.5 ? turn / state.speed : 0, near);
+    const eases = pace > most + 0.05;
+    if (eases) state.speed = dirSign * most;
+    if (eases && most < 9) state.braking = true;
+    // Braked hard: the books slide forward, once
+    state.bump = eases && !easing && pace > 5 ? pace / 16 : 0;
+    easing = eases && (easing || pace > 5);
     if (state.bump) {
-      tip.v += Math.sign(state.speed) * state.bump * 2.4;
-      nod.v -= Math.sign(state.speed) * state.bump * 0.32;
+      tip.v += dirSign * state.bump * 2.4;
+      nod.v -= dirSign * state.bump * 0.4;
     }
-    held = blocked || tooWet || tooSteep || outOfBounds;
-    if (held) {
-      state.speed *= -0.15;
-    } else {
-      state.position.x = nextX;
-      state.position.z = nextZ;
-    }
+
+    const way = state.speed * dt;
+    const to = steer(world, { x, z, yaw: state.yaw }, turn * dt, way);
+    const went = (x - to.x) * Math.sin(to.yaw) + (z - to.z) * Math.cos(to.yaw);
+    held = Math.abs(way) > 1e-4 && Math.abs(went) < Math.abs(way) * 0.6;
+    if (held) state.speed = clamp(went / dt, Math.min(0, state.speed), Math.max(0, state.speed)); // what a wall leaves of it. It does not bounce.
+    if (most < 0.3 && input.y) held = true;
+    [state.position.x, state.position.z, state.yaw] = [to.x, to.z, to.yaw];
 
     // Road detection for drag & tire audio
     const rq = world.queryRoad(state.position.x, state.position.z);
     state.onRoad = rq.dist <= rq.width + 0.7;
 
-    // Sample terrain at 4 wheel contact points for natural pitch & roll
-    const hFL = world.getTerrainHeight(
-      state.position.x + fwdX * 1.3 - rightX * 0.9,
-      state.position.z + fwdZ * 1.3 - rightZ * 0.9
-    );
-    const hFR = world.getTerrainHeight(
-      state.position.x + fwdX * 1.3 + rightX * 0.9,
-      state.position.z + fwdZ * 1.3 + rightZ * 0.9
-    );
-    const hRL = world.getTerrainHeight(
-      state.position.x - fwdX * 1.3 - rightX * 0.9,
-      state.position.z - fwdZ * 1.3 - rightZ * 0.9
-    );
-    const hRR = world.getTerrainHeight(
-      state.position.x - fwdX * 1.3 + rightX * 0.9,
-      state.position.z - fwdZ * 1.3 + rightZ * 0.9
-    );
+    // Every wheel has its own ground
+    const [c, k] = [Math.cos(state.yaw), Math.sin(state.yaw)];
+    for (const w of wheels) w.ground = world.getTerrainHeight(state.position.x + c * w.x + k * w.z, state.position.z - k * w.x + c * w.z);
+    const [hFL, hFR, hRL, hRR] = wheels.map((w) => w.ground);
 
     const before = state.position.y;
     const avgY = (hFL + hFR + hRL + hRR) * 0.25;
     state.position.y = lerp(state.position.y, avgY, clamp(dt * 16, 0, 1));
 
-    const terrainPitch = Math.atan2(((hFL + hFR) * 0.5) - ((hRL + hRR) * 0.5), 2.6);
-    const terrainRoll = Math.atan2(((hFL + hRL) * 0.5) - ((hFR + hRR) * 0.5), 1.8);
+    // The body leans half as much as a steep field, and the wheels do the rest: nobody should fear for the books
+    const upright = (a, most) => most * Math.tanh(a / most);
+    const terrainPitch = upright(Math.atan2((hFL + hFR - hRL - hRR) * 0.5, 2.86), 0.34);
+    const terrainRoll = upright(Math.atan2((hFR + hRR - hFL - hRL) * 0.5, 1.8), 0.2);
 
     // Tall body on soft springs: it leans out of bends, nods when braking, bobs on every rise
     const targetSuspRoll = -state.steerAngle * clamp(state.speed / 12, -1, 1) * 0.15;
@@ -264,6 +250,8 @@ export function createVan(scene, world, start) {
 
     state.wheelSpin += (state.speed / 0.42) * dt;
     for (const w of wheels) {
+      const floor = state.position.y + w.x * Math.sin(terrainRoll) * Math.cos(terrainPitch) - w.z * Math.sin(terrainPitch);
+      w.steer.position.y = lerp(w.steer.position.y, WHEEL + clamp(w.ground - floor, -0.2, 0.2), clamp(dt * 18, 0, 1));
       w.spin.rotation.x = -state.wheelSpin;
       if (w.front) w.steer.rotation.y = state.steerAngle * 0.72;
     }
@@ -315,6 +303,9 @@ export function createVan(scene, world, start) {
     state,
     cycleWipers,
     flash,
+    wave: cabin.wave,
+    smile: cabin.smile,
+    sit: cabin.sit,
     followWeather,
     touchables: cabin.touchables,
     // From inside, the back of the van is a real room (room.js), and the picture of one is put away

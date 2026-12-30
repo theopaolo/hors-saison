@@ -431,6 +431,7 @@ export function createPlace(mixer, { world, props, sheep }) {
     gravure: { 'place/stove': 0.2, 'place/clock': 0.14 },
     tissage: { 'place/clock': 0.07 },
     baie: { 'place/stove': 0.24, 'place/clock': 0.1, 'place/wireless': 0.1 },
+    cafe: { 'place/stove': 0.2, 'place/wireless': 0.09 },
   };
   const INDOORS = ['place/stove', 'place/clock', 'place/purr'];
   function indoors(ear) {
@@ -444,6 +445,7 @@ export function createPlace(mixer, { world, props, sheep }) {
     const inside = ear.room === 'tissage';
     keep('place/loom', inside ? (ear.hushed ? 0 : 0.62) : ear.room || darkness > 0.9 ? 0 : 0.42 * clamp(1 - (loom.d - 4) / 62, 0, 1) ** 2, { bus: inside ? 'van' : 'far', pan: inside ? 0.15 : loom.pan, tone: inside ? 16000 : 1500, over: 0.12 });
     if (now('fraser', ear.room === 'baie', 9, 24)) call('bird/hen', ear, ear.x - 1.6, ear.z - 1, { close: 4, gain: 0.4, rate: some(0.94, 1.02) });
+    if (now('gordon', ear.room === 'cafe', 11, 30)) call('bird/gull', ear, ear.x - 1.5, ear.z - 1, { close: 4, gain: 0.3, take: Math.floor(some(0, 3)), rate: some(0.94, 1.0) });
     const shopAt = ear.of(bookshop.x, bookshop.z);
     keep('place/shop', props.shopClosed ? 0 : ear.room ? mine['place/shop'] || 0 : 0.5 * clamp(1 - (shopAt.d - 5) / 24, 0, 1) ** 2, { bus: 'far', pan: shopAt.pan });
     if (now('bell', !props.shopClosed && shopAt.d < 40 && !ear.room, 25, 120)) call('place/bell', ear, bookshop.x, bookshop.z, { close: 7, gain: 0.5, tone: 5000 });

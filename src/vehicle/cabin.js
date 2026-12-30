@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { artTexture, paint, softBox } from '../world/paint.js';
-import { clamp, lerp, valueNoise2D } from '../world/noise.js';
+import { artTexture, card, createCutout, paint, softBox } from '../world/paint.js';
+import { clamp, lerp, smoothstep, valueNoise2D } from '../world/noise.js';
 import { cutout as flatCard, kit, pipe } from './shell.js';
 
 // Ishbel's cab, after twenty-six years. Flat paintings set around the driver's eye, and solid things only where something has to move.
 export const CABIN_ART = [
   'fiches', 'tampon', 'crayons', 'carte', 'carnet', 'photo', 'thermos', 'tasse', 'coquillage', 'laine', 'frere', 'hareng', 'vignette', 'marees', 'postale', 'nocturne', 'pare-soleil',
+  'cassette-ete', 'cassette-brahms', 'cassette-selon', 'radio', 'miroir', 'miroir-cligne', 'miroir-sourit', 'miroir-grimace',
   'retro', 'siege', 'livres', 'rideau', 'pommeau', 'tricot', 'vitre', 'fond', 'plancher', 'paroi', 'pare-brise', 'porte', 'tableau', 'cadrans',
 ].map((name) => `van-${name}`);
 
@@ -90,6 +91,21 @@ function arm(side) {
   return g;
 }
 
+// Whoever drives, seen from the road: the walker (tools/draw/people.py) from the waist up, in five views from the front to the back.
+const TALL = 1.84; // the whole card, as in player/footController.js
+const SEAT = [-0.5, -0.75]; // where they sit: in front of the curtain, or closer to the wheel when a door post would hide them. See sit().
+const FOREARM = 0.34; // so their sleeves are shorter than yours
+const VIEWS = ['face', 'quart', 'cote', 'quart-dos', 'dos'].map((v) => `marcheur-${v}`);
+const BUST = [false, true].map((flip) => {
+  const g = card.clone();
+  const { position: p, uv } = (g.attributes = { ...g.attributes, position: card.attributes.position.clone(), uv: card.attributes.uv.clone() });
+  for (let i = 0; i < 4; i++) {
+    if (p.getY(i) < 0.5) p.setY(i, 0.54), uv.setY(i, 0.54);
+    if (flip) uv.setX(i, 1 - uv.getX(i));
+  }
+  return g;
+});
+
 export function createCabin(body) {
   const cab = new THREE.Group(); // always there, you see it through the windows
   const things = new THREE.Group(); // too small to see from the road
@@ -122,7 +138,7 @@ export function createCabin(body) {
     return mesh;
   });
   const curtains = [-1, 1].map((s) => {
-    const mesh = flat('van-rideau', 0.56, [s * 0.97, 2.4, -0.56], [0, s > 0 ? Math.PI : 0, 0]);
+    const mesh = flat('van-rideau', 0.56, [s * 0.91, 2.4, -0.56], [0, s > 0 ? Math.PI : 0, 0]);
     mesh.material.side = THREE.DoubleSide;
     mesh.geometry.translate(0.2, -mesh.userData.height / 2, 0);
     return mesh;
@@ -161,8 +177,13 @@ export function createCabin(body) {
   const seat = stand('siege', 0.74, -0.62, 0.78, -0.78, 0, 0);
   cab.add(seat);
 
+  // Cassettes, on the engine cover beside the books. The one that plays is in the set.
+  const tapes = ['ete', 'brahms', 'selon'].map((id, i) => ({ id, mesh: stand(`cassette-${id}`, 0.112, -0.125 + i * 0.062, 1.16, -1.1 + i * 0.05, -0.32, 0) }));
+
   // Dials. The left one is the speedometer, the only one in the game.
-  const hood = cutout('van-cadrans', 0.42);
+  const hood = cutout('van-cadrans', 0.42, THREE.FrontSide);
+  // From the road you see the back of them
+  hood.add(new THREE.Mesh(hood.geometry, new THREE.MeshBasicMaterial({ map: artTexture('van-cadrans'), alphaTest: 0.5, side: THREE.BackSide, color: '#221a17' })));
   hood.position.set(0.42, SHELF + 0.088, -1.475);
   hood.rotation.x = -0.24;
   cab.add(hood);
@@ -211,6 +232,17 @@ export function createCabin(body) {
   things.add(mirror);
   const fish = pin('hareng', 0.15, 0.13, 2.06, -1.425, 0, 0);
 
+  // The wireless is painted on the dashboard. Here is what lights up, and what your finger finds.
+  const wireless = new THREE.Group();
+  wireless.position.set(-0.25, 1.362, -1.392);
+  wireless.rotation.x = -0.28;
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.043), new THREE.MeshBasicMaterial({ color: '#ffb861', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  dial.position.set(0, 0.027, 0.004);
+  // What it could not swallow, until somebody pulls it out
+  const loop = kit().add(pipe([[0.03, -0.012, 0.004], [0.036, -0.03, 0.014], [0.022, -0.05, 0.018], [0.04, -0.075, 0.016], [0.026, -0.1, 0.02], [0.034, -0.12, 0.024]], 0.0032, 5), '#6b4a38').mesh(false);
+  wireless.add(dial, loop);
+  cab.add(wireless);
+
   // Glass: salt and dust in front, and the driver's pane that winds down
   const dusty = (geo, opacity) => new THREE.Mesh(geo, paint({ map: artTexture('van-vitre'), transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }, { brushed: false }));
   const screen = dusty(new THREE.PlaneGeometry(1.9, 0.83), 0.7);
@@ -236,9 +268,45 @@ export function createCabin(body) {
 
   const hands = [-1, 1].map((side) => {
     const g = arm(side);
-    things.add(g);
-    return { g, side, elbow: new THREE.Vector3(0.42 + side * 0.3, 1.13, -0.56) };
+    // From the elbow to the shoulder, only seen from outside
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 1, 6, 14).rotateX(Math.PI / 2), g.userData.wool[2]);
+    cab.add(g, upper);
+    return { g, side, upper, elbow: new THREE.Vector3(0.42 + side * 0.3, 1.13, -0.56), shoulder: new THREE.Vector3(0.42 + side * 0.18, 1.46, SEAT[1]) };
   });
+  const driver = createCutout(VIEWS[4], TALL);
+  driver.castShadow = driver.receiveShadow = false;
+  body.add(driver);
+  // The wing mirrors. If you can see one from behind, whoever drives can see you: the right one has their face in it.
+  const glasses = [-1, 1].map((s) => {
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.128, 0.204), new THREE.MeshBasicMaterial());
+    glass.position.set(s * 1.25 - s * Math.sin(0.2) * 0.02, 1.88, -1.84 + Math.cos(0.2) * 0.02);
+    glass.rotation.y = -s * 0.2;
+    cab.add(glass);
+    return glass;
+  });
+  const [mirrored, reflection] = [glasses[1], new THREE.MeshBasicMaterial({ map: artTexture('van-miroir') })];
+  const plain = glasses.map((g) => g.material);
+  let waving = 0;
+  let glad = 0; // seconds left to smile
+  let sore = 0; // the same after a bad bump. Below 0, how long since the last one.
+  let mood = ''; // the end of the name of a drawing: features() in people.py
+  let sits = SEAT[1];
+  // eye: where it is seen from. there: somebody sits at the wheel.
+  const from = new THREE.Vector3();
+  function sit(eye, there) {
+    driver.visible = there;
+    mirrored.material = there ? reflection : plain[1];
+    for (const h of hands) h.there = there;
+    if (!there) return;
+    body.worldToLocal(from.copy(eye));
+    const side = Math.atan2(from.x - 0.42, -from.z - 0.6); // 0 from the front, half a turn from behind, above 0 on the driver's side
+    const view = Math.round((Math.abs(side) / Math.PI) * 4);
+    driver.show(VIEWS[view] + (view < 2 ? mood : ''));
+    reflection.map = artTexture(`van-miroir${mood}`);
+    driver.geometry = BUST[+(side < 0)];
+    // From the driver's side, three quarters front, they show in the door window. Closer to the wheel only their sleeve would.
+    sits = lerp(SEAT[1], SEAT[0], smoothstep(1.4, 0.7, side) * smoothstep(0, 0.25, side));
+  }
 
   // Gear lever. Second sticks.
   const lever = new THREE.Group();
@@ -271,6 +339,8 @@ export function createCabin(body) {
   touch(photo, 'L’appareil photo', 'photo');
   touch(cards, 'Les fiches d’Ishbel', 'cards');
   touch(wheel, 'Klaxonner', 'horn');
+  touch(wireless, 'La radio', 'radio', [0.32, 0.15, 0.05]);
+  touch(mirror, 'Voir la route de loin', 'seat', [0.34, 0.12, 0.03]);
 
   const wipers = [0.5, -0.36].map((x) => {
     const g = new THREE.Group();
@@ -318,17 +388,43 @@ export function createCabin(body) {
     lever.rotation.z = lerp(lever.rotation.z, -gx * 0.07, k) + catchy + Math.sin(clock * 47) * 0.0025;
     lever.rotation.x = lerp(lever.rotation.x, -gz * 0.09, k);
 
-    if (!things.visible) return;
-
-    for (const { g, side, elbow } of hands) {
-      g.visible = state.inCab; // nobody at the wheel, no arms
+    open = lerp(open, state.windowOpen ? 1 : 0, 1 - Math.exp(-dt * 3));
+    pane.position.y = 1.86 - open * 0.7;
+    crank.rotation.x = open * 9;
+    waving = Math.max(0, waving - dt);
+    glad = Math.max(0, glad - dt);
+    sore -= dt;
+    if (state.jolt > 0.5 && sore < -5) sore = 0.6;
+    mood = glad ? '-sourit' : sore > 0 ? '-grimace' : clock % 4.1 < 0.13 || clock % 6.7 < 0.13 ? '-cligne' : '';
+    driver.position.set(0.42 - state.suspRoll * 0.5, 1.79 + Math.sin(clock * 23) * (state.jolt || 0) * 0.015 - TALL * 0.861, sits);
+    driver.rotation.z = -state.suspRoll * 0.6;
+    for (const { g, side, upper, elbow, shoulder, there } of hands) {
+      g.visible = state.inCab || !!there; // nobody at the wheel, no arms
+      upper.visible = g.visible && !state.inCab;
+      g.children[3].scale.y = upper.visible ? (FOREARM - 0.088) / 0.62 : 1;
+      if (!g.visible) continue;
+      shoulder.z = sits;
       const a = side * 0.86 - wheel.rotation.z * 0.6;
       grip.set(Math.sin(a) * RIM, Math.cos(a) * RIM, 0.012).applyEuler(wheel.rotation.clone().set(TILT, 0, 0)).add(wheel.position);
       if (side < 0) grip.lerp(reach.copy(knob).applyEuler(lever.rotation).add(lever.position).add({ x: 0, y: 0.02, z: 0.01 }), THREE.MathUtils.smoothstep(away, 0.15, 0.85));
+      else if (waving) grip.lerp(reach.set(0.66, 1.76 + Math.sin(clock * 11) * 0.012, -1.14), clamp(Math.min(waving, 1.3 - waving) * 5, 0, 1));
       g.position.copy(grip);
-      for (const w of g.userData.wool) w.emissive.copy(indoors).multiply(w.color);
-      g.lookAt(reach.copy(elbow).applyMatrix4(things.matrixWorld)); // +Z towards the elbow
+      for (const w of g.userData.wool) w.emissive.copy(indoors).multiply(w.color).multiplyScalar(state.inCab ? 1 : 0);
+      reach.copy(elbow);
+      g.lookAt(from.copy(reach).applyMatrix4(cab.matrixWorld)); // +Z towards the elbow
+      if (!upper.visible) continue;
+      reach.sub(grip).normalize().multiplyScalar(FOREARM).add(grip); // where the sleeve ends
+      upper.position.copy(reach).add(shoulder).multiplyScalar(0.5);
+      upper.scale.z = reach.distanceTo(shoulder);
+      upper.lookAt(from.copy(shoulder).applyMatrix4(cab.matrixWorld));
     }
+    const { on, clear, tape, fixed } = state.radio;
+    loop.visible = !fixed;
+    dial.material.opacity = lerp(dial.material.opacity, on ? 0.34 + 0.3 * clear : 0, 1 - Math.exp(-dt * 16));
+    for (const m of plain) m.color.copy(sky.color).multiplyScalar(0.8);
+    reflection.color.setScalar(0.9 - darkness * 0.62);
+    if (!things.visible) return;
+    for (const t of tapes) t.mesh.visible = state.tapes.includes(t.id) && tape !== t.id;
 
     // Everything on the shelf slides a little out of the bend, and comes back
     const s = slide.step(pull * 0.0045, dt);
@@ -340,10 +436,7 @@ export function createCabin(body) {
     fish.rotation.z = dangle.step(clamp(pull * 0.05, -0.45, 0.45) + Math.sin(clock * 1.1) * 0.02, dt);
     fish.rotation.y = 0.35 + Math.sin(clock * 0.63) * 0.35;
 
-    // The window: the pane goes down, the wind comes in, paper lifts
-    open = lerp(open, state.windowOpen ? 1 : 0, 1 - Math.exp(-dt * 3));
-    pane.position.y = 1.86 - open * 0.7;
-    crank.rotation.x = open * 9;
+    // The wind comes in, paper lifts
     const gust = (0.04 + open * (0.18 + speed * 0.022)) * (0.4 + valueNoise2D(clock * 1.7, 3));
     papers.forEach(({ mesh, turn, lift }, i) => {
       if (!lift) return;
@@ -364,7 +457,7 @@ export function createCabin(body) {
     for (const w of shelves) w.material.color.setScalar(0.66 + darkness * 0.36);
   }
 
-  return { touchables, wipers, sky, update, showRoom(on, back) {
+  return { touchables, wipers, sky, update, sit, smile: () => (glad = 2.2), wave: () => ([waving, glad] = [1.3, 2.6]), showRoom(on, back) {
       for (const mesh of backdrop) mesh.visible = !on;
       cab.visible = !back;
       if (back) things.visible = false;

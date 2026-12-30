@@ -225,6 +225,10 @@ export function createMusic(mixer) {
     scene = now;
     open();
     if (!desk) return;
+    if (scene.radio) { // somebody else plays
+      leave();
+      rest = Math.max(rest, 30);
+    }
     const quiet = !!(scene.person || scene.reading);
     if (quiet !== ducked) {
       ducked = quiet;
@@ -256,7 +260,7 @@ export function createMusic(mixer) {
       if (mixer.now > on.over) finish();
       return;
     }
-    if (mixer.now < busy || quiet) return;
+    if (mixer.now < busy || quiet || scene.radio) return;
     if (scene.place === 'mile') { // the wind has stopped, one note comes up
       if (since('wood') > 5 * MINUTE) small('wood', 2);
       return;
@@ -271,7 +275,7 @@ export function createMusic(mixer) {
     cue(name) {
       open();
       const [what, id] = name.split(':');
-      CUES[what]?.(id);
+      if (!scene.radio || ['title', 'start', 'end', 'stand'].includes(what)) CUES[what]?.(id);
     },
     // Every frame. scene: see systems/audio.js
     update,

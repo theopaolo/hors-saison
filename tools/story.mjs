@@ -1,6 +1,6 @@
 // Reads src/story.js the way the game does and says what would break or look wrong. Run: node tools/story.mjs
 import { existsSync, readFileSync } from 'node:fs';
-import { BEACH, BOOKS, CARDS, ENDING, GIVEN, HUTS, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
+import { BEACH, BOOKS, CARDS, ENDING, GIVEN, HUTS, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, RADIO, ROOF, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
 import { POINTS, WHENS } from '../src/points.js';
 
 const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
@@ -56,7 +56,13 @@ for (const l of LOST) {
   must([...PEOPLE, ...VILLAGERS].some((p) => p.id === l.to) && drawn(`objet-${l.id}`), 'objet perdu sans propriétaire ou sans dessin', l.id);
   spoken.push(l.reply);
 }
-const seen = [...Object.values(LOOKS), ...KNOCKS, ...Object.values(HUTS).flat().flatMap((r) => [r.see, ...r.cakes.map((c) => c.text)]), ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
+// On the roof of the van, and on its wireless
+for (const it of ROOF) must(src('vehicle/roof.js').includes(`  ${it.id}() {`) && it.name.length <= 34, 'objet du toit que le jeu ne sait pas construire, ou au nom trop long', it.id);
+spoken.push(RADIO.reply, RADIO.far);
+must(RADIO.ask.length <= 34, 'question trop longue', RADIO.ask);
+for (const [id, tape] of Object.entries(RADIO.tapes)) must(tape.name.length <= 34 && drawn(`van-cassette-${id}`), 'cassette sans dessin ou au nom trop long', id);
+for (const v of VILLAGERS) for (const q of v.rounds.flatMap((r) => r.asks || [])) must(!q.tape || RADIO.tapes[q.tape], 'cassette qui n’existe pas', q.name);
+const seen = [...ROOF.map((it) => it.text), RADIO.first, ...RADIO.waves.flatMap((w) => [w.cut, w.full]), ...Object.values(RADIO.tapes).flatMap((t) => [t.got, t.text]), ...Object.values(LOOKS), ...KNOCKS, ...Object.values(HUTS).flat().flatMap((r) => [r.see, ...r.cakes.map((c) => c.text)]), ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
 for (const text of seen) must(text.length <= 150, `trop long à lire en passant, ${text.length} signes`, text);
 for (const rounds of Object.values(HUTS)) {
   must(rounds.length === ROUNDS.length, 'trois tournées attendues', rounds[0].see);

@@ -27,7 +27,7 @@ const BODY = [
   [2.46, 0.88, 0.52, 2.5, 0.22],
 ];
 const AXLES = [-1.5, 1.36]; // where the arches are cut in the painting
-const WHEEL = 0.4;
+export const WHEEL = 0.4;
 
 const STEEL = '#8f918b';
 const DARK = '#2c2c33';
@@ -149,7 +149,7 @@ export function createVanModel() {
     const mesh = spin.mesh();
     steer.add(mesh);
     root.add(steer);
-    return { steer, spin: mesh, front: z < 0 };
+    return { steer, spin: mesh, front: z < 0, x: s * 0.9, z };
   }));
 
   return { root, body, lining, step, ladder, tarp, lamp, home, wheels, halo, headGlass, tailGlass };

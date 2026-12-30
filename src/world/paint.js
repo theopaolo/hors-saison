@@ -13,7 +13,7 @@ export const artUrl = (name) => urls[name];
 export const artNames = (like) => Object.keys(urls).filter((name) => like.test(name));
 
 // Shared by every material that sways
-export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
+export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uTrail: { value: null }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
 
 // Linear GLSL literal of an sRGB colour
 export const lin = (hex) => `vec3(${new THREE.Color(hex).toArray().map((v) => v.toFixed(5)).join(', ')})`;
@@ -101,11 +101,16 @@ CHUNK.lights_fragment_begin = CHUNK.lights_fragment_begin.replace(/\? getShadow\
 export const CLOUD_GLSL = /* glsl */ `
   uniform float uTime, uWind, uCloudShade, uWet;
   uniform vec4 uPress[2]; // x, z and reach of who pushes through the plants: the van, and you
+  uniform highp sampler2D uTrail; // where the wheels went, see render/tracks.js
   // A plant that is pushed bends over its foot and keeps its length: xy where its top goes, z how high it still stands
   vec3 pressed(vec2 p) {
     vec2 a = p - uPress[0].xy, b = p - uPress[1].xy;
     float i = smoothstep(uPress[0].z, uPress[0].z * 0.45, length(a)), j = smoothstep(uPress[1].z, uPress[1].z * 0.3, length(b));
     vec2 bent = a * i * 0.93 / max(length(a), 0.1) + b * j * 0.7 / max(length(b), 0.1);
+    ivec2 cell = ivec2(floor(p * 2.0)), tile = (cell >> 8) & 15;
+    vec2 rolled = texelFetch(uTrail, cell & 255, 0).rg;
+    float way = rolled.g - float(tile.x * 16 + tile.y) * 8.0; // it is only about this spot, not about the next one 128 m away
+    if (rolled.r > 0.0 && way >= 0.0 && way < 8.0) bent += vec2(-sin(way), -cos(way)) * 0.9 * smoothstep(90.0, 25.0, uTime - rolled.r);
     bent *= min(1.0, 0.95 / max(length(bent), 0.001));
     return vec3(bent, sqrt(1.0 - dot(bent, bent)));
   }
@@ -196,7 +201,7 @@ async function loadStrip(name) {
 
 // Every pose of everybody goes this way, hundreds of them, without touching a pixel on this thread.
 // The colours arrive multiplied by their alpha, so there is no dark halo to repair, and the card divides them again.
-const POSES = /^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|poule|becasseau|huitrier|crabe|loutre|lapin|chat)/;
+const POSES = /^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat)/;
 async function loadPose(name) {
   const blob = await (await fetch(urls[name])).blob();
   const tex = new THREE.Texture(await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }));

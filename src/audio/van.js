@@ -44,7 +44,7 @@ export function createVanSound(mixer, world) {
   let hiccup = 4; // seconds before it misses a beat
   let chirped = -99;
   let lid = 1; // 1 the lid of the glove box is loose, 0 the brakes have thrown it shut
-  let toPuddle = 30; // metres
+  let splashed = 0; // the clock when a wheel last went through a puddle
   let post = null;
   let postFar = 0;
 
@@ -352,11 +352,12 @@ export function createVanSound(mixer, world) {
     keep('van/lid', lid > 0.95 ? 0.26 * rings : 0, { rate: rpm / 1500, over: 0.12 });
 
     // Water lies in the low places of the road
-    if (wet > 0.35 && state.onRoad && (toPuddle -= rolling * dt) < 0) {
-      toPuddle = (12 + Math.random() * 60) / wet;
-      const deep = 0.35 + Math.random() * 0.65;
-      for (const [after, k] of [[0, 1], [(2 * AXLE) / Math.max(rolling, 2), 0.6]]) mixer.play('step/puddle', { bus: 'van', gain: near * deep * k * clamp(rolling / 8, 0.2, 1) * 1.5, rate: 0.62 + Math.random() * 0.14, pan: (inside ? 0 : at.pan) + (Math.random() - 0.5) * 0.5, tone: inside ? 1700 : 9000, at: mixer.now + after });
+    if (state.puddle && rolling > 0.4 && mixer.now - splashed > 0.14) {
+      splashed = mixer.now;
+      const deep = 0.3 + Math.random() * 0.4 + 0.3 * wet;
+      mixer.play('step/puddle', { bus: 'van', gain: near * deep * clamp(rolling / 8, 0.2, 1) * 1.5, rate: 0.62 + Math.random() * 0.14, pan: (inside ? 0 : at.pan) + (Math.random() - 0.5) * 0.5, tone: inside ? 1700 : 9000 });
     }
+    state.puddle = 0;
     overGrid(state, near * 0.9, inside ? 0 : at.pan);
     if (inside && state.wiperSwipeTriggered) mixer.play('van/wiper', { gain: 1.3, rate: state.wipersMode === 1 ? 0.92 : 1.02, pan: 0.05 });
 

@@ -211,6 +211,7 @@ export function createWorldProps(scene, world, sky) {
   }
   const houses = []; // { x, z, turn, w, d }
   const spill = []; // see lampLight
+  const late = []; // that of the café, which is dark in January
   const paths = []; // [x, z, the point of the road] from the doors, no wall may cross them
   const onPath = (x, z) => paths.some(([a, b, to]) => {
     const t = Math.min(1, Math.max(0, ((x - a) * (to.x - a) + (z - b) * (to.z - b)) / ((to.x - a) ** 2 + (to.z - b) ** 2)));
@@ -227,7 +228,7 @@ export function createWorldProps(scene, world, sky) {
     const built = place(look.work ? build.apart(u, make) : make(), s.x, s.z, s.turn, 0.2);
     for (const o of built.userData.spill) {
       const turn = s.turn + o.turn;
-      spill.push({ x: s.x + Math.cos(turn) * o.x + Math.sin(turn) * o.out, z: s.z - Math.sin(turn) * o.x + Math.cos(turn) * o.out, turn, w: o.w });
+      (look.work === 'cafe' ? late : spill).push({ x: s.x + Math.cos(turn) * o.x + Math.sin(turn) * o.out, z: s.z - Math.sin(turn) * o.x + Math.cos(turn) * o.out, turn, w: o.w });
     }
     skirt(s.x, s.z, w + 0.3, d + 0.3, s.turn, look.work && seededRandom(v));
     boxed(s.x, s.z, s.turn, w, d, 0, 0, { r: w * 0.56 });
@@ -242,6 +243,7 @@ export function createWorldProps(scene, world, sky) {
     houses.push({ x: s.x, z: s.z, turn: s.turn, w, d, porch: !!look.porch, y: height(s.x, s.z) });
     if (look.lit || smoke) chimneys.push(new THREE.Vector3(s.x + c * (w / 2 - 0.4), height(s.x, s.z) + (look.thatched ? 5.6 : 6.9), s.z - k * (w / 2 - 0.4)));
     if (look.shop) chimneys.at(-1).shop = true;
+    if (look.work === 'cafe') chimneys.at(-1).cafe = true;
     return s;
   }
 
@@ -312,7 +314,10 @@ export function createWorldProps(scene, world, sky) {
     gravure: home(462, 288, 13, { w: 8.4, d: 5.6, ink: '#efece4', trim: '#b9aba0', lit: true, work: 'gravure', shed: 1, door: '#3c3a45' }),
     tissage: home(546, 484, 14, { w: 8.6, d: 4.8, ink: '#94816c', trim: '#e4ddcd', what: build.TIMBER, roofing: build.TIMBER, roof: '#6c7680', smoke: true, work: 'tissage' }),
     baie: home(591, 516, 14, { w: 9.6, d: 5.8, ink: '#f0ece0', trim: '#c9bfae', roof: '#767380', lit: true, work: 'rhona' }),
+    cafe: home(771, 366, -13, { w: 9.2, d: 5.6, ink: '#f1ead8', trim: '#2f6a70', roof: '#686b76', lit: true, work: 'cafe' }),
   };
+  const cafe = work.cafe;
+  const front = place(build.cafeFront(9.2, 5.6, (x, z) => height(cafe.x + x * Math.cos(cafe.turn) + z * Math.sin(cafe.turn), cafe.z - x * Math.sin(cafe.turn) + z * Math.cos(cafe.turn)) - height(cafe.x, cafe.z) + 0.2), cafe.x, cafe.z, cafe.turn, 0.2);
   // Two sheep at the shop. They are not customers, they like the wall.
   for (const [art, a, b, tall] of [['mouton-couche', 2.3, 3.6, 0.74], ['mouton-couche-2', -3.1, 4.3, 0.78]]) {
     const s = work.epicerie;
@@ -555,6 +560,10 @@ export function createWorldProps(scene, world, sky) {
   for (const turn of [0.5, 1.5, 5.4]) animals.bird('goeland', 0.62, lhX, lhZ, 24 + rand() * 12, 15 + rand() * 8, { perch: [lhX + Math.cos(turn) * 4.05, lhY + 2.0, lhZ + Math.sin(turn) * 4.05] });
   for (const seat of [[0.55, -1.0, 0], [-0.4, -1.15, 14], [0.05, -0.55, 31]]) animals.bird('goeland', 0.62, start.position.x, start.position.z, 30 + rand() * 14, 22 + rand() * 8, { seat });
 
+  // Gordon, on the ridge of the café, which he considers his
+  const ridge = [cafe.x + Math.cos(cafe.turn) * 1.6, height(cafe.x, cafe.z) + 5.4, cafe.z - Math.sin(cafe.turn) * 1.6];
+  animals.bird('goeland', 0.62, cafe.x, cafe.z, 22, height(cafe.x, cafe.z) + 15, { perch: ridge });
+
   const flocks = createFlocks(scene, rand, beachSeat.position, gaze);
 
   /* ---------- People ---------- */
@@ -573,6 +582,9 @@ export function createWorldProps(scene, world, sky) {
   door.rotation.y = lastHouse.turn + Math.PI;
   const lamps = lampLight(spill, height);
   scene.add(door, lamps, wetGlow(spill, world.land));
+  const cafeLight = [lampLight(late, height), wetGlow(late, world.land)];
+  cafeLight[0].material = lamps.material;
+  scene.add(...cafeLight);
 
   const spots = {
     iain: [quay.x, quay.z],
@@ -754,5 +766,5 @@ export function createWorldProps(scene, world, sky) {
   }
   const shut = houses.filter((h) => h !== shop && h.x !== lastHouse.x && h.x !== croft.x && h.x !== keeper[0] && !Object.values(work).some((o) => o.x === h.x));
 
-  return { gangway, phone: new THREE.Vector3(call.x,height(call.x,call.z),call.z), hail, animals, landmarks, people, beachSeat, start, settle, chimneys, houses, doors, shut, lighthouse: light, outside: traces.outside, update };
+  return { cafe: { front, light: cafeLight }, gangway, phone: new THREE.Vector3(call.x,height(call.x,call.z),call.z), hail, animals, landmarks, people, beachSeat, start, settle, chimneys, houses, doors, shut, lighthouse: light, outside: traces.outside, update };
 }
