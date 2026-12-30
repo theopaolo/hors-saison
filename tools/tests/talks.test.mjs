@@ -1,0 +1,96 @@
+// Every conversation of the game, walked to its end: nothing is said twice, and nobody talks for ever
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import test from 'node:test';
+
+// The page, the pictures and the letters are left out. What the card would show ends up in "card".
+const card = (globalThis.card = {});
+const fakes = {
+  'ui/dom.js': `const node = () => ({ classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, style: {}, dataset: {}, matches: () => false, addEventListener() {}, querySelector: () => node(), replaceChildren() {}, setAttribute() {}, firstChild: {} });
+    const nodes = {}; export const $ = (id) => (nodes[id] ||= node()); export const el = (tag, props) => props; export const show = () => {};`,
+  'ui/speech.js': `export const utter = (says, then) => { card.says = says.map((s) => s.textContent ?? s).join(''); card.then = then; card.open = true; };
+    export const hush = () => { card.open = false; }; export const press = () => false, isTalking = () => false, isAsking = () => false;`,
+  'world/places.js': 'export const PLACES = [];',
+  'ui/post.js': 'export const reply = () => null;',
+  'world/paint.js': `export const artUrl = (name) => (card.art = name);`,
+};
+registerHooks({ load(url, context, next) {
+  const fake = Object.keys(fakes).find((file) => url.endsWith('/src/' + file));
+  if (fake) return { format: 'module', shortCircuit: true, source: fakes[fake] };
+  return url.endsWith('.json') ? { format: 'module', shortCircuit: true, source: `export default ${readFileSync(new URL(url))}` } : next(url, context);
+} });
+const { createNarrative } = await import('../../src/systems/narrative.js');
+const { newJournal } = await import('../../src/systems/journey.js');
+const { HUTS, LOOKS, LOST, PEOPLE, VILLAGERS } = await import('../../src/story.js');
+
+const at = { x: 0, y: 0, z: 0 };
+const quiet = new Proxy({}, { get: () => () => {} });
+function game({ stage, radio, carried }) {
+  const journal = Object.assign(newJournal(), { stage, arrival: null, radio, gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
+  const people = PEOPLE.map((p) => ({ ...p, position: at, said: 0, ...(stage !== 'october' && { lent: p.offers[0], favour: p.winter.choices[0] }) }));
+  const spots = (ids) => Object.fromEntries(ids.map((id) => [id, { position: at }]));
+  const props = { people, landmarks: [], shut: [], beachSeat: { position: { x: 99, z: 99 }, radius: 1 }, outside: { lost: spots(LOST.map((l) => l.id)), looks: spots(Object.keys(LOOKS)), huts: spots(Object.keys(HUTS)) } };
+  const rooms = { rooms: {}, active: { door: at } };
+  const foot = { state: { active: true, moving: 0, room: null, position: at }, goBeside() {} };
+  const shelf = { read: ({ done }) => done({}), record: ({ done }) => done({}), listen: () => (journal.listened = true), openShelf: ({ choices, onLend }) => onLend({ name: 'livre', reply: 'Merci pour le livre.', ...choices[0] }) };
+  const narrative = createNarrative(props, { looks: [], items: [], nearest: () => null }, quiet, { learn: () => false, local: (id) => id }, quiet, quiet, quiet, { rain: 1, darkness: 1 }, rooms, foot, () => {},
+    { journal, scenes: shelf, settings: { manual: false }, ready: () => false, checkpoint() {}, radio: () => ({ give() {}, mend: () => (journal.radio = 'fixed') }), openVan() {} });
+  if (carried) for (const l of narrative.lost) l.state = 'carried';
+  // Stands in front of somebody, alone with them
+  const look = (who, indoors) => {
+    const folk = { id: who.id, position: at, mesh: { position: at }, tall: 1.8 };
+    foot.state.room = indoors ? { folk: [folk], looks: [], way: { x: 9, z: 9 } } : null;
+    for (const p of people) p.position = !indoors && p.id === who.id ? at : { x: 999, z: 999 };
+    narrative.look(at, foot, { position: { x: 500, z: 500 }, yaw: 0 }, () => {});
+    return narrative.action?.person?.id === who.id;
+  };
+  return { narrative, look };
+}
+
+// Presses the key until they have nothing left, and answers with the reply that choose picks
+function talk({ narrative, look }, who, indoors, choose) {
+  const said = [];
+  let presses = 0;
+  while (look(who, indoors)) {
+    assert.ok(++presses < 80, `${who.id} never stops: ${said.slice(-4).join(' | ')}`);
+    card.says = '';
+    narrative.use();
+    if (card.says) {
+      said.push(card.says);
+      assert.ok(existsSync(new URL(`../../src/art/${card.art}.webp`, import.meta.url)) || existsSync(new URL(`../../src/art/${card.art.replace(/-2$/, '')}.webp`, import.meta.url)), card.art);
+    }
+    const next = card.open && card.then?.();
+    if (!next?.replies) continue;
+    assert.ok(next.replies.length <= 4 && next.replies.at(-1).leaves, `a way out on the last line, ${who.id}`);
+    card.says = '';
+    choose(next.replies).run();
+    if (card.says) said.push(card.says);
+  }
+  return said;
+}
+
+const everybody = [...PEOPLE, ...VILLAGERS];
+for (const stage of ['october', 'january', 'thursday', 'april', 'stay']) {
+  for (const more of [{}, { radio: 'heard', carried: true }]) {
+    test(`${stage}${more.radio ? ', with their things and a broken radio' : ''}: everybody comes to an end and says nothing twice`, () => {
+      for (const who of everybody) for (const indoors of who.rounds ? [true] : [false, true]) {
+        if (who.rounds && !who.rounds[{ october: 0, january: 1, thursday: 1, april: 2, stay: 2 }[stage]].greet) continue;
+        for (const pick of [(r) => r[0], (r) => r.at(-2)]) {
+          const said = talk(game({ stage, ...more }), who, indoors, pick);
+          assert.equal(new Set(said).size, said.length, `${who.id} repeats: ${said.filter((s, i) => said.indexOf(s) !== i)}`);
+          assert.ok(indoors || stage !== 'october' || said.length > 3, `${who.id} says ${said.length} lines`);
+        }
+      }
+    });
+  }
+}
+test('leaving ends the talk and leaves the rest for later', () => {
+  const g = game({ stage: 'october' });
+  const hector = VILLAGERS.find((v) => v.id === 'hector');
+  assert.ok(g.look(hector, true));
+  g.narrative.use();
+  card.then().replies.at(-1).run();
+  assert.equal(card.open, false);
+  assert.ok(g.look(hector, true), 'he still has something to say');
+});

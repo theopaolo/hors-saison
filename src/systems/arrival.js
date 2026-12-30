@@ -3,13 +3,12 @@ import { ARRIVAL } from '../story.js';
 import { say as t } from '../language.js';
 import { artUrl, createCutout } from '../world/paint.js';
 import { calm } from '../world/acting.js';
-import { isTalking, hurry } from '../ui/speech.js';
+import { hush, press } from '../ui/speech.js';
 import { painted } from '../ui/painted.js';
 import { $, el, show } from '../ui/dom.js';
 
 // How the game begins: the letter at the rail, the woman who sells the tickets, the island, fifteen metres of pier with a suitcase,
 // and the first book, chosen in the back of the van. The camera of the crossing is in render/passage.js.
-const FOREVER = 1e8; // milliseconds: on the boat nothing you read goes away by itself
 const LANDING = 13; // metres from the van
 const WALK = 9; // seconds on the pier before the boat has gone
 
@@ -38,7 +37,6 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
   let roar = 0; // how much of what you say it covers
   let ashore = -1; // seconds since you stepped off
   let written = false;
-  let pending = null; // the answers you have not given yet: put the ring away and it comes back
 
   /* ---------- On the water ---------- */
   function page(i) {
@@ -53,19 +51,15 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
       return Infinity;
     };
   }
-  const speaks = (text, frame = 'passeuse-parle', portrait = 'passeuse') => () => {
+  // two: what you can answer, once she has said it. given: what it does.
+  const speaks = (text, { frame = 'passeuse-parle', portrait = 'passeuse', two, given } = {}) => () => {
     show($('aside'), false);
     crossing.frame = frame;
-    narrative.say(text, ARRIVAL.name, `portrait-${portrait}`, FOREVER);
-    return Infinity;
-  };
-  // Two answers, held out like everything else in the game
-  const answers = ([one, two], then) => () => {
-    show($('speech'), false);
-    crossing.frame = 'passeuse-ecoute';
-    const give = (text) => ({ name: text, run: () => { pending = null; narrative.chose(text); then?.(text); next(); } });
-    pending = () => satchel.open([{ art: 'van-fiches', ...give(one) }, { art: 'livre-phares', ...give(two) }]);
-    pending();
+    narrative.say(text, ARRIVAL.name, `portrait-${portrait}`, () => {
+      if (!two) return { word: t('Continuer', 'Go on') };
+      crossing.frame = 'passeuse-ecoute';
+      return { replies: two.map((name) => ({ name, run() { narrative.chose(name); given?.(name); next(); } })) };
+    });
     return Infinity;
   };
   // What you say, by hand on the water. drowned: the engine takes the end of it.
@@ -82,7 +76,7 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
     show(words, true);
   }
   const asks = (text) => () => {
-    show($('speech'), false);
+    hush();
     crossing.frame = 'passeuse-ecoute';
     mine(text);
     narrative.chose(text);
@@ -91,7 +85,7 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
   function hands_over() {
     const ticket = finds.items.find((f) => f.id === 'billet');
     crossing.frame = 'passeuse-billet';
-    show($('speech'), false);
+    hush();
     if (!ticket.found) {
       finds.take(ticket);
       notebook.add({ type: 'find', item: ticket });
@@ -106,12 +100,12 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
     () => 2.6,
     near(560), page(0), near(500), page(1), near(440), page(2),
     () => { show(sheet, false); audio.hand('fold'); crossing.wanted = true; crossing.frame = 'passeuse'; return 1.9; },
-    near(380), speaks(ARRIVAL.greet), answers(ARRIVAL.why), near(320), speaks(ARRIVAL.ishbel), near(290), speaks(ARRIVAL.read, 'passeuse', 'passeuse-2'),
-    answers(ARRIVAL.aloud, (text) => { roar = 1; mine(text, true); }),
+    near(380), speaks(ARRIVAL.greet, { two: ARRIVAL.why }), near(320), speaks(ARRIVAL.ishbel), near(290),
+    speaks(ARRIVAL.read, { frame: 'passeuse', portrait: 'passeuse-2', two: ARRIVAL.aloud, given(text) { hush(); roar = 1; mine(text, true); } }),
     () => 2.5,
     () => { roar = 0; return 0.5; },
-    near(250), speaks(ARRIVAL.good, 'passeuse-parle-2', 'passeuse-2'), asks(ARRIVAL.who), speaks(ARRIVAL.mother), hands_over,
-    () => { show($('speech'), false); crossing.wanted = false; weather.toward('golden'); return 1.6; },
+    near(250), speaks(ARRIVAL.good, { frame: 'passeuse-parle-2', portrait: 'passeuse-2' }), asks(ARRIVAL.who), speaks(ARRIVAL.mother), hands_over,
+    () => { hush(); crossing.wanted = false; weather.toward('golden'); return 1.6; },
     // The hills, the village with its one window, then the pier. The title is written while it comes.
     near(0), () => 6,
     () => { title.innerHTML = painted('ui-titre', false); show(title, true); audio.cue('title'); written = true; return 6.5; },
@@ -133,14 +127,11 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
   }
   // The one key: the end of the sentence, or the next one
   function act() {
-    if ($('speech').matches('.shown') && isTalking()) return hurry();
-    if (pending) pending();
-    else if (wait === Infinity && beats.length) next();
+    if (press()) return;
+    if (wait === Infinity && beats.length) next();
   }
   function skip() {
     if (passage.state.shot !== 'arrive') return;
-    satchel.close();
-    pending = null;
     const ticket = finds.items.find((f) => f.id === 'billet');
     if (!ticket.found) {
       finds.take(ticket);
@@ -159,7 +150,8 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
     iain.mesh.position.copy(iain.position);
   }
   function land() {
-    for (const node of [sheet, title, $('speech'), $('aside')]) show(node, false);
+    hush();
+    for (const node of [sheet, title, $('aside')]) show(node, false);
     beats = [];
     wait = Infinity;
     passage.end();
@@ -185,7 +177,8 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
   function openVan() {
     journal.arrival = 'van';
     foot.state.laden = false;
-    for (const node of [$('speech'), $('aside'), $('thought'), $('mark')]) show(node, false);
+    hush();
+    for (const node of [$('aside'), $('thought'), $('mark')]) show(node, false);
     foot.exitToCar();
     room.switchBulb(false);
     room.enter();

@@ -44,7 +44,7 @@ import { createMap } from './ui/map.js';
 import { createNotebook } from './ui/notebook.js';
 import { createPause } from './ui/pause.js';
 import { createSatchel } from './ui/satchel.js';
-import './ui/speech.js';
+import { hush, isAsking, step as stepReplies } from './ui/speech.js';
 import { createCameraMode } from './ui/viewfinder.js';
 import { createView } from './render/view.js';
 import { beatOf, createPace } from './render/pace.js';
@@ -246,7 +246,7 @@ const take = {
     parked = () => foot.enterFromCar(car.state);
   },
   back: () => (parked = () => {
-    $('speech').classList.remove('shown');
+    hush();
     room.enter();
   }),
   seat() {
@@ -308,6 +308,7 @@ const satchel = createSatchel({
     return { x: ((eye.x + 1) / 2) * innerWidth, y: ((1 - eye.y) / 2) * innerHeight };
   },
   onToggle(open) {
+    if (open) narrative.part();
     audio.hand(open ? 'satchel' : 'buckle');
     $('aside').classList.remove('shown');
     document.body.classList.toggle('rummaging', open);
@@ -652,13 +653,14 @@ function back(menu) {
   else if (satchel.isOpen) satchel.close();
   else if (viewfinder.isRaised) viewfinder.lower();
   else if (menu && arrival.running) arrival.skip();
+  else if (narrative.part()) return;
   else if (room.held) room.drop(room.held.wasAt);
   else if (room.state.lying && !home.dozing) room.lie(false);
   else if (menu && !gameStarted) pause.open(narrative.day.title, 'settings');
   else if (menu && !passage.state.shot && !over) pause.open(narrative.day.title);
 }
 // Nothing open and nothing to choose from: sticks and arrows move you
-const free = () => gameStarted && !isReading() && !satchel.isOpen && !room.state.active && !passage.state.shot;
+const free = () => gameStarted && !isReading() && !satchel.isOpen && !isAsking() && !room.state.active && !passage.state.shot;
 let pointed = false; // in the back of the van: by the pointer, or by keys and stick
 function choose(dir) {
   if (scenes.dialog.open) scenes.step(dir);
@@ -666,6 +668,10 @@ function choose(dir) {
   else if (pause.dialog.open) pause.step(dir);
   else if (letter.open) (document.activeElement === $('stay') ? $('advance') : $('stay')).focus();
   else if (satchel.isOpen) satchel.step(dir);
+  else if (isAsking()) {
+    stepReplies(dir);
+    audio.hand('touch');
+  }
   else if (cards.dialog.open) cards.turn(dir);
   else if (notebook.dialog.open) notebook.turn(dir);
   else if (room.state.active && !room.state.lying) {
@@ -705,7 +711,7 @@ const hands = createHands(canvas, input, {
     else cameraRig.turn(dx, dy);
   },
 });
-$('speech').addEventListener('click', act);
+$('speech').addEventListener('click', () => isAsking() || act()); // between two replies a click does nothing
 $('aside').addEventListener('click', act); // only when it waits for you, see .manual
 $('corner').addEventListener('click', () => back(true));
 window.addEventListener('keyup', (e) => {

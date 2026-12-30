@@ -89,7 +89,11 @@ Un nom entre accolades, comme `{voisin}`, est un lieu. Il s’affiche à la main
 
 ## Des questions à choisir
 
-Après la visite, `asks` contient les questions qu’on peut poser à quelqu’un, six au plus. Chacune ne sert qu’une fois et demande un dessin (`art`), la question (`name`, 34 signes) et la réponse (`reply`). Avec `after`, une question attend que le joueur ait vu ou entendu quelque chose, par exemple le piquet dans la forêt. Les conditions sont dans `ERRANDS`, en haut de `src/systems/narrative.js`. Une question de ce genre, si on ne l’a pas posée en automne, reste disponible en hiver et au printemps. Quand il n’y a plus de question, la personne dit ses `lines` dans l’ordre, puis recommence. Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
+Après la visite, `asks` contient les questions qu’on peut poser à quelqu’un, six au plus. Chacune ne sert qu’une fois et demande un dessin (`art`), la question (`name`, 34 signes) et la réponse (`reply`). Avec `after`, une question attend que le joueur ait vu ou entendu quelque chose, par exemple le piquet dans la forêt. Les conditions sont dans `ERRANDS`, en haut de `src/systems/narrative.js`. Une question de ce genre, si on ne l’a pas posée en automne, reste disponible en hiver et au printemps. Les questions s’écrivent dans la carte de la personne, sous sa réplique, trois à la fois. Celles qui ont un `after` passent devant. À partir de deux, "Rester un peu" donne les `lines` dans l’ordre. "J’y vais" ferme toujours la conversation.
+
+Personne ne dit deux fois la même chose. Quand quelqu’un n’a plus rien de neuf, la conversation se termine et le signe au-dessus de sa tête disparaît jusqu’à la prochaine nouveauté. `node --test tools/tests/talks.test.mjs` joue toutes les conversations du jeu et le vérifie.
+
+Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
 
 `asks` peut se trouver en octobre, dans `winter` et dans `spring`. Dans l’atelier, "Ajouter une question" se trouve sous les répliques de chaque journée. On peut aussi cliquer sur une réplique et choisir "En faire la réponse à une question".
 

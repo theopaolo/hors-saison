@@ -6,7 +6,7 @@ import { artUrl } from '../world/paint.js';
 import { PLACES } from '../world/places.js';
 import { ARRIVAL, ASIDES, ATLAS, BEACH, BOOKS, HUTS, INSIDE, KNOCKS, LOOKS, LOST, NOTES, RADIO, ROUNDS, VILLAGERS, visit } from '../story.js';
 import { $, el, show } from '../ui/dom.js';
-import { hurry, isTalking } from '../ui/speech.js';
+import { hush, isAsking, isTalking, press, utter } from '../ui/speech.js';
 
 const SIGN = { postbox: 'signe-lettre', weather: 'signe-releve', lighthouse: 'signe-registre' };
 const TEACH = 3; // the key is shown under the first marks, then you know it
@@ -18,12 +18,13 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   const triggered = new Set();
   const timers = {};
   let speaker = null; // who is talking to your face
+  let gestured = false; // what is on their card is something they do, not something they say
   let used = 0;
   let here = null; // the place you last walked or drove into
   let van = null; // where it is parked
   const lost = LOST.map((l) => ({ ...l, state: 'there', ...props.outside.lost[l.id] })); // there, carried, back
   const looks = [...Object.entries(LOOKS).map(([id, text]) => ({ id, text, ...props.outside.looks[id] })), ...finds.looks].map((l) => ({ ...l, seen: false }));
-  const villagers = VILLAGERS.map((v) => ({ ...v, said: 0, met: -1, asked: new Set(), position: null }));
+  const villagers = VILLAGERS.map((v) => ({ ...v, met: -1, asked: new Set(), position: null }));
   for (const p of people) p.asked = new Set();
   const huts = Object.entries(HUTS).map(([id, rounds]) => ({ id, rounds, at: props.outside.huts[id], taken: new Set() })); // taken: in which rounds you had a cake
   const doors = Object.entries(rooms.rooms).map(([id, room]) => ({ id, position: room.door, knocked: false }));
@@ -66,7 +67,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     return {
       people: Object.fromEntries(people.map(p => [p.id, {lent:p.lent, served:!!p.served, said:p.said, returned:p.returned,
         choice:p.winter.choices.indexOf(p.favour), visits:p.visits, usual:p.usual, asked:[...p.asked]}])),
-      villagers: Object.fromEntries(villagers.map(v => [v.id, {met:v.met, said:v.said, asked:questions(v).filter(q => v.asked.has(q.ask)).map(q => q.id)}])),
+      villagers: Object.fromEntries(villagers.map(v => [v.id, {met:v.met, asked:questions(v).filter(q => v.asked.has(q.ask)).map(q => q.id)}])),
       triggered: [...triggered], lost: Object.fromEntries(lost.map(l => [l.id, l.state])), looks: looks.filter(l => l.seen).map(l => l.id),
       read: landmarks.filter(l => l.done).map(l => l.id),
       rooms: Object.fromEntries(Object.entries(rooms.rooms).map(([id,r]) => [id, Object.fromEntries(r.looks.map(l => [l.name, [...l.seen]]))])),
@@ -147,32 +148,36 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   }
   $('satchel').addEventListener('animationend', () => $('satchel').classList.remove('noted'));
 
-  function say(text, name, portrait, ms = 3500 + text.length * 48) {
+  // Somebody in front of you waits until you have read. Only Ishbel's cards go away by themselves.
+  function say(text, name, portrait, then) {
     const box = $('speech');
     const held = box.classList.contains('shown') && box.classList.contains('written') === !portrait;
+    gestured = /^\(.*\)$/s.test(text);
+    if (gestured) text = bare(text);
     $('speaker').textContent = name;
-    $('words').replaceChildren(...spoken(text));
     if (!portrait) speaker = null; // or her card would leave with the last person you walked away from
     box.classList.toggle('written', !portrait); // Ishbel is only a voice on cards
+    box.classList.toggle('gesture', gestured);
     box.classList.toggle('teach', !!portrait && used < TEACH);
-    if (portrait) $('portrait').src = artUrl(portrait);
+    if (portrait) $('portrait').src = artUrl(portrait) || artUrl(portrait.replace(/-2$/, '')); // not everybody is drawn twice
+    const waits = !!portrait || settings.manual;
+    utter(spoken(text), portrait ? then : settings.manual ? () => ({ word: t('Ranger', 'Put away'), leaves: true }) : null);
     // The next line is written on the paper already in front of you
     if (!held) {
       show(box, false);
       void box.offsetWidth; // restart the entrance
     }
-    journal.history.push({name, text});
+    if (text) journal.history.push(gestured ? {text} : {name, text});
     clearTimeout(timers.speech);
     show(box, true);
-    box.classList.toggle('manual', settings.manual);
-    if (!settings.manual) fade('speech', box, ms);
+    box.classList.toggle('manual', !portrait && settings.manual);
+    if (!waits) fade('speech', box, 3500 + text.length * 48);
     checkpoint();
   }
   function dismiss() {
-    if ($('speech').matches('.shown.manual')) {
-      if (isTalking()) hurry();
-      else show($('speech'), false);
-    } else if ($('aside').matches('.shown.manual')) show($('aside'), false);
+    if (speaker) press() || go(speaker);
+    else if ($('speech').matches('.shown.manual')) press() || hush();
+    else if ($('aside').matches('.shown.manual')) show($('aside'), false);
     else if ($('thought').matches('.shown.manual')) show($('thought'), false);
     else return false;
     return true;
@@ -231,12 +236,11 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       p.said = 0;
       p.usual = false;
     }
-    speaker = null;
+    part();
     calls.length = 0;
     $('satchel').classList.remove('mail');
     dress();
     for (const l of looks) l.seen &&= l.id !== 'cabane';
-    show($('speech'), false);
     show($('aside'), false);
     note('day_' + next, day());
     const letter = reply(journal,next);
@@ -263,66 +267,97 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   // What a "sometimes" line can wait for: the weather, somebody you have seen, a book you have left somewhere
   const now = () => [sky.rain > 0.5 && 'rain', sky.darkness > 0.75 && 'dusk', ...people.filter((p) => p.lent).flatMap((p) => [p.id, p.lent])];
 
-  // What they have to say before anything else: a thing they have lost, or a line that is only true today
-  function news(p, early) {
+  // A line in brackets is a gesture: you see it, nobody says it
+  const bare = (text) => {
+    const { fr, en } = both(text);
+    return t(fr.replace(/^\((.*)\)$/s, '$1'), en.replace(/^\((.*)\)$/s, '$1'));
+  };
+  // Nobody says the same thing twice
+  const unheard = (text) => {
+    const seen = bare(text);
+    return !journal.history.some((h) => h.text === text || h.text === seen);
+  };
+
+  /* ---------- A conversation ---------- */
+  // turn(p) is what comes next with somebody, or null when there is nothing new: the talk ends there, and no mark hangs over them.
+  // It only looks, whatever it changes waits for run: { run, word } a line or a scene, { replies } what you can say.
+  const turn = (p) => (p.rounds ? villager(p) : reader(p));
+  const LEAVE = t('J’y vais.', 'I’ll be off.');
+  const GO_ON = t('Continuer', 'Go on');
+  const line = (run, word = GO_ON) => ({ run, word });
+  const scene = (word, run) => ({ word, run() { part(); run(); } });
+  const pick = (replies) => ({ replies: [...replies.map((r) => ({ ...r, run() { chose(r.name); r.run(); } })), { name: LEAVE, leaves: true, run: part }] });
+  // After the sentence. Your replies wait until you stand still: you may be walking away.
+  const next = () => {
+    const then = turn(speaker) || { word: LEAVE, leaves: true };
+    return then.replies && foot.state.moving > 0.3 ? null : then;
+  };
+  const face = (p, smile) => `portrait-${p.id}${smile ? '-2' : ''}`;
+  function talk(p, text, smile = false) {
+    say(text, p.name, face(p, smile), next);
+    speaker = p;
+  }
+  function go(p) {
+    const now = turn(p);
+    if (!now) return part();
+    if (now.run) return now.run();
+    say('', p.name, face(p, !p.rounds && leans(p)), next); // you come back to somebody: they wait for your question
+    speaker = p;
+  }
+  function meet(p, position = null) {
+    p.inside = position;
+    for (const id of ['aside', 'thought']) show($(id), false); // they have the floor
+    if (!p.rounds) audio.cue(`meet:${p.id}`);
+    go(p);
+  }
+  function part() {
+    speaker = null;
+    hush();
+  }
+
+  // A thing they have lost, or a line that is only true today
+  function news(p, early, last) {
     const key = l => p.id + '_' + p.sometimes.indexOf(l);
     const missing = lost.find(l => l.to === p.id && l.state === 'there');
     if (missing && (early || p.said === 1) && !triggered.has('hint_' + p.id)) {
-      triggered.add('hint_' + p.id);
-      return {
-        iain:t('Oy ! La corde de mon sifflet a lâché cet été, tout au bout de la jetée. Si tu passes par là, tu peux y jeter un coup d’œil ?', 'Oy! The cord on my whistle snapped this summer, right at the end of the pier. If you’re out that way, could you have a look for it?'),
-        effie:t('Je mettais mes bonnes lunettes pour aller lire le journal à mon mari, à la chapelle. Je les cherche depuis dimanche.', 'I wore my good specs to read him the paper by the chapel. Haven’t seen them since Sunday.'),
-        calum:t('Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la. Je suis allé la chercher deux fois et, chaque fois, Roy l’a rapportée là-bas.', 'If you see a red ball at Tràigh Bhàn, leave it. He’s had me down there twice already.'),
-      }[p.id];
+      return line(() => {
+        triggered.add('hint_' + p.id);
+        talk(p, {
+          iain:t('Oy ! La corde de mon sifflet a lâché cet été, tout au bout de la jetée. Si tu passes par là, tu peux y jeter un coup d’œil ?', 'Oy! The cord on my whistle snapped this summer, right at the end of the pier. If you’re out that way, could you have a look for it?'),
+          effie:t('Je mettais mes bonnes lunettes pour aller lire le journal à mon mari, à la chapelle. Je les cherche depuis dimanche.', 'I wore my good specs to read him the paper by the chapel. Haven’t seen them since Sunday.'),
+          calum:t('Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la. Je suis allé la chercher deux fois et, chaque fois, Roy l’a rapportée là-bas.', 'If you see a red ball at Tràigh Bhàn, leave it. He’s had me down there twice already.'),
+        }[p.id], leans(p));
+      });
     }
-    const only = round < 2 && p.usual && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
-    if (!only) return null;
-    p.usual = false;
-    triggered.add(key(only));
-    return only.say;
+    const only = round < 2 && (p.usual || last) && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
+    return only && line(() => {
+      p.usual = false;
+      triggered.add(key(only));
+      talk(p, only.say, leans(p, only.say));
+    });
   }
-  // The usual lines in turn, and some news between two of them
-  function usual(p, lines) {
-    p.usual = true;
-    return lines[p.said++ % lines.length];
-  }
-
-  // Questions are held out like books. When few are left you can also just stay.
-  function offer(left, ask, stay) {
-    show($('speech'), false);
-    satchel.open([
-      ...left.map((q) => ({ art: q.art, name: q.name, run() { chose(q.name); ask(q); } })),
-      ...(left.length < 3 ? [{ art: 'ui-thermos', name: 'Rester un peu.', run: stay }] : []),
-    ]);
+  // Three questions at a time, those that lead somewhere first. When few are left you can also just stay.
+  function hub(left, ask, stay) {
+    const some = [...left].sort((a, b) => !!b.after - !!a.after).slice(0, 3).map((q) => ({ art: q.art, name: q.name, run: () => ask(q) }));
+    if (stay && left.length < 3) some.push({ art: 'ui-thermos', name: 'Rester un peu.', run: stay });
+    return some.length ? pick(some) : null;
   }
   // Once the visit is over: news, then whatever you ask, then the lines for whoever stays
-  function linger(p, talk) {
+  function linger(p) {
     const rounds = [p, p.winter, p.spring];
     const { asks = [], lines } = rounds[round];
     const id = ([when, q]) => `${when}:${q.art}`;
     const left = asked(rounds).filter((a) => !p.asked.has(id(a)));
-    const first = news(p, asks.some((q) => !q.after));
-    if (first) return talk(first);
-    const stay = () => talk(usual(p, lines));
-    if (!left.length) return stay();
-    offer(left.map(([, q]) => q), (q) => {
+    const usual = lines.find(unheard);
+    return news(p, asks.some((q) => !q.after), !left.length && !usual) || hub(left.map(([, q]) => q), (q) => {
       p.asked.add(id(left.find((a) => a[1] === q)));
       p.usual = true;
-      talk(q.reply);
-    }, stay);
-  }
-
-  // A line in brackets is a gesture: you see it, nobody says it
-  function gesture(text) {
-    if (!/^\(.*\)$/s.test(text)) return false;
-    const { fr, en } = both(text);
-    const seen = t(fr.slice(1, -1), en.slice(1, -1));
-    show($('speech'), false);
-    aside(seen, 2600 + seen.length * 52);
-    announce(seen);
-    journal.history.push({text:seen});
-    checkpoint();
-    return true;
+      talk(p, q.reply, leans(p, q.reply));
+    }, usual && (() => {
+      p.usual = true;
+      p.said++;
+      talk(p, usual, leans(p, usual));
+    }));
   }
 
   // What you look at tells you something, once
@@ -372,12 +407,12 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   }
   // Something of theirs in your satchel comes first
   const theirs = (id) => lost.find((l) => l.to === id && l.state === 'carried');
-  function giveBack(thing, talk) {
+  const giveBack = (thing, p) => line(() => {
     thing.state = 'back';
     audio.hand('put');
     if (thing.id === 'sifflet') audio.whistle();
-    talk(thing.reply);
-  }
+    talk(p, thing.reply, p.rounds || leans(p, thing.reply));
+  }, t('Rendre ce que j’ai trouvé', 'Give back what I found'));
   function knock(step) {
     step.knocked = true;
     audio.hand('rap');
@@ -387,112 +422,104 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   function enter(id) {
     if (rooms.active) return; // the key was pressed twice
     show($('aside'), false);
-    speaker = null;
-    show($('speech'), false);
+    part();
     audio.playHouseDoor(true, id, journal.stage);
     rooms.enter(id, foot);
   }
   function leave() {
     if (!rooms.active) return;
     show($('aside'), false);
-    speaker = null;
-    show($('speech'), false);
+    part();
     audio.playHouseDoor(false, rooms.active.id, journal.stage);
     rooms.leave(foot);
   }
 
   const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   // Somebody you find indoors. A greeting, then whatever you ask, then the rest of their talk.
-  function chat(v, position) {
-    if (speaker === v && isTalking()) return hurry();
-    v.position = position;
+  function villager(v) {
     const { greet, asks, lines } = v.rounds[round];
-    journal.met[v.id] = true;
-    const talk = (text, smile = false) => {
-      if (!gesture(text)) say(text, v.name, `portrait-${v.id}${smile ? '-2' : ''}`);
-      speaker = v;
-    };
+    const says = (text, smile, first) => line(() => {
+      first?.();
+      talk(v, text, smile);
+    });
     if (journal.stage === 'stay' && v.id === 'catriona' && v.met !== journal.stage) {
-      [v.met, v.said] = [journal.stage, 0];
       if (journal.departure && !journal.erased) {
-        journal.erased = true;
-        audio.hand('pencil');
-        return talk(t('Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.', 'Hold the ruler, will you? I rub straight through if I catch the fold.'),true);
+        return says(t('Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.', 'Hold the ruler, will you? I rub straight through if I catch the fold.'), true, () => {
+          v.met = journal.stage;
+          journal.erased = true;
+          audio.hand('pencil');
+        });
       }
-      return talk(t('J’ai ajouté une colonne. Les habitués sont à gauche.', 'I’ve added a column. Regulars on the left.'));
+      return says(t('J’ai ajouté une colonne. Les habitués sont à gauche.', 'I’ve added a column. Regulars on the left.'), false, () => (v.met = journal.stage));
     }
     if (v.id === 'catriona' && calum.lent === 'abilene' && calum.returned && !journal.counted) {
-      journal.counted = true;
-      return talk(t('Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées.', 'Tell Calum that makes three thousand. I put the red one under arrivals.'),true);
+      return says(t('Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées.', 'Tell Calum that makes three thousand. I put the red one under arrivals.'), true, () => (journal.counted = true));
     }
     if (v.id === 'catriona' && journal.watch.answered && !journal.drawn) {
-      journal.drawn = true;
-      return talk(t('Les deux points, là. Celui de droite, c’est ta fenêtre.', 'Those two dots there. The one on the right is your window.'));
+      return says(t('Les deux points, là. Celui de droite, c’est ta fenêtre.', 'Those two dots there. The one on the right is your window.'), false, () => (journal.drawn = true));
     }
     if (v.met !== journal.stage) {
-      [v.met, v.said] = [journal.stage, 0];
-      return talk(greet);
+      return says(greet, false, () => {
+        v.met = journal.stage;
+        journal.met[v.id] = true;
+      });
     }
     if (v.id === 'una' && !journal.reserved && calum.lent) {
-      if (journal.collected) return handOver(v, talk);
+      if (journal.collected) return scene(t('Donner le livre', 'Hand over the book'), () => handOver(v));
       if (round === 0 && !journal.wanted) {
-        journal.wanted = true;
-        return talk(t('Calum a encore mon livre. Si tu y vas, dis-lui que je sais pour le coin de la page.', 'Calum’s still got my book. Tell him I know about the corner of the page.'));
+        return says(t('Calum a encore mon livre. Si tu y vas, dis-lui que je sais pour le coin de la page.', 'Calum’s still got my book. Tell him I know about the corner of the page.'), false, () => (journal.wanted = true));
       }
     }
-    if (v.id === 'catriona' && ['carried', 'swapped'].includes(journal.atlas)) return swap(talk);
+    if (v.id === 'catriona' && ['carried', 'swapped'].includes(journal.atlas)) return line(() => swap(v), journal.atlas === 'carried' ? t('Donner l’atlas', 'Hand over the atlas') : GO_ON);
     const mine = theirs(v.id);
-    if (mine) return giveBack(mine, (text) => talk(text, true));
+    if (mine) return giveBack(mine, v);
     const left = asked(v.rounds).map(([, q]) => q).filter(q => {
       if (v.asked.has(q)) return false;
       if (q.art === 'objet-billet' && (journal.stage === 'stay' || journal.end === 'keys')) return false;
       return !q.art.startsWith('cadeau-') || journal.gifts?.includes(q.art.slice(7));
     });
-    const chatter = () => {
-      if (v.id === 'catriona' && lost.some(l => l.id === 'torche' && l.state === 'there') && !journal.torchHint) {
-        journal.torchHint = true;
-        return talk(t('Ma lampe est tombée à droite de la jetée. La nuit, sa lumière me montre jusqu’où va la marée.', 'I dropped my torch to the right of the pier. At night I can tell how far the tide’s come in.'));
-      }
-      talk(lines[v.said++ % lines.length]);
-    };
-    // He cannot mend what he cannot reach
+    // He cannot mend what he cannot reach, and says so once
     if (v.id === 'hector' && journal.radio === 'heard') {
       const near = apart(rooms.active.door, van.position) < 45;
-      left.unshift({ art: 'van-radio', name: RADIO.ask, reply: near ? RADIO.reply : RADIO.far, mends: near });
+      if (near || unheard(RADIO.far)) left.unshift({ art: 'van-radio', name: RADIO.ask, reply: near ? RADIO.reply : RADIO.far, mends: near });
     }
-    if (!left.length) return chatter();
-    offer(left, (q) => {
+    const torch = v.id === 'catriona' && !journal.torchHint && lost.some(l => l.id === 'torche' && l.state === 'there');
+    const chatter = torch ? t('Ma lampe est tombée à droite de la jetée. La nuit, sa lumière me montre jusqu’où va la marée.', 'I dropped my torch to the right of the pier. At night I can tell how far the tide’s come in.') : lines.find(unheard);
+    return hub(left, (q) => {
       v.asked.add(q);
       if (q.gives === 'atlas') journal.atlas = 'carried';
       if (q.mends) radio().mend();
       if (q.tape || q.mends) radio().give(q.tape || 'ete', 3200 + q.reply.length * 40); // once it is said
       if (q.art === 'objet-billet' && round === 2) journal.departure = true;
-      talk(q.reply, q === asks.at(-1));
-    }, chatter);
+      talk(v, q.reply, q === asks.at(-1));
+    }, chatter && (() => {
+      if (torch) journal.torchHint = true;
+      talk(v, chatter);
+    }));
   }
 
   // Calum's book, that Una has been waiting for because of what he writes in the margins
-  function handOver(una, talk) {
+  function handOver(una) {
     const book = calum.lent;
     scenes.openShelf({reader:una, returned:journal.returned, choices:[{book}], date:day().date, onLend() {
       journal.reserved = true;
       cards.lend('una',BOOKS[book].title,day().date);
       note('una_loan',{title:BOOKS[book].title, body:t('Una a calé le livre entre deux serre-livres, à même le sol. Elle a vendu la planche.', 'Una stood the book between two bookends on the floor. She’s sold the shelf.')});
-      talk(book === 'canyon' ? t('Il a corné la page du cheval. Ça m’évite de lui demander.', 'He folded down the page with the horse. Saves me asking.') : t('Il m’a encore laissé ses notes. C’est pour ça que je passe après lui.', 'He’s left me his notes again. That’s why I like to go second.'),true);
+      talk(una, book === 'canyon' ? t('Il a corné la page du cheval. Ça m’évite de lui demander.', 'He folded down the page with the horse. Saves me asking.') : t('Il m’a encore laissé ses notes. C’est pour ça que je passe après lui.', 'He’s left me his notes again. That’s why I like to go second.'),true);
     }});
   }
   // Six books each. She has nine, so one has to come back before the atlas goes in.
-  function swap(talk) {
+  function swap(catriona) {
     if (journal.atlas === 'carried') {
       journal.atlas = 'swapped';
       audio.hand('book');
-      talk(ATLAS.back);
+      talk(catriona, ATLAS.back);
       return note('atlas', ATLAS.slip);
     }
     journal.atlas = 'given';
     cards.lend('catriona', ATLAS.title, day().date);
     audio.hand('put');
-    talk(ATLAS.thanks, true);
+    talk(catriona, ATLAS.thanks, true);
   }
 
   function returned(p) {
@@ -501,55 +528,51 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     journal.returned.push(p.lent);
     audio.hand('book');
   }
-  function meet(p, position = null) {
-    if (speaker === p && isTalking()) return hurry(); // let them finish first
-    p.inside = position;
-    const talk = (text) => {
-      // Iain leans in for his stories. The others only show themselves once they have your book.
-      if (!gesture(text)) say(text, p.name, `portrait-${p.id}${(p.id === 'iain' ? /rocher|lanterne|grand-mère|rock|lantern|gran/.test(text) : p.lent) ? '-2' : ''}`);
-      if (speaker !== p) audio.cue(`meet:${p.id}`);
-      speaker = p;
-    };
-    if ((p.said > 0 || p.served || journal.stage === 'stay') && theirs(p.id)) return giveBack(theirs(p.id), talk);
-    if (p.id === 'effie' && ['carried', 'next'].includes(journal.paper)) {
-      const next = journal.paper === 'next';
-      journal.paper = 'delivered';
-      audio.hand('page');
-      if (next) return talk(t('J’ai trouvé ton onze vertical. C’était "embarcadère".', 'I got your eleven down. It was “landing stage”.'));
-      return talk(t('Garde les mots croisés. J’ai fait les horizontales.', 'Keep the crossword. I’ve done the across clues.'));
+  // Iain leans in for his stories. The others only show themselves once they have your book.
+  const leans = (p, text = '') => (p.id === 'iain' ? /rocher|lanterne|grand-mère|rock|lantern|gran/.test(text) : !!p.lent);
+  function reader(p) {
+    const says = (text, first) => line(() => {
+      first?.();
+      talk(p, text, leans(p, text));
+    });
+    if ((p.said > 0 || p.served || journal.stage === 'stay') && theirs(p.id)) return giveBack(theirs(p.id), p);
+    if (p === effie && ['carried', 'next'].includes(journal.paper)) {
+      return says(journal.paper === 'next' ? t('J’ai trouvé ton onze vertical. C’était "embarcadère".', 'I got your eleven down. It was “landing stage”.')
+        : t('Garde les mots croisés. J’ai fait les horizontales.', 'Keep the crossword. I’ve done the across clues.'), () => {
+        journal.paper = 'delivered';
+        audio.hand('page');
+      });
     }
-    if (p.id === 'effie' && !journal.key && finds.items.some(f => f.id === 'cle' && f.found)) {
-      journal.key = true;
-      return talk(t('Ça, c’est le double. L’original est sur mon trousseau, avec l’autre double.', 'That’s the spare. The original’s on my ring, with the other spare.'));
+    if (p === effie && !journal.key && finds.items.some(f => f.id === 'cle' && f.found)) {
+      return says(t('Ça, c’est le double. L’original est sur mon trousseau, avec l’autre double.', 'That’s the spare. The original’s on my ring, with the other spare.'), () => (journal.key = true));
     }
     if (journal.stage === 'stay' || journal.end === 'keys') {
-      return talk({
+      const text = {
         effie:t('Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien.', 'Leave your coat here. The middle hook’s quite sound.'),
         iain:t('J’ai mis ton courrier avec le nôtre. Ça économise un élastique.', 'I put your post in with ours. Saves a rubber band.'),
         calum:journal.milk === false ? t('Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.', 'No milk. I checked twice.') : t('Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.', 'There’s your tea. The dog’s had his.'),
-      }[p.id]);
+      }[p.id];
+      return unheard(text) ? says(text) : null;
     }
     if (p === calum && round === 0 && journal.read && !journal.collected) {
-      returned(p);
-      journal.collected = true;
-      return talk(t('Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages.', 'For Una in Kilmoran. I used my clean thumb.'));
+      return says(t('Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages.', 'For Una in Kilmoran. I used my clean thumb.'), () => {
+        returned(p);
+        journal.collected = true;
+      });
     }
-    if (p === iain && journal.arrival === 'keys') return talk(p.lines[1]); // he has all day, and you have not seen the van yet
-    if (journal.stage === 'thursday') return linger(p, talk);
+    if (p === iain && journal.arrival === 'keys') return speaker !== p && unheard(p.lines[1]) ? says(p.lines[1]) : null; // he has all day, and you have not seen the van yet
+    if (p === effie && p.lent && !foot.state.room) return null; // the rest is said in her kitchen
+    if (journal.stage === 'thursday') return linger(p);
     const { greet, choices, lines } = visit(p, round);
-    if (round === 1) {
-      returned(p);
-      if (p === calum && journal.reserved) greet[0] = t('Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira.', 'Did Una find my note? I slipped it inside the last page. It’s the only one I know she’ll read.');
-    }
-    if (round === 2 && p.id === 'iain') {
+    if (round === 1 && p === calum && journal.reserved) greet[0] = t('Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira.', 'Did Una find my note? I slipped it inside the last page. It’s the only one I know she’ll read.');
+    if (round === 2 && p === iain) {
       const tape = journal.readings.iain;
       greet[1] = tape?.chair ? t('Elle a reconnu ta chaise. Sa réponse est sur la face B. Garde la cassette.', 'She knew your chair. Her reply’s on side B. Keep the tape.')
         : t('Elle m’a récité les horaires du retour. Garde la cassette, c’est sur la face B.', 'She gave me the return times. Keep the tape. It’s on side B.');
-      if (p.said === 1 && !p.served) journal.tape = true;
       if (journal.gifts?.includes('jumelles')) greet[2] = join(greet[2], t(' Tu as mes jumelles ?', ' Got my binoculars?'));
       greet.push(lines[0]);
     }
-    if (round === 2 && p.id === 'effie') greet.push(lines.at(-1));
+    if (round === 2 && p === effie) greet.push(lines.at(-1));
     if (round === 2 && p === calum && journal.milk !== undefined) {
       greet[1] = join(greet[1], journal.milk ? t(' Je t’ai mis un peu de lait de côté pour ton thé.', ' I saved you some milk for your tea.') : t(' Tu le prends toujours sans lait, ton thé ?', ' No milk, aye?'));
     }
@@ -561,28 +584,20 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     }
     if (p.served) {
       if (p === calum && round === 1 && !journal.beam) {
-        journal.beam = true;
-        return talk(t('Tiens, je t’ai gardé un bout de l’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'));
+        return says(t('Tiens, je t’ai gardé un bout de l’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'), () => (journal.beam = true));
       }
-      if (p.id === 'iain' && round === 2 && !journal.listened) return scenes.listen();
-      return linger(p, talk);
+      if (p === iain && round === 2 && !journal.listened) return scene(t('Écouter la cassette', 'Play the tape'), () => scenes.listen());
+      return linger(p);
     }
-    const finishVisit = () => {
-      p.served = true;
-      if (round === 0 && p.id === 'iain') calls.push({mail:true,text:t('Catriona fait ses devoirs dans la salle d’attente. Si tu vas à Kilmoran, demande à Una ce que je lui dois pour l’atlas.', 'Catriona does her homework in the waiting room. If you call at Kilmoran, ask Una what I owe her for the atlas.')});
-      p.said = 0;
-      if (complete()) {
-        $('satchel').classList.add('mail');
-        if (!ROUNDS[round + 1]) audio.cue('end');
-      }
-    };
     if (p.said < greet.length) {
-      talk(greet[p.said++]);
-      if (!choices && p.said === greet.length) finishVisit();
-      if (p === iain && journal.arrival === 'pier' && p.said === 2) journal.arrival = 'keys';
-      return;
+      return says(greet[p.said], () => {
+        if (round === 1) returned(p);
+        if (round === 2 && p === iain && p.said === 1) journal.tape = true;
+        p.said++;
+        if (!choices && p.said === greet.length) finishVisit(p);
+        if (p === iain && journal.arrival === 'pier' && p.said === 2) journal.arrival = 'keys';
+      });
     }
-    show($('speech'),false);
     if (round === 0) {
       const lend = (choice) => {
         p.lent = choice.book;
@@ -590,43 +605,50 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         audio.cue('lend:'+p.id);
         chose(choice.name);
         note('slip_'+p.id,p.slip);
-        if (p.id === 'effie') talk(join(choice.reply, t(' Prends la lampe en sortant.', ' Take the lamp on your way out.')));
-        else talk(choice.reply);
-        finishVisit();
+        const reply = p === effie ? join(choice.reply, t(' Prends la lampe en sortant.', ' Take the lamp on your way out.')) : choice.reply;
+        finishVisit(p);
+        talk(p, reply, leans(p, reply));
       };
       const held = p === iain && choices.find((c) => c.book === journal.held); // the one you chose in the van, a minute ago
-      if (held) return lend(held);
-      scenes.openShelf({reader:p,choices,returned:journal.returned,onLend:lend});
-      return;
+      if (held) return line(() => lend(held), t('Donner le livre', 'Hand over the book'));
+      return scene(t('Montrer les livres', 'Show the books'), () => scenes.openShelf({reader:p,choices,returned:journal.returned,onLend:lend}));
     }
-    satchel.open(choices.map((choice,i) => ({
-      art:choice.art, name:choice.name,
-      run() {
-        chose(choice.name);
-        function done(result) {
-          journal.readings[p.id] = result;
-          p.favour = choice;
-          if (p === calum) {
-            journal.roy.mode = i ? 'beach' : 'car';
-            note('roy', {title:t('Pour jeudi','For Thursday'),body:choice.memory});
-            talk(choice.reply);
-          } else {
-            const body = p.id === 'effie'
-              ? result.cut ? t('Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.', 'The butter knife left a breadcrumb between pages 140 and 141.') : t('Le coin de la page sent le thé.', 'The corner of the page smells of tea.')
-              : result.chair ? t('Au début de la bande, on m’entend tirer ma chaise. Iain a tenu à garder ce bruit-là.', 'At the start of the tape you can hear me pull up my chair. Iain wanted to keep that bit.') : t('Face A. Premier départ à huit heures dix.', 'Side A. First sailing at ten past eight.');
-            note('winter_'+p.id,{title:p.name,body});
-            if (p.id === 'effie') talk(t('Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire.', 'The little painting’s dry. For the wall above your kettle.'));
-            else if (p.lent !== 'moteurs') talk(t('Garde la photo. Ma fille m’en a fait deux exemplaires.', 'Keep the print. My daughter did me two.'));
-            if (p.id === 'iain' && p.lent === 'moteurs') note('injector',{title:BOOKS.moteurs.title,body:t('Au dos du schéma de l’injecteur, la fille d’Iain a recopié la recette des scones.', 'Iain’s daughter copied the recipe for scones onto the back of the injector diagram.')});
-          }
-          finishVisit();
-          checkpoint();
-        }
-        if (p === calum) done({});
-        else if (p.id === 'effie') scenes.read({choice:i,done});
-        else scenes.record({choice:i,done});
-      },
-    })));
+    return pick(choices.map((choice, i) => ({ art:choice.art, name:choice.name, run: () => grant(p, choice, i) })));
+  }
+  function finishVisit(p) {
+    p.served = true;
+    if (round === 0 && p === iain) calls.push({mail:true,text:t('Catriona fait ses devoirs dans la salle d’attente. Si tu vas à Kilmoran, demande à Una ce que je lui dois pour l’atlas.', 'Catriona does her homework in the waiting room. If you call at Kilmoran, ask Una what I owe her for the atlas.')});
+    p.said = 0;
+    if (complete()) {
+      $('satchel').classList.add('mail');
+      if (!ROUNDS[round + 1]) audio.cue('end');
+    }
+  }
+  // What they asked of you in the winter: a page read aloud, a tape, a day with the dog
+  function grant(p, choice, i) {
+    function done(result) {
+      journal.readings[p.id] = result;
+      p.favour = choice;
+      finishVisit(p);
+      if (p === calum) {
+        journal.roy.mode = i ? 'beach' : 'car';
+        note('roy', {title:t('Pour jeudi','For Thursday'),body:choice.memory});
+        talk(p, choice.reply, true);
+      } else {
+        const body = p === effie
+          ? result.cut ? t('Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.', 'The butter knife left a breadcrumb between pages 140 and 141.') : t('Le coin de la page sent le thé.', 'The corner of the page smells of tea.')
+          : result.chair ? t('Au début de la bande, on m’entend tirer ma chaise. Iain a tenu à garder ce bruit-là.', 'At the start of the tape you can hear me pull up my chair. Iain wanted to keep that bit.') : t('Face A. Premier départ à huit heures dix.', 'Side A. First sailing at ten past eight.');
+        note('winter_'+p.id,{title:p.name,body});
+        if (p === effie) talk(p, t('Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire.', 'The little painting’s dry. For the wall above your kettle.'), true);
+        else if (p.lent !== 'moteurs') talk(p, t('Garde la photo. Ma fille m’en a fait deux exemplaires.', 'Keep the print. My daughter did me two.'));
+        if (p === iain && p.lent === 'moteurs') note('injector',{title:BOOKS.moteurs.title,body:t('Au dos du schéma de l’injecteur, la fille d’Iain a recopié la recette des scones.', 'Iain’s daughter copied the recipe for scones onto the back of the injector diagram.')});
+      }
+      checkpoint();
+    }
+    if (p === calum) return done({});
+    part();
+    if (p === effie) scenes.read({choice:i,done});
+    else scenes.record({choice:i,done});
   }
 
   /* ---------- What is in reach ---------- */
@@ -655,31 +677,29 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       journal.read = true;
       calls.push({ mail:true, text:t('Pour Una, le livre que tu as laissé à Calum. Passe chez lui avant la librairie de Kilmoran.', 'Una wants the book you left with Calum. Call on him before the bookshop in Kilmoran.') });
     }
-    if (speaker && dist(speaker.inside || speaker.position) > 8) {
-      show($('speech'), false);
-      speaker = null;
-    }
+    if (speaker && (!foot.state.active || dist(speaker.inside || speaker.position) > (foot.state.room ? 2.6 : 5))) part(); // you walk away, that is an answer too
     action = null;
     const { room } = foot.state;
+    const nearest = (offers) => (offers.find((o) => speaker && o[2].person === speaker) || offers.sort((a, b) => a[0] - b[0])[0])?.[2] || null;
+    const talks = (p) => speaker === p || !!turn(p); // no mark over somebody who has nothing new to say
     if (room) {
       const spot = (at, name, art, lift, run, more) => ({ art, name, at, lift, run, ...more });
       const offers = [
         [dist(room.way), 0.75, spot(room.way, ASIDES.out, 'signe-cle', 2.2, leave)],
-        ...room.folk.filter((w) => !w.away).map((w) => {
-          const v = villagers.find((o) => o.id === w.id);
-          const p = v || people.find((o) => o.id === w.id);
-          return [dist(w.position), 1.35, spot(w.mesh.position, t('Parler à ', 'Talk to ') + p.name, 'signe-parole', w.tall + 0.05, () => { foot.goBeside(w.mesh.position); if (v) chat(v, w.position); else meet(p, w.position); }, { person: p })];
+        ...room.folk.filter((w) => !w.away && dist(w.position) < 1.35).map((w) => {
+          const p = villagers.find((o) => o.id === w.id) || people.find((o) => o.id === w.id);
+          return talks(p) && [dist(w.position), 1.35, spot(w.mesh.position, t('Parler à ', 'Talk to ') + p.name, 'signe-parole', w.tall + 0.05, () => { foot.goBeside(w.mesh.position); meet(p, w.position); }, { person: p })];
         }),
         ...room.looks.filter((l) => !l.seen.has(round) && textOf(l)).map((l) => [dist(l.position) + 0.25, 1.35, spot(l.position, ASIDES.see, 'signe-main', l.lift, () => { const text = textOf(l); l.seen.add(round); see(text); })]),
-      ].filter((o) => o[0] < o[1]).sort((a, b) => a[0] - b[0]);
-      if (offers.length) action = offers[0][2];
+      ].filter((o) => o && o[0] < o[1]);
+      action = nearest(offers);
     } else if (foot.state.active && !foot.state.seated) {
       // [how close it is, how close it has to be, what it offers]
       const find = finds.nearest(pos, 2.8);
       const offers = [
         find && [dist(find.position), 2.8, { art: 'signe-main', name: 'Ramasser', at: find.position, lift: 1.6, run: () => pickUp(find) }],
-        ...people.filter(p => !(journal.stage === 'thursday' && p.id === 'calum') &&
-          !(journal.stage === 'january' && p.id === 'iain') && !(p.id === 'effie' && p.lent))
+        ...people.filter(p => dist(p.position) < 3.4 && !(journal.stage === 'thursday' && p === calum) &&
+          !(journal.stage === 'january' && p === iain) && talks(p))
           .map((p) => [dist(p.position), 3.4, { art: 'signe-parole', name: t('Parler à ', 'Talk to ') + p.name, at: p.position, lift: 1.95, run: () => meet(p), person: p }]),
         ...lost.filter((l) => l.state === 'there' && l.position).map((l) => [dist(l.position), 2.2, { art: 'signe-main', name: ASIDES.take, at: l.position, lift: 1.2, run: () => pocket(l) }]),
         ...looks.filter((l) => !l.seen && l.position).map((l) => [dist(l.position), l.reach || 2.4, { art: 'signe-main', name: ASIDES.see, at: l.position, lift: l.lift, run() { l.seen = true; see(l.text); } }]),
@@ -696,8 +716,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         !['pier', 'keys'].includes(journal.arrival) && !(journal.held && !iain.lent && dist(iain.position) < 3.4) && [Math.max(0, dist(car.position) - 1.8), 2, { art: 'signe-cle', name: 'Remonter dans la fourgonnette', at: car.position, lift: 2.9, run: () => foot.exitToCar() }],
         journal.arrival === 'keys' && [dist(back(car)) - 1.5, 2.6, { art: 'signe-cle', name: ARRIVAL.doors, at: back(car), lift: 2.4, run: openVan }],
       ].filter((o) => o && o[0] < o[1]);
-      offers.sort((a, b) => a[0] - b[0]);
-      if (offers.length) action = offers[0][2];
+      action = nearest(offers);
     }
     // Errands show from further away, so you know where to stop
     if (!action && !foot.state.seated && !room) {
@@ -718,7 +737,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       }
       mark.setAttribute('aria-label', tr(action.name));
       mark.classList.toggle('far', !action.run);
-      mark.classList.toggle('talking', !!speaker && speaker === action.person && $('speech').classList.contains('shown'));
+      mark.classList.toggle('talking', !!speaker);
       mark.classList.toggle('teach', !!action.run && used < TEACH);
     }
 
@@ -746,7 +765,6 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
 
   function use() {
     if (dismiss()) return true;
-    if (speaker && isTalking() && action?.person !== speaker) return hurry(), true; // the end of the sentence first, whatever else is within reach
     if (!action?.run) return false;
     used++;
     action.run();
@@ -757,6 +775,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
 
   return {
     lost, looks, snapshot, restore, dismiss, think,
+    part: () => !!speaker && (part(), true), // you stop the talk yourself
     knows: (id) => triggered.has(id),
     // Somebody talks, or something is within reach: no time to think
     get busy() { return !!action?.run || ['speech', 'aside', 'thought'].some((id) => $(id).matches('.shown')); },
@@ -766,7 +785,8 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     carried: () => lost.filter((l) => l.state === 'carried').map((l) => ({ art: `objet-${l.id}`, name: l.name.toLowerCase(), run: () => aside(l.found, 2600 + l.found.length * 52) }))
       .concat(['carried', 'swapped'].includes(journal.atlas) ? [{ art: 'objet-atlas', name: ATLAS.name, run: () => aside(ATLAS.name) }] : [])
       .concat(journal.collected && !journal.reserved && round < 2 ? [{ art: `livre-${calum.lent}`, name: t('le livre de Calum, pour Una', 'Calum’s book, for Una'), run: () => aside(BOOKS[calum.lent].title) }] : []),
-    get speaker() { return isTalking() && speaker ? speaker.id : null; },
+    get asking() { return isAsking(); },
+    get speaker() { return isTalking() && speaker && !gestured ? speaker.id : null; },
     get day() { return day(); },
     get next() { return days[following(journal)]; },
     get complete() { return complete(); },

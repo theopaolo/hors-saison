@@ -221,7 +221,7 @@ kbd {
 }
 
 /* What you can do is written by hand. On paper and on the cover, a stroke of the pen goes under the one you point at. */
-:is(.cover nav, #letter-dialog footer, #post-dialog) button {
+:is(.cover nav, #letter-dialog footer, #post-dialog, #replies) button {
   --stroke: var(--red);
   position: relative;
   min-height: 44px;
@@ -232,7 +232,7 @@ kbd {
   transition: color 0.16s;
 }
 
-:is(.cover nav, #letter-dialog footer, #post-dialog) button::after {
+:is(.cover nav, #letter-dialog footer, #post-dialog, #replies) button::after {
   content: "";
   position: absolute;
   inset: calc(50% + 0.42em) -0.1em auto;
@@ -246,7 +246,8 @@ kbd {
 /* The mouse wins over the keyboard, or two of them would look chosen */
 :is(.cover nav, #letter-dialog footer, #post-dialog) button:hover::after,
 :is(.cover nav, #letter-dialog footer, #post-dialog):not(:has(button:hover)) button:focus-visible::after,
-#post-dialog:not(:has(button:hover)) button:focus::after {
+#post-dialog:not(:has(button:hover)) button:focus::after,
+#replies button:focus::after {
   clip-path: inset(0);
   transition: clip-path 0.3s var(--lay);
 }
@@ -614,12 +615,21 @@ body[data-mode="cab"] #place.printed {
   translate: -50% 0;
   width: min(53rem, calc(100vw - 18.75rem));
   min-height: 11.25rem;
-  padding: calc(2rem + 2.5rem * var(--reading)) 3.5rem 2.6rem 18rem; /* clear of the name, which grows with the text */
+  --foot: calc(2.4rem + 1.8rem * var(--reading)); /* room for the word in the corner */
+  padding: calc(2rem + 2.5rem * var(--reading)) 3.5rem var(--foot) 18rem; /* clear of the name, which grows with the text */
   pointer-events: none;
   isolation: isolate;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.16s, visibility 0.16s;
+}
+
+#speech.shown:not(.written) {
+  pointer-events: auto;
+}
+
+#speech:has(#replies button) {
+  --foot: 2.6rem;
 }
 
 #speech.shown {
@@ -689,14 +699,100 @@ body[data-mode="cab"] #place.printed {
   }
 }
 
-#speech kbd {
-  left: auto;
-  right: 2.25rem;
-  top: -1.125rem;
+/* What you can say, on their paper and in your hand. The last line is the way out. */
+#replies:not(:empty) {
+  display: grid;
+  justify-items: start;
+  margin: 0.55rem 0 -0.5rem;
 }
 
-#speech.teach:not(.written) kbd {
+#replies button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: max(2.5rem, 1.15em);
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  animation: laid 0.24s var(--lay) backwards;
+}
+
+#replies button:nth-child(2) { animation-delay: 0.05s; }
+#replies button:nth-child(3) { animation-delay: 0.1s; }
+#replies button:nth-child(4) { animation-delay: 0.15s; }
+
+#replies button.leaves {
+  color: var(--red);
+}
+
+#replies:has(img) button.leaves {
+  margin-left: 2.9rem;
+}
+
+#replies button::after {
+  inset: auto -0.1em 0;
+}
+
+[data-hands="touch"] #replies button {
+  min-height: max(44px, 1.15em);
+}
+
+#replies img {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: contain;
+  transition: scale 0.16s var(--lay);
+}
+
+#replies button:focus img {
+  scale: 1.14;
+}
+
+/* Where the talk is going: more, or the end of it */
+#go-on {
+  position: absolute;
+  right: 3.4rem;
+  bottom: 2.1rem;
+  color: var(--sea-deep);
+  white-space: nowrap;
+  font: 400 calc(1.8rem * var(--reading) * var(--pen)) / 1 var(--hand);
+  animation: laid 0.24s var(--lay);
+}
+
+#go-on.leaves {
+  color: var(--red);
+}
+
+#speech.written #go-on {
+  right: 2.5rem;
+  top: 0.875rem;
+  bottom: auto;
+}
+
+/* The key hangs from the words it is for */
+#speech kbd {
+  left: auto;
+  right: calc(100% + 0.5rem);
+  bottom: auto;
+  top: calc(50% - 1.22rem);
+}
+
+#replies kbd {
+  right: auto;
+  left: calc(100% + 0.7rem);
+  margin: 0;
+  filter: drop-shadow(0 0.1rem 0.12rem rgb(14 22 32 / 0.4)); /* paper on paper */
+  rotate: none; /* a shadow and a tilt together, and Chromium drops the text */
+}
+
+#speech.teach #go-on kbd,
+#speech.learning #replies :focus kbd {
   opacity: 1;
+}
+
+/* What they do, you see it and nobody says it */
+#speech.gesture #words {
+  font-style: italic;
 }
 
 /* The sign would sit on their head */
@@ -2480,10 +2576,6 @@ body:has(dialog[open]) #corner {
   display: none;
 }
 
-[data-hands="touch"] #speech.shown:not(.written) {
-  pointer-events: auto;
-}
-
 [data-hands="pad"],
 [data-hands="pad"] * {
   cursor: none !important;
@@ -2524,7 +2616,7 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
     --edge: 1.6rem;
     min-height: 0;
     bottom: 0.75rem;
-    padding: calc(1.7rem + 2.5rem * var(--reading)) 2rem 2.5rem 12.5rem;
+    padding: calc(1.7rem + 2.5rem * var(--reading)) 2rem var(--foot) 12.5rem;
   }
   #portrait {
     width: 12rem;
@@ -2616,7 +2708,7 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
   }
 
   #speech:not(.written) {
-    padding-bottom: 2.5rem;
+    padding-bottom: var(--foot);
   }
 
   #speech:not(.written) #words {
@@ -2632,10 +2724,6 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
 
   #speaker {
     left: 25%;
-  }
-
-  #speech kbd {
-    right: 0.6rem;
   }
 
   #speech.written {
@@ -2689,7 +2777,7 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
 }
 body:is(.rummaging,.framing,:has(dialog[open]),[data-mode="title"],[data-mode="passage"]) #extra,
 body:has(#speech.shown) #extra { display: none; }
-body:not([data-hands="touch"]) #speech.manual kbd { display: block; opacity: 1; }
+body:not([data-hands="touch"]) #speech.manual #go-on kbd { display: block; opacity: 1; }
 #aside.shown.manual { pointer-events: auto; cursor: pointer; }
 #mark.covered { visibility: hidden !important; }
 

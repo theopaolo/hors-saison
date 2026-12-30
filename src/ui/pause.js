@@ -277,7 +277,7 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     page(options.textContent, () => home(options));
     choice('size', t('Taille du texte', 'Text size'), SIZES, SIZES.map((v) => v + ' %'));
     choice('cabin', t('Écriture', 'Typeface'), [false, true], [t('Manuscrite', 'Handwriting'), 'Cabin']);
-    choice('manual', t('Dialogues', 'Dialogue'), [false, true], [t('Automatiques', 'Automatic'), t('Manuels', 'Manual')]);
+    choice('manual', t('Pensées et notes', 'Thoughts and notes'), [false, true], [t('Automatiques', 'Automatic'), t('Manuelles', 'Manual')]); // people always wait for you
     choice('quality', t('Qualité graphique', 'Graphics quality'), QUALITY, [t('Auto', 'Auto'), t('Basse', 'Low'), t('Haute', 'High')], () => onQuality?.());
     if (!calm) choice('shake', t('Secousses de caméra', 'Camera shake'), [true, false], [t('Oui', 'On'), t('Non', 'Off')]); // with reduced motion there is none
     for (const [channel, label] of Object.entries(volumes)) {
