@@ -1,5 +1,7 @@
 # Performance: what is worth doing
 
+Phones do not get the game since 30 December 2026. They get a still page with a link to send to a computer ([phone.js](src/ui/phone.js)), so no work here is for them. Tablets still play.
+
 Research and measurements from 29 December 2026. The game ran in frozen copies of the working tree.
 
 The frame time goes into painting pixels. JavaScript, vertices and shadows are already cheap, so WebGPU, WASM and shadow caching would gain little here. Rendering the 3D scene at 75% and letting the last pass bring it back to full size cuts the time of the whole frame by about 30%. That part is done.
@@ -16,7 +18,7 @@ The scene is painted at 75% of the canvas, and the last pass enlarges it. Whole 
 | In the cab, rain | 7.8 ms | 5.2 ms |
 | Kilmoran at night | 7.5 ms | 5.1 ms |
 
-- The scene never starts below one pixel per CSS pixel. A screen with large pixels keeps all of them, and a phone gets 80%.
+- The scene never starts below one pixel per CSS pixel. A screen with large pixels keeps all of them, and a tablet gets 80%.
 - [pace.js](src/render/pace.js) feels the refresh rate while the game loads and aims for it. Above 60 Hz it gives up one step of pixels at most. If that is not enough, the pixels come back and each picture stays up longer, for a steady 60. At 60 Hz it eases off as `easeOff()` did, on the scene alone.
 - Whatever is sized in pixels has to count in pixels of the canvas, or it changes with the scale. The lens blur, the crayon specks of the sky, the exhaust puffs and the far lamps now do.
 - The half-size picture for the blur keeps its old size. When it shrank with the scene, the rim of the dashboard turned into steps.
@@ -82,14 +84,14 @@ Medians of three runs, whole frame, measured before the change above:
 
 1. **Not worth it: the scene in `R11F_G11F_B10F`.** Worked out on 30 December 2026, not tried: the scene is kept in display values, where blue has only 5 bits of mantissa in this format. Between 0.5 and 1 its steps are 1/64, four levels of the screen, so a pale sky would show bands. The original advice: **Store the scene in `R11F_G11F_B10F`.** It takes 4 bytes per sample where half float takes 8, and it keeps values above 1 for the glow. Nothing in the game reads the scene's alpha. Look for banding in the night sky before keeping it.
 2. **Try 2x multisampling.** Grass edges drop from five levels of coverage to three. The crayon grain hides most of it, but look at it in motion.
-3. **Done on 30 December 2026: half-size poses on phones.** A second `createImageBitmap` in `loadPose()` ([paint.js](src/world/paint.js)). There are 475 poses now, which would be 416 MB. A screen less than 600 pixels wide or high gets them at half size, 104 MB. A 390-pixel-high phone paints 487 rows, and the walker's drawing alone has 512.
+3. **Removed on 30 December 2026: half-size poses on phones.** Phones no longer load the game.
 4. **Done on 30 December 2026: thirty pictures a second behind letters, books and the pause menu.** This is for heat and battery. `pace.js` does not judge the machine meanwhile.
 
-## Do later, or only if a phone asks for it
+## Do later, or only if a tablet asks for it
 
 - **Tight outlines for plant cards.** Between 48% and 86% of each plant drawing is empty, and the card pays for it. Imagination gives the same advice: a circle in a square wastes 22% of its fragments, a twelve-sided shape 3% ([PowerVR guide](https://docs.imgtec.com/performance-guides/graphics-recommendations/html/topics/efficient-sprite-rendering.html)). Grass costs about 1 ms in all, so expect less than half of that back.
-- **Lighter wall stones.** Each stone panel has 1,408 triangles, and some meshes hold 92 of them. Hiding them all saved 0.2 ms or less on the M5. A phone may differ.
-- **KTX2 textures.** They stay compressed on the card and upload faster, but the files are usually bigger than WebP ([Khronos guide](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md)). Flat ink with clean outlines is also where block compression shows. Halving the poses comes first.
+- **Lighter wall stones.** Each stone panel has 1,408 triangles, and some meshes hold 92 of them. Hiding them all saved 0.2 ms or less on the M5. A tablet may differ.
+- **KTX2 textures.** They stay compressed on the card and upload faster, but the files are usually bigger than WebP ([Khronos guide](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md)). Flat ink with clean outlines is also where block compression shows.
 
 ## Well-known tricks that do not pay here
 
@@ -141,6 +143,6 @@ WASM would make sense for a physics engine or a KTX2 decoder, if the game ever n
 
 ## What I did not measure
 
-- A real phone, an Intel or AMD graphics chip, Safari, Firefox. The M5 is fast and works in tiles, so the order of the list may change elsewhere. Test a phone and a Windows laptop with integrated graphics before going further down the list.
+- A real tablet, an Intel or AMD graphics chip, Safari, Firefox. The M5 is fast and works in tiles, so the order of the list may change elsewhere. Test a tablet and a Windows laptop with integrated graphics before going further down the list.
 - Firefox has no `WEBGL_multi_draw` ([source](https://github.com/mozilla-firefox/firefox/blob/main/dom/canvas/WebGLContextExtensions.cpp)). three then draws the rocks and their reflections one by one, 127 extra calls in the view I counted.
 - Other programs were running. One run came out at twice the usual time and did not repeat, so I left it out.

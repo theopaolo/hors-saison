@@ -2725,7 +2725,37 @@ body:not([data-hands="touch"]) #speech.manual kbd { display: block; opacity: 1; 
   #title-screen nav button { font-size: calc(max(20px, 6vw) * var(--pen)); }
 }
 
-/* Upright on a telephone, a paper keeps a size you can read. It is wider than the screen, and a finger slides it from one half to the other. */
+/* The page a telephone gets in place of the game, see ui/phone.js. The picture is taller than the board: the sky goes on over it. */
+.phone { --reading: 1; --pen: 1; } /* ui/settings.css comes with the game */
+.phone .board::before {
+  inset: auto 0 0;
+  aspect-ratio: 1640 / 2788;
+  background-image: url("./art/ui-telephone.webp");
+}
+.phone .cover p { white-space: pre-line; }
+@media (max-aspect-ratio: 4/5) {
+  .phone #title-screen p { left: 9.8vw; width: 80vw; } /* under the first letter */
+}
+.phone .word {
+  display: block;
+  width: 100%;
+  animation: word 1.1s 0.2s linear backwards;
+}
+@keyframes word {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.phone #title-screen .gull {
+  visibility: visible;
+  left: 44.05%;
+  top: auto;
+  bottom: 53%;
+  height: 40%;
+  translate: -50%;
+}
+.phone #start-btn:disabled { visibility: hidden; }
+
+/* Upright on a tablet, a paper keeps a size you can read. It is wider than the screen, and a finger slides it from one half to the other. */
 @media (max-aspect-ratio: 4/5) {
   :is(#map-dialog, #book-dialog, #cards-dialog) {
     width: 100vw;

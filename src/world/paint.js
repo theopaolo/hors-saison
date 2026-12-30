@@ -224,15 +224,9 @@ async function loadStrip(name) {
 // Every pose of everybody goes this way, hundreds of them, without touching a pixel on this thread.
 // The colours arrive multiplied by their alpha, so there is no dark halo to repair, and the card divides them again.
 const POSES = /^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat)/;
-const PHONE = Math.min(screen.width, screen.height) < 600; // it paints fewer rows than the drawings have, and has a quarter of the memory
 async function loadPose(name) {
   const blob = await (await fetch(urls[name])).blob();
-  let pose = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
-  if (PHONE) {
-    const full = pose;
-    pose = await createImageBitmap(full, { resizeWidth: full.width >> 1, resizeHeight: full.height >> 1, resizeQuality: 'high', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
-    full.close();
-  }
+  const pose = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
   const tex = new THREE.Texture(pose);
   tex.flipY = false;
   tex.anisotropy = 4;

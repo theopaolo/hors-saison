@@ -10,7 +10,11 @@
     <meta name="color-scheme" content="only light" />
     <meta name="darkreader-lock" />
     <link rel="icon" href="/src/art/ui-icone.webp" />
-    <link rel="preload" as="image" href="/src/art/ui-couverture.webp" fetchpriority="high" />
+    <!-- A telephone gets the cover and a link to send to a computer, not the game: src/ui/phone.js. Known before the first picture, or it would load the wrong one. -->
+    <script>
+      if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('phone');
+    </script>
+    <link rel="preload" as="image" href="/src/art/ui-couverture.webp" fetchpriority="high" media="(pointer: fine), (min-width: 600px) and (min-height: 600px)" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body data-mode="title">
@@ -103,6 +107,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/start.js"></script>
   </body>
 </html>

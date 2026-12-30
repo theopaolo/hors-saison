@@ -6,6 +6,6 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
   },
-  // main.js awaits the art at top level. One chunk: nothing can be shown without three.
+  // main.js awaits the art at top level. The game is one chunk: nothing of it can be shown without three.
   build: { target: 'es2022', chunkSizeWarningLimit: 1700 },
 });

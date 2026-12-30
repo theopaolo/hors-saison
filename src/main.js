@@ -888,13 +888,13 @@ function tremble(dt) {
   camera.rotateY(gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
 }
 
-const MOST = matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a telephone has small pixels and a small card
+const MOST = matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a tablet has small pixels and a small card
 const LEAST = 0.7;
 // Pixels of the world to a CSS pixel, on a canvas that has most. Three quarters pass for all of them under the grain, but never less than one: where pixels are large, it would show.
 const dense = (most) => Math.max(most * 0.75, Math.min(most, 1));
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
-  // Upright on a telephone, the lens opens: every shot was composed for a wide picture
+  // Upright on a tablet, the lens opens: every shot was composed for a wide picture
   camera.zoom = camera.userData.zoom = THREE.MathUtils.clamp(camera.aspect / 1.15, 0.52, 1);
   camera.updateProjectionMatrix();
   const most = Math.min(devicePixelRatio, MOST);
