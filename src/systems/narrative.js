@@ -596,7 +596,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         if (round === 2 && p === iain && p.said === 1) journal.tape = true;
         p.said++;
         if (!choices && p.said === greet.length) finishVisit(p);
-        if (p === iain && journal.arrival === 'pier' && p.said === 2) journal.arrival = 'keys';
+        if (p === iain && journal.arrival === 'pier' && p.said === greet.length) journal.arrival = 'keys'; // the van opens once he has asked for a book
       });
     }
     if (round === 0) {

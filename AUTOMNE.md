@@ -64,9 +64,9 @@ Une pensée vient quand le bateau repart sans nous :
 
 On ouvre les portes arrière. L'ampoule s'allume sur les livres, le lit, la bouilloire et la boîte à fiches. On pose la valise. Un mot est coincé dans le volant.
 
-> **Ishbel** : Commence par Iain, il est sur la jetée. Calum et Effie sont sur la route, dans cet ordre. Si Iain te demande, c'est la hanche gauche. Il me doit une livre.
+> **Ishbel** : Si tu lis ce mot, c'est qu'Iain t'a donné les clés. Trouve-lui un livre. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c'est la gauche. Il me doit une livre.
 
-Iain est juste dehors. On choisit donc son livre dans le fourgon, puis on le lui tend. Le geste principal du jeu est appris avant d'avoir roulé.
+Iain est juste dehors. Il vient de rendre Narvik et de demander une autre guerre navale, et les portes ne s'ouvrent qu'après cette demande. On choisit donc son livre dans le fourgon, puis on le lui tend. Le geste principal du jeu est appris avant d'avoir roulé.
 
 ## Les trois lecteurs d'Ishbel
 

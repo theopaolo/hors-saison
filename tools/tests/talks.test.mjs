@@ -26,8 +26,8 @@ const { HUTS, LOOKS, LOST, PEOPLE, VILLAGERS } = await import('../../src/story.j
 
 const at = { x: 0, y: 0, z: 0 };
 const quiet = new Proxy({}, { get: () => () => {} });
-function game({ stage, radio, carried }) {
-  const journal = Object.assign(newJournal(), { stage, arrival: null, radio, gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
+function game({ stage, radio, carried, arrival = null }) {
+  const journal = Object.assign(newJournal(), { stage, arrival, radio, gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
   const people = PEOPLE.map((p) => ({ ...p, position: at, said: 0, ...(stage !== 'october' && { lent: p.offers[0], favour: p.winter.choices[0] }) }));
   const spots = (ids) => Object.fromEntries(ids.map((id) => [id, { position: at }]));
   const props = { people, landmarks: [], shut: [], beachSeat: { position: { x: 99, z: 99 }, radius: 1 }, outside: { lost: spots(LOST.map((l) => l.id)), looks: spots(Object.keys(LOOKS)), huts: spots(Object.keys(HUTS)) } };
@@ -45,7 +45,7 @@ function game({ stage, radio, carried }) {
     narrative.look(at, foot, { position: { x: 500, z: 500 }, yaw: 0 }, () => {});
     return narrative.action?.person?.id === who.id;
   };
-  return { narrative, look, people };
+  return { narrative, look, people, journal };
 }
 
 // Presses the key until they have nothing left, and answers with the reply that choose picks
@@ -93,6 +93,12 @@ test('leaving ends the talk and leaves the rest for later', () => {
   card.then().replies.at(-1).run();
   assert.equal(card.open, false);
   assert.ok(g.look(hector, true), 'he still has something to say');
+});
+test('on the pier Iain asks for a book before the van opens', () => {
+  const g = game({ stage: 'october', arrival: 'pier' });
+  const said = talk(g, PEOPLE.find((p) => p.id === 'iain'), false, (r) => r[0]);
+  assert.equal(g.journal.arrival, 'keys');
+  assert.ok(said.some((line) => line.includes('guerre navale')), said.join(' | '));
 });
 test('in his kitchen Calum does not keep your book out of the rain', () => {
   const wet = (line) => line.includes('gondoler');

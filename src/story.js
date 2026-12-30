@@ -8,7 +8,7 @@ export const ROUNDS = [
     title: 'L’automne, première tournée',
     body: 'Sur le ferry, une femme m’a demandé si je lisais aussi à voix haute. Le moteur a couvert ma réponse, mais elle a dit qu’elle préviendrait sa mère.',
     weather: 'mist',
-    start: 'Tu trouveras Iain sur la jetée. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c’est la gauche. Il me doit une livre.',
+    start: 'Si tu lis ce mot, c’est qu’Iain t’a donné les clés. Trouve-lui un livre. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c’est la gauche. Il me doit une livre.',
     letter: {
       title: 'Au fond de la boîte à fiches',
       body: 'Un timbre suffit pour m’envoyer la liste des prêts à l’hôpital. Je t’en ai laissé trois, au cas où tu voudrais me raconter ta journée.\n\nIshbel\n\nP.-S. Le chien de Calum s’appelle Roy. Il répond aussi à "biscuit".',

@@ -18,7 +18,7 @@ const english = {
   'L’automne, première tournée': 'Autumn, first round',
   'Sur le ferry, une femme m’a demandé si je lisais aussi à voix haute. Le moteur a couvert ma réponse, mais elle a dit qu’elle préviendrait sa mère.':
     'On the ferry a woman asked if I read aloud as well. The engine drowned out my answer, but she said she’d let her mother know.',
-  'Tu trouveras Iain sur la jetée. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c’est la gauche. Il me doit une livre.':
+  'Si tu lis ce mot, c’est qu’Iain t’a donné les clés. Trouve-lui un livre. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c’est la gauche. Il me doit une livre.':
     'You’ll find Iain on the pier. Call in on Calum next, then Effie. If Iain asks which hip, it’s the left one. He owes me a pound.',
   'Au fond de la boîte à fiches': 'At the bottom of the card box',
   'Un timbre suffit pour m’envoyer la liste des prêts à l’hôpital. Je t’en ai laissé trois, au cas où tu voudrais me raconter ta journée.\n\nIshbel\n\nP.-S. Le chien de Calum s’appelle Roy. Il répond aussi à "biscuit".':

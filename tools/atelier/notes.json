@@ -134,5 +134,8 @@
   },
   "Soixante pence. J’ai mis une livre et repris la monnaie. Un mouton me regardait, alors j’ai recompté.": {
     "note": "Proposition : Soixante pence. J’ai mis une livre et repris la monnaie. Un mouton me regardait, alors j’ai recompté. (« Trois fois » revient aussi dans les choses à regarder, et on comprend mieux pourquoi tu recomptes.)"
+  },
+  "Si tu lis ce mot, c’est qu’Iain t’a donné les clés. Trouve-lui un livre. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c’est la gauche. Il me doit une livre.": {
+    "state": "ok"
   }
 }
