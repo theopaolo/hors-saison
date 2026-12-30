@@ -14,7 +14,7 @@ export const days = {
   thursday: {
     date: ROUNDS[1].date, weather: 'mist', letter, until: say('Dormir jusqu’à demain', 'Sleep until tomorrow'),
     title: say('L’hiver, le premier bateau', 'Winter, the first boat'),
-    body: say('Calum a pris le premier bateau pour l’hôpital. Les deux biscuits sont dans la serviette.', 'Calum caught the first boat to the hospital. Both biscuits are in the towel.'),
+    body: say('Calum a pris le premier bateau pour aller voir Ishbel. J’ai pris la serviette et les deux biscuits pour la route.', 'Calum caught the first boat to see Ishbel. I’ve packed the towel and both biscuits for the road.'),
     start: say('Roy t’attend à la barrière de Calum, à Glen Ardal. Descends le chercher.', 'Roy’s waiting at Calum’s gate in Glen Ardal. Get out and call him.'),
   },
   april: { ...ROUNDS[2], until: say('Dormir jusqu’au printemps', 'Sleep until spring') },

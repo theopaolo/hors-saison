@@ -224,7 +224,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     if (next === 'stay') journal.end = 'stayed';
     if (next === 'april' && journal.reserved) {
       cards.returnUna();
-      note('returned_una', {title:BOOKS[calum.lent].title, body:t('Un tampon de Leeds. Les timbres d’Una ont coûté plus cher que le livre.', 'A Leeds postmark. Una spent more on stamps than the book cost.')});
+      note('returned_una', {title:BOOKS[calum.lent].title, body:t('Le paquet porte le cachet de Leeds. Les timbres ont coûté plus cher à Una que le livre.', 'The parcel’s postmarked Leeds. Una spent more on stamps than the book cost.')});
     }
     for (const p of people) {
       p.served = false;
@@ -477,7 +477,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     scenes.openShelf({reader:una, returned:journal.returned, choices:[{book}], date:day().date, onLend() {
       journal.reserved = true;
       cards.lend('una',BOOKS[book].title,day().date);
-      note('una_loan',{title:BOOKS[book].title, body:t('Chez Una, entre deux serre-livres. Elle a vendu la planche.', 'At Una’s, between the bookends. She’s sold the shelf.')});
+      note('una_loan',{title:BOOKS[book].title, body:t('Una a calé le livre entre deux serre-livres, à même le sol. Elle a vendu la planche.', 'Una stood the book between two bookends on the floor. She’s sold the shelf.')});
       talk(book === 'canyon' ? t('Il a corné la page du cheval. Ça m’évite de lui demander.', 'He folded down the page with the horse. Saves me asking.') : t('Il m’a encore laissé ses notes. C’est pour ça que je passe après lui.', 'He’s left me his notes again. That’s why I like to go second.'),true);
     }});
   }
@@ -612,12 +612,12 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
             talk(choice.reply);
           } else {
             const body = p.id === 'effie'
-              ? result.cut ? t('La lame a laissé une miette de pain entre deux pages.', 'The knife left a breadcrumb between the pages.') : t('Le coin de la page sent le thé.', 'The corner of the page smells of tea.')
-              : result.chair ? t('On entend la chaise au début de la bande. Iain a insisté pour la garder.', 'The chair at the start of the tape. Iain insisted we keep it.') : t('Face A. Premier départ à huit heures dix.', 'Side A. First sailing at ten past eight.');
+              ? result.cut ? t('Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.', 'The butter knife left a breadcrumb between pages 140 and 141.') : t('Le coin de la page sent le thé.', 'The corner of the page smells of tea.')
+              : result.chair ? t('Au début de la bande, on m’entend tirer ma chaise. Iain a tenu à garder ce bruit-là.', 'At the start of the tape you can hear me pull up my chair. Iain wanted to keep that bit.') : t('Face A. Premier départ à huit heures dix.', 'Side A. First sailing at ten past eight.');
             note('winter_'+p.id,{title:p.name,body});
             if (p.id === 'effie') talk(t('Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire.', 'The little painting’s dry. For the wall above your kettle.'));
             else if (p.lent !== 'moteurs') talk(t('Garde la photo. Ma fille m’en a fait deux exemplaires.', 'Keep the print. My daughter did me two.'));
-            if (p.id === 'iain' && p.lent === 'moteurs') note('injector',{title:BOOKS.moteurs.title,body:t('Le schéma de l’injecteur. Au dos, sa fille a recopié la recette des scones.', 'The injector diagram. His daughter copied a recipe for scones on the back.')});
+            if (p.id === 'iain' && p.lent === 'moteurs') note('injector',{title:BOOKS.moteurs.title,body:t('Au dos du schéma de l’injecteur, la fille d’Iain a recopié la recette des scones.', 'Iain’s daughter copied the recipe for scones onto the back of the injector diagram.')});
           }
           finishVisit();
           checkpoint();

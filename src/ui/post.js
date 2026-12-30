@@ -19,16 +19,16 @@ export function reply(journal, stage) {
     'The nurse found me a vase for your heather. She had to empty her pencil pot.'
   );
   if (letter.type === 'photo') return say(
-    `« ${both(letter.caption).fr} ». J’ai reconnu l’endroit avant de retourner la photo. J’ai eu du mal à la récupérer après la visite.`,
-    `“${both(letter.caption).en}.” I knew the place before I turned the photo over. I had a job getting it back after visiting hours.`
+    `« ${both(letter.caption).fr} ». J’avais reconnu l’endroit avant de retourner la photo. Elle a fait le tour de la salle. J’ai eu du mal à la récupérer après la visite.`,
+    `“${both(letter.caption).en}.” I knew the place before I turned the photo over. It went round the ward. I had a job getting it back after visiting hours.`
   );
   if (previous === 'thursday') return say(
-    'J’ai compté les prêts. Le médecin m’a demandé combien de fois on débrayait pour monter au col. Tu as compté, toi ?',
-    'I counted the loans. The doctor asked how often I used the clutch on the way up the pass. Did you ever count?'
+    'Les prêts, j’ai su les compter. Le médecin veut savoir combien de fois je débraye pour monter au col. Tu as déjà compté, toi ?',
+    'I could count the loans all right. The doctor wants to know how often I use the clutch on the way up the pass. Have you ever counted?'
   );
   return say(
-    'J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.',
-    'I made a fair copy of your list. I had to start again. They moved my bed halfway through the second title.'
+    'Je recopiais ta liste au propre quand ils ont déplacé mon lit. J’en étais au milieu du deuxième titre. J’ai tout recommencé.',
+    'They moved my bed while I was making a fair copy of your list. I was halfway through the second title. I started again from the top.'
   );
 }
 
@@ -76,9 +76,9 @@ export function createPost({ audio, journal, notebook, room, settings }) {
       pin.hidden = entry.type !== 'photo';
       labelPin();
       words.textContent = {
-        list: say('Voici la liste des prêts. J’ai laissé de la place dans la marge pour tes corrections.', 'Here’s the list of loans. I left you a good margin for corrections.'),
-        bruyere: say('J’ai glissé un brin de bruyère blanche avec la liste. J’ai relu le règlement. Il ne parle que des bouquets.', 'A sprig of white heather with the list. I read the rules again. They only mention bouquets.'),
-        photo: say('Je t’envoie la liste et une photo. J’ai écrit le nom au dos, au cas où.', 'I’m sending the list and a photograph. I wrote the name on the back, just in case.'),
+        list: say('Voici la liste des prêts. Je t’ai laissé une bonne marge pour les corrections.', 'Here’s the list of loans. I’ve left you a good wide margin for corrections.'),
+        bruyere: say('J’ai plié la liste des prêts autour d’un brin de bruyère blanche. Déplie-la sur tes genoux.', 'I’ve folded the list of loans round a sprig of white heather. Open it over your lap.'),
+        photo: say('Avec la liste, je t’envoie une photo. J’ai mis le nom de l’endroit au dos, au cas où.', 'I’m sending a photograph along with the list. I’ve put the name of the place on the back, just in case.'),
       }[entry.type];
     }
     if (choices.length > 1) {

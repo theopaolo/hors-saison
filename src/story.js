@@ -6,18 +6,18 @@ export const ROUNDS = [
   {
     date: 'oct. 1997',
     title: 'L’automne, première tournée',
-    body: 'Sur le ferry, une femme m’a demandé si je lisais aussi à voix haute. Le moteur a couvert ma réponse. Elle a dit qu’elle préviendrait sa mère.',
+    body: 'Sur le ferry, une femme m’a demandé si je lisais aussi à voix haute. Le moteur a couvert ma réponse, mais elle a dit qu’elle préviendrait sa mère.',
     weather: 'mist',
-    start: 'Commence par Iain, il est sur la jetée. Calum et Effie sont sur la route, dans cet ordre. Si Iain te demande, c’est la hanche gauche. Il me doit une livre.',
+    start: 'Tu trouveras Iain sur la jetée. Passe ensuite chez Calum, puis chez Effie. Si Iain te demande quelle hanche, c’est la gauche. Il me doit une livre.',
     letter: {
       title: 'Au fond de la boîte à fiches',
-      body: 'Un timbre suffit pour m’envoyer la liste des prêts à l’hôpital. Je t’en ai laissé trois, au cas où tu voudrais me raconter ce qu’ils t’ont dit.\n\nIshbel\n\nP.-S. Le chien de Calum s’appelle Roy. Il répond aussi à "biscuit".',
+      body: 'Un timbre suffit pour m’envoyer la liste des prêts à l’hôpital. Je t’en ai laissé trois, au cas où tu voudrais me raconter ta journée.\n\nIshbel\n\nP.-S. Le chien de Calum s’appelle Roy. Il répond aussi à "biscuit".',
     },
   },
   {
     date: 'janv. 1998',
     title: 'L’hiver, après les fêtes',
-    body: 'Mes premières lettres à Ishbel commençaient par la liste des prêts. Pour la dernière, j’ai dû lui envoyer la liste à part.',
+    body: 'Au début, j’écrivais la liste des prêts en haut de mes lettres à Ishbel. La dernière fois, il a fallu une deuxième enveloppe pour la liste.',
     weather: 'rain',
     start: 'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.',
     letter: {
@@ -28,12 +28,12 @@ export const ROUNDS = [
   {
     date: 'avr. 1998',
     title: 'Le printemps, le dernier ferry',
-    body: 'J’ai fait ma valise hier soir. Ce matin, sans réfléchir, j’ai mis une lessive en route.',
+    body: 'J’ai fait ma valise hier soir. Ce matin, j’ai mis une lessive en route.',
     weather: 'golden',
     start: 'Pas de livres aujourd’hui. Passe dire au revoir à Iain, Calum et Effie. Je me débrouillerai pour les clés.',
     letter: {
       title: 'Une fiche à mon nom',
-      body: 'Il me manquait ton adresse pour la fiche, alors j’ai appelé Effie.\n\nElle a fouillé dans ses tiroirs et m’a lu le dos d’une enveloppe.\n\nJe lui ai dit que c’était son adresse à elle.\n\n« Je sais, Ishbel. »',
+      body: 'J’ai appelé Effie pour avoir ton adresse. C’était la dernière case à remplir sur ta fiche.\n\nJe l’ai entendue fouiller dans ses tiroirs, puis elle m’a lu le dos d’une enveloppe.\n\n« Mais c’est ton adresse, Effie. »\n\n« Je sais, Ishbel. »',
     },
   },
 ];
@@ -43,7 +43,7 @@ export const ARRIVAL = {
   skip: 'Passer la traversée',
   letter: [
     'La bibliothèque de Lossay est une fourgonnette verte. Je l’ai laissée au bout de la jetée le jour où je n’ai plus réussi à en descendre.',
-    'Les gens ne viennent pas aux livres, alors on va chez eux. Tu prêtes, tu reprends, tu notes sur la fiche. Le reste, c’est de la route et du thé.',
+    'Le mercredi, tu portes les livres à domicile. Note les prêts et les retours sur la fiche avant le thé. Après, tu oublies. Enfin, moi, j’oublie.',
     'Vous étiez deux à répondre à l’annonce. L’autre voulait savoir si le chauffage marchait. Il marche dans les montées. Merci de venir.',
   ],
   name: 'La femme du bateau',
@@ -67,7 +67,7 @@ export const ATLAS = {
   name: 'L’atlas de Una, pour Catriona',
   title: 'Atlas du monde',
   back: 'Je te rends « Reconnaître un bateau à ses feux ». Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier.',
-  slip: { title: 'Reconnaître un bateau à ses feux', body: '« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Suivent son nom, son âge et l’adresse de l’école.' },
+  slip: { title: 'Reconnaître un bateau à ses feux', body: '« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Sous sa signature, Catriona a mis son âge et l’adresse de l’école.' },
   thanks: 'J’ai cherché Lossay. On est dans la pliure, entre deux pages. J’ai fait une croix au crayon pour que le bateau nous retrouve.',
 };
 
@@ -227,7 +227,7 @@ export const PEOPLE = [
       harengs: 'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?',
       moteurs: 'Retourne le livre ! Si les passagers voient que je cherche encore comment marche le moteur, je peux faire une croix sur les billets de retour.',
     },
-    slip: { title: 'Narvik, page 112', body: 'Sous la pièce d’une livre, un ticket de bateau de 1974. "La Dame à la lanterne. Tour du rocher au couchant, 75 pence." Au dos, Morag et Flora sont barrés. Seònaid est souligné deux fois.' },
+    slip: { title: 'Narvik, page 112', body: 'Sous la pièce d’une livre, un ticket de bateau de 1974. "La Dame à la lanterne. Tour du rocher au couchant, 75 pence." Au dos, quelqu’un a barré Morag et Flora, puis souligné deux fois Seònaid.' },
     asks: [
       { art: 'chambre-livres-1', name: 'Où est la librairie ?', reply: 'À Kilmoran. Ici, tout le monde dit "{allume}". Tu peux y acheter des livres, des timbres et, depuis mardi, des étagères. Du pin massif, si ça t’intéresse.' },
       { art: 'ui-carte', name: 'Elle est grande, la forêt ?', reply: 'Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert son billet de retour.' },
@@ -335,13 +335,13 @@ export const PEOPLE = [
         {
           art: 'ui-roue', name: 'Je le prends en voiture.',
           reply: 'Étale mon vieux manteau sur le siège, il montera plus volontiers. Enfin, tu auras quand même le temps de te faire un thé avant qu’il se décide.',
-          memory: 'Calum est revenu en courant avec une serviette pour les pattes de Roy. En la dépliant, j’ai trouvé deux biscuits. Un pour chacun.',
+          memory: 'Calum est revenu en courant avec une serviette pour les pattes de Roy. Il avait glissé deux biscuits dans les plis.',
           april: 'Depuis janvier, Roy reconnaît ton fourgon au bruit de la seconde qui accroche. Même si tu ne fais que passer, il va me chercher mon vieux manteau.',
         },
         {
           art: 'ui-bottes', name: 'On ira à la plage.',
           reply: 'Si Roy t’apporte un galet, lance-lui celui-là. Tu peux en aligner dix pareils, il saura si tu en as pris un autre.',
-          memory: 'Calum m’a fait un plan de la plage pour demain. Il y a une croix à l’endroit où Roy aime qu’on s’assoie.',
+          memory: 'Sur le plan de la plage que Calum m’a dessiné, une croix indique où Roy aime qu’on s’assoie.',
           april: 'Tu reconnais le galet sur le muret, celui avec un trait noir tout autour ? Roy est allé le chercher à la plage dimanche.',
         },
       ],
@@ -377,7 +377,7 @@ export const PEOPLE = [
       phares: 'Notre phare date de 1889. En avril, ils remplacent le gardien par une machine. Et mon journal, qui va me le descendre ?',
       coeur: 'Une histoire d’amour ? Reprends ça. Attends. C’est écrit gros comment ? Lâche un peu, que je voie.',
     },
-    slip: { title: 'Le Trois-mâts Marjory', body: 'Une allumette brûlée à la page 140, au début du chapitre "Le canot à la mer". À partir de là, les pages sont encore attachées entre elles.' },
+    slip: { title: 'Le Trois-mâts Marjory', body: 'Une allumette brûlée marque la page 140, au début du chapitre "Le canot à la mer". À partir de là, les pages sont encore attachées.' },
     asks: [
       { after: 'seonaid', art: 'portrait-iain', name: 'C’était qui, Seònaid ?', reply: 'Seònaid avait le mal de mer sur la jetée. Et lui, il l’a mise sur un rocher, la nuit, avec une lanterne. Il aurait pu lui donner un manteau.' },
       { after: 'bocal', art: 'objet-bocal', name: 'J’ai vu des allumettes, à la chapelle.', reply: 'Laisse-les là-bas. Il ne fume plus, mais il aime bien les avoir sur lui. Reprends du sucre.' },
@@ -453,9 +453,9 @@ export function visit(p, round) {
 
 // Things you can read or do on the way. Nothing asks you to.
 export const SIGHTS = [
-  { id: 'postbox', prompt: 'Lire la carte postale', title: 'À Monsieur le Voisin, Sgeir Dhubh', body: '« Est-ce que vous lisez encore le soir ? Je peux vous prêter ma lampe de poche. Elle marche sous l’eau. Catriona. » Le facteur a écrit « Inconnu à cette adresse », puis il l’a barré.' },
-  { id: 'weather', prompt: 'Consulter les relevés', title: 'Cahier de la station', body: 'Une colonne en plus, au crayon vert, sous la lettre V. À la ligne du 14 octobre, quatre petits traits et « Papa aussi l’a vu ».' },
-  { id: 'lighthouse', prompt: 'Lire le registre du phare', title: 'Registre du gardien', body: '« 14 octobre. Optique nettoyée. Voisin levé à 23 h 10, couché à 23 h 14. » La dernière ligne tracée à la règle porte la date du 31 mars. Il reste la moitié du cahier.' },
+  { id: 'postbox', prompt: 'Lire la carte postale', title: 'À Monsieur le Voisin, Sgeir Dhubh', body: '« Est-ce que vous lisez encore le soir ? Je peux vous prêter ma lampe de poche. Elle marche sous l’eau. Catriona. » Le facteur a écrit « Inconnu à cette adresse », puis il a rayé la phrase.' },
+  { id: 'weather', prompt: 'Consulter les relevés', title: 'Cahier de la station', body: 'Quelqu’un a ajouté une colonne au crayon vert, avec un V en haut. En face du 14 octobre, quatre petits traits et « Papa aussi l’a vu ».' },
+  { id: 'lighthouse', prompt: 'Lire le registre du phare', title: 'Registre du gardien', body: '« 14 octobre. Optique nettoyée. Voisin levé à 23 h 10, couché à 23 h 14. » La dernière ligne tracée à la règle est datée du 31 mars. La moitié du cahier est encore vierge.' },
 ];
 
 // Loose notes Ishbel left on the dashboard. "places" come up the first time you drive in.
@@ -470,8 +470,8 @@ export const NOTES = {
 
 export const BEACH = [
   { title: 'À l’heure du thé', body: 'J’ai rempli les deux gobelets. J’ai bu dans l’un, puis dans l’autre.' },
-  { title: 'Janvier, à la plage', body: 'Un fond de sable dans le deuxième gobelet. Je l’ai rincé avec un peu de thé, comme fait Effie.' },
-  { title: 'Avant la traversée', body: 'Le bouchon du thermos fuit toujours. Il faudra que je le dise à Ishbel. C’est moi qui ai usé le pas de vis.' },
+  { title: 'Janvier, à la plage', body: 'Il restait du sable au fond du deuxième gobelet. Je l’ai rincé avec un peu de thé, comme le fait Effie.' },
+  { title: 'Avant la traversée', body: 'Il faudra que je dise à Ishbel que le thermos fuit toujours. À force de serrer le bouchon, j’ai usé le pas de vis.' },
 ];
 
 // The back of the van. Names of what is in it, said when you point at it. What people give, and when: see GIVEN.
@@ -507,7 +507,7 @@ export const GIVEN = [
 
 // After the last letter: the keys, or the ticket Iain left in the book
 export const ENDING = {
-  offer: 'Le médecin m’a demandé combien de fois je débraye pendant une tournée. J’ai compté. Il a posé son stylo. Una me laisse la boutique, avec les étagères. Les clés sont dans la boîte, si tu les veux.',
+  offer: 'Le médecin m’a demandé combien de fois je débraye en une tournée. Quand j’ai fini de compter, il a posé son stylo. Una me laisse la boutique, avec les étagères. Les clés sont dans la boîte, si tu les veux.',
   keep: 'Garder les clés',
   go: 'Prendre le ferry',
   pier: 'Le ferry part de la jetée',

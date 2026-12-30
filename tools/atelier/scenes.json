@@ -10,7 +10,7 @@
           "text": "La bibliothèque de Lossay est une fourgonnette verte. Je l’ai laissée au bout de la jetée le jour où je n’ai plus réussi à en descendre."
         },
         {
-          "text": "Les gens ne viennent pas aux livres, alors on va chez eux. Tu prêtes, tu reprends, tu notes sur la fiche. Le reste, c’est de la route et du thé."
+          "text": "Le mercredi, tu portes les livres à domicile. Note les prêts et les retours sur la fiche avant le thé. Après, tu oublies. Enfin, moi, j’oublie."
         },
         {
           "text": "Vous étiez deux à répondre à l’annonce. L’autre voulait savoir si le chauffage marchait. Il marche dans les montées. Merci de venir."
@@ -103,7 +103,7 @@
           "text": "Je te rends « Reconnaître un bateau à ses feux ». Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier."
         },
         {
-          "text": "« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Suivent son nom, son âge et l’adresse de l’école.",
+          "text": "« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Sous sa signature, Catriona a mis son âge et l’adresse de l’école.",
           "if": "carnet",
           "by": "toi"
         },
@@ -120,15 +120,15 @@
       "when": "quand les trois prêts de l’automne sont faits, et après la journée avec Roy",
       "lines": [
         {
-          "text": "Voici la liste des prêts. J’ai laissé de la place dans la marge pour tes corrections.",
+          "text": "Voici la liste des prêts. Je t’ai laissé une bonne marge pour les corrections.",
           "if": "la liste seule"
         },
         {
-          "text": "J’ai glissé un brin de bruyère blanche avec la liste. J’ai relu le règlement. Il ne parle que des bouquets.",
+          "text": "J’ai plié la liste des prêts autour d’un brin de bruyère blanche. Déplie-la sur tes genoux.",
           "if": "avec la bruyère blanche, si elle est ramassée"
         },
         {
-          "text": "Je t’envoie la liste et une photo. J’ai écrit le nom au dos, au cas où.",
+          "text": "Avec la liste, je t’envoie une photo. J’ai mis le nom de l’endroit au dos, au cas où.",
           "if": "avec une photo"
         }
       ]
@@ -151,7 +151,7 @@
       "when": "au réveil qui suit ta lettre de l’automne",
       "lines": [
         {
-          "text": "J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.",
+          "text": "Je recopiais ta liste au propre quand ils ont déplacé mon lit. J’en étais au milieu du deuxième titre. J’ai tout recommencé.",
           "if": "si tu as posté la liste seule"
         }
       ]
@@ -167,7 +167,7 @@
           "if": "si tu as joint la bruyère, quel que soit le mois"
         },
         {
-          "text": "« ${both(letter.caption).fr} ». J’ai reconnu l’endroit avant de retourner la photo. J’ai eu du mal à la récupérer après la visite.",
+          "text": "« ${both(letter.caption).fr} ». J’avais reconnu l’endroit avant de retourner la photo. Elle a fait le tour de la salle. J’ai eu du mal à la récupérer après la visite.",
           "if": "si tu as joint une photo, quel que soit le mois"
         }
       ]
@@ -179,7 +179,7 @@
       "when": "au réveil, après ta lettre de janvier",
       "lines": [
         {
-          "text": "J’ai compté les prêts. Le médecin m’a demandé combien de fois on débrayait pour monter au col. Tu as compté, toi ?",
+          "text": "Les prêts, j’ai su les compter. Le médecin veut savoir combien de fois je débraye pour monter au col. Tu as déjà compté, toi ?",
           "if": "si tu as posté la liste seule"
         }
       ]
@@ -260,7 +260,7 @@
           "if": "sauf si tu lui as prêté le manuel de diesel"
         },
         {
-          "text": "On entend la chaise au début de la bande. Iain a insisté pour la garder.",
+          "text": "Au début de la bande, on m’entend tirer ma chaise. Iain a tenu à garder ce bruit-là.",
           "if": "carnet, si la chaise a bougé",
           "by": "toi"
         },
@@ -270,7 +270,7 @@
           "by": "toi"
         },
         {
-          "text": "Le schéma de l’injecteur. Au dos, sa fille a recopié la recette des scones.",
+          "text": "Au dos du schéma de l’injecteur, la fille d’Iain a recopié la recette des scones.",
           "if": "carnet, s’il a lu le manuel de diesel",
           "by": "toi"
         }
@@ -556,7 +556,7 @@
           "text": "Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire."
         },
         {
-          "text": "La lame a laissé une miette de pain entre deux pages.",
+          "text": "Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.",
           "if": "carnet, si vous avez coupé les pages",
           "by": "toi"
         },
@@ -621,7 +621,7 @@
           "if": "si c’est un autre livre"
         },
         {
-          "text": "Chez Una, entre deux serre-livres. Elle a vendu la planche.",
+          "text": "Una a calé le livre entre deux serre-livres, à même le sol. Elle a vendu la planche.",
           "if": "carnet",
           "by": "toi"
         }
@@ -636,7 +636,7 @@
       "when": "si elle l’a emprunté à l’automne",
       "lines": [
         {
-          "text": "Un tampon de Leeds. Les timbres d’Una ont coûté plus cher que le livre.",
+          "text": "Le paquet porte le cachet de Leeds. Les timbres ont coûté plus cher à Una que le livre.",
           "if": "carnet, au réveil",
           "by": "toi"
         }
