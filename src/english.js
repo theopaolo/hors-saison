@@ -29,8 +29,8 @@ const english = {
   'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.':
     'Iain’s sheltering in the waiting room. Calum’s at the farm, Effie’s in her kitchen. Allow time for the Marjory.',
   'Une lettre d’Ishbel': 'A letter from Ishbel',
-  'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera donc celle du 1er. J’ai dit à Iain de te garder une place.\n\nIshbel':
-    'I walked the length of the corridor and back yesterday. On the way back I overtook the tea trolley.\n\nI’m driving again on 15 April. Your last round is on the 1st. I’ve told Iain to keep you a place.\n\nIshbel',
+  'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nMa jambe gauche a encore un peu de retard sur l’autre. C’est elle qui débraye, alors je la fais travailler le soir, sous la couverture.\n\nAu printemps, je reprendrai le volant et tu pourras rentrer chez toi. J’ai déjà demandé à Iain de te garder une place sur le bateau.\n\nIshbel':
+    'I walked the length of the corridor and back yesterday. On the way back I overtook the tea trolley.\n\nMy left leg still lags a little behind the other one. It’s the one that works the clutch, so I exercise it in the evenings, under the blanket.\n\nCome spring I’ll be driving again and you can go home. I’ve already asked Iain to keep you a place on the boat.\n\nIshbel',
   'Le printemps, le dernier ferry': 'Spring, the last ferry',
   'J’ai fait ma valise hier soir. Ce matin, sans réfléchir, j’ai mis une lessive en route.':
     'I packed my case last night. This morning, without thinking, I put a wash on.',
@@ -51,7 +51,7 @@ const english = {
   'La Baleine de Stornoway': 'The Stornoway Whale',
   'Gardiens de phare': 'Lighthouse Keepers',
   'Un cœur à Édimbourg': 'A Heart in Edinburgh',
-  'à l’hôpital jusqu’en avril': 'in hospital until April',
+  'à l’hôpital': 'in hospital',
   'La seconde accroche. Je garde dans le carnet ce que je trouve entre les pages des livres. Une fois, j’ai rendu une lettre à la mauvaise femme.':
     'Second gear sticks. Anything I find between the pages goes in the notebook. Once I gave a letter back to the wrong woman.',
   'Le Large, réservé': 'The Open Sea, reserved',

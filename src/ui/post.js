@@ -27,8 +27,8 @@ export function reply(journal, stage) {
     'I counted the loans. The doctor asked how often I used the clutch on the way up the pass. Did you ever count?'
   );
   return say(
-    'J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Tout le couloir a eu de ses nouvelles.',
-    'I put the second f back in Effie’s name on your list. She rang yesterday. The whole ward heard how she was getting on.'
+    'J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.',
+    'I made a fair copy of your list. I had to start again. They moved my bed halfway through the second title.'
   );
 }
 

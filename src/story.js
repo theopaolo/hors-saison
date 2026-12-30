@@ -22,7 +22,7 @@ export const ROUNDS = [
     start: 'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.',
     letter: {
       title: 'Une lettre d’Ishbel',
-      body: 'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera donc celle du 1er. J’ai dit à Iain de te garder une place.\n\nIshbel',
+      body: 'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nMa jambe gauche a encore un peu de retard sur l’autre. C’est elle qui débraye, alors je la fais travailler le soir, sous la couverture.\n\nAu printemps, je reprendrai le volant et tu pourras rentrer chez toi. J’ai déjà demandé à Iain de te garder une place sur le bateau.\n\nIshbel',
     },
   },
   {
@@ -97,7 +97,7 @@ export const CARDS = [
   {
     id: 'ishbel',
     name: 'Ishbel Gillies, 60',
-    where: 'à l’hôpital jusqu’en avril',
+    where: 'à l’hôpital',
     hand: 'La seconde accroche. Je garde dans le carnet ce que je trouve entre les pages des livres. Une fois, j’ai rendu une lettre à la mauvaise femme.',
     loans: [
       ['Le Large, réservé', '6 oct. 1971'],
