@@ -22,7 +22,7 @@ export const ROUNDS = [
     start: 'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.',
     letter: {
       title: 'Une lettre d’Ishbel',
-      body: 'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nMa jambe gauche a encore un peu de retard sur l’autre. C’est elle qui débraye, alors je la fais travailler le soir, sous la couverture.\n\nAu printemps, je reprendrai le volant et tu pourras rentrer chez toi. J’ai déjà demandé à Iain de te garder une place sur le bateau.\n\nIshbel',
+      body: 'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nMa jambe gauche traîne encore. Le soir, je débraye sous la couverture.\n\nAu printemps, je reprendrai le volant et tu pourras rentrer chez toi. J’ai demandé à Iain de te garder une place sur le bateau.\n\nIshbel',
     },
   },
   {
@@ -43,7 +43,7 @@ export const ARRIVAL = {
   skip: 'Passer la traversée',
   letter: [
     'La bibliothèque de Lossay est une fourgonnette verte. Je l’ai laissée au bout de la jetée le jour où je n’ai plus réussi à en descendre.',
-    'Le mercredi, tu portes les livres à domicile. Note les prêts et les retours sur la fiche avant le thé. Après, tu oublies. Enfin, moi, j’oublie.',
+    'Les gens ne viennent pas aux livres, alors on va chez eux. Tu prêtes, tu reprends, tu notes sur la fiche. Le reste, c’est de la route et du thé.',
     'Vous étiez deux à répondre à l’annonce. L’autre voulait savoir si le chauffage marchait. Il marche dans les montées. Merci de venir.',
   ],
   name: 'La femme du bateau',

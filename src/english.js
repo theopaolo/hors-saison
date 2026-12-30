@@ -29,8 +29,8 @@ const english = {
   'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.':
     'Iain’s sheltering in the waiting room. Calum’s at the farm, Effie’s in her kitchen. Allow time for the Marjory.',
   'Une lettre d’Ishbel': 'A letter from Ishbel',
-  'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nMa jambe gauche a encore un peu de retard sur l’autre. C’est elle qui débraye, alors je la fais travailler le soir, sous la couverture.\n\nAu printemps, je reprendrai le volant et tu pourras rentrer chez toi. J’ai déjà demandé à Iain de te garder une place sur le bateau.\n\nIshbel':
-    'I walked the length of the corridor and back yesterday. On the way back I overtook the tea trolley.\n\nMy left leg still lags a little behind the other one. It’s the one that works the clutch, so I exercise it in the evenings, under the blanket.\n\nCome spring I’ll be driving again and you can go home. I’ve already asked Iain to keep you a place on the boat.\n\nIshbel',
+  'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nMa jambe gauche traîne encore. Le soir, je débraye sous la couverture.\n\nAu printemps, je reprendrai le volant et tu pourras rentrer chez toi. J’ai demandé à Iain de te garder une place sur le bateau.\n\nIshbel':
+    'Yesterday I walked to the end of the corridor. On the way back I overtook the tea trolley.\n\nMy left leg still drags a little. At night I work the clutch under the blanket.\n\nCome spring I’ll be driving again and you can go home. I’ve asked Iain to keep you a place on the boat.\n\nIshbel',
   'Le printemps, le dernier ferry': 'Spring, the last ferry',
   'J’ai fait ma valise hier soir. Ce matin, j’ai mis une lessive en route.':
     'I packed my case last night. This morning I put a wash on.',
@@ -1307,8 +1307,8 @@ const english = {
     'The radio',
   'La bibliothèque de Lossay est une fourgonnette verte. Je l’ai laissée au bout de la jetée le jour où je n’ai plus réussi à en descendre.':
     'The Lossay library is a green van. I left it at the end of the pier the day I couldn’t get out of it any more.',
-  'Le mercredi, tu portes les livres à domicile. Note les prêts et les retours sur la fiche avant le thé. Après, tu oublies. Enfin, moi, j’oublie.':
-    'On Wednesdays you take the books round to people’s houses. Mark the loans and returns on the card before tea. You forget afterwards. Well, I do.',
+  'Les gens ne viennent pas aux livres, alors on va chez eux. Tu prêtes, tu reprends, tu notes sur la fiche. Le reste, c’est de la route et du thé.':
+    'People don’t come to the books, so we go to them. You lend, you take back, you write it on the card. The rest is road and tea.',
   'Vous étiez deux à répondre à l’annonce. L’autre voulait savoir si le chauffage marchait. Il marche dans les montées. Merci de venir.':
     'Two of you answered the advert. The other one wanted to know if the heater worked. It does going uphill. Thank you for coming.',
   '« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Sous sa signature, Catriona a mis son âge et l’adresse de l’école.':
