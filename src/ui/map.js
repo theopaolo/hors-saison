@@ -131,6 +131,8 @@ export function createMap(world, people, finds, names, journal, rooms) {
       draw(carPos, walkerPos);
       writeNames();
       openFrom(dialog, from);
+      const { x, z } = walkerPos || carPos;
+      dialog.scrollLeft = canvas.offsetLeft + (at(x, z)[0] / canvas.width) * canvas.clientWidth - innerWidth / 2; // on a tall screen, you are in the middle
     },
   };
 }

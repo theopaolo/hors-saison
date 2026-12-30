@@ -2,7 +2,7 @@ import { tr } from '../language.js';
 import { CARDS, MY_CARD } from '../story.js';
 import { artUrl } from '../world/paint.js';
 import { PLACES } from '../world/places.js';
-import { $, el, openFrom } from './dom.js';
+import { $, el, openFrom, slideTo } from './dom.js';
 
 const LAST = /^1(er)? oct\.? 1997$/i; // the round before yours
 
@@ -76,6 +76,7 @@ export function createCards(names, audio, people) {
     at = (at + dir + box.length) % box.length;
     audio.hand('card');
     draw(dir);
+    slideTo(crate.querySelector('.loan-card:last-of-type .hand'), 'smooth');
   }
 
   dialog.addEventListener('click', (e) => {
@@ -100,6 +101,7 @@ export function createCards(names, audio, people) {
       if (id) at = box.findIndex((c) => c.id === id);
       draw();
       openFrom(dialog, from);
+      slideTo(crate.querySelector('.fresh') || crate.querySelector('.hand'));
       dialog.focus(); // not on a tab, which is gone once you turn the card
     },
     // The card is shown while it takes its stamp

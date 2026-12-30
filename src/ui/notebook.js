@@ -1,6 +1,6 @@
 import { artUrl } from '../world/paint.js';
 import { FAMILIES } from '../systems/finds.js';
-import { $, centreOf, el, openFrom } from './dom.js';
+import { $, centreOf, el, openFrom, slideTo } from './dom.js';
 
 // How much of a page each entry takes. A page holds 12.
 const SPACE = { note: 7, photo: 6, find: 3 };
@@ -65,6 +65,7 @@ export function createNotebook(audio) {
     fill(left, spread * 2);
     fill(right, spread * 2 + 1);
     openFrom(dialog, from);
+    slideTo(pages.length % 2 ? left : right); // the last page written
   }
 
   // A leaf with two faces swings over the spine. What it uncovers is already in place underneath.
@@ -82,6 +83,7 @@ export function createNotebook(audio) {
     const leaf = el('div', { className: `leaf ${dir > 0 ? 'fwd' : 'bwd'}`, ariaHidden: true }, front, back);
     fill(uncovered, next * 2 + (dir > 0 ? 1 : 0));
     dialog.querySelector('.book').append(leaf);
+    slideTo(dir > 0 ? left : right, 'smooth');
     spread = next;
     const timer = setTimeout(() => settle?.(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : TURN_MS);
     settle = () => {

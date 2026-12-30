@@ -1621,7 +1621,7 @@ body:has(dialog[open]) :is(#speech, #aside, #thought, #place, #mark, #satchel, #
 
 /* Notebook */
 #book-dialog {
-  --h: min(45rem, calc(100vh - 5.25rem));
+  --h: min(45rem, 100vh - 5.25rem, (100vw - 5rem) / 1.5);
   --line: calc(var(--h) / 22);
   perspective: 150rem;
 }
@@ -1929,7 +1929,7 @@ body:has(dialog[open]) :is(#speech, #aside, #thought, #place, #mark, #satchel, #
 
 #card-stage {
   position: relative;
-  width: min(25rem, 54vh);
+  width: min(25rem, 54vh, 88vw);
 }
 
 #card-stage .picture img {
@@ -2536,6 +2536,17 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
     top: 1rem;
     font-size: 2.75rem;
   }
+  #place.printed {
+    left: 1rem;
+    top: 0.875rem;
+    min-width: 0;
+    padding: 0.9rem 5.5rem 1rem 1.75rem;
+    font-size: 1.5rem;
+  }
+  #aside {
+    top: 5.25rem;
+    font-size: 2rem;
+  }
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -2712,4 +2723,74 @@ body:not([data-hands="touch"]) #speech.manual kbd { display: block; opacity: 1; 
   .cover #start-btn { top: 29%; width: 76vw; font-size: 9.6vw; }
   .cover nav { top: calc(29% + 31vw); left: 10vw; max-width: none; gap: 0 6vw; }
   #title-screen nav button { font-size: calc(max(20px, 6vw) * var(--pen)); }
+}
+
+/* Upright on a telephone, a paper keeps a size you can read. It is wider than the screen, and a finger slides it from one half to the other. */
+@media (max-aspect-ratio: 4/5) {
+  :is(#map-dialog, #book-dialog, #cards-dialog) {
+    width: 100vw;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  :is(#map-dialog, #book-dialog)[open] {
+    display: grid;
+    justify-content: start;
+  }
+
+  #map-dialog {
+    padding: 2.5rem 2.25rem;
+    rotate: 0deg;
+    scroll-snap-type: none;
+  }
+
+  #map-dialog::before {
+    content: none;
+  }
+
+  .sheet {
+    width: min(190vw, (100dvh - 8rem) * 1.585);
+  }
+
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: -2.125rem -2rem;
+    z-index: -1;
+    background: url("./art/ui-marge.webp") 0 0 / 100% 100%;
+  }
+
+  #book-dialog {
+    --h: min((100vw - 3rem) / 0.75, 100dvh - 5.25rem);
+    padding: 1.5rem;
+  }
+
+  .page,
+  .loan-card :is(.hand, ol) {
+    scroll-snap-align: center;
+  }
+
+  .page,
+  .page.left {
+    padding-inline: 1.75rem;
+  }
+
+  #cards-dialog {
+    --u: min(1vh, 1.45vw);
+  }
+
+  .crate {
+    right: auto;
+    width: calc(var(--u) * 158);
+  }
+
+  /* Ishbel's letter on the boat: more lines, of a smaller hand */
+  #held {
+    --line: 1.65rem;
+    left: 8vw;
+    height: calc(var(--line) * 12);
+    padding-inline: 2rem 1.6rem;
+  }
 }
