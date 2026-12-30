@@ -117,6 +117,7 @@ export async function loadIsland() {
   const heightTexture = new THREE.DataTexture(heights, NX, NZ, THREE.RedFormat, THREE.FloatType);
   heightTexture.needsUpdate = true;
   const land = {
+    uSpring: { value: 0 }, // see turf()
     uHeight: { value: heightTexture },
     uRelief: { value: dataTexture(relief, NX, NZ) },
     uCover: { value: dataTexture(coverPx.data, NX, NZ) },
@@ -400,6 +401,7 @@ function laneTexture(segments, samples, crossings, w, h) {
 /* ---------- Shared by everything that stands on the ground ---------- */
 const SNOWLINE = 102; // metres, more or less
 export const LAND_GLSL = /* glsl */ `
+  uniform float uSpring;
   uniform highp sampler2D uHeight;
   uniform sampler2D uRelief, uCover, uLines, uLane, uBrush, uStrokes, uFacets;
   const vec2 LAND_0 = vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)});
@@ -433,13 +435,16 @@ export const LAND_GLSL = /* glsl */ `
   float bleach(vec2 p) { return smoothstep(0.34, 0.66, textureLod(uBrush, p * 0.0037 + 0.2, 4.0).b); }
   // Meadow by the sea and around houses, moor above, and the straw that bleaches both
   vec3 turf(float moor, float dry, float tone, float rough) {
+    // In spring the straw goes back into the ground, and green comes up through the rust of the moor
+    dry *= 1.0 - 0.45 * uSpring;
+    moor *= 1.0 - 0.32 * uSpring;
     vec3 meadow = mix(
       four(${lin('#33504a')}, ${lin('#4f6e4c')}, ${lin('#77894e')}, ${lin('#a9a964')}, tone, rough),
       four(${lin('#4c5140')}, ${lin('#76753f')}, ${lin('#a4964f')}, ${lin('#cdb872')}, tone, rough), dry);
     vec3 heath = mix(
       four(${lin('#303846')}, ${lin('#5a4442')}, ${lin('#8a5a42')}, ${lin('#b28a5a')}, tone, rough),
       four(${lin('#46434c')}, ${lin('#7a5644')}, ${lin('#ab8049')}, ${lin('#d3b271')}, tone, rough), dry);
-    return mix(meadow, heath, moor);
+    return mix(meadow * mix(vec3(1.0), vec3(1.04, 1.12, 0.84), uSpring), heath, moor);
   }
   // Stone. t: 0 turns its back to the light, 1 looks at it. Calm on either side, one jump in the middle, and only there does the crayon show.
   vec3 stoneInk(float t, float rough) {
@@ -649,7 +654,7 @@ const GROUND_COLOR = /* glsl */ `
   vec3 ground = turf(moor, bleach(p), tone, rough);
   // Dead bracken on the slopes
   float slope = smoothstep(0.54, 0.6, far.b * 0.6 + mid.b * 0.4 + eaten * 0.25) * (1.0 - moor) * smoothstep(0.02, 0.08, steep);
-  ground = mix(ground, four(${lin('#4a3340')}, ${lin('#734739')}, ${lin('#9c6a44')}, ${lin('#c29a62')}, tone, rough), slope * 0.8);
+  ground = mix(ground, four(${lin('#4a3340')}, ${lin('#734739')}, ${lin('#9c6a44')}, ${lin('#c29a62')}, tone, rough), slope * (0.8 - 0.35 * uSpring));
   ground *= 1.0 + plane.z * 0.5 * smoothstep(700.0, 60.0, away);
   ground *= 1.0 + gustAt(p) * 0.3 * (0.4 + uWind);
 

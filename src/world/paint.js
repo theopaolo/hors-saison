@@ -262,7 +262,7 @@ async function rasterise(name) {
 }
 
 // Drawings that hold several plants side by side (tools/draw/plants.py), and how many
-const STRIPS = Object.fromEntries(['herbe', 'bruyere', 'fougere', 'roseaux', 'ajonc', 'linaigrette', 'ombelle', 'ronce', 'epicea', 'oyat', 'pre', 'mousse', 'varech', 'champignon'].map((n) => [n, 4]));
+const STRIPS = Object.fromEntries(['herbe', 'bruyere', 'fougere', 'roseaux', 'ajonc', 'ajonc-fleuri', 'linaigrette', 'ombelle', 'ronce', 'epicea', 'oyat', 'pre', 'mousse', 'varech', 'champignon'].map((n) => [n, 4]));
 // Pieces of buildings (tools/draw/built.py), and trees of which there is only one
 for (const n of ['mur', 'maison', 'phare', 'barriere', 'panneau', 'sorbier', 'aubepine']) STRIPS[n] = 1;
 STRIPS.casier = 4;

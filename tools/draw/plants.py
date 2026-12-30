@@ -175,6 +175,23 @@ def ajonc(c, w, h, i):
             dab(c, x + rng.normal(0, 7), y + rng.normal(0, 6), 11, ["#d8bf55", "#ecdc8a"][k % 2], rng.uniform(0, 180), 1.2)
 
 
+def gorse_in_flower(c, w, h, i):
+    """The same four cushions in April, yellow on the side of the light and at the tips."""
+    KINDS["ajonc"][2](c, w, h, i)
+    rng = c.rng
+    for _ in range([62, 48, 70, 54][i]):
+        t = math.pi - abs(rng.normal(0, 0.85)) - 0.35 if rng.random() < 0.72 else rng.uniform(0.3, 2.9)
+        r = rng.uniform(0.35, 1) ** 0.6
+        x, y = w * (0.5 + 0.37 * r * math.cos(t)), h * (0.98 - 0.64 * r * abs(math.sin(t)))
+        lit = math.cos(t) < 0.3
+        for k in range(rng.integers(3, 6)):
+            tone = ["#dcc04a", "#efdd80", "#c9ab3c"][k % 3] if lit else ["#a89338", "#8b8036"][k % 2]
+            dab(c, x + rng.normal(0, 9), y + rng.normal(0, 8), rng.uniform(9, 14), tone, rng.uniform(0, 180), 1.2)
+
+
+KINDS["ajonc-fleuri"] = (480, 420, gorse_in_flower)
+
+
 @kind(280, 400)
 def linaigrette(c, w, h, i):
     """Cotton grass, each head blown to the same side."""

@@ -119,8 +119,12 @@ export function createFlora(scene, world) {
   scene.add(...createPlantation(world));
   function season(round) {
     winter.value = wind.uSnow.value = round === 1 ? 1 : 0;
+    world.land.uSpring.value = round === 2 ? 1 : 0;
     for (const mesh of autumn) mesh.visible = round === 0;
-    for (const mat of gorse) mat.color.set(round === 2 ? '#fff4af' : '#9fa9a4');
+    for (const mat of gorse) mat.color.set(round === 2 ? '#ffffff' : '#9fa9a4');
+    // In flower on the slopes, and at the foot of the walls too
+    const [bare, bloom] = [artTexture('ajonc'), artTexture('ajonc-fleuri')];
+    scene.traverse(({ material: mat }) => { if (mat?.map === bare || mat?.map === bloom) mat.map = round === 2 ? bloom : bare; });
   }
   return { season };
 }

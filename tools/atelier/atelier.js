@@ -1177,7 +1177,7 @@ function pointPanel(box, id, shut) {
 const CHESTS = [
   ['Objets', /^(objet|cadeau|livre|signe|gravure)-/],
   ['Animaux', /^(mouton|vache|chien|chat|poule|goeland|corbeau|macareux|huitrier|becasseau|crabe|phoque|loutre|lapin|vol)/],
-  ['Plantes', /^(ajonc|aubepine|bruyere|epicea|fougere|herbe|linaigrette|mousse|ombelle|oyat|pre|ronce|roseaux|sorbier|varech|champignon)$/],
+  ['Plantes', /^(ajonc|ajonc-fleuri|aubepine|bruyere|epicea|fougere|herbe|linaigrette|mousse|ombelle|oyat|pre|ronce|roseaux|sorbier|varech|champignon)$/],
   ['Décor', /^(barriere|casier|maison|mur|panneau|phare|linge|rideau|store|ombre|fond)/],
   ['Les gens', /^(portrait|iain|calum|effie|una|catriona|hector|agnes|murdo|rhona|donnie|marcheur)/],
   ['Le fourgon', /^(van|chambre|carte)-/],
