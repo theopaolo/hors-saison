@@ -60,11 +60,19 @@ const WEATHER_PRESETS = [
   },
 ];
 
+// What the sky does by day, season after season. It goes round and round: nothing on the road is ever late.
+const SKIES = {
+  october: ['mist', 'golden', 'mist', 'golden', 'rain'], january: ['rain', 'mist', 'golden'], thursday: ['mist', 'golden'],
+  april: ['golden', 'rain', 'golden', 'mist'], stay: ['golden'],
+};
+const DAY = 210; // seconds of road under one sky
+const EVENING = 140; // seconds from the day to the dusk, and from the dusk to the night, eight times faster while you sit
+
 export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
   let targetIndex = 0;
   let autoCycleTimer = 0;
   let posed = null;
-  const AUTO_CYCLE_SECONDS = 140; // five of them make the day, and the night stays
+  let rested = false;
 
   // The weather right now, on its way to the next preset
   const { id, slow, ...now } = WEATHER_PRESETS[0];
@@ -97,19 +105,24 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
     autoCycleTimer = 0;
   }
 
-  function nextWeather() {
-    targetIndex = (targetIndex + 1) % WEATHER_PRESETS.length;
-    autoCycleTimer = 0;
+  const over = () => WEATHER_PRESETS[targetIndex].id; // the sky you are under
+  let turn = 0; // which of the skies of the season comes next
+  function nextSky(stage) {
+    const skies = SKIES[stage];
+    for (let i = 0; i < skies.length; i++) {
+      const id = skies[turn++ % skies.length];
+      if (id !== over()) return id;
+    }
+    return over();
   }
 
-  // You slept a little: the next one is already there
-  const skip = () => show(WEATHER_PRESETS[Math.min(targetIndex + 1, WEATHER_PRESETS.length - 1)].id);
-
-  function update(dt, carPos, cameraMode, _wipersMode, wiperSwipeTriggered) {
+  // Evening comes to whoever sits down to look at it, and it stays. The road only changes its light.
+  function update(dt, carPos, cameraMode, _wipersMode, wiperSwipeTriggered, { stage = 'october', resting = false } = {}) {
+    const late = ['dusk', 'night'].includes(over());
+    if (resting !== rested) [rested, autoCycleTimer] = [resting, 0]; // the sun waits for you to be sitting
     autoCycleTimer += dt;
-    if (!posed && autoCycleTimer >= AUTO_CYCLE_SECONDS && targetIndex < WEATHER_PRESETS.length - 1) {
-      nextWeather();
-    }
+    if (!posed && resting && autoCycleTimer >= EVENING && over() !== 'night') toward(late ? 'night' : 'dusk');
+    else if (!posed && !resting && !late && autoCycleTimer >= DAY) toward(nextSky(stage));
 
     const tgt = posed || WEATHER_PRESETS[targetIndex];
     const k = clamp(dt * (tgt.slow || 0.45), 0, 1);
@@ -169,7 +182,7 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
     },
     toward,
     show,
-    skip,
+    morning: (stage) => show(nextSky(stage)),
     update,
   };
 }

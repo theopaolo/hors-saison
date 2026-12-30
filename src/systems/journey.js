@@ -1,48 +1,39 @@
 import { ROUNDS, ENDING } from '../story.js';
 import { say } from '../language.js';
 
-// The three lending rounds also index the illustrated interiors. Thursday and the
-// morning with the keys share their scenery, but have their own visits and dates.
-export const season = { october: 0, november: 0, january: 1, thursday: 1, april: 2, stay: 2 };
+// Three seasons, and nothing that hurries you through them: a letter to Ishbel turns the page.
+// The stages keep the names of the months they were first written for: october is the autumn, january and thursday are the winter
+// (thursday is the day with Roy), april and stay are the spring. Rooms, notes and drawings go by these names.
+export const season = { october: 0, january: 1, thursday: 1, april: 2, stay: 2 };
 
+const { letter, ...winter } = ROUNDS[1]; // it comes at the end of the winter, after the day with Roy
+// until: what is written on the pillow of the night before
 export const days = {
   october: ROUNDS[0],
-  november: {
-    date: say('26 nov. 1997', '26 Nov 1997'), weather: 'golden',
-    title: say('Mercredi 26 novembre, une réservation', 'Wednesday 26 November, a reservation'),
-    body: say('Une seule adresse sur la liste. Una a réservé le livre de Calum avant même de connaître le titre.', 'One address on the list. Una put a hold on Calum’s book before she even knew the title.'),
-    start: say('Pour Una, le livre que tu as laissé à Calum. Passe chez lui avant la librairie de Kilmoran.', 'Una wants the book you left with Calum. Call on him before the bookshop in Kilmoran.'),
-    letter: { title: say('Au dos du reçu', 'On the back of the receipt'), body: say('Combien de fois tu débrayes dans la montée du col ? Le médecin me demande un chiffre.\n\nIshbel', 'How many times do you put the clutch in on the way up the pass? The doctor wants a number.\n\nIshbel') },
-  },
-  january: ROUNDS[1],
+  january: { ...winter, until: say('Dormir jusqu’à l’hiver', 'Sleep until winter') },
   thursday: {
-    date: say('8 janv. 1998', '8 Jan 1998'), weather: 'mist',
-    title: say('Jeudi 8 janvier, le premier bateau', 'Thursday 8 January, the first boat'),
+    date: ROUNDS[1].date, weather: 'mist', letter, until: say('Dormir jusqu’à demain', 'Sleep until tomorrow'),
+    title: say('L’hiver, le premier bateau', 'Winter, the first boat'),
     body: say('Calum a pris le premier bateau pour l’hôpital. Les deux biscuits sont dans la serviette.', 'Calum caught the first boat to the hospital. Both biscuits are in the towel.'),
     start: say('Roy t’attend à la barrière de Calum, à Glen Ardal. Descends le chercher.', 'Roy’s waiting at Calum’s gate in Glen Ardal. Get out and call him.'),
   },
-  april: ROUNDS[2],
-  stay: { ...ENDING.stay, date: say('15 avr. 1998', '15 Apr 1998'), weather: 'golden' },
+  april: { ...ROUNDS[2], until: say('Dormir jusqu’au printemps', 'Sleep until spring') },
+  stay: { ...ENDING.stay, date: ROUNDS[2].date, weather: 'golden', until: say('Dormir jusqu’à mercredi', 'Sleep until Wednesday') },
 };
 export function following(journal) {
-  switch (journal.stage) {
-    case 'october': return journal.november ? 'november' : 'january';
-    case 'november': return 'january';
-    case 'january': return 'thursday';
-    case 'thursday': return 'april';
-    case 'april': return journal.end === 'keys' ? 'stay' : null;
-    default: return null;
-  }
+  if (journal.stage === 'april') return journal.end === 'keys' ? 'stay' : null;
+  return { october: 'january', january: 'thursday', thursday: 'april' }[journal.stage] ?? null;
 }
 
+// arrival: 'boat' at sea, 'pier' with your suitcase, 'keys' once Iain has given them to you, 'van' while you look for his book, then nothing
 export function newJournal() {
-  return { stage: 'october', end: null, history: [], mail: {}, met: {}, roy: {}, watch: {}, returned: [], readings: {} };
+  return { stage: 'october', arrival: 'boat', end: null, history: [], mail: {}, met: {}, roy: {}, watch: {}, returned: [], readings: {} };
 }
+
+// Is there a letter to Ishbel that has not gone yet?
+export const owesLetter = (journal) => !!days[journal.stage].letter && journal.end !== 'keys' && !journal.mail[journal.stage];
 
 export function canSleep(journal, complete) {
   if (!complete) return false;
-  if (journal.stage === 'stay') return true;
-  if (!following(journal)) return false;
-  if (journal.stage === 'october' && journal.november === undefined) return false;
-  return !days[journal.stage].letter || journal.end === 'keys' || !!journal.mail[journal.stage];
+  return journal.stage === 'stay' || (!!following(journal) && !owesLetter(journal));
 }

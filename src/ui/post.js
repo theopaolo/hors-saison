@@ -1,18 +1,17 @@
 import { artUrl } from '../world/paint.js';
 import { both, say } from '../language.js';
+import { ENVELOPE } from '../story.js';
+import { season } from '../systems/journey.js';
 import { el } from './dom.js';
 import './post.css';
 
 const button = (textContent, onclick) => el('button', { type: 'button', textContent, onclick });
-const days = {
-  october: ['15 octobre 1997', '15 October 1997'],
-  november: ['26 novembre 1997', '26 November 1997'],
-  january: ['7 janvier 1998', '7 January 1998'],
-};
+// Months, never days: she knows when it was
+const months = [['octobre 1997', 'October 1997'], ['janvier 1998', 'January 1998']];
 
 // The date is the morning the answer comes, not the evening the envelope went out.
 export function reply(journal, stage) {
-  const previous = { november: 'october', january: journal.november ? 'november' : 'october', april: 'january' }[stage];
+  const previous = { january: 'october', april: 'thursday' }[stage];
   const letter = journal.mail?.[previous];
   if (!letter) return '';
   if (letter.type === 'bruyere') return say(
@@ -23,13 +22,9 @@ export function reply(journal, stage) {
     `« ${both(letter.caption).fr} ». J’ai reconnu l’endroit avant de retourner la photo. J’ai eu du mal à la récupérer après la visite.`,
     `“${both(letter.caption).en}.” I knew the place before I turned the photo over. I had a job getting it back after visiting hours.`
   );
-  if (previous === 'january') return say(
+  if (previous === 'thursday') return say(
     'J’ai compté les prêts. Le médecin m’a demandé combien de fois on débrayait pour monter au col. Tu as compté, toi ?',
     'I counted the loans. The doctor asked how often I used the clutch on the way up the pass. Did you ever count?'
-  );
-  if (previous === 'november') return say(
-    'J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.',
-    'I made a fair copy of your list. I had to start again. They moved my bed halfway through the second title.'
   );
   return say(
     'J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Tout le couloir a eu de ses nouvelles.',
@@ -106,9 +101,10 @@ export function createPost({ audio, journal, notebook, room, settings }) {
     dialog.ariaLabel = say('Écrire à Ishbel', 'Write to Ishbel');
     dialog.replaceChildren(
       el('article', {},
-        el('div', { className: 'post-words' }, el('time', { textContent: `Lossay, ${say(...days[journal.stage])}` }), el('h2', { textContent: greeting }), words),
+        el('div', { className: 'post-words' }, el('time', { textContent: `Lossay, ${say(...months[season[journal.stage]])}` }), el('h2', { textContent: greeting }), words),
         el('div', { className: 'post-insert' }, preview, pin),
         strip,
+        el('p', { className: 'post-warning', textContent: ENVELOPE[journal.stage] }),
         el('footer', {}, button(say('Plus tard', 'Later'), () => dialog.close()), send)
       )
     );

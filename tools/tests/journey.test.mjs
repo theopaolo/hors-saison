@@ -2,33 +2,34 @@ import { translateTree } from '../../src/english.js';
 import { PEOPLE, VILLAGERS, visit } from '../../src/story.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { following, canSleep, newJournal, days } from '../../src/systems/journey.js';
+import { following, canSleep, newJournal, owesLetter, days } from '../../src/systems/journey.js';
 import { say, join } from '../../src/language.js';
 import { pack, recover, unpack } from '../../src/systems/save.js';
 
-test('both calendars include the promised Thursday and keep the two endings distinct', () => {
-  for (const november of [false,true]) {
-    const j = {...newJournal(), november};
-    const path = [];
-    while (j.stage !== 'april') {
-      assert.equal(canSleep(j,false), false);
-      j.stage = following(j);
-      path.push(j.stage);
-      assert.ok(days[j.stage] && path.length < 5);
-    }
-    assert.deepEqual(path, [...(november?['november']:[]),'january','thursday','april']);
-    assert.equal(canSleep(j,true), false);
-    j.end = 'ticket';
-    assert.equal(following(j), null);
-    j.end = 'keys';
+test('autumn, winter with its day with Roy, spring, and the two endings stay distinct', () => {
+  const j = newJournal();
+  const path = [];
+  while (j.stage !== 'april') {
+    assert.equal(canSleep(j,false), false);
     j.stage = following(j);
-    assert.equal(j.stage,'stay');
-    assert.match(days[j.stage].title,/15 avril/);
-    assert.ok(canSleep(j,true));
+    path.push(j.stage);
+    assert.ok(days[j.stage].until && path.length < 5);
   }
+  assert.deepEqual(path, ['january','thursday','april']);
+  assert.equal(canSleep(j,true), false);
+  j.end = 'ticket';
+  assert.equal(following(j), null);
+  j.end = 'keys';
+  j.stage = following(j);
+  assert.equal(j.stage,'stay');
+  assert.ok(canSleep(j,true));
 });
 
-const old = { version:2, rev:3, journal:newJournal(), entries:[], car:{xyz:[12,3,7],yaw:0},things:[],names:[],lent:{},
+test('no season is called by a day', () => {
+  for (const { date, title } of Object.values(days)) assert.doesNotMatch(date + title, /\d+ (oct|nov|janv|avr)|1er|lundi|jeudi/i);
+});
+
+const old = { version:3, rev:3, journal:newJournal(), entries:[], car:{xyz:[12,3,7],yaw:0},things:[],names:[],lent:{},
   visits:{people:Object.fromEntries(PEOPLE.map(p => [p.id,{said:0}])),villagers:{},rooms:{},read:[],looks:[],lost:{},triggered:[],calls:[]} };
 
 test('missing print, invalid date or broken location falls back to preceding checkpoint', () => {
@@ -60,20 +61,20 @@ test('what is written is kept in both languages, ids are left alone', () => {
   assert.deepEqual(unpack(kept), { stage:'Face B', title:'Face B', body:'Face B fin', text:'Iain' });
 });
 
-test('folding a letter or cancelling the November choice never skips a season', () => {
+test('a season only ends with a letter to Ishbel, and the winter writes its own after the day with Roy', () => {
   const j = newJournal();
+  assert.ok(owesLetter(j));
   assert.equal(canSleep(j,true), false);
   j.mail.october = {type:'list'};
-  assert.equal(canSleep(j,true), false);
-  j.november = false;
   assert.equal(canSleep(j,true), true);
   j.stage = following(j);
-  assert.equal(j.stage,'january');
-  assert.equal(canSleep(j,true), false);
-  j.mail.january = {type:'photo'};
-  assert.equal(canSleep(j,true), true);
-  j.stage = following(j);
+  assert.equal(owesLetter(j), false);
   assert.equal(canSleep(j,false), false);
+  assert.equal(canSleep(j,true), true);
+  j.stage = following(j);
+  assert.equal(j.stage,'thursday');
+  assert.equal(canSleep(j,true), false);
+  j.mail.thursday = {type:'photo'};
   assert.equal(canSleep(j,true), true);
 });
 

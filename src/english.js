@@ -15,23 +15,23 @@ const english = {
   __proto__: null,
 
   // The three Wednesdays and Ishbel’s letters
-  'Mercredi 15 octobre, première tournée': 'Wednesday 15 October, first round',
+  'L’automne, première tournée': 'Autumn, first round',
   'Sur le ferry, une femme m’a demandé si je lisais aussi à voix haute. Le moteur a couvert ma réponse. Elle a dit qu’elle préviendrait sa mère.':
     'On the ferry a woman asked if I read aloud as well. The engine drowned out my answer. She said she’d let her mother know.',
-  'Un livre pour Iain à la jetée, un pour Calum, un pour Effie. Si Iain te demande, c’est la hanche gauche. Il me doit une livre.':
-    'One book for Iain at the pier, one for Calum, one for Effie. If Iain asks, it’s the left hip. He owes me a pound.',
+  'Commence par Iain, il est sur la jetée. Calum et Effie sont sur la route, dans cet ordre. Si Iain te demande, c’est la hanche gauche. Il me doit une livre.':
+    'Start with Iain, he’s on the pier. Calum and Effie are along the road, in that order. If Iain asks, it’s the left hip. He owes me a pound.',
   'Au fond de la boîte à fiches': 'At the bottom of the card box',
   'Un timbre suffit pour m’envoyer la liste des prêts à l’hôpital. Je t’en ai laissé trois, au cas où tu voudrais me raconter ce qu’ils t’ont dit.\n\nIshbel\n\nP.-S. Le chien de Calum s’appelle Roy. Il répond aussi à "biscuit".':
     'One stamp will get the list of loans to me in hospital. I’ve put in three in case you feel like telling me what they said.\n\nIshbel\n\nPS Calum’s dog is called Roy. He also answers to ‘biscuit’.',
-  'Mercredi 7 janvier, après les fêtes': 'Wednesday 7 January, after the holidays',
+  'L’hiver, après les fêtes': 'Winter, after the holidays',
   'Mes premières lettres à Ishbel commençaient par la liste des prêts. Pour la dernière, j’ai dû lui envoyer la liste à part.':
     'My first letters to Ishbel began with the list of loans. Last time I had to send the list separately.',
   'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.':
     'Iain’s sheltering in the waiting room. Calum’s at the farm, Effie’s in her kitchen. Allow time for the Marjory.',
-  'Une lettre d’Ishbel, le 7 janvier': 'A letter from Ishbel, 7 January',
+  'Une lettre d’Ishbel': 'A letter from Ishbel',
   'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera donc celle du 1er. J’ai dit à Iain de te garder une place.\n\nIshbel':
     'I walked the length of the corridor and back yesterday. On the way back I overtook the tea trolley.\n\nI’m driving again on 15 April. Your last round is on the 1st. I’ve told Iain to keep you a place.\n\nIshbel',
-  'Mercredi 1er avril, le dernier ferry': 'Wednesday 1 April, the last ferry',
+  'Le printemps, le dernier ferry': 'Spring, the last ferry',
   'J’ai fait ma valise hier soir. Ce matin, sans réfléchir, j’ai mis une lessive en route.':
     'I packed my case last night. This morning, without thinking, I put a wash on.',
   'Pas de livres aujourd’hui. Passe dire au revoir à Iain, Calum et Effie. Je me débrouillerai pour les clés.':
@@ -110,9 +110,9 @@ const english = {
     'Photo by Calum. You can see a bit of your sleeve in the original. Iain slipped a return ticket into the book.',
 
   // Dates on the rounds and loan cards
-  '15 oct. 1997': '15 Oct 1997',
-  '7 janv. 1998': '7 Jan 1998',
-  '1er avr. 1998': '1 Apr 1998',
+  'oct. 1997': 'Oct 1997',
+  'janv. 1998': 'Jan 1998',
+  'avr. 1998': 'Apr 1998',
   '6 oct. 1971': '6 Oct 1971',
   '22 févr. 1995': '22 Feb 1995',
   '6 mars 1996': '6 Mar 1996',
@@ -412,7 +412,7 @@ const english = {
   'Garder les clés': 'Keep the keys',
   'Prendre le ferry': 'Take the ferry',
   'Le ferry part de la jetée': 'The ferry leaves from the pier',
-  'Mercredi 15 avril, sans liste': 'Wednesday 15 April, no list',
+  'Un mercredi, sans liste': 'A Wednesday, no list',
   'Le billet de retour marque la page 140.': 'The return ticket marks page 140.',
   'Pour la suite': 'For whoever’s next',
   'au volant': 'behind the wheel',
@@ -690,8 +690,8 @@ const english = {
   'J’ai retiré trois épines de mon mouchoir. La quatrième, je l’ai trouvée en me mouchant.':
     'I picked three prickles out of my handkerchief. I found the fourth when I blew my nose.',
   'Billet de ferry': 'Ferry ticket',
-  'J’avais demandé un aller-retour. Au guichet, la dame m’a dit qu’on verrait ça en avril.':
-    'I’d asked for a return. The woman at the ticket office said we’d see about that in April.',
+  'J’avais demandé un aller-retour. La femme du bateau m’a dit qu’on verrait ça au printemps.':
+    'I’d asked for a return. The woman on the boat said we’d see about that in the spring.',
   'Clé du local': 'Storeroom key',
   'Au dos de l’étiquette, « double chez Effie ». En dessous, « frapper deux fois ».':
     'On the back of the tag, ‘Effie’s got the spare’. Underneath, ‘knock twice’.',
@@ -709,8 +709,12 @@ const english = {
     'Aboard the Lossay mobile library, October 1997 to April 1998.',
   'Ishbel savait déjà que j’aimais lire. Elle m’a demandé si j’avais le permis.':
     'Ishbel already knew I liked reading. She asked if I had a driving licence.',
-  'Prendre le volant': 'Take the wheel',
-  'Lossay, le 15 octobre 1997': 'Lossay, 15 October 1997',
+  'Prendre le bateau': 'Take the boat',
+  'Lossay, octobre 1997': 'Lossay, October 1997',
+  'Voilà les clés. Je l’ai fait rouler tous les dimanches pour la batterie. Elle connaît la jetée par cœur. Le reste de l’île, il faudra lui rappeler.':
+    'Here are the keys. I’ve been taking her out every Sunday, for the battery. She knows the pier by heart. You’ll have to remind her about the rest of the island.',
+  'Ma fille dit que tu lis à voix haute. Elle le dit fort, elle a passé trente ans à côté d’un moteur. On verra ça cet hiver.':
+    'My daughter tells me you read aloud. She says it loudly, after thirty years beside an engine. We’ll see about that this winter.',
   'Espace': 'Space',
   'Ouvrir la sacoche': 'Open the satchel',
   'Commandes de la camionnette': 'Van controls',

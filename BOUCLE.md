@@ -1,6 +1,6 @@
 # La boucle de jeu
 
-*Troisième version, 29 décembre 2026. Theo a validé la boucle, les trois saisons, la neige qui arrive avec Roy et le retour d'Ishbel sans date. Rien de ceci n'est encore dans le jeu.*
+*Troisième version, 29 décembre 2026. Theo a validé la boucle, les trois saisons, la neige qui arrive avec Roy et le retour d'Ishbel sans date. Les trois saisons, la lettre qui fait passer de l'une à l'autre et les courses d'automne sont dans le jeu depuis le 30 décembre 2026.*
 
 Theo ne veut pas que les jours commandent le jeu, parce qu'un calendrier pousse à tout faire avant la prochaine date. L'histoire avance donc par rencontres, et le joueur n'a jamais de temps à économiser.
 

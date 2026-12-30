@@ -70,12 +70,11 @@ export function createMap(world, people, finds, names, journal, rooms) {
     // Two loose turns of pencil, then a stroke through once it is done
     ctx.strokeStyle = PENCIL;
     ctx.lineWidth = 1.7 * K;
-    const stops = journal.stage === 'stay' ? [] : ['thursday','november'].includes(journal.stage)
+    const stops = journal.stage === 'stay' ? [] : journal.stage === 'thursday'
       ? [people.find(p => p.id === 'calum')] : people;
     stops.forEach((p, i) => {
       const beach = journal.stage === 'thursday' && journal.roy.joined && journal.roy.mode === 'beach';
-      const door = beach ? PLACES.find(p => p.id === 'vaches') : journal.stage === 'january' && p.id === 'iain' ? rooms.rooms.attente.door
-        : journal.stage === 'november' && journal.collected ? rooms.rooms.allume.door : p.position;
+      const door = beach ? PLACES.find(p => p.id === 'vaches') : journal.stage === 'january' && p.id === 'iain' ? rooms.rooms.attente.door : p.position;
       const [mx, my] = at(door.x, door.z);
       ctx.beginPath();
       for (let a = 0; a < 12.2; a += 0.2) {
@@ -83,7 +82,7 @@ export function createMap(world, people, finds, names, journal, rooms) {
         ctx.lineTo(mx + Math.cos(a - 2) * 15 * K * r, my + Math.sin(a - 2) * 12.5 * K * r);
       }
       ctx.stroke();
-      if (!(beach ? journal.roy.pebble : journal.stage === 'thursday' ? journal.roy.joined : journal.stage === 'november' ? journal.reserved : p.served)) return;
+      if (!(beach ? journal.roy.pebble : journal.stage === 'thursday' ? journal.roy.joined : p.served)) return;
       ctx.beginPath();
       ctx.moveTo(mx - 13 * K, my + 11 * K);
       ctx.quadraticCurveTo(mx, my, mx + 17 * K, my - 14 * K);

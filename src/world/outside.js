@@ -141,6 +141,14 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   put(left.post(1.15), post.x, post.z, 0, { level: true });
   put(left.mitten().map((g) => g.translate(0, 1.14, 0)), post.x, post.z, 0.6, { level: true });
   mark('moufle', post.x, post.z, 1.7);
+  // Six hundred metres, says the peg. Twelve people do not agree.
+  const peg = [6, -6, 7.5, -7.5].flatMap((off) => [0, 5, -5, 10].map((along) => beside(700, 262, off, along))).find(({ x, z }) => { const road = world.queryRoad(x, z); return road.dist > road.width + 0.7 && !world.blockedBy(x, z, 0.6); });
+  const measured = createCutout('objet-piquet', 1.05);
+  measured.position.set(peg.x, height(peg.x, peg.z) - 0.05, peg.z);
+  scene.add(measured);
+  world.mow(peg.x, peg.z, 1.8);
+  mark('piquet', peg.x, peg.z, 1.6);
+  busy.push([peg.x, peg.z]);
   mark('seonaid', ...from(spots.slip, -4.1, 0), 1.6);
   mark('tracteur', ...from(spots.old, 0.6, 1.5), 1.5);
   mark('poules', ...from(spots.coop, 0.4, 1.6), 1.5);
@@ -155,6 +163,13 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   const [gx, gz] = graves[4];
   put([left.stone(0.16, 0.1, 0.12, '#ffffff')], gx + 1.4, gz + 1.7, 1, { sink: -0.03 });
   mark('galets', gx + 0.5, gz + 1.1, 1.0);
+  // Next to him, on a stone that stays dry: his matches
+  const [mx, mz] = [gx + 17.4, gz - 5.6];
+  put([left.stone(0.7, 0.5, 0.5, '#e6dfd2').translate(0, 0.12, 0)], mx, mz, 0.4, { level: true });
+  const jar = createCutout('objet-bocal', 0.36);
+  jar.position.set(mx, height(mx, mz) + 0.33, mz);
+  scene.add(jar);
+  mark('bocal', mx, mz, 1.2);
 
   /* ---------- Lost, and not looked for ---------- */
   lost.lunettes = [gx + 15.5, gz - 4.4];

@@ -4,30 +4,30 @@ import { glue, localise } from './language.js';
 
 export const ROUNDS = [
   {
-    date: '15 oct. 1997',
-    title: 'Mercredi 15 octobre, première tournée',
+    date: 'oct. 1997',
+    title: 'L’automne, première tournée',
     body: 'Sur le ferry, une femme m’a demandé si je lisais aussi à voix haute. Le moteur a couvert ma réponse. Elle a dit qu’elle préviendrait sa mère.',
     weather: 'mist',
-    start: 'Un livre pour Iain à la jetée, un pour Calum, un pour Effie. Si Iain te demande, c’est la hanche gauche. Il me doit une livre.',
+    start: 'Commence par Iain, il est sur la jetée. Calum et Effie sont sur la route, dans cet ordre. Si Iain te demande, c’est la hanche gauche. Il me doit une livre.',
     letter: {
       title: 'Au fond de la boîte à fiches',
       body: 'Un timbre suffit pour m’envoyer la liste des prêts à l’hôpital. Je t’en ai laissé trois, au cas où tu voudrais me raconter ce qu’ils t’ont dit.\n\nIshbel\n\nP.-S. Le chien de Calum s’appelle Roy. Il répond aussi à "biscuit".',
     },
   },
   {
-    date: '7 janv. 1998',
-    title: 'Mercredi 7 janvier, après les fêtes',
+    date: 'janv. 1998',
+    title: 'L’hiver, après les fêtes',
     body: 'Mes premières lettres à Ishbel commençaient par la liste des prêts. Pour la dernière, j’ai dû lui envoyer la liste à part.',
     weather: 'rain',
     start: 'Iain s’est mis à l’abri dans la salle d’attente. Calum est à la ferme, Effie dans sa cuisine. Prévois du temps pour le Marjory.',
     letter: {
-      title: 'Une lettre d’Ishbel, le 7 janvier',
+      title: 'Une lettre d’Ishbel',
       body: 'Hier, j’ai marché jusqu’au bout du couloir. Au retour, j’ai doublé le chariot du thé.\n\nJe reprends le volant le 15 avril. Ta dernière tournée sera donc celle du 1er. J’ai dit à Iain de te garder une place.\n\nIshbel',
     },
   },
   {
-    date: '1er avr. 1998',
-    title: 'Mercredi 1er avril, le dernier ferry',
+    date: 'avr. 1998',
+    title: 'Le printemps, le dernier ferry',
     body: 'J’ai fait ma valise hier soir. Ce matin, sans réfléchir, j’ai mis une lessive en route.',
     weather: 'golden',
     start: 'Pas de livres aujourd’hui. Passe dire au revoir à Iain, Calum et Effie. Je me débrouillerai pour les clés.',
@@ -37,6 +37,46 @@ export const ROUNDS = [
     },
   },
 ];
+
+// The crossing, once, at the very beginning. How it plays is in systems/arrival.js. Ishbel's letter has three pages, and you turn them when you like.
+export const ARRIVAL = {
+  skip: 'Passer la traversée',
+  letter: [
+    'La bibliothèque de Lossay est une fourgonnette verte. Je l’ai laissée au bout de la jetée le jour où je n’ai plus réussi à en descendre.',
+    'Les gens ne viennent pas aux livres, alors on va chez eux. Tu prêtes, tu reprends, tu notes sur la fiche. Le reste, c’est de la route et du thé.',
+    'Vous étiez deux à répondre à l’annonce. L’autre voulait savoir si le chauffage marchait. Il marche dans les montées. Merci de venir.',
+  ],
+  name: 'La femme du bateau',
+  greet: 'Un aller-retour pour Lossay, en octobre ? Je te fais l’aller. Pour le retour, on verra au printemps.',
+  why: ['Je remplace Ishbel.', 'Je viens pour la bibliothèque.'],
+  ishbel: 'Pour Ishbel, alors ! Je l’ai vue partir à l’hôpital. Depuis son brancard, elle expliquait aux infirmiers comment prendre le virage.',
+  read: 'Dis-moi, tu lis aussi à voix haute ?',
+  aloud: ['Oui, un peu.', 'Ça dépend du livre.'], // the engine covers it
+  good: 'Parfait. Je préviens ma mère.',
+  who: 'C’est qui, ta mère ?',
+  mother: 'Effie. La dernière maison avant la mer. Ne discute pas pour le sucre.',
+  walk: { keys: 'Marcher avec les flèches ou Z Q S D', touch: 'Le pouce gauche fait marcher', pad: 'Marcher avec le stick gauche' },
+  left: 'Le bateau est reparti. J’ai regardé ma valise. Elle avait l’air d’attendre le suivant.',
+  doors: 'Ouvrir les portes arrière',
+  pick: 'Choisir un livre pour Iain',
+  take: 'Prendre pour Iain',
+};
+
+// Una's atlas goes to Catriona, who has to give a book back first
+export const ATLAS = {
+  name: 'L’atlas de Una, pour Catriona',
+  title: 'Atlas du monde',
+  back: 'Je te rends « Reconnaître un bateau à ses feux ». Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier.',
+  slip: { title: 'Reconnaître un bateau à ses feux', body: '« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Suivent son nom, son âge et l’adresse de l’école.' },
+  thanks: 'J’ai cherché Lossay. On est dans la pliure, entre deux pages. J’ai fait une croix au crayon pour que le bateau nous retrouve.',
+};
+
+// Written on the envelope, before you post it. The road never tells you that a season ends, this does.
+export const ENVELOPE = {
+  october: 'Après cette lettre, ce sera l’hiver. Ce que tu transportes reste dans le fourgon.',
+  thursday: 'Après cette lettre, ce sera le printemps.',
+  ready: 'La lettre pour Ishbel est prête, dans la sacoche.',
+};
 
 // What is on the shelves of the van. Covers are src/art/livre-<id>
 export const BOOKS = {
@@ -170,6 +210,7 @@ export const MY_CARD = {
 
 // Each October loan has a different return in January. Each January choice comes back in April.
 // asks (here, in winter or in spring): what you can ask after the visit, each question once. lines: the rest, for whoever stays.
+// after: something you must have seen or heard first, see ERRANDS in systems/narrative.js. Such a question waits for you through the winter.
 // A line in brackets is a gesture, nobody says it.
 export const PEOPLE = [
   {
@@ -177,6 +218,7 @@ export const PEOPLE = [
     name: 'Iain',
     greet: [
       'C’est toi l’Ishbel de cet hiver ? Bienvenue à {attente}. Ici, on te garantit l’heure du départ et pour le jour on fait au mieux.',
+      'Voilà les clés. Je l’ai fait rouler tous les dimanches pour la batterie. Elle connaît la jetée par cœur. Le reste de l’île, il faudra lui rappeler.',
       'Tiens, je te rends le livre sur Narvik. Tu diras à Ishbel que sa pièce est à la page 112. \nAlors, tu m’as apporté quoi comme guerre navale ?',
     ],
     offers: ['convois', 'harengs', 'moteurs'],
@@ -191,6 +233,7 @@ export const PEOPLE = [
       { art: 'ui-carte', name: 'Elle est grande, la forêt ?', reply: 'Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert son billet de retour.' },
       { art: 'objet-torche', name: 'Il y a un fantôme, ici ?', reply: 'D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne. Depuis 1974.' },
       { art: 'portrait-calum', name: 'Tu connais bien Calum ?', reply: 'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. On attendra qu’il ait pris le bateau.' },
+      { after: 'poupe', art: 'objet-billet', name: 'C’était qui, Seònaid ?', reply: 'La plus belle voix de l’île. Quand elle appelait ses vaches, les bateaux rentraient. C’est ce que je dis au micro. Demande à Effie, mais ne me répète pas la réponse.' },
     ],
     lines: [
       'Alors, tu pars pas ?',
@@ -261,6 +304,9 @@ export const PEOPLE = [
       roses: 'On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?',
     },
     slip: { title: 'En marge du Shérif', body: '"Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie." Rien pendant tout le duel.' },
+    asks: [
+      { after: 'piquet', art: 'objet-piquet', name: 'Et le monsieur avec un mètre ?', reply: 'Il a mesuré la route, la ferme et la forêt. Roy l’a suivi toute la journée. Je crois qu’il attendait qu’il lance le mètre.' },
+    ],
     lines: [
       'Tu vois la maison en ruine au carrefour ? Le facteur l’appelle "{sorti}". Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.',
       'En 86, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.',
@@ -322,6 +368,7 @@ export const PEOPLE = [
     name: 'Effie',
     greet: [
       'Deux sucres, Ishbel ? Oh. Reste là, je vais te chercher une autre tasse. Celle-ci, c’est la sienne.',
+      'Ma fille dit que tu lis à voix haute. Elle le dit fort, elle a passé trente ans à côté d’un moteur. On verra ça cet hiver.',
       'Reprends "Le Trois-mâts Marjory". Je l’avais déjà lu quand je l’ai pris. Fais voir les autres.',
     ],
     offers: ['baleine', 'phares', 'coeur'],
@@ -331,6 +378,10 @@ export const PEOPLE = [
       coeur: 'Une histoire d’amour ? Reprends ça. Attends. C’est écrit gros comment ? Lâche un peu, que je voie.',
     },
     slip: { title: 'Le Trois-mâts Marjory', body: 'Une allumette brûlée à la page 140, au début du chapitre "Le canot à la mer". À partir de là, les pages sont encore attachées entre elles.' },
+    asks: [
+      { after: 'seonaid', art: 'portrait-iain', name: 'C’était qui, Seònaid ?', reply: 'Seònaid avait le mal de mer sur la jetée. Et lui, il l’a mise sur un rocher, la nuit, avec une lanterne. Il aurait pu lui donner un manteau.' },
+      { after: 'bocal', art: 'objet-bocal', name: 'J’ai vu des allumettes, à la chapelle.', reply: 'Laisse-les là-bas. Il ne fume plus, mais il aime bien les avoir sur lui. Reprends du sucre.' },
+    ],
     lines: [
       'Le soir, ma mère attendait que {voisin} réponde avant de souffler la lampe. Certains matins, la lampe brûlait encore au petit déjeuner. Tu as assez de sucre ?',
       'Roule doucement devant {compagnie}. Mon mari y est depuis novembre. Il a le sommeil léger.',
@@ -442,6 +493,8 @@ export const ROOM = {
   kettle: 'La bouilloire',
   cards: 'Les fiches d’Ishbel',
   book: 'Le carnet',
+  shelf: 'Le rayon',
+  case: 'Ma valise',
   pile: 'Les livres descendus',
 };
 
@@ -459,9 +512,9 @@ export const ENDING = {
   go: 'Prendre le ferry',
   pier: 'Le ferry part de la jetée',
   // The keys: one more Wednesday, and nothing to do in it
-  stay: { title: 'Mercredi 15 avril, sans liste', body: 'Le billet de retour marque la page 140.' },
+  stay: { title: 'Un mercredi, sans liste', body: 'Le billet de retour marque la page 140.' },
   // The ticket: a card for whoever drives next. One of these goes on it.
-  card: { id: 'suite', name: 'Pour la suite', where: 'au volant', open: true, loans: [['La fourgonnette', '1er avr. 1998']] },
+  card: { id: 'suite', name: 'Pour la suite', where: 'au volant', open: true, loans: [['La fourgonnette', ROUNDS[2].date]] },
   advice: [
     { art: 'ui-roue', name: 'La seconde accroche.' },
     { art: 'signe-main', name: 'Chez Effie, deux coups.' },
@@ -482,6 +535,7 @@ export const VILLAGERS = [
           { art: 'chambre-livres-1', name: 'Même les étagères ?', reply: 'Pin massif, vis comprises. Les livres, on les emprunte à Ishbel. Une étagère, personne ne pense à la rendre.' },
           { art: 'ui-carte', name: 'Tu pars quand ?', reply: 'Quand j’aurai vendu la dernière planche. J’ai commencé par démonter le rayon Voyages.' },
           { art: 'ui-fiches', name: 'Tu connais bien Ishbel ?', reply: 'Vingt ans que je vends des livres en face d’une dame qui les prête. On se fait concurrence le mercredi, à l’heure du thé.' },
+          { after: 'atlas', gives: 'atlas', art: 'objet-atlas', name: 'Que te doit Ishbel pour l’atlas ?', reply: 'Ishbel ne me doit rien pour l’atlas, elle l’a payé en thé. C’est pour Catriona. Prends-le à deux mains, il a fait plier l’étagère que je voulais vendre.' },
         ],
         lines: [
           'Le poêle reste. Il était là avant moi, il a ses habitudes.',
@@ -515,6 +569,7 @@ export const VILLAGERS = [
           { art: 'signe-registre', name: 'Tu notes quoi ?', reply: 'Tout ce qui s’allume. Hier soir, {voisin} est resté allumé quatre minutes. Le gardien a trouvé pareil que moi. Et il n’a pas regardé ma feuille.' },
           { art: 'objet-lentille', name: 'C’est qui, le Voisin ?', reply: 'On ne sait pas. Papa dit que c’est un reflet. J’ai quand même noté qu’il l’avait vu.' },
           { art: 'signe-lettre', name: 'Il t’a répondu ?', reply: 'Pas encore. Le facteur dit que l’adresse n’existe pas. Alors pourquoi il a tamponné le timbre ?' },
+          { after: 'feux', art: 'signe-releve', name: 'Le gardien a noté la même chose que toi.', reply: 'À quelle heure ? 23 h 10 ? Moi aussi. Papa a noté que c’était l’heure de dormir. Ça fait trois sources.' },
         ],
         lines: [
           'Le banc est à tout le monde. De là à là, c’est le bureau.',
@@ -928,6 +983,8 @@ export const LOOKS = {
   filet: 'Un filet de quarante mètres. Quelqu’un l’a raccommodé en bleu jusqu’au milieu, puis a posé la navette et n’est pas revenu.',
   caisses: 'Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a onze.',
   amarre: 'Une amarre, un nœud de chaise à chaque bout. Le bateau est parti avec une autre.',
+  piquet: 'Un piquet propre, avec « 600 m » à la peinture. Dessous, au couteau, « Un mile », et douze signatures.',
+  bocal: 'Un bocal fermé, posé au sec. Dedans, une boîte d’allumettes avec une mouette sur l’étiquette. Il en manque une.',
   seonaid: 'À la poupe, SEÒNAID II. Sous la peinture, on lit encore l’ancien nom. C’était déjà Seònaid.',
   bouteille: 'Un mot dans la bouteille. « Si tu trouves ça, écris-moi d’où. Catriona, Lossay. » Elle a fait deux cents mètres.',
   ampoule: 'Une ampoule de soixante watts, intacte. Elle a traversé l’Atlantique. J’en casse deux par an en les dévissant.',
@@ -1096,6 +1153,6 @@ export const ASIDES = {
   horn: 'Un mouton reste couché près du véhicule.',
 };
 
-glue([CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, ROUNDS, BEACH, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, ROOF, RADIO, KNOCKS]);
+glue([ARRIVAL, ATLAS, ENVELOPE, CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, ROUNDS, BEACH, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, ROOF, RADIO, KNOCKS]);
 
-localise({ ROUNDS, BOOKS, CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, BEACH, ROOM, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, ROOF, RADIO, KNOCKS, ASIDES });
+localise({ ROUNDS, ARRIVAL, ATLAS, ENVELOPE, BOOKS, CARDS, MY_CARD, PEOPLE, SIGHTS, NOTES, BEACH, ROOM, ENDING, VILLAGERS, INSIDE, LOOKS, LOST, ROOF, RADIO, KNOCKS, ASIDES });

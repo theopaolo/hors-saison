@@ -16,6 +16,12 @@ const VIEWS = ['dos', 'quart-dos', 'cote', 'quart', 'face'].map((v) => {
   return { still: name, starts: `${name}-part`, stops: `${name}-stop`, wet: `${name}-pluie`, walk: walk(''), soaked: walk('-pluie') };
 });
 const act = (cues) => film('marcheur', cues);
+// With a suitcase, off the boat. Nobody drew it in the wind or in the rain, and it only goes the length of a pier.
+const LADEN = VIEWS.map((v) => {
+  const [still, starts, stops] = [v.still, v.starts, v.stops].map((name) => name.replace('marcheur-', 'marcheur-valise-'));
+  const walk = v.walk.map((name) => name.replace('marcheur-', 'marcheur-valise-'));
+  return { still, starts, stops, wet: still, walk, soaked: walk };
+});
 // What one does with nobody looking
 const MOMENTS = [
   act('geste-1 2, geste 48, geste-1 2, dos 6'),
@@ -52,6 +58,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     wet: 0, // how much rain the coat has taken, 0 to 1. It dries slowly, faster next to a stove.
     muddy: 0, // metres of wet prints your boots still leave
     room: null,
+    laden: false, // carrying a suitcase
     look: 0, // in a room: how far you have turned the picture, and how far up
     nod: 0,
     onDeep() {}, // the water has found the top of a boot
@@ -122,6 +129,14 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     state.stepAccum = 0;
     snap = true;
     audio.playDoorToggle(true);
+  }
+
+  // Off the boat, somewhere that is not next to the van. yaw: where you came from is behind you.
+  function land({ x, z }, yaw) {
+    Object.assign(state, { active: true, seated: false, yaw, camYaw: yaw, pitch: 0.17, bobPhase: 0, stepAccum: 0 });
+    state.position.set(x, world.standAt(x, z), z);
+    [still, next, tale.film, seen] = [0, 10, null, 0];
+    snap = true;
   }
 
   // Over a threshold: into a room of world/rooms.js, or out on the island again
@@ -385,7 +400,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
   // Standing still: the coat follows the gusts that cross the grass, and after a while one finds something to do
   function stand(dt, view) {
     if (soaked) return blown(view.wet);
-    if (still < next || state.company || calm) {
+    if (still < next || state.company || state.laden || calm) {
       tale.film = null;
       return blown(view.still);
     }
@@ -426,7 +441,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
       turning = SHOT;
     }
     const half = Math.abs(seen) % 2 === 1;
-    const view = VIEWS[Math.abs(seen)];
+    const view = (state.laden ? LADEN : VIEWS)[Math.abs(seen)];
     const knees = held > 0 && blow && side && !half && Math.abs(seen) !== 2; // a start or a stop in the wind: the coat of who stands, and the knees give
     if (half) frame = soaked ? view.wet : view.still;
     else if (knees) frame = blown(soaked ? view.wet : view.still);
@@ -501,5 +516,5 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     camera.lookAt(camLook);
   }
 
-  return { state, walker, enterFromCar, exitToCar, sit, standUp, isNearBeachSeat, turn, step, stoop, goBeside, update };
+  return { state, walker, enterFromCar, land, exitToCar, sit, standUp, isNearBeachSeat, turn, step, stoop, goBeside, update };
 }

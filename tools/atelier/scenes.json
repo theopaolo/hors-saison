@@ -3,8 +3,121 @@
     {
       "who": "toi",
       "day": "october",
+      "title": "La traversée, la lettre d’Ishbel",
+      "when": "au tout début, à la rambarde du ferry",
+      "lines": [
+        {
+          "text": "La bibliothèque de Lossay est une fourgonnette verte. Je l’ai laissée au bout de la jetée le jour où je n’ai plus réussi à en descendre."
+        },
+        {
+          "text": "Les gens ne viennent pas aux livres, alors on va chez eux. Tu prêtes, tu reprends, tu notes sur la fiche. Le reste, c’est de la route et du thé."
+        },
+        {
+          "text": "Vous étiez deux à répondre à l’annonce. L’autre voulait savoir si le chauffage marchait. Il marche dans les montées. Merci de venir."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "La traversée, la femme du bateau",
+      "when": "ensuite, pendant que l’île sort de la brume",
+      "lines": [
+        {
+          "text": "Un aller-retour pour Lossay, en octobre ? Je te fais l’aller. Pour le retour, on verra au printemps."
+        },
+        {
+          "text": "Je remplace Ishbel.",
+          "if": "au choix",
+          "by": "toi"
+        },
+        {
+          "text": "Je viens pour la bibliothèque.",
+          "if": "au choix",
+          "by": "toi"
+        },
+        {
+          "text": "Pour Ishbel, alors ! Je l’ai vue partir à l’hôpital. Depuis son brancard, elle expliquait aux infirmiers comment prendre le virage."
+        },
+        {
+          "text": "Dis-moi, tu lis aussi à voix haute ?"
+        },
+        {
+          "text": "Oui, un peu.",
+          "if": "au choix, couvert par le moteur",
+          "by": "toi"
+        },
+        {
+          "text": "Ça dépend du livre.",
+          "if": "au choix, couvert par le moteur",
+          "by": "toi"
+        },
+        {
+          "text": "Parfait. Je préviens ma mère."
+        },
+        {
+          "text": "C’est qui, ta mère ?",
+          "by": "toi"
+        },
+        {
+          "text": "Effie. La dernière maison avant la mer. Ne discute pas pour le sucre."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "Le bateau repart",
+      "when": "sur la jetée, avec la valise",
+      "lines": [
+        {
+          "text": "Le bateau est reparti. J’ai regardé ma valise. Elle avait l’air d’attendre le suivant."
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
+      "title": "Sur l’enveloppe",
+      "when": "avant de poster la lettre",
+      "lines": [
+        {
+          "text": "Après cette lettre, ce sera l’hiver. Ce que tu transportes reste dans le fourgon.",
+          "if": "en automne"
+        },
+        {
+          "text": "Après cette lettre, ce sera le printemps.",
+          "if": "en hiver, après la journée avec Roy"
+        }
+      ]
+    },
+    {
+      "who": "catriona",
+      "day": "october",
+      "slot": "errand",
+      "place": "attente",
+      "title": "L’atlas",
+      "when": "quand tu lui apportes l’atlas de Una, en automne ou en hiver",
+      "lines": [
+        {
+          "text": "Je te rends « Reconnaître un bateau à ses feux ». Je le sais par cœur. Il manque un bateau, mais j’ai mis un papier."
+        },
+        {
+          "text": "« Feu blanc, quatre minutes, pas de moteur. À ajouter dans la prochaine édition. » Suivent son nom, son âge et l’adresse de l’école.",
+          "if": "carnet",
+          "by": "toi"
+        },
+        {
+          "text": "J’ai cherché Lossay. On est dans la pliure, entre deux pages. J’ai fait une croix au crayon pour que le bateau nous retrouve.",
+          "if": "ensuite"
+        }
+      ]
+    },
+    {
+      "who": "toi",
+      "day": "october",
       "title": "Écrire à Ishbel",
-      "when": "une fois les prêts faits, avant de dormir (aussi en novembre et en janvier)",
+      "when": "quand les trois prêts de l’automne sont faits, et après la journée avec Roy",
       "lines": [
         {
           "text": "Voici la liste des prêts. J’ai laissé de la place dans la marge pour tes corrections.",
@@ -21,22 +134,6 @@
       ]
     },
     {
-      "who": "toi",
-      "day": "october",
-      "title": "Choisir la suite",
-      "when": "la lettre postée",
-      "lines": [
-        {
-          "text": "Le détour de novembre pour Una",
-          "if": "mène au 26 novembre"
-        },
-        {
-          "text": "Revenir en janvier",
-          "if": "mène au 7 janvier"
-        }
-      ]
-    },
-    {
       "who": "ishbel",
       "day": "october",
       "title": "Un mot au volant",
@@ -49,9 +146,9 @@
     },
     {
       "who": "ishbel",
-      "day": "november",
+      "day": "january",
       "title": "Sa réponse",
-      "when": "au réveil qui suit ta lettre d’octobre (en janvier si tu sautes novembre)",
+      "when": "au réveil qui suit ta lettre de l’automne",
       "lines": [
         {
           "text": "J’ai remis les deux f d’Effie sur ta liste. Elle m’a téléphoné hier. Tout le couloir a eu de ses nouvelles.",
@@ -65,10 +162,6 @@
       "title": "Sa réponse",
       "when": "au réveil qui suit ta lettre",
       "lines": [
-        {
-          "text": "J’ai recopié ta liste au propre. J’ai dû recommencer, parce qu’on a changé mon lit de place en plein milieu du deuxième titre.",
-          "if": "si tu as posté la liste seule en novembre"
-        },
         {
           "text": "L’infirmière m’a trouvé un vase pour ta bruyère. Elle a dû vider son pot à crayons.",
           "if": "si tu as joint la bruyère, quel que soit le mois"
@@ -246,7 +339,7 @@
       "day": "stay",
       "slot": "open",
       "title": "Quand tu as gardé les clés",
-      "when": "dès le 1er avril, une fois les clés gardées",
+      "when": "dès que tu as gardé les clés",
       "place": "attente",
       "lines": [
         {
@@ -268,22 +361,23 @@
     },
     {
       "who": "calum",
-      "day": "november",
-      "slot": "open",
+      "day": "october",
+      "slot": "errand",
       "title": "Il te rend le livre d’Una",
       "place": "barrieres",
       "lines": [
         {
           "text": "Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages."
         }
-      ]
+      ],
+      "when": "une fois le prêt à Effie fait, quand tu repasses chez lui"
     },
     {
       "who": "calum",
       "day": "january",
       "slot": "swap",
       "title": "Il demande des nouvelles d’Una",
-      "when": "si Una a eu le livre en novembre, prend la place du retour du livre",
+      "when": "si Una a eu le livre à l’automne, prend la place du retour du livre",
       "lines": [
         {
           "text": "Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira."
@@ -332,7 +426,7 @@
       "day": "stay",
       "slot": "open",
       "title": "Quand tu as gardé les clés",
-      "when": "dès le 1er avril, une fois les clés gardées",
+      "when": "dès que tu as gardé les clés",
       "place": "barrieres",
       "lines": [
         {
@@ -491,12 +585,12 @@
       "day": "stay",
       "slot": "open",
       "title": "Quand tu as gardé les clés",
-      "when": "dès le 1er avril, une fois les clés gardées",
+      "when": "dès que tu as gardé les clés",
       "place": "lampe",
       "lines": [
         {
           "text": "J’ai trouvé ton onze vertical. C’était « embarcadère ».",
-          "if": "si tu lui avais descendu le journal le 1er avril"
+          "if": "si tu lui avais descendu le journal au printemps"
         },
         {
           "text": "Garde les mots croisés. J’ai fait les horizontales.",
@@ -509,8 +603,8 @@
     },
     {
       "who": "una",
-      "day": "november",
-      "slot": "open",
+      "day": "october",
+      "slot": "errand",
       "title": "Sa réservation",
       "place": "allume",
       "lines": [
@@ -531,14 +625,15 @@
           "if": "carnet",
           "by": "toi"
         }
-      ]
+      ],
+      "when": "après le prêt à Calum"
     },
     {
       "who": "una",
       "day": "april",
       "slot": "open",
       "title": "Le livre revient de Leeds",
-      "when": "si elle l’a emprunté en novembre",
+      "when": "si elle l’a emprunté à l’automne",
       "lines": [
         {
           "text": "Un tampon de Leeds. Les timbres d’Una ont coûté plus cher que le livre.",
@@ -684,7 +779,7 @@
       "place": "vaches",
       "lines": [
         {
-          "text": "Quand tu t’assois, le temps passe huit fois plus vite."
+          "text": "Le soir vient quand tu t’assois pour le regarder."
         }
       ]
     },
@@ -749,21 +844,21 @@
     },
     {
       "from": "calum.october",
-      "to": "una.november",
+      "to": "una.october",
       "title": "Le livre passe chez Una",
       "text": "Una réserve celui que Calum a lu. Il part avec elle à Leeds et revient en avril par la poste."
     },
     {
-      "from": "una.november",
+      "from": "una.october",
       "to": "calum.january",
       "title": "Le petit mot dans la dernière page",
       "text": "Si Una a eu le livre, Calum demande de ses nouvelles au lieu de parler du livre."
     },
     {
-      "from": "una.november",
+      "from": "una.october",
       "to": "una.april",
       "title": "Le tampon de Leeds",
-      "text": "Le livre est dans le fourgon au réveil du 1er avril."
+      "text": "Le livre est dans le fourgon au réveil du printemps."
     },
     {
       "from": "calum.october",
@@ -797,7 +892,7 @@
     },
     {
       "from": "toi.october",
-      "to": "ishbel.november",
+      "to": "ishbel.january",
       "title": "La lettre à Ishbel",
       "text": "La liste, la bruyère ou une photo. Ishbel répond au réveil suivant."
     },
@@ -805,7 +900,7 @@
       "from": "toi.april",
       "to": "effie.april",
       "title": "Le journal du phare",
-      "text": "Pris au phare, il ouvre une réplique d’Effie le 1er avril, et une autre le 15."
+      "text": "Pris au phare, il ouvre une réplique d’Effie au printemps, et une autre si tu gardes les clés."
     },
     {
       "from": "catriona.april",
@@ -817,7 +912,7 @@
       "from": "ishbel.april",
       "to": "toi.stay",
       "title": "Garder les clés",
-      "text": "Mène au mercredi 15 avril, sans liste."
+      "text": "Mène à un mercredi, sans liste."
     },
     {
       "from": "ishbel.april",

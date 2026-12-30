@@ -1,5 +1,6 @@
 import { say as t, tr } from './language.js';
-import { newJournal } from './systems/journey.js';
+import { newJournal, owesLetter } from './systems/journey.js';
+import { createArrival } from './systems/arrival.js';
 import { openAlbum } from './systems/save.js';
 import { createScenes } from './ui/scenes.js';
 import { createPost } from './ui/post.js';
@@ -33,7 +34,7 @@ import { createRooms, ROOMS_ART } from './world/rooms.js';
 import { artNames, artTexture, artUrl, loadArt, loadBrush, wind } from './world/paint.js';
 import { createNames, placeAt } from './world/places.js';
 import { POINTS } from './points.js';
-import { ASIDES, CARDS, LOST, ROUNDS } from './story.js';
+import { ASIDES, CARDS, ENVELOPE, LOST, ROUNDS } from './story.js';
 import { createCards } from './ui/cards.js';
 import { $, centreOf } from './ui/dom.js';
 import { createMap } from './ui/map.js';
@@ -100,7 +101,7 @@ sunLight.shadow.intensity = 0.68;
 scene.add(sunLight, sunLight.target);
 
 // 2. World
-const CAST = artNames(/^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat|vol|linge|rideau|store|ombre)/); // every pose
+const CAST = artNames(/^(passeuse|mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat|vol|linge|rideau|store|ombre)/); // every pose
 const fonts = Promise.all(['46px "Reenie Beanie"', '700 20px Cabin'].map((f) => document.fonts.load(f)));
 const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...CAST,
@@ -110,7 +111,7 @@ const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...POINTS.filter((p) => p.kind === 'objet').map((p) => p.art),
   ...LOST.map((it) => `objet-${it.id}`),
   ...ROOMS_ART,
-  'oyat', 'pre', 'mousse', 'varech', 'champignon',
+  'oyat', 'pre', 'mousse', 'varech', 'champignon', 'ferry', 'objet-piquet', 'objet-bocal',
 ])]);
 scene.add(world.mesh, createHorizon());
 const skyAndWater = createSkyAndWater(scene, world);
@@ -209,7 +210,7 @@ const take = {
     audio.hand('box');
     cards.open(from, CARDS.find((c) => c.place && c.place === here?.id)?.id);
   },
-  shelf: () => scenes.openShelf({returned:journal.returned}),
+  shelf: () => (arrival.choosing ? arrival.pick() : scenes.openShelf({returned:journal.returned})),
   flash() {
     car.flash();
     audio.hand('switch');
@@ -258,7 +259,7 @@ function sit() {
   foot.sit();
   audio.cue('sit');
   if (face) watched = true;
-  narrative.once('bench', () => narrative.aside(t('Quand tu t’assois, le temps passe huit fois plus vite.', 'Time passes eight times faster while you sit.')));
+  narrative.once('bench', () => narrative.aside(t('Le soir vient quand tu t’assois pour le regarder.', 'Evening comes when you sit down to watch it.')));
 }
 
 const eye = new THREE.Vector3();
@@ -296,7 +297,7 @@ const satchel = createSatchel({
   ],
   // Things come out around you
   centre() {
-    if (inside()) return { x: innerWidth / 2, y: innerHeight / 2 };
+    if (inside() || passage.state.shot) return { x: innerWidth / 2, y: innerHeight / 2 };
     eye.copy(getPlayerPosition());
     eye.y += 1;
     eye.project(camera);
@@ -312,7 +313,7 @@ const satchel = createSatchel({
 });
 
 const narrative = createNarrative(props, finds, notebook, names, cards, satchel, audio, weather.current, rooms, foot, (round, stage) => { flora.season(round); particles.hearth('shop', stage !== 'april'); particles.hearth('cafe', round !== 1); },
-  {journal, scenes, settings:pause.settings, ready:() => roy.ready, checkpoint, radio:() => radio});
+  {journal, scenes, settings:pause.settings, ready:() => roy.ready, checkpoint, radio:() => radio, openVan:() => arrival.openVan()});
 const radio = createRadio({ audio, journal, narrative, satchel, car, foot, world, checkpoint });
 Object.assign(car.state, { radio: radio.state, tapes: journal.tapes });
 const roy = createRoy({scene, world, car, foot, props, audio, narrative, journal, camera, cameraRig, room});
@@ -326,13 +327,15 @@ const roof = createRoof({ car, world, foot, journal, audio, narrative, checkpoin
 } });
 const seasons = createSeasons({scene, world, car, foot, props, rooms, weather, room, passage, journal, narrative});
 narrative.restore(saved?.visits);
+const arrival = createArrival({ scene, world, props, car, foot, room, passage, narrative, notebook, finds, satchel, audio, weather, journal, checkpoint, hands: () => hands.using, leaveVan: take.leave });
+if (saved) arrival.restore();
 foot.state.onDeep = () => narrative.once('deep', () => narrative.aside(ASIDES.deep));
 const thoughts = createThoughts({ sky: weather.current, foot, cast: props.animals.cast, flock: sheep.sheepList, narrative, fromMap });
 const viewfinder = createCameraMode({ renderer, view, camera, audio, notebook, narrative, checkpoint });
 
 let lastLetter;
-const needsLetter = () => narrative.complete && narrative.day.letter && !journal.end &&
-  (!journal.mail[journal.stage] || (journal.stage === 'october' && journal.november === undefined));
+const PILLOW = t('L’oreiller est prêt.', 'Your pillow’s waiting.');
+const needsLetter = () => narrative.complete && !journal.end && owesLetter(journal);
 function readLetter() {
   const { day, next } = narrative;
   lastLetter = day;
@@ -344,35 +347,35 @@ function readLetter() {
   narrative.note('letter_' + journal.stage, day.letter);
   $('letter-title').textContent = day.letter.title;
   $('letter-body').textContent = day.letter.body;
-  $('advance').textContent = !next ? tr('Voir ma fiche') : journal.mail[journal.stage]
-    ? t('Choisir la prochaine tournée', 'Choose the next round') : t('Écrire à Ishbel', 'Write to Ishbel');
+  $('advance').textContent = !next ? tr('Voir ma fiche') : t('Écrire à Ishbel', 'Write to Ishbel');
   $('stay').textContent = tr(next ? 'Rester encore un peu' : 'Replier le mot');
   audio.hand('page');
   letter.showModal();
 }
 function posted() {
-  const retire = () => {
-    checkpoint();
-    if (!room.state.active) take.back();
-    else narrative.aside(t('L’oreiller est prêt.', 'Your pillow’s waiting.'));
-  };
-  if (journal.stage !== 'october') return retire();
-  satchel.open([
-    {art:'portrait-una',name:t('Le détour de novembre pour Una', 'Una’s November reservation'),run() { journal.november = true; retire(); }},
-    {art:'chambre-oreiller',name:t('Revenir en janvier', 'Come back in January'),run() { journal.november = false; retire(); }},
-  ]);
+  checkpoint();
+  if (!room.state.active && !foot.state.active) take.back();
+  else narrative.aside(PILLOW);
+}
+// A season is ready to turn. The satchel says so once, and nothing opens by itself: you may still have things to do.
+function remind() {
+  if (journal.stage === 'january' && home.canSleep()) narrative.once('pillow', () => narrative.aside(PILLOW));
+  else if (['october', 'thursday'].includes(journal.stage) && needsLetter()) {
+    if (lastLetter !== narrative.day) $('satchel').classList.add('mail');
+    narrative.once('letter_ready_' + journal.stage, () => narrative.aside(ENVELOPE.ready));
+  }
 }
 $('stay').addEventListener('click', () => letter.close());
 $('advance').addEventListener('click', () => {
   const from = centreOf($('advance'));
   letter.close();
-  if (narrative.next) return journal.mail[journal.stage] ? posted() : post.write(posted);
+  if (narrative.next) return post.write(posted);
   audio.hand('box');
   cards.open(from, 'me');
 });
 
 const home = createHome({
-  room, passage, car, foot, journal, checkpoint, people: props.people, narrative, cards, satchel, audio, weather, take, closeBook,
+  room, passage, car, foot, journal, checkpoint, people: props.people, narrative, cards, satchel, audio, weather, take, closeBook, write: () => readLetter(),
   here: currentPlace,
   // Nothing in your hands and nobody talking
   idle: () => gameStarted && !foot.state.active && !passage.state.shot && !isReading() && !satchel.isOpen && !viewfinder.isRaised && lastLetter === narrative.day && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown'),
@@ -501,8 +504,9 @@ let heldSince = 0;
 function act() {
   if (scenes.dialog.open) return scenes.confirm();
   if (post.dialog.open) return post.confirm();
-  if (passage.state.shot) return passage.state.at > 2 && passage.finish();
   if (notebook.cardDialog.open) return notebook.cardDialog.close();
+  if (arrival.running && !satchel.isOpen) return arrival.act();
+  if (passage.state.shot && !arrival.running) return passage.state.at > 2 && passage.finish();
   const reading = dialogs.find((d) => d.open);
   if (reading) return reading.close();
   if (viewfinder.isRaised) return viewfinder.shoot();
@@ -523,7 +527,7 @@ function handleStartGame() {
   if (over) return take.book(centreOf($('start-btn')));
   if (gameStarted) return;
   gameStarted = true;
-  document.body.dataset.mode = 'drive';
+  document.body.dataset.mode = saved ? 'drive' : 'crossing';
   weather.restore(saved?.weather,narrative.day.weather);
   if (saved) {
     const {xyz,yaw,windowOpen,wipersMode} = saved.car;
@@ -538,13 +542,11 @@ function handleStartGame() {
       foot.state.yaw = foot.state.camYaw = saved.walker.yaw;
     } else if (saved.back) room.enter(saved.lying);
   }
+  audio.start();
+  if (!saved) arrival.begin();
   checkpoint();
   $('title-screen').classList.add('gone');
-  audio.start();
   audio.cue('start');
-  const fresh = !journal.history.length; // a game you left before anybody spoke still opens with her card
-  if (fresh) setTimeout(() => narrative.day === ROUNDS[0] && !journal.history.length && narrative.start(), 7000);
-  if (fresh) setTimeout(() => !document.body.classList.contains('learned') && !foot.state.active && !input.y && Math.abs(car.state.speed) < 1 && narrative.aside(ASIDES.drive[hands.using]), 10000);
 }
 
 // Behind the shoulder of whoever looks at the cover
@@ -642,6 +644,7 @@ function back(menu) {
   else if (reading) reading.close();
   else if (satchel.isOpen) satchel.close();
   else if (viewfinder.isRaised) viewfinder.lower();
+  else if (menu && arrival.running) arrival.skip();
   else if (room.held) room.drop(room.held.wasAt);
   else if (room.state.lying && !home.dozing) room.lie(false);
   else if (menu && !gameStarted) pause.open(narrative.day.title, 'settings');
@@ -797,6 +800,7 @@ const touchedAt = new THREE.Vector3();
 const ahead = new THREE.Vector3();
 function lookAtWhatMatters() {
   if (viewfinder.isRaised) view.focus(view.autofocus(), 45, 9, 4);
+  else if (arrival.running) view.focus(camera.position.distanceTo(getPlayerPosition()), 60, passage.crossing.aboard ? 0 : 1.4, 0.2);
   else if (passage.state.shot) view.focus(camera.position.distanceTo(getPlayerPosition()), 20, 3, 0.4);
   else if (room.state.active) view.focus(room.state.lying ? 1.5 : 1.8, 5, 1.2, 1.5);
   else if (foot.state.room) view.focus(camera.position.distanceTo(getPlayerPosition()), 9, 0.6, 0.5);
@@ -811,7 +815,7 @@ function lookAtWhatMatters() {
 // Between two shots the last picture melts away. Out of doors the camera also walks over, softly at both ends.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const left = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), fov: 42 }; // where it was, seen from you
-const CUT = new Set(['cockpit', 'room', 'hill', 'sea', 'indoors', 'title-indoors']); // nobody can walk into these
+const CUT = new Set(['cockpit', 'room', 'hill', 'sea', 'arrive', 'indoors', 'title-indoors']); // nobody can walk into these
 let shot = 'title';
 let stroll = 1; // seconds it takes
 let walked = 1; // 0 to 1
@@ -825,6 +829,7 @@ function changeShot() {
   shot = next;
   if (next === 'cockpit' && hands.using !== 'pad') narrative.once('dash', () =>
     narrative.aside(t('Sur le tableau de bord, touche la carte, le volant ou la manivelle.', 'Try the map, the wheel or the window handle on the dashboard.')));
+  if (next === 'exterior' || next === 'cockpit') setTimeout(() => !input.y && !foot.state.active && Math.abs(car.state.speed) < 1 && narrative.once('drive', () => narrative.aside(ASIDES.drive[hands.using])), 2500);
   if (next === 'exterior' || next === 'cockpit') cameraRig.settle(); // from the everyday shot, then the picture composes itself
   left.position.subVectors(camera.position, getPlayerPosition());
   left.quaternion.copy(camera.quaternion);
@@ -939,13 +944,15 @@ function animate(now = 0) {
     activePos,
     inside() ? 'cockpit' : 'exterior',
     car.state.wipersMode,
-    car.state.wiperSwipeTriggered
+    car.state.wiperSwipeTriggered,
+    { stage: journal.stage, resting: gameStarted && (foot.state.seated || (room.state.active && room.state.lying)) }
   );
   car.followWeather(weather.current.rain, weather.current.darkness);
   car.showRoom(inside(), room.state.active);
   car.sit(camera.position, !inside() && !foot.state.active && !car.state.asleep);
   room.update(dt, elapsed, weather.current, inside());
   home.update(mine);
+  if (gameStarted) arrival.update(mine, elapsed);
   if (gameStarted && !isReading()) seasons.update(mine);
 
   skyAndWater.update(dt, elapsed, camera.position, weather.current.wind);
@@ -986,7 +993,7 @@ function animate(now = 0) {
       const sinceLook = lookTimer;
       lookTimer = 0;
       here = currentPlace();
-      if (here && here !== place && elapsed - placeSince > 8) {
+      if (here && here !== place && elapsed - placeSince > 8 && !arrival.running) {
         place = here;
         placeSince = elapsed;
         narrative.arrive(place);
@@ -1000,15 +1007,16 @@ function animate(now = 0) {
         $('extra').hidden = !action || room.state.active;
         $('mark').classList.toggle('covered', !!special);
         if (action) $('extra').textContent = (hands.using === 'keys' ? tr('Espace') + ' · ' : '') + tr(action.name);
-        if (needsLetter() && lastLetter !== narrative.day && !foot.state.active && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown')) {
-          readLetter();
+        if (!foot.state.active && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown')) {
+          if (journal.stage === 'april' && needsLetter() && lastLetter !== narrative.day) readLetter();
+          else remind();
         }
       }
       if (watched && !foot.state.seated) {
         watched = false;
         narrative.beach();
       }
-      if (!over) document.body.dataset.mode = passage.state.shot ? 'passage' : room.state.active ? 'room' : foot.state.seated ? 'seat' : foot.state.active ? 'foot' : cameraRig.getMode() === 'cockpit' ? 'cab' : 'drive';
+      if (!over) document.body.dataset.mode = arrival.running ? 'crossing' : passage.state.shot ? 'passage' : room.state.active ? 'room' : foot.state.seated ? 'seat' : foot.state.active ? 'foot' : cameraRig.getMode() === 'cockpit' ? 'cab' : 'drive';
     }
     narrative.placeMark(camera);
   }
@@ -1022,6 +1030,6 @@ function animate(now = 0) {
 }
 
 // Handle for the browser console
-if (import.meta.env.DEV) window.hs = { roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
+if (import.meta.env.DEV) window.hs = { arrival, roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
 
 animate();

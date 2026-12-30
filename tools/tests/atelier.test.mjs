@@ -122,19 +122,19 @@ test('questions are created, made from a line and removed', (t) => {
   const { atelier, read, check } = copy(t);
   const calum = () => atelier.state().tables.PEOPLE[1];
   const before = read('src/story.js');
-  assert.equal(calum().asks, undefined);
+  const had = calum().asks.length; // his question about the man with the tape measure
   const add = (value) => atelier.ask({ path: 'PEOPLE.1.asks', value, en: { name: 'How old is he?', reply: 'Nine.' } });
   add({ art: 'chien-assis', name: 'Il a quel âge ?', reply: 'Neuf ans.' });
-  assert.deepEqual([calum().asks[0].name.en, calum().asks[0].reply.en], ['How old is he?', 'Nine.']);
+  assert.deepEqual([calum().asks[had].name.en, calum().asks[had].reply.en], ['How old is he?', 'Nine.']);
   assert.throws(() => add({ art: 'chien-assis', name: 'Et toi ?', reply: 'Pareil.' }), /dessin sert déjà/);
   assert.throws(() => add({ art: '../secret', name: 'Et toi ?', reply: 'Pareil.' }), /Choisis un dessin/);
   const { fr, en } = calum().lines[1];
   atelier.list({ path: 'PEOPLE.1.lines', op: 'ask', index: 1, was: fr, value: { art: 'ui-carte', name: 'Et le Hollandais ?' }, en: { name: 'And the Dutchman?' } });
-  assert.deepEqual([calum().asks[1].reply.fr, calum().asks[1].reply.en, calum().asks[1].name.en], [fr, en, 'And the Dutchman?']);
+  assert.deepEqual([calum().asks[had + 1].reply.fr, calum().asks[had + 1].reply.en, calum().asks[had + 1].name.en], [fr, en, 'And the Dutchman?']);
   assert.ok(!calum().lines.some((l) => l.fr === fr));
   assert.match(check(), /Rien à redire/);
   atelier.back();
-  atelier.list({ path: 'PEOPLE.1.asks', op: 'remove', index: 0, was: 'Neuf ans.' });
+  atelier.list({ path: 'PEOPLE.1.asks', op: 'remove', index: had, was: 'Neuf ans.' });
   assert.equal(read('src/story.js'), before);
   assert.doesNotMatch(read('src/english.js'), /How old is he/);
   atelier.ask({ path: 'PEOPLE.2.winter.asks', value: { art: 'phare', name: 'Et le phare ?', reply: 'Il tourne.' } });

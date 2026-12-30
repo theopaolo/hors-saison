@@ -2,7 +2,7 @@
 // stage.js shows them, atelier.js lends its way of making nodes, texts and requests (kit). Everything kept goes to src/world/rooms.json and src/story.js.
 export const ROOMS = { attente: 'Salle d’attente', allume: 'Librairie', lampe: 'Chez Effie', barrieres: 'Chez Calum', epicerie: 'Épicerie d’Hector', gravure: 'Atelier d’Agnes', tissage: 'Atelier de Murdo', baie: 'Chez Rhona', cafe: 'Café de Donnie' };
 const PETS = { chat: ['Le chat', 'chat-assis'], poule: ['Le docteur Fraser', 'poule-assise'], dehors: ['Le docteur Fraser, debout', 'poule'], gordon: ['Gordon', 'goeland-pose'] };
-const ROUNDS = [['october', 'Mercredi 15 octobre'], ['january', 'Mercredi 7 janvier'], ['april', 'Mercredi 1er avril']];
+const ROUNDS = [['october', 'L’automne'], ['january', 'L’hiver'], ['april', 'Le printemps']];
 const LIGHTS = { mist: 'Brume', golden: 'Lumière dorée', rain: 'Pluie', dusk: 'Tombée du jour', night: 'Nuit' };
 const INKS = { wall: 'Murs', dado: 'Bas des murs', pattern: 'Motif du papier peint', floor: 'Sol', roof: 'Plafond', beam: 'Poutres', frame: 'Fenêtres', door: 'Porte', cut: 'Tranche des murs' };
 const MEASURES = {
@@ -37,7 +37,7 @@ export function createInterieurs(kit) {
   const get = ({ list, id }) => (list === 'things' ? thing(id) : here()[list]?.[id]);
   const about = (name) => here().things.find((t) => t.look === name);
   const titleOf = (name) => { const it = about(name); return it ? called(it) : name.replace(/^./, (c) => c.toUpperCase()); };
-  const SPANS = [['october', 'november', 'automne'], ['january', 'thursday', 'janvier'], ['april', 'stay', 'avril']];
+  const SPANS = [['october', 'november', 'automne'], ['january', 'thursday', 'hiver'], ['april', 'stay', 'printemps']];
   const whenOf = ({ when }) => (!when ? '' : SPANS.map(([a, b, both]) => (when.includes(a) && when.includes(b) ? both : [a, b].filter((d) => when.includes(d)).map((d) => days[d].short).join(', '))).filter(Boolean).join(', '));
   const picture = (it) => (it.art || kindOf(it).art ? img(it.art || kindOf(it).art) : stage ? h('img', { src: stage.portraits()[it.what], alt: '' }) : '');
   const slug = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/^(le|la|les|des|un|une) /, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'objet';

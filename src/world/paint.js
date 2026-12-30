@@ -13,7 +13,7 @@ export const artUrl = (name) => urls[name];
 export const artNames = (like) => Object.keys(urls).filter((name) => like.test(name));
 
 // Shared by every material that sways
-export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uTrail: { value: null }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
+export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uSnow: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uTrail: { value: null }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
 
 // Linear GLSL literal of an sRGB colour
 export const lin = (hex) => `vec3(${new THREE.Color(hex).toArray().map((v) => v.toFixed(5)).join(', ')})`;

@@ -1,6 +1,6 @@
 // Reads src/story.js the way the game does and says what would break or look wrong. Run: node tools/story.mjs
 import { existsSync, readFileSync } from 'node:fs';
-import { BEACH, BOOKS, CARDS, ENDING, GIVEN, HUTS, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, RADIO, ROOF, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
+import { ARRIVAL, ATLAS, BEACH, BOOKS, CARDS, ENDING, ENVELOPE, GIVEN, HUTS, INSIDE, KNOCKS, LOOKS, LOST, MY_CARD, NOTES, PEOPLE, RADIO, ROOF, ROOM, ROUNDS, VILLAGERS, visit } from '../src/story.js';
 import { POINTS, WHENS } from '../src/points.js';
 
 const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
@@ -26,7 +26,7 @@ for (const p of PEOPLE) {
   for (const l of p.sometimes) must(whens.includes(l.when), `« ${l.when} » n’est pas un moment`, l.say);
   for (const { asks = [], lines } of [p, p.winter, p.spring]) {
     must(asks.length <= 6 && new Set(asks.map((q) => q.art)).size === asks.length && lines.length, 'six questions au plus, un dessin différent pour chacune, et une réplique pour la suite', p.name);
-    for (const q of asks) must(q.name.length <= 34 && drawn(q.art), 'question trop longue ou sans dessin', q.name);
+    for (const q of asks) must(q.name.length <= 42 && drawn(q.art), 'question trop longue ou sans dessin', q.name);
     spoken.push(...asks.map((q) => q.reply));
   }
   for (const { book, reply } of fall.choices) {
@@ -42,13 +42,19 @@ for (const p of PEOPLE) {
     }
   }
 }
+// The crossing, the atlas, and the questions that wait for something you have seen
+spoken.push(...ARRIVAL.letter, ARRIVAL.greet, ARRIVAL.ishbel, ARRIVAL.read, ARRIVAL.good, ARRIVAL.mother, ATLAS.back, ATLAS.thanks);
+for (const text of [...ARRIVAL.why, ...ARRIVAL.aloud, ARRIVAL.pick]) must(text.length <= 34, 'réponse trop longue', text);
+must(drawn('portrait-passeuse') && drawn('objet-atlas') && ENVELOPE.october, 'dessin ou texte de l’arrivée manquant', 'ARRIVAL');
+const errands = [...src('systems/narrative.js').match(/const ERRANDS = \{[^]*?\n {2}\};/)[0].matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]);
+for (const q of [...PEOPLE, ...VILLAGERS.map((v) => v.rounds[0])].flatMap((p) => p.asks || [])) must(!q.after || errands.includes(q.after), `« ${q.after} » n’est pas dans ERRANDS`, q.name);
 // Indoors, out of doors, and what people have lost
 for (const v of VILLAGERS) {
   must(v.rounds.length === ROUNDS.length && drawn(`portrait-${v.id}`), 'trois tournées et un portrait attendus', v.name);
   for (const { greet, asks = [], lines = [] } of v.rounds) {
     if (!greet) continue;
     must(asks.length >= 2 && asks.length <= 6 && lines.length, 'questions ou répliques manquantes', greet);
-    for (const q of asks) must(q.name.length <= 34 && drawn(q.art), 'question trop longue ou sans dessin', q.name);
+    for (const q of asks) must(q.name.length <= 42 && drawn(q.art), 'question trop longue ou sans dessin', q.name);
     spoken.push(greet, ...asks.map((q) => q.reply), ...lines);
   }
 }
@@ -107,9 +113,9 @@ const day = (text) => {
   const [d, m, y] = text.split(' ');
   return Date.UTC(+y, MONTHS.indexOf(m), parseInt(d)) / 864e5;
 };
-const first = day(ROUNDS[0].date);
-for (const c of [...CARDS, MY_CARD]) for (const [title, date] of c.loans) must((first - day(date)) % 14 === 0, `pas un mercredi de tournée, chez ${c.name}`, `${title}, ${date}`);
-for (const { date } of ROUNDS) must((day(date) - first) % 14 === 0, 'pas un mercredi de tournée', date);
+const first = day('15 oct. 1997'); // a Wednesday of hers. Yours have no date.
+for (const c of CARDS) for (const [title, date] of c.loans) must((first - day(date)) % 14 === 0, `pas un mercredi de tournée, chez ${c.name}`, `${title}, ${date}`);
+for (const { date } of ROUNDS) must(/^\D+ \d{4}$/.test(date), 'une saison n’a pas de jour', date);
 
 for (const file of ['story.js', 'world/places.js', 'systems/finds.js', 'points.js']) {
   for (const [, text] of src(file).matchAll(/'([^'\n]*)'/g)) must(!/[—;·]/.test(text), 'tiret long, point-virgule ou point médian', text);

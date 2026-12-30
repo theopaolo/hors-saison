@@ -4,7 +4,8 @@ Tous les mots du jeu sont dans `src/story.js`, sauf les noms de lieux (`src/worl
 
 ## Comment le fichier marche
 
-- `ROUNDS` contient les trois mercredis. Chaque date a sa page de carnet, un mot d’Ishbel et une lettre à ouvrir une fois les trois visites faites. On peut rester sur l’île et reprendre la lettre dans la sacoche.
+- `ARRIVAL` contient la traversée : les trois pages de la lettre d’Ishbel, les répliques de la femme du bateau et ce qu’on lit sur la jetée. L’ordre et le rythme sont dans `src/systems/arrival.js`.
+- `ROUNDS` contient les trois saisons. Chacune a sa page de carnet, un mot d’Ishbel et une lettre, prête dans la sacoche une fois les trois visites faites. Poster la lettre fait passer à la saison suivante, et `ENVELOPE` contient la phrase qui prévient avant. En hiver, la lettre vient après la journée avec Roy. On peut rester sur l’île et reprendre la lettre dans la sacoche.
 - `CARDS` contient les fiches d’Ishbel. Elle n’a recopié que les prêts qui comptent. La dernière lettre ajoute `MY_CARD` dans la boîte.
 - `NOTES.places` contient les mots d’Ishbel au volant, `SIGHTS` les lectures en chemin et `BEACH` les pages écrites à la plage.
 
@@ -88,7 +89,7 @@ Un nom entre accolades, comme `{voisin}`, est un lieu. Il s’affiche à la main
 
 ## Des questions à choisir
 
-Après la visite, `asks` contient les questions qu’on peut poser à quelqu’un, six au plus. Chacune ne sert qu’une fois et demande un dessin (`art`), la question (`name`, 34 signes) et la réponse (`reply`). Quand il n’y a plus de question, la personne dit ses `lines` dans l’ordre, puis recommence. Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
+Après la visite, `asks` contient les questions qu’on peut poser à quelqu’un, six au plus. Chacune ne sert qu’une fois et demande un dessin (`art`), la question (`name`, 34 signes) et la réponse (`reply`). Avec `after`, une question attend que le joueur ait vu ou entendu quelque chose, par exemple le piquet dans la forêt. Les conditions sont dans `ERRANDS`, en haut de `src/systems/narrative.js`. Une question de ce genre, si on ne l’a pas posée en automne, reste disponible en hiver et au printemps. Quand il n’y a plus de question, la personne dit ses `lines` dans l’ordre, puis recommence. Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
 
 `asks` peut se trouver en octobre, dans `winter` et dans `spring`. Dans l’atelier, "Ajouter une question" se trouve sous les répliques de chaque journée. On peut aussi cliquer sur une réplique et choisir "En faire la réponse à une question".
 

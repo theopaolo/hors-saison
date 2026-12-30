@@ -1,4 +1,4 @@
-import { ENDING, GIVEN, ROOM, ROUNDS } from '../story.js';
+import { ENDING, GIVEN, ROOM } from '../story.js';
 import { say as t } from '../language.js';
 import { canSleep as maySleep } from './journey.js';
 import { $ } from '../ui/dom.js';
@@ -7,14 +7,14 @@ import { $ } from '../ui/dom.js';
 const DOZE = 3.4; // seconds from the pillow to closed eyes, then the picture goes up the hill
 const NAP = 4.6; // with no letter to answer you only wake up later, and they stay closed a little
 
-export function createHome({ room, passage, car, foot, people, narrative, cards, satchel, audio, weather, take, idle, here, closeBook, journal, checkpoint }) {
+export function createHome({ room, passage, car, foot, people, narrative, cards, satchel, audio, weather, take, idle, here, closeBook, journal, checkpoint, write }) {
   const given = (journal.gifts ||= []);
   let offered = false;
   let asked = false;
   let doze = 0;
   let through = false; // to the morning
 
-  const round = () => GIVEN[ROUNDS.indexOf(narrative.day)];
+  const round = () => GIVEN[['october', 'january', 'april'].indexOf(journal.stage)]; // nobody gives anything on the day with Roy
   const canSleep = () => maySleep(journal, narrative.complete);
 
   function give(id) {
@@ -26,8 +26,7 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
   }
 
   /* ---------- Nights ---------- */
-  const sleepLabel = () => journal.stage === 'stay' ? t('Fermer le livre', 'Close the book') :
-    t('Dormir jusqu’au ', 'Sleep until ') + narrative.next.date.replace(/ \d+$/, '');
+  const sleepLabel = () => journal.stage === 'stay' ? t('Fermer le livre', 'Close the book') : narrative.next.until;
   function sleep() {
     if (doze > 0) return;
     if (journal.stage === 'thursday' && journal.roy.joined && !narrative.complete) {
@@ -36,6 +35,8 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
         {art:'ui-roue', name:t('Ramener Roy chez lui', 'Take Roy home'),run() { journal.roy.early = true; sleep(); }},
       ]);
     }
+    // Winter ends when you sleep on it, and Ishbel hears about it first
+    if (journal.stage === 'thursday' && narrative.complete && !canSleep()) return write();
     checkpoint(true);
     room.lie(true);
     audio.hand('lie');
@@ -44,12 +45,12 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     document.body.classList.add('dozing');
   }
 
-  // The round is not over: the same Wednesday, in another light. After dark you sleep through to its morning.
+  // The season is not over: a few hours in daylight, and it is evening. After dark you sleep through to a morning with another sky.
   const late = () => weather.current.darkness > 0.7;
   function nap() {
-    if (!through) return weather.skip();
+    if (!through) return weather.show('dusk');
     room.light(false);
-    weather.show(narrative.day.weather);
+    weather.morning(journal.stage);
   }
 
   function night() {
@@ -138,6 +139,8 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     cards: take.cards,
     book: at => journal.stage === 'stay' ? finishOrStay() : take.book(at),
     pile: take.shelf,
+    shelf: take.shelf,
+    case: () => narrative.aside(t('Pas encore.', 'Not yet.')),
   };
 
   // Returns true if something was done. finger: nobody saw the name of it before touching

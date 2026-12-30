@@ -29,12 +29,11 @@ const keep = (key, value) => { try { localStorage.setItem(`atelier.${key}`, JSON
 
 /* ---------- What the story is made of ---------- */
 const DAYS = {
-  october: { short: '15 octobre', round: 0 },
-  november: { short: '26 novembre', round: 0, note: 'facultatif' },
-  january: { short: '7 janvier', round: 1 },
-  thursday: { short: '8 janvier', round: 1 },
-  april: { short: '1er avril', round: 2 },
-  stay: { short: '15 avril', round: 2, note: 'si tu gardes les clés' },
+  october: { short: 'L’automne', round: 0 },
+  january: { short: 'L’hiver', round: 1 },
+  thursday: { short: 'La journée avec Roy', round: 1 },
+  april: { short: 'Le printemps', round: 2 },
+  stay: { short: 'Un mercredi', round: 2, note: 'si tu gardes les clés' },
   ferry: { short: 'Le ferry', round: 2, note: 'si tu pars' },
 };
 const WEATHER = { mist: 'brume', rain: 'pluie', golden: 'lumière dorée' };
@@ -45,6 +44,8 @@ const WHO = {
 const PEOPLED = ['iain', 'calum', 'effie', 'una', 'catriona', 'hector', 'rhona', 'murdo', 'agnes', 'donnie', 'eilidh']; // who has lines of their own, in this order everywhere
 const FACE = { ...Object.fromEntries(PEOPLED.map((id) => [id, `portrait-${id}`])), roy: 'chien-face', ishbel: 'cadeau-tasse-ishbel', toi: 'marcheur-face' };
 const GIVER = { couverture: 'una', linaigrette: 'catriona', echarpe: 'ishbel', jumelles: 'iain' }; // what waits on the bed in the morning
+// What a question waits for: ERRANDS in src/systems/narrative.js
+const AFTER = { poupe: 'après avoir lu le nom de son bateau', seonaid: 'après avoir posé la même question à Iain', piquet: 'après avoir vu le piquet dans la forêt', bocal: 'après avoir vu le bocal à la chapelle', atlas: 'après le prêt à Iain', feux: 'après lui avoir donné l’atlas et lu le registre du phare' };
 const WHENS = { rain: 's’il pleut', dusk: 'à la tombée du jour' };
 
 let S; // the last state read
@@ -642,7 +643,7 @@ function tree(who) {
   // Your questions, then the lines for whoever stays. base: where they are in story.js
   const talk = (id, parents, base, { asks = [], lines }, cond, ...beside) => {
     const from = asks.length ? asks.map((_, i) => `${id}q${i}`) : parents;
-    row(asks.length === 4 ? 2 : 3, asks.map((q, i) => node(`${id}q${i}`, parents, h('div', { class: 'ask' }, img(plain(q.art)), T(q.name, { cls: 'strong' })), T(q.reply))));
+    row(asks.length === 4 ? 2 : 3, asks.map((q, i) => node(`${id}q${i}`, parents, h('div', { class: 'ask' }, img(plain(q.art)), T(q.name, { cls: 'strong' })), T(q.reply, q.after ? { cond: AFTER[plain(q.after)] } : {}))));
     const rest = node(id, from, h('h4', {}, asks.length ? 'Quand il n’y a plus de question' : 'Si tu continues à lui parler'),
       h('p', { class: 'cond' }, ['dans l’ordre, puis on recommence', cond].filter(Boolean).join(', ')), lines.map((l) => T(l)), newQuestion(base));
     row(beside.some(Boolean) ? 2 : 1, rest, beside);
@@ -675,11 +676,7 @@ function tree(who) {
       loose('some', 'slip', 'Seulement dans certaines situations', 'chacune est dite une seule fois, entre deux autres, et plus aucune en avril', p.sometimes.map((l) => T(l.say, { cond: whenOf(plain(l.when)), cls: given.includes(plain(l.when)) ? 'true' : '' }))));
     row(2, beatRow(beats(who, 'october', 'after'), 'a0', null), lostNode(node, who));
 
-    const nov = beats(who, 'november');
-    if (nov.length) {
-      day('november', 'Le détour pour Una');
-      row(1, beatRow(nov, 'nov', null));
-    }
+    row(1, beatRow(beats(who, 'october', 'errand'), 'errand', null));
     day('january', 'Trois mois plus tard');
     row(1, beatRow(beats(who, 'january', 'swap'), 's1', null));
     row(3, books.map((b) => {
@@ -701,8 +698,8 @@ function tree(who) {
     }
     const close1 = beats(who, 'january', 'close');
     row(1, beatRow(close1, 'c1', from));
-    talk('wlines', close1.length ? ids(close1, 'c1') : from, `${at}.winter`, winter, who === 'calum' ? '' : 'aussi le jeudi 8 janvier');
-    if (who === 'calum') box.append(h('p', { class: 'aside' }, 'Le jeudi 8 janvier, Calum est à l’hôpital. ', h('a', { href: '#dialogues/roy' }, 'Roy t’attend à la barrière.')));
+    talk('wlines', close1.length ? ids(close1, 'c1') : from, `${at}.winter`, winter, who === 'calum' ? '' : 'aussi le jour où tu gardes Roy');
+    if (who === 'calum') box.append(h('p', { class: 'aside' }, 'Le jour où tu gardes Roy, Calum est à l’hôpital. ', h('a', { href: '#dialogues/roy' }, 'Roy t’attend à la barrière.')));
 
     day('april', 'Le dernier ferry');
     row(1, beatRow(beats(who, 'april', 'open'), 'o2', null));
@@ -717,17 +714,13 @@ function tree(who) {
     if (homeless(who)) box.append(h('p', { class: 'aside' }, `${nameOf(who)} n’a pas encore de maison dans le jeu. Tu peux tout écrire et tout changer ici, le joueur ne verra rien avant. `, h('a', { href: '#carte' }, 'Sa place prévue est sur la carte.')));
     v.rounds.forEach(({ greet, asks, lines }, r) => {
       const id = ROUND[r];
-      if (r === 1) {
-        const nov = beats(who, 'november');
-        if (nov.length) { day('november', 'Le détour pour elle'); row(1, beatRow(nov, 'nov', null)); }
-      }
       day(id, greet ? ['Première tournée', 'Après les fêtes', 'Le dernier ferry'][r] : who === 'una' ? 'Elle est partie' : 'Porte fermée ce jour-là');
       const open = beats(who, id, 'open');
       row(1, beatRow(open, `o${r}`, null));
       if (!greet) return;
       row(1, node(`g${r}`, ids(open, `o${r}`), h('h4', {}, 'Accueil'), T(greet)));
       talk(`l${r}`, `g${r}`, `VILLAGERS.${S.tables.VILLAGERS.indexOf(v)}.rounds.${r}`, { asks, lines });
-      row(2, beatRow(beats(who, id, 'after'), `a${r}`, null), r === 0 && lostNode(node, who));
+      row(2, beatRow([...beats(who, id, 'errand'), ...beats(who, id, 'after')], `a${r}`, null), r === 0 && lostNode(node, who));
     });
     const stay = beats(who, 'stay');
     if (stay.length) { day('stay', 'Quand les clés sont à toi'); row(1, beatRow(stay, 'st', null)); }
@@ -744,11 +737,11 @@ function tree(who) {
     row(1, beatRow(beats('calum', 'april', 'swap'), 'sw', 'early'));
   } else if (who === 'ishbel') {
     const { ENDING } = S.tables;
-    for (const id of ['october', 'november', 'january', 'thursday', 'april']) {
+    for (const id of ['october', 'january', 'thursday', 'april']) {
       const d = dayOf(id);
-      day(id, id === 'november' ? 'facultatif' : '');
+      day(id, '');
       const replies = beats('ishbel', id).filter((b) => b.title === 'Sa réponse');
-      row(1, beatRow(replies, `r-${id}`, { november: ['write-october'], january: ['write-october', 'write-november'], april: ['write-january'] }[id]));
+      row(1, beatRow(replies, `r-${id}`, { january: ['write-october'], april: ['write-thursday'] }[id]));
       row(1, node(`start-${id}`, ids(replies, `r-${id}`), h('h4', {}, 'Son mot du matin'), T(d.start)));
       if (!d.letter) continue;
       row(1, beatRow(beats('ishbel', id).filter((b) => !replies.includes(b)), `m-${id}`, `start-${id}`));
@@ -843,7 +836,7 @@ function things() {
     const id = plain(p.id);
     if (id === 'calum' && mapDay === 'thursday') continue;
     const map = id === 'iain' && mapDay === 'january' ? at.doors.attente : at.people[id];
-    add('gens', id, map, `portrait-${id}`, plain(p.name), [{ october: p.greet[0], november: p.lines[0], january: p.winter.ask[0], thursday: p.winter.lines[0], april: p.spring.goodbye.at(-1) }[mapDay]].map((l) => T(l)), { href: `#dialogues/${id}/${mapDay}` });
+    add('gens', id, map, `portrait-${id}`, plain(p.name), [{ october: p.greet[0], january: p.winter.ask[0], thursday: p.winter.lines[0], april: p.spring.goodbye.at(-1) }[mapDay]].map((l) => T(l)), { href: `#dialogues/${id}/${mapDay}` });
   }
   for (const v of VILLAGERS) {
     const id = plain(v.id);
@@ -1048,7 +1041,7 @@ const MOMENT = {
   mouton: 'près d’un mouton', vache: 'près d’une vache', lapin: 'près d’un lapin', macareux: 'près d’un macareux', goeland: 'près d’un goéland', corbeau: 'près d’un corbeau',
   huitrier: 'près d’un huîtrier', becasseau: 'près des bécasseaux', crabe: 'près d’un crabe', phoque: 'près d’un phoque', loutre: 'près de la loutre',
 };
-const SEASON = ['en octobre et novembre', 'en janvier', 'en avril'];
+const SEASON = ['en automne', 'en hiver', 'au printemps'];
 const USUAL = { reach: 25, size: 0.8, family: 'lande' }; // the server only writes those the point needs
 const pictureOf = (p) => (['objet', 'carte'].includes(p.kind) && p.art) || { pensee: 'marcheur-face', regard: 'signe-main' }[p.kind] || 'ui-croquis';
 

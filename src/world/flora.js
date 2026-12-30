@@ -116,7 +116,7 @@ export function createFlora(scene, world) {
   scene.add(createGrass(world, { count: 9000, span: 175, size: 1.65 }));
   scene.add(...createPlantation(world));
   function season(round) {
-    winter.value = round === 1 ? 1 : 0;
+    winter.value = wind.uSnow.value = round === 1 ? 1 : 0;
     for (const mesh of autumn) mesh.visible = round === 0;
     for (const mat of gorse) mat.color.set(round === 2 ? '#fff4af' : '#9fa9a4');
   }

@@ -3,12 +3,15 @@ import { clamp, lerp, smoothstep } from '../world/noise.js';
 import { calm } from '../world/acting.js';
 import { piece } from '../world/builders.js';
 import { IRON, WOOD, wornMesh } from '../world/worn.js';
-import { artTexture } from '../world/paint.js';
+import { artTexture, createCutout } from '../world/paint.js';
 
 // Two shots without you in them. The night from a hill: whose windows are lit, and whether yours is one of them.
-// And the island from the water, going away.
+// And the island from the water, coming out of the mist at the beginning, going away at the end.
 const HILL = 13.5; // seconds
 const SEA = 34;
+const OFFING = 640; // metres from the pier when the crossing begins
+const KNOTS = 13; // metres a second. It is faster than any ferry, and nobody minds.
+const STANDS = [0.86, -1.27, -2.2]; // where the woman of the boat is, seen from you: to the right, her boots, in front
 
 export function createPassage({ scene, camera, world, props, car, weather }) {
   // Your lamp on the night air, from whichever side you see the van
@@ -24,8 +27,15 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
   rail.visible = rail.castShadow = false;
   scene.add(rail);
   const iain = props.people.find((p) => p.id === 'iain');
-  const quay = iain.mesh.position.clone();
-  const state = { shot: null, at: 0 }; // shot: 'hill' or 'sea'
+  const state = { shot: null, at: 0 }; // shot: 'hill', 'sea' or 'arrive'
+  const woman = createCutout('passeuse', 1.66);
+  woman.visible = woman.castShadow = false;
+  scene.add(woman);
+  // The crossing. left: metres still to go. near: how close the talk lets the boat come. aboard: is she there, 0 to 1.
+  // One window in the village. Its light carries over the water before the walls do.
+  const { x: shopX, z: shopZ, y: shopY } = props.doors.allume;
+  const window_ = new THREE.Vector3(shopX, shopY + 2, shopZ);
+  const crossing = { left: 0, near: 0, speed: 0, aboard: 0, wanted: false, frame: 'passeuse' };
   const [from, to, aim, eye] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   let nights = [];
   let done = null;
@@ -95,6 +105,49 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
     weather.show('dusk');
   }
 
+  // Towards the pier, for as long as you listen. systems/arrival.js says how near.
+  function arrive() {
+    const pier = props.gangway;
+    const out = eye.subVectors(pier, props.start.position).setY(0).normalize();
+    from.copy(pier).addScaledVector(out, OFFING).setY(6.5);
+    to.copy(pier).addScaledVector(out, 15).setY(8);
+    to.x -= out.z * 5;
+    to.z += out.x * 5;
+    aim.copy(props.start.position).setY(props.start.position.y + 3.5);
+    Object.assign(crossing, { left: 1, near: 1, speed: 0, aboard: 0, wanted: false });
+    rail.visible = true;
+    nights = [];
+    begin('arrive', Infinity, null);
+    weather.show('mist');
+  }
+  function cross(dt, clock) {
+    const { left, near } = crossing;
+    const far = OFFING - 15;
+    const want = clamp((left - near) * far * 0.2, 0, KNOTS);
+    crossing.speed += (want - crossing.speed) * Math.min(1, dt * 0.8);
+    crossing.left = Math.max(near, left - (crossing.speed * dt) / far);
+    const k = 1 - crossing.left;
+    camera.position.lerpVectors(from, to, k);
+    // The hills first, then the pier: the head comes down as the land comes up
+    eye.copy(aim);
+    eye.y += (1 - k) * 16;
+    crossing.aboard = clamp(crossing.aboard + (crossing.wanted ? dt : -dt) / 1.5, 0, 1);
+    return k;
+  }
+  // She is on deck with you: she keeps her place in the picture, and the picture moves
+  function placeWoman(clock) {
+    const k = crossing.aboard * crossing.aboard * (3 - 2 * crossing.aboard);
+    woman.visible = k > 0;
+    if (!woman.visible) return;
+    const blink = crossing.frame === 'passeuse' && clock % 4.3 < 0.14;
+    woman.show(blink ? 'passeuse-cligne' : crossing.frame);
+    woman.scale.y *= 1 + Math.sin(clock * 1.7) * 0.004;
+    const [x, y, z] = STANDS;
+    const paces = (1 - k) * 1.5;
+    woman.position.set(x + paces, y + Math.abs(Math.sin(paces * 5)) * 0.025, z).applyMatrix4(camera.matrixWorld);
+    woman.quaternion.copy(camera.quaternion);
+  }
+
   function begin(shot, long, onDone) {
     Object.assign(state, { shot, at: 0, long });
     done = onDone;
@@ -110,27 +163,33 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
   // Returns how fast the sky goes
   function update(dt, clock) {
     state.at += dt;
-    glow.visible = car.state.home > 0;
-    glow.position.set(0, 1.9, 1.9).applyMatrix4(car.bodyGroup.matrixWorld);
-    glow.material.opacity = 0.62 * weather.current.darkness;
+    const arriving = state.shot === 'arrive';
+    glow.visible = arriving || car.state.home > 0;
+    if (arriving) glow.position.copy(window_);
+    else glow.position.set(0, 1.9, 1.9).applyMatrix4(car.bodyGroup.matrixWorld);
+    glow.material.opacity = arriving ? 0.95 * smoothstep(0.32, 0.5, 1 - crossing.left) : 0.62 * weather.current.darkness;
+    glow.scale.setScalar(arriving ? 13 : 5.2);
     while (nights.length && state.at > nights[0][0]) weather.toward(nights.shift()[1]);
     const k = clamp(state.at / state.long, 0, 1);
-    const swell = state.shot === 'sea' && !calm ? 1 : 0;
-    camera.position.lerpVectors(from, to, state.shot === 'sea' ? k * k * (1.6 - 0.6 * k) : k);
+    const swell = (arriving || state.shot === 'sea') && !calm ? 1 : 0;
+    const come = arriving ? cross(dt, clock) : 0;
+    if (!arriving) camera.position.lerpVectors(from, to, state.shot === 'sea' ? k * k * (1.6 - 0.6 * k) : k);
     camera.position.y += swell * (Math.sin(clock * 0.9) * 0.22 + Math.sin(clock * 0.53 + 1) * 0.16);
-    const fov = state.shot === 'sea' ? lerp(38, 31, k) : 31;
+    const fov = arriving ? 36 : state.shot === 'sea' ? lerp(38, 31, k) : 31;
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    camera.lookAt(aim);
+    camera.lookAt(arriving ? eye : aim);
     if (rail.visible) {
       if (swell) camera.rotateZ(Math.sin(clock * 0.7) * 0.007);
       rail.quaternion.copy(camera.quaternion);
       rail.position.copy(camera.position);
-      rail.translateZ(-2).translateY(-0.435 + swell * Math.sin(clock * 34) * 0.0025);
-      rail.rotateY(-0.18);
-      const wave = state.at - 3.2;
+      rail.translateZ(arriving ? -2.7 : -2).translateY((arriving ? -0.6 : -0.435) + swell * Math.sin(clock * 34) * 0.0025);
+      rail.rotateY(arriving ? 0.16 : -0.18);
+      camera.updateMatrixWorld();
+      if (arriving) placeWoman(clock);
+      const wave = arriving ? (come > 0.8 ? state.at % 7 : -1) : state.at - 3.2;
       if (wave > 0) iain.farewell = !calm && wave < 3 && Math.sin(wave * 9) > 0 ? 'iain-salut-2' : 'iain-salut';
     }
     if (state.at >= state.long && done) finish();
@@ -139,9 +198,9 @@ export function createPassage({ scene, camera, world, props, car, weather }) {
 
   function end() {
     state.shot = null;
-    glow.visible = rail.visible = false;
-    iain.mesh.position.copy(quay);
+    glow.visible = rail.visible = woman.visible = false;
+    iain.mesh.position.copy(iain.position);
     iain.farewell = null;
   }
-  return { state, hill, sea, update, finish, end };
+  return { state, crossing, hill, sea, arrive, update, finish, end };
 }

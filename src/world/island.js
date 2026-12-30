@@ -388,6 +388,7 @@ function laneTexture(segments, samples, crossings, w, h) {
 }
 
 /* ---------- Shared by everything that stands on the ground ---------- */
+const SNOWLINE = 102; // metres, more or less
 export const LAND_GLSL = /* glsl */ `
   uniform highp sampler2D uHeight;
   uniform sampler2D uRelief, uCover, uLines, uLane, uBrush, uStrokes, uFacets;
@@ -498,7 +499,7 @@ function createGround(land) {
         vec3 transformed = vec3(xz.x, y, xz.y);
         vLand = transformed;`
       );
-    shader.fragmentShader = `varying vec3 vLand;\nuniform vec4 uBeds[${BEDS.length}];\n${LAND_GLSL}\n${CLOUD_GLSL}\n${SEABED}\n${shader.fragmentShader}`
+    shader.fragmentShader = `varying vec3 vLand;\nuniform float uSnow;\nuniform vec4 uBeds[${BEDS.length}];\n${LAND_GLSL}\n${CLOUD_GLSL}\n${SEABED}\n${shader.fragmentShader}`
       .replace('void main() {', `${STRAND}\nvoid main() {`) // after the air, which it reads
       .replace('#include <color_fragment>', GROUND_COLOR)
       .replace(
@@ -780,4 +781,11 @@ const GROUND_COLOR = /* glsl */ `
   ground = mix(ground, mix(${lin('#7c4a3c')}, ${lin('#cdb98f')}, step(0.7, chip.x)), smoothstep(1.0 - bare * 0.45, 1.04 - bare * 0.45, chip.x) * 0.9);
 
   ground *= 1.0 - 0.16 * uWet * (1.0 - onRoad);
+  // Winter begins on the tops. Snow holds where the ground is flat enough, and its lower edge is torn by the wind.
+  if (uSnow > 0.0 && vLand.y > 40.0) {
+    float held = vLand.y + (far.b - 0.5) * 52.0 + (mid.b - 0.5) * 20.0 + (rough - 0.5) * 7.0 - smoothstep(0.16, 0.42, steep) * 46.0;
+    float snow = smoothstep(${SNOWLINE.toFixed(1)}, ${(SNOWLINE + 5).toFixed(1)}, held) * uSnow * (1.0 - 0.85 * onRoad);
+    ground = mix(ground, four(${lin('#8fa3b8')}, ${lin('#bccad4')}, ${lin('#e3e8e6')}, ${lin('#f8f5ea')}, 0.62 + (mid.b - 0.5) * 0.5 + dot(plane.xy, vec2(-0.35, -0.2)), rough), snow);
+    grit = mix(grit, 0.5, snow * 0.5);
+  }
   diffuseColor.rgb = ground * cloudShade(p);`;

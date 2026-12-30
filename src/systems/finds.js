@@ -6,7 +6,7 @@ import { createCutout } from '../world/paint.js';
 
 export const FAMILIES = { rivage: 'Rivage', lande: 'Lande', gardiens: 'Gardiens' };
 
-// Art comes from src/art/objet-<id>. "map" is in the units of Lossay's map.
+// given: somebody hands it to you, it does not lie about. Art comes from src/art/objet-<id>. "map" is in the units of Lossay's map.
 export const FINDS = [
   { id: 'verre', family: 'rivage', name: 'Verre de mer', sand: true, map: [377, 282], text: 'Chez nous, l’épicier donnait trois pence par bouteille. Avec dix bouteilles, on se payait le cinéma.' },
   { id: 'coquillage', family: 'rivage', name: 'Buccin', sand: true, map: [396, 280], text: 'J’en avais un pareil sur ma table de nuit. Le soir, dedans, j’entendais mes parents dans la cuisine.' },
@@ -16,7 +16,7 @@ export const FINDS = [
   { id: 'laine', family: 'lande', name: 'Flocon de laine', map: [529, 447], text: 'Dans la boîte à gants, une moufle d’Ishbel. Le pouce a été repris avec la même laine.' },
   { id: 'ammonite', family: 'lande', name: 'Ammonite', map: [486, 268], text: 'Pour les quatre de Kilmoran. Il faudra leur prêter la loupe en même temps.' },
   { id: 'chardon', family: 'lande', name: 'Chardon', map: [604, 506], text: 'J’ai retiré trois épines de mon mouchoir. La quatrième, je l’ai trouvée en me mouchant.' },
-  { id: 'billet', family: 'gardiens', name: 'Billet de ferry', map: [836, 404], text: 'J’avais demandé un aller-retour. Au guichet, la dame m’a dit qu’on verrait ça en avril.' },
+  { id: 'billet', given: true, family: 'gardiens', name: 'Billet de ferry', map: [836, 404], text: 'J’avais demandé un aller-retour. La femme du bateau m’a dit qu’on verrait ça au printemps.' },
   { id: 'cle', family: 'gardiens', name: 'Clé du local', map: [207, 321], text: 'Au dos de l’étiquette, « double chez Effie ». En dessous, « frapper deux fois ».' },
   { id: 'compas', family: 'gardiens', name: 'Compas de poche', map: [296, 397], text: 'Au pied d’une tombe sans nom. Au dos du boîtier, un D peut-être, et un G, bien net.' },
   { id: 'lentille', family: 'gardiens', name: 'Éclat de lentille', map: [201, 320], text: 'Le gardien en a toute une caisse à distribuer avant le 31 mars. Il en a mis un de côté pour Catriona.' },
@@ -59,6 +59,7 @@ export function createFinds(scene, world, settle) {
   const items = TO_FIND.map((data) => {
     const mesh = createCutout(data.art, 0.8);
     const glow = new THREE.Sprite(glowMat);
+    mesh.visible = glow.visible = !data.given;
     scene.add(mesh, glow);
     return { ...data, mesh, glow, found: false, position: spot(data) };
   });
@@ -88,7 +89,7 @@ export function createFinds(scene, world, settle) {
     item.mesh.visible = item.glow.visible = false;
   }
 
-  const nearest = (pos, radius) => items.find((it) => !it.found && Math.hypot(pos.x - it.position.x, pos.z - it.position.z) < radius);
+  const nearest = (pos, radius) => items.find((it) => !it.found && !it.given && Math.hypot(pos.x - it.position.x, pos.z - it.position.z) < radius);
 
   return { items, looks, update, take, nearest };
 }

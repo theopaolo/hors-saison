@@ -1,4 +1,4 @@
-import { BOOKS, CARDS } from '../story.js';
+import { BOOKS, CARDS, ROUNDS } from '../story.js';
 import { join, say } from '../language.js';
 import { artUrl } from '../world/paint.js';
 import { el } from './dom.js';
@@ -167,7 +167,7 @@ export function createScenes({ audio, journal, settings }) {
     } else if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
   };
 
-  function openShelf({ reader, choices = [], returned = [], onLend, date }) {
+  function openShelf({ reader, choices = [], returned = [], onLend, date, verb }) { // verb: when you only take it with you, and nothing is stamped yet
     const books = shelfBooks();
     const offered = reader ? choices.slice(0, 3) : [];
     const title = id => BOOKS[id].title;
@@ -209,12 +209,12 @@ export function createScenes({ audio, journal, settings }) {
           buttons.push(action(say('Couverture', 'Cover'), () => turn(0)));
         }
         if (choice) {
-          buttons.push(action(say('Prêter à ', 'Lend to ') + reader.name, () => {
+          buttons.push(action(verb || say('Prêter à ', 'Lend to ') + reader.name, () => {
             dialog.close();
             onLend(choice);
           }));
-          if (stamped) right.push(el('b', { className: 'imprint' }, date || say('15 oct. 1997', '15 Oct 1997')));
-          else buttons.push(action(say('Tamponner', 'Stamp'), () => {
+          if (stamped) right.push(el('b', { className: 'imprint' }, date || ROUNDS[0].date));
+          else if (!verb) buttons.push(action(say('Tamponner', 'Stamp'), () => {
             stamped = true;
             audio.hand('stamp');
             turn(page);

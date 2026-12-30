@@ -1,6 +1,6 @@
 # L'automne
 
-*Deuxième version, 30 décembre 2026. Theo a validé la fille d'Effie sur le bateau, la tasse qui devient la tienne au printemps, les titres de livres inventés et les fiches des six qui n'empruntent pas, trouvées plus tard et remplies de refus. La fiche de Murdo est un essai à juger. Rien de ceci n'est dans le jeu.*
+*Deuxième version, 30 décembre 2026. Theo a validé la fille d'Effie sur le bateau, la tasse qui devient la tienne au printemps, les titres de livres inventés et les fiches des six qui n'empruntent pas, trouvées plus tard et remplies de refus. La fiche de Murdo est un essai à juger. L'arrivée en bateau, les trois saisons et les courses d'Iain, de Calum, d'Effie, de Catriona et d'Una sont dans le jeu. La tasse et les six qui n'empruntent pas n'y sont pas encore.*
 
 Ce document raconte l'automne du bateau jusqu'à la lettre qui amène l'hiver. Les répliques sont celles que le joueur lirait. Quand une réplique existe déjà dans le jeu, je le signale au lieu de la recopier. La boucle qui les relie est expliquée dans [BOUCLE.md](BOUCLE.md).
 

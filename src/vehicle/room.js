@@ -9,7 +9,7 @@ export const ROOM_ART = [
   'mur-comptoir', 'mur-livres', 'plafond', 'rideau', 'tiroirs', 'comptoir', 'drap', 'couverture', 'oreiller', 'livres-1', 'livres-2', 'livres-3', 'pile', 'bouilloire', 'caisse',
 ].map((n) => `chambre-${n}`).concat([
   'lampe', 'lampe-allumee', 'couverture', 'linaigrette', 'figure', 'jumelles', 'tableau', 'photo', 'echarpe', 'echarpe-pendue', 'tasse', 'tasse-ishbel',
-].map((n) => `cadeau-${n}`), 'ui-rond', 'van-fiches', 'van-carnet');
+].map((n) => `cadeau-${n}`), 'ui-rond', 'van-fiches', 'van-carnet', 'chambre-valise');
 
 const FLOOR = 0.79;
 const COUNTER = 1.53;
@@ -161,6 +161,10 @@ export function createRoom(body, camera) {
     return mesh;
   });
   const pile = stand('chambre-pile', 0.32, [-0.72, 1.0, 1.12]);
+  // Your suitcase, against the foot of the bed. It never quite gets unpacked.
+  const luggage = stand('chambre-valise', 0.5, [0.16, FLOOR + 0.005, 1.34], false);
+  luggage.rotation.set(-0.1, Math.PI, 0);
+  luggage.visible = false;
   const bulb = stand('van-lampe', 0.2, [BULB.x, BULB.y - 0.13, BULB.z]);
   bulb.material = new THREE.MeshBasicMaterial({ map: artTexture('van-lampe'), alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide });
 
@@ -273,6 +277,8 @@ export function createRoom(body, camera) {
     { id: 'cards', name: ROOM.cards, mesh: cards },
     { id: 'book', name: ROOM.book, mesh: book },
     { id: 'pile', name: ROOM.pile, mesh: pile },
+    { id: 'shelf', name: ROOM.shelf, at: new THREE.Vector3(-0.9, 2.02, 1.0), size: [0.42, 0.24] },
+    { id: 'case', name: ROOM.case, mesh: luggage },
   ];
   let bulbOn = true;
   let touched = null; // its id
@@ -322,12 +328,14 @@ export function createRoom(body, camera) {
   function step(dir) {
     const all = targets().map((t) => [Math.atan2(t.at.x - EYE.x, t.at.z - EYE.z) + (t.at.y - 1.6) * 0.02, t]).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
     const at = all.findIndex((t) => t.id === touched);
-    const next = all[at < 0 ? (dir > 0 ? 0 : all.length - 1) : (at + dir + all.length) % all.length];
-    touched = next.id;
-    edge.copy(next.at).sub(eye);
+    return face(all[at < 0 ? (dir > 0 ? 0 : all.length - 1) : (at + dir + all.length) % all.length]);
+  }
+  function face(target) {
+    touched = target.id;
+    edge.copy(target.at).sub(eye);
     want.yaw = Math.atan2(edge.x, edge.z) * 0.8;
     want.pitch = clamp(Math.atan2(edge.y, Math.hypot(edge.x, edge.z)) * 0.8, -0.9, 0.5);
-    return next;
+    return target;
   }
 
   function lift(thing) {
@@ -427,7 +435,11 @@ export function createRoom(body, camera) {
       }
       if (t.id === 'lampe') light.uFlameAt.value.copy(mesh.position).add({ x: 0, y: mesh.userData.h * 0.45, z: -0.06 });
     }
-    for (const mesh of [kettle, cards, pile, ...things.map((t) => t.mesh)]) {
+    if (luggage.userData.fall) { // put down, not switched on
+      luggage.userData.fall = Math.max(0, luggage.userData.fall - dt / 0.3);
+      luggage.position.y = FLOOR + 0.005 + luggage.userData.fall ** 2 * 0.3;
+    }
+    for (const mesh of [kettle, cards, pile, luggage, ...things.map((t) => t.mesh)]) {
       const on = at && (at.mesh === mesh || at.thing?.mesh === mesh);
       const lift = (mesh.userData.lift = lerp(mesh.userData.lift || 0, on ? 1 : 0, 1 - Math.exp(-dt * 14)));
       mesh.scale.set(mesh.userData.w * (1 + lift * 0.045), mesh.userData.h * (1 + lift * 0.045), 1);
@@ -472,7 +484,7 @@ export function createRoom(body, camera) {
 
   settle(); // you may look round from the wheel before you ever come here
   return {
-    state, things, give, pin, enter, leave, lie, turn, point, step, seen, update, lookOut, lift, drop, settle,
+    state, things, give, pin, enter, leave, lie, turn, point, step, reach: (id) => face(targets().find((t) => t.id === id)), seen, update, lookOut, lift, drop, settle,
     get touched() { return current(); },
     get held() { return held; },
     get home() { return home(); },
@@ -488,7 +500,11 @@ export function createRoom(body, camera) {
     },
     beside,
     inWindow: (key) => !!SPOTS[key]?.win,
-    rename: (id, name) => (FIXED.find((f) => f.id === id).name = name),
+    rename: (id, name) => (FIXED.find((f) => f.id === id).name = name ?? ROOM[id]), // nothing: its own name again
+    setCase(on) {
+      if (on && !luggage.visible && state.active) luggage.userData.fall = 1;
+      luggage.visible = on;
+    },
     boil: () => (steam = 20),
     get steam() { return steam; },
     // Straight to a place, for what others have put there while you were out on the road

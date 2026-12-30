@@ -1001,6 +1001,24 @@ def book_bag(c, x, y, turn=0, w=150, h=112):
         pass
 
 
+CASE = ("#8a4a3a", "#5f3134", "#b97150")
+
+
+def suitcase(c, x, y, w, h, thin=False):
+    """The one you came with. (x, y): the middle of its handle. thin: seen from its end."""
+    c.fresh("suitcase")
+    grip = 0.3 if thin else 0.15
+    c.facet(sleeve([(x - w * grip, y + h * 0.1), (x - w * grip * 0.7, y), (x + w * grip * 0.7, y), (x + w * grip, y + h * 0.1)], [max(5, h * 0.06)] * 4, (2, h * 0.08, 2)), 0, INK)
+    top = y + h * 0.07
+    with c.cut([(x - w / 2, top, h * 0.08), (x + w / 2, top, h * 0.08), (x + w / 2, top + h, h * 0.08), (x - w / 2, top + h, h * 0.08)], CASE[0], 1.6):
+        c.facet([(x + w * 0.12, top - 9), (x + w, top - 9), (x + w, top + h + 9), (x + w * 0.24, top + h + 9)], 0, CASE[1], w * 0.5)
+        c.facet([(x - w, top - 9), (x + w, top - 9), (x + w, top + h * 0.09), (x - w, top + h * 0.09)], 90, CASE[2])
+        for u in (() if thin else (-0.3, 0.3)):
+            c.facet([(x + w * u - w * 0.042, top - 9), (x + w * u + w * 0.042, top - 9), (x + w * u + w * 0.042, top + h + 9), (x + w * u - w * 0.042, top + h + 9)], 0, "#d2a86a")
+        if thin:
+            c.facet([(x - w * 0.06, top - 9), (x + w * 0.02, top - 9), (x + w * 0.02, top + h + 9), (x - w * 0.06, top + h + 9)], 0, CASE[1])
+
+
 def strap(c, *pts):
     c.fresh("strap")
     with c.cut(sleeve(pts, [14] * len(pts), (3, 60, 3)), LEATHER[3], 0.8):
@@ -1163,14 +1181,14 @@ def soaked(c, wet):
 POCKETS = lambda side: [(side * 44, 230), (side * 84, 264), (side * 108, 374), (side * 74, 452)]
 
 
-def walker_back(c, step=None, gesture=None, wind=0.0, fill=0, dip=0, wet=False, bow=0, arms=None, sheet=0, quarter=False):
+def walker_back(c, step=None, gesture=None, wind=0.0, fill=0, dip=0, wet=False, bow=0, arms=None, sheet=0, quarter=False, case=False):
     """From behind, which is how you see them. step goes from 0 to 1 over two paces. gesture: 1 a hand up against the light, 0.5 on its way there.
-    wind, fill: what the air does to the coat, the hair and the scarf. dip: how far the knees give. bow: how far the head hangs. sheet: the map, 1 to read it, 2 to compare it."""
+    wind, fill: what the air does to the coat, the hair and the scarf. dip: how far the knees give. bow: how far the head hangs. sheet: the map, 1 to read it, 2 to compare it. case: a suitcase in the left hand."""
     with soaked(c, wet), c.moved(0, 0, 0, (450, 900), 0.88 if quarter else 1):
-        _walker_back(c, step, gesture, wind, fill, dip, wet, bow + 14 * wet, arms or (POCKETS if wet else None), sheet, quarter)
+        _walker_back(c, step, gesture, wind, fill, dip, wet, bow + 14 * wet, arms or (POCKETS if wet else None), sheet, quarter, case)
 
 
-def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quarter):
+def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quarter, case=False):
     go = step is not None
     a = (step or 0) * 2 * math.pi
     s = math.sin(a) if go else 0  # 1: the weight is on the right foot, -1 on the left
@@ -1198,7 +1216,11 @@ def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quart
                 c.facet([(x + side * 60, y(v + 60)), (x + side * 120, y(v + 40)), (x + side * 170, y(v + 84)), (x + side * 170, y(v + 160)), (x + side * 60, y(v + 160))], 90, "#7ba29c", alpha=0.7)
     # Arms go against the legs: the one in front of the body is drawn first, and folds a little more
     sway = {side: -ahead[side] for side in (-1, 1)}
+    if case:
+        sway[-1] = 0  # its weight keeps that arm straight
     def reach(side):
+        if case and side < 0:
+            return [(x - 44, y(230)), (x - 82, y(264)), (x - 98, y(372)), (x - 100 - late * 5, y(490))]
         if arms:
             return [(x + u, y(v)) for u, v in arms(side)]
         k = sway[side]
@@ -1206,6 +1228,8 @@ def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quart
         return [(x + side * 44, y(230)), (x + side * 80, y(262)), (x + side * (98 + front * 9), y(366 - front * 12)), (x + side * (95 - front * 24 + behind * 9), y(480 - front * 52 + behind * 4))]
     def one(side):
         pts = reach(side)
+        if case and side < 0:
+            suitcase(c, pts[-1][0], pts[-1][1] + 26, 78, 158, thin=True)
         if not arms or sheet:
             mitten(c, *pts[-1], 180 - side * 30 if sheet else side * -7 + side * sway[side] * 12, -side, far=side > 0)
         arm(c, pts, f"arm {side}", side > 0)
@@ -1258,13 +1282,13 @@ def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quart
 STRIDE = ((196, 0, -22), (26, 0, 0), (-144, 0, 7), (-222, 16, 46), (-128, 62, 60), (84, 44, 4))
 
 
-def walker_side(c, step=None, wind=0.0, wet=False, about_to=0):
+def walker_side(c, step=None, wind=0.0, wet=False, about_to=0, case=False):
     """From the side, going right. about_to: 1 leans into the first step, -1 has just put the last one down."""
     with soaked(c, wet):
-        _walker_side(c, step, wind, wet, about_to)
+        _walker_side(c, step, wind, wet, about_to, case)
 
 
-def _walker_side(c, step, wind, wet, about_to):
+def _walker_side(c, step, wind, wet, about_to, case=False):
     go = step is not None
     a = (step or 0) * 2 * math.pi
     late = math.sin(2 * a - 1.2) if go else 0  # the hem swings back at each pace
@@ -1291,15 +1315,19 @@ def _walker_side(c, step, wind, wet, about_to):
         k = -math.cos(a + i * math.pi) if go else 0.12 - (0.5 if i else -0.4) * about_to
         sh = (x + tip - 6, y(256))
         up_a, lo_a = math.radians(k * 30 - 3), math.radians(k * 30 + 9 + max(0, k) * 26)
+        if case and i:
+            up_a, lo_a = math.radians(10 + k * 4), math.radians(12 + k * 4)
         el = (sh[0] + math.sin(up_a) * 116, sh[1] + math.cos(up_a) * 116)
         wr = (el[0] + math.sin(lo_a) * 116, el[1] + math.cos(lo_a) * 116)
+        if case and i:
+            suitcase(c, wr[0] + 8, wr[1] + 26, 232, 158)
         if wet:  # both hands in the pockets
             el, wr = (sh[0] - 34, sh[1] + 112), (sh[0] + 26, sh[1] + 206)
         else:
             mitten(c, *wr, -math.degrees(lo_a), 1, far=bool(i))
         arm(c, [sh, el, wr], f"arm {i}", bool(i), widths=(66, 58, 45))
 
-    if go:
+    if go or case:
         one_arm(1)
     one_leg(1)
     front = (max(x + 66, max(f[1][0] for f in feet) + 30) if go else x + 80) + ahead * 58
@@ -1393,13 +1421,13 @@ def features(c, x, y, mood=""):
         line(lip, (x - 12, y + 35, 2.4), (x + 1, y + 41, 4.4), (x + 15, y + 32, 2.4))
 
 
-def walker_face(c, step=None, wind=0.0, fill=0, wet=False, dip=0, quarter=False, mood=""):
+def walker_face(c, step=None, wind=0.0, fill=0, wet=False, dip=0, quarter=False, mood="", case=False):
     """Coming towards you."""
     with soaked(c, wet), c.moved(0, 0, 0, (450, 900), 0.88 if quarter else 1):
-        _walker_face(c, step, wind, fill, wet, dip, quarter, mood)
+        _walker_face(c, step, wind, fill, wet, dip, quarter, mood, case)
 
 
-def _walker_face(c, step, wind, fill, wet, dip, quarter, mood=""):
+def _walker_face(c, step, wind, fill, wet, dip, quarter, mood="", case=False):
     go = step is not None
     a = (step or 0) * 2 * math.pi
     s = -math.sin(a) if go else 0
@@ -1447,6 +1475,9 @@ def _walker_face(c, step, wind, fill, wet, dip, quarter, mood=""):
         k = sway[side]
         front, behind = max(0, k), max(0, -k)
         pts = [(x + side * 44, y(230)), (x + side * 80, y(262)), (x + side * (98 + front * 8), y(366 - front * 6)), (x + side * (95 - front * 22 + behind * 4), y(480 - front * 26 - behind * 14))]
+        if case and side > 0:
+            pts = [(x + 44, y(230)), (x + 82, y(264)), (x + 98, y(372)), (x + 100 - late * 5, y(490))]
+            suitcase(c, pts[-1][0], pts[-1][1] + 26, 78, 158, thin=True)
         if wet:
             pts = [(x + u, y(v)) for u, v in POCKETS(side)]
         else:
@@ -1577,6 +1608,18 @@ walker("dos-pluie-plein", walker_back, fill=1, wet=True)
 for suffix, wet in (("", False), ("-pluie", True)):
     walker("quart-dos" + suffix, walker_back, quarter=True, wet=wet)
     walker("quart" + suffix, walker_face, quarter=True, wet=wet)
+# Off the boat, for the length of a pier: no wind and no rain, so nothing else is drawn
+for name, fn in (("dos", walker_back), ("face", walker_face), ("cote", walker_side)):
+    side = fn is walker_side
+    walker("valise-" + name, fn, case=True)
+    for k in range(PACES):
+        walker(f"valise-{name}-{k}", fn, step=k / PACES, crop=(170, 0, 730, 900) if side else WALKER, case=True, **(dict(wind=0.6) if side else dict(fill=0.5 if fn is walker_back else -0.3)))
+    walker(f"valise-{name}-part", fn, case=True, **(dict(about_to=1, wind=0.3) if side else dict(dip=13)))
+    walker(f"valise-{name}-stop", fn, case=True, **(dict(about_to=-1, wind=-0.4) if side else dict(dip=9, fill=0.7)))
+walker("valise-quart-dos", walker_back, quarter=True, case=True)
+walker("valise-quart", walker_face, quarter=True, case=True)
+walker("valise-face-cligne", walker_face, mood="cligne", case=True)
+walker("valise-quart-cligne", walker_face, quarter=True, mood="cligne", case=True)
 for mood in ("cligne", "sourit", "grimace"):  # at the wheel, see cabin.js
     walker("face-" + mood, walker_face, mood=mood)
     walker("quart-" + mood, walker_face, quarter=True, mood=mood)

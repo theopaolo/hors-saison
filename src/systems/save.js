@@ -3,7 +3,7 @@ import { both, say } from '../language.js';
 import { season, newJournal } from './journey.js';
 
 // Raise it when a save can no longer be read by the code below: older games then start again in October.
-const VERSION = 2;
+const VERSION = 3;
 // Album pages only grow. Write each photograph once, in the same transaction
 // as its first reference. The other slot retains the preceding checkpoint.
 const slots = ['a', 'b'];
