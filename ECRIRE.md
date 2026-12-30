@@ -85,6 +85,8 @@ Dans `PEOPLE`, chaque personne a ses habitudes et ses propres souvenirs. On peut
 
 En octobre, `sometimes` glisse une phrase entre deux répliques habituelles, une seule fois. La condition `when` peut être `rain`, `dusk`, une personne déjà vue (`iain`, `calum`, `effie`) ou un livre laissé à quelqu’un (`coeur`, `roses`…).
 
+Quand il pleut fort et la nuit, Iain se met à l’abri dans la salle d’attente et Calum rentre chez lui avec Roy. Leurs répliques doivent donc marcher dehors et dedans. Seule la phrase `rain` de Calum est gardée pour la barrière. La règle est dans `indoors`, dans `src/systems/journey.js`.
+
 Un nom entre accolades, comme `{voisin}`, est un lieu. Il s’affiche à la main, et l’entendre l’inscrit sur la carte.
 
 ## Des questions à choisir

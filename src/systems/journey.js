@@ -30,6 +30,13 @@ export function newJournal() {
   return { stage: 'october', arrival: 'boat', end: null, history: [], mail: {}, met: {}, roy: {}, watch: {}, returned: [], readings: {} };
 }
 
+// Who is under a roof: Iain in the waiting room, Calum in his kitchen, when it pours and at night. in: they are inside already, and come out once it is nearly dry.
+// Iain spends January there. He does not leave the quay before you have your van, and Calum is at the hospital on Roy's day.
+export function indoors(id, { stage, arrival }, { rain, darkness }, inside) {
+  if (id === 'iain' ? arrival : stage === 'thursday') return false;
+  return (id === 'iain' && stage === 'january') || darkness > 0.92 || rain > (inside ? 0.1 : 0.5);
+}
+
 // Is there a letter to Ishbel that has not gone yet?
 export const owesLetter = (journal) => !!days[journal.stage].letter && journal.end !== 'keys' && !journal.mail[journal.stage];
 

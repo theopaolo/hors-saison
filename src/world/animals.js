@@ -508,6 +508,10 @@ export function createAnimals(scene, world) {
     for (const a of cast) {
       if (a.guided) continue; // Roy is out with you
       const { mesh } = a;
+      if (a.indoors) { // Roy, in the kitchen with Calum
+        mesh.visible = false;
+        continue;
+      }
       a.dist = Math.hypot(player.x - a.x, player.z - a.z);
       if (Math.hypot(camera.position.x - a.x, camera.position.z - a.z) > FAR && !a.follows) {
         mesh.visible = false;

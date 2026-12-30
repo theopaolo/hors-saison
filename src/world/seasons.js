@@ -7,6 +7,7 @@ import { fromMap } from './island.js';
 import { artTexture, createCutout } from './paint.js';
 import { PLACES } from './places.js';
 import { IRON, PLAIN, WOOD, wornMesh } from './worn.js';
+import { indoors } from '../systems/journey.js';
 
 function gangway(land) {
   const parts = [];
@@ -30,7 +31,7 @@ function windows(scene, at, turn, panes) {
   return mesh;
 }
 
-export function createSeasons({ scene, world, car, foot, props, rooms, weather, room, passage, journal, narrative }) {
+export function createSeasons({ scene, camera, world, car, foot, props, rooms, weather, room, passage, journal, narrative }) {
   const { x, z } = PLACES.find((place) => place.id === 'voisin');
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: artTexture('van-lueur'), color: '#ffa445', blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   glow.position.set(x, world.getTerrainHeight(x, z) + 2.6, z);
@@ -47,7 +48,7 @@ export function createSeasons({ scene, world, car, foot, props, rooms, weather, 
   const street = windows(scene, new THREE.Vector3(shop.x, shop.y - 0.2, shop.z), shop.turn + Math.PI, [
     [-3.1, 1.53, 2.87, 2.43, 1.7, 'empty'], [3.1, 1.53, 2.87, 2.43, 1.7, 'lamp'],
   ]);
-  const shelter = windows(scene, props.gangway, ramp.rotation.y + Math.PI, [[3.5, 0.96, 24.34, 1.02, 1.06, 'lamp']]);
+  const hutLight = windows(scene, props.gangway, ramp.rotation.y + Math.PI, [[3.5, 0.96, 24.34, 1.02, 1.06, 'lamp']]);
   const iain = props.people.find((p) => p.id === 'iain');
   const calum = props.people.find((p) => p.id === 'calum');
   const glasses = narrative.lost.find(item => item.id === 'lunettes');
@@ -62,16 +63,39 @@ export function createSeasons({ scene, world, car, foot, props, rooms, weather, 
     return lamb;
   });
 
+  // Nobody sees them go in or come out: it waits until you look elsewhere, or for the end of a shot without you.
+  // They only come out once you have left: whoever you have just talked to indoors is not at his gate before you.
+  const at = new THREE.Vector3();
+  let cut = true;
+  function unseen({ x, y, z }) {
+    const far = camera.position.distanceTo(at.set(x, y + 1, z));
+    return far > 120 || (far > 12 && (at.project(camera).z > 1 || Math.abs(at.x) > 1.2));
+  }
+  function shelter() {
+    if (passage.state.shot) return void (cut = true);
+    const { active, room: indoor, position } = foot.state;
+    const you = !active ? car.state.position : indoor?.door || position;
+    for (const [p, home] of [[iain, 'attente'], [calum, 'barrieres']]) {
+      const inside = indoors(p.id, journal, weather.current, p.indoors);
+      if (inside === p.indoors || (!cut && (indoor?.id === home || (!inside && you.distanceTo(rooms.rooms[home].door) < 45) || !unseen(p.position)))) continue;
+      p.indoors = inside;
+      rooms.out[inside ? 'delete' : 'add'](p.id);
+    }
+    props.animals.roy.indoors = calum.indoors;
+    rooms.out[calum.indoors ? 'delete' : 'add']('roy');
+    cut = false;
+  }
+
   let elapsed = 0;
   let lit = false;
   function update(dt) {
     elapsed += dt;
     const spring = rooms.round === 2;
-    const january = journal.stage === 'january';
     const outside = !rooms.active;
-    iain.mesh.visible = outside && !january;
-    calum.mesh.visible = outside && journal.stage !== 'thursday';
-    shelter.visible = outside && january;
+    shelter();
+    iain.mesh.visible = outside && (!iain.indoors || !!iain.farewell);
+    calum.mesh.visible = outside && !calum.indoors && journal.stage !== 'thursday';
+    hutLight.visible = outside && iain.indoors;
     ramp.visible = outside && journal.end === 'ticket';
     props.lighthouse.userData.automatic = spring;
     for (const lamb of lambs) lamb.visible = spring && outside && lamb.position.distanceToSquared(foot.state.active ? foot.state.position : car.state.position) < 150 ** 2;

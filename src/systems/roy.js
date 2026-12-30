@@ -191,8 +191,8 @@ export function createRoy({ scene, world, car, foot, props, audio, narrative, jo
     const spring = journal.stage === 'april' || journal.stage === 'stay';
     const gate = calum.position;
     stone.visible = other.visible = coat.visible = false;
-    if (spring && roy.mode === 'car' && roy.rode && !walker.active && audio.van?.gear === 2 && distance(van.position, gate) < 65) roy.coat ||= 'fetch';
-    const guided = !!(out || (spring && roy.coat));
+    if (spring && !dog.indoors && roy.mode === 'car' && roy.rode && !walker.active && audio.van?.gear === 2 && distance(van.position, gate) < 65) roy.coat ||= 'fetch';
+    const guided = !!(out || (spring && roy.coat && !dog.indoors));
     if (guided !== !!dog.guided) {
       dog.guided = guided;
       dog.x = out && roy.x != null ? roy.x : homeX;
@@ -212,14 +212,14 @@ export function createRoy({ scene, world, car, foot, props, audio, narrative, jo
       if (roy.mode === 'beach' && !roy.game && onBeach()) roy.game = { phase: 'find', ...sand(3, 2) };
       if (roy.game) beach(dt, roy.game);
       else walk(dt, walker.position.x, walker.position.z, 1.5);
-    } else if (spring && !walker.room && (roy.pebble || roy.coat)) {
+    } else if (spring && !walker.room && (roy.pebble || guided)) {
       const wall = world.blockedBy(gate.x, gate.z, 1.2, s => s.climb === 1.05);
       if (!wall) return;
       const x = wall.x - 1.2 * wall.c, z = wall.z + 1.2 * wall.k;
       const item = roy.pebble ? stone : coat;
       item.visible = true;
       item.position.set(x, world.getTerrainHeight(x, z) + 1.08, z);
-      if (roy.coat) {
+      if (guided) {
         if (roy.coat === 'fetch') {
           if (walk(dt, x - 0.7 * wall.k, z + 0.7 * wall.c)) roy.coat = 'return';
         } else {

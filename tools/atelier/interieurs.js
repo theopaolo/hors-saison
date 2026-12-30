@@ -1,7 +1,7 @@
 // The rooms you can walk into: what stands in them, who is there, and what you read when you look at something.
 // stage.js shows them, atelier.js lends its way of making nodes, texts and requests (kit). Everything kept goes to src/world/rooms.json and src/story.js.
 export const ROOMS = { attente: 'Salle d’attente', allume: 'Librairie', lampe: 'Chez Effie', barrieres: 'Chez Calum', epicerie: 'Épicerie d’Hector', gravure: 'Atelier d’Agnes', tissage: 'Atelier de Murdo', baie: 'Chez Rhona', cafe: 'Café de Donnie' };
-const PETS = { chat: ['Le chat', 'chat-assis'], poule: ['Le docteur Fraser', 'poule-assise'], dehors: ['Le docteur Fraser, debout', 'poule'], gordon: ['Gordon', 'goeland-pose'] };
+const PETS = { chat: ['Le chat', 'chat-assis'], roy: ['Roy', 'chien'], poule: ['Le docteur Fraser', 'poule-assise'], dehors: ['Le docteur Fraser, debout', 'poule'], gordon: ['Gordon', 'goeland-pose'] };
 const ROUNDS = [['october', 'L’automne'], ['january', 'L’hiver'], ['april', 'Le printemps']];
 const LIGHTS = { mist: 'Brume', golden: 'Lumière dorée', rain: 'Pluie', dusk: 'Tombée du jour', night: 'Nuit' };
 const INKS = { wall: 'Murs', dado: 'Bas des murs', pattern: 'Motif du papier peint', floor: 'Sol', roof: 'Plafond', beam: 'Poutres', frame: 'Fenêtres', door: 'Porte', cut: 'Tranche des murs' };

@@ -45,7 +45,7 @@ function game({ stage, radio, carried }) {
     narrative.look(at, foot, { position: { x: 500, z: 500 }, yaw: 0 }, () => {});
     return narrative.action?.person?.id === who.id;
   };
-  return { narrative, look };
+  return { narrative, look, people };
 }
 
 // Presses the key until they have nothing left, and answers with the reply that choose picks
@@ -93,4 +93,13 @@ test('leaving ends the talk and leaves the rest for later', () => {
   card.then().replies.at(-1).run();
   assert.equal(card.open, false);
   assert.ok(g.look(hector, true), 'he still has something to say');
+});
+test('in his kitchen Calum does not keep your book out of the rain', () => {
+  const wet = (line) => line.includes('gondoler');
+  for (const inside of [false, true]) {
+    const g = game({ stage: 'october' });
+    const calum = PEOPLE.find((p) => p.id === 'calum');
+    g.people.find((p) => p.id === 'calum').indoors = inside;
+    assert.equal(talk(g, calum, inside, (r) => r[0]).some(wet), !inside);
+  }
 });

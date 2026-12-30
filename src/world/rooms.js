@@ -121,7 +121,7 @@ const SETS = {
     windows: [[-1.3, 1.0, 1.25, 1.0, 0]],
     lights: { lamp: [-0.5, 1.7, 0.4], power: 2.6, reach: 7, ink: '#ffab58', key: [-0.5, 0.8, 0.8] },
   },
-  // Calum's. He is outside. He is always outside.
+  // Calum's. He is outside, unless it pours or it is night.
   barrieres: {
     at: 3, w: 6.2, d: 4.0, h: 2.35, rise: 0.75,
     windows: [[0.9, 1.0, 1.15, 0.95, 2.2]],
@@ -158,12 +158,16 @@ const SETS = {
     lights: { lamp: [0.8, 2.1, 0.8], power: 3.3, reach: 9, ink: '#ffb866', key: [-0.5, 0.85, 0.8] },
   },
 };
-const TALL = { catriona: 1.45, iain: 1.86, una: 1.74, effie: 1.45, hector: 1.76, agnes: 1.5, murdo: 1.85, rhona: 1.66, donnie: 1.78 };
+const TALL = { catriona: 1.45, iain: 1.86, calum: 1.98, una: 1.74, effie: 1.45, hector: 1.76, agnes: 1.5, murdo: 1.85, rhona: 1.66, donnie: 1.78 };
 const ROUND = '. 3, 2 3, 3 3, 4 3'; // one turn of Murdo's pedals
 const turns = (n) => Array.from({ length: n }, () => ROUND).join(', ');
 const ACTS = {
   catriona: { still: 'catriona', idle: says('catriona', '. 46, cligne 1, . 20', 'ecrit 8, ecrit-2 5, ecrit 9, ecrit-2 4, ecrit 12, . 20', '. 14, jumelles 60, jumelles-2 14, ecrit 10, ecrit-2 5, ecrit 12'), near: says('catriona', 'face 40, . 12', 'ecrit 9, ecrit-2 5, ecrit 6, face 24'), talks: says('catriona', 'parle 5, parle-2 5, face 6', 'parle 4, face 4, parle-2 6, face 5') },
   iain: { still: 'iain-5', idle: says('iain', '5 36, passe 2, 5 19'), near: says('iain', '5 32, passe 2, 5 18'), talks: says('iain', '5 9, passe 3, 5 14') },
+  // Any other day he is only there for the roof: the arms folded, and his stories
+  abri: { still: 'iain-3', idle: says('iain', '3 46', '3 18, 3-2 1, 3 30', '3 24, 3-2 9, 3 20'), near: says('iain', '3 26, 3-2 1, 3 14', 'passe 2, . 7, passe 3, 3 22'), talks: says('iain', 'passe 2, 4 5, 4-2 4, 4 4, 4-2 5, 4 3, passe 2', 'passe 1, 5 13, passe 2, . 15, passe 2', '. 8, passe 2, . 9, passe 2') },
+  // His hands over the stove
+  calum: { still: 'calum-chez', idle: says('calum-chez', '. 5, 2 4, . 4, 2 4, . 5, 2 4, . 34', '. 40, cligne 1, . 22', '. 4, 2 4, . 5, 2 4, . 18, cligne 1, . 30'), near: says('calum-chez', 'face 36, face-cligne 1, face 24', 'face 5, face-2 4, face 4, face-2 4, face 28'), talks: says('calum-chez', 'face 18, face-cligne 1, face 20', 'face 6, face-2 4, face 5, face-2 4, face 16') },
   una: { still: 'una', idle: says('una', '. 50, cligne 1, . 16, bois 12, . 14', 'tournevis 16, tournevis-2 9, tournevis 11, tournevis-2 7, . 12', '. 30, cligne 1, . 34'), near: says('una', '. 36, cligne 1, . 18', '. 20, bois 11, . 16'), talks: says('una', 'parle 6, parle-2 6, . 5', 'parle-2 5, parle 7, cligne 1, parle 5') },
   // In January she is on the floor with a roll of tape
   cartons: { still: 'una-carton', idle: says('una', 'carton 16, carton-2 9, carton 8, carton-2 12', 'carton 30, carton-2 14'), near: says('una', '. 34, cligne 1, . 20', 'carton 9, carton-2 7, . 22'), talks: says('una', 'parle 6, parle-2 6, . 5', 'parle-2 6, parle 5') },
@@ -179,6 +183,8 @@ const ACTS = {
 // Those who say nothing. Each has one drawing, so there is one of them on the island.
 export const PETS = {
   chat: { still: 'chat-dort', tall: 0.44, acts: says('chat', 'dort 14, dort-2 12', 'dort 16, dort-2 13', 'dort 12, dort-2 14, assis 20, assis-2 5, assis 16, leche 7, assis 4, leche 7, assis 18, dort 12') },
+  // On the old coat, beside his basket. wide: what you walk round.
+  roy: { still: 'chien', tall: 0.72, wide: 0.9, acts: says('chien', '. 15, souffle 12', '. 15, souffle 12, . 15, souffle 12', '. 15, souffle 12, oreille 7') },
   // Doctor Fraser. In April she has got up.
   poule: { still: 'poule-assise', tall: 0.74, acts: says('poule', 'assise 40, dort 2, assise 26, dort 2, assise 18', 'dort 50, assise 14, dort 30', 'assise 24, dort 1, assise 3, dort 1, assise 30') },
   // Gordon does nothing for a long time, and then he has a chip
@@ -342,6 +348,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
   let active = null;
   const put = new Map(); // what of the island was visible
   const keep = new Set();
+  const out = new Set(); // who is out of doors, seasons.js keeps it
   let round = 0;
   let stage = 'october';
   let swayed = 0;
@@ -357,11 +364,12 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
   const today = (when) => !when || when.includes(stage);
   function dress(room) {
     for (const o of room.root.children) o.visible = today(o.userData.when);
-    room.blocks = room.solids.filter((o) => today(o.when)).map((o) => o.at);
+    const lying = room.pets.filter((p) => PETS[p.who].wide && today(p.when) && !out.has(p.who)).map(({ who, at: [x, , z] }) => [x, z, PETS[who].wide, 0.2]);
+    room.blocks = [...room.solids.filter((o) => today(o.when)).map((o) => o.at), ...lying];
     for (const who of room.folk) {
       const here = VILLAGERS.find((v) => v.id === who.id)?.rounds[round];
       const spot = who.spots.find((p) => today(p.when));
-      who.away = !spot || (!!here && !here.greet);
+      who.away = !spot || out.has(who.id) || (!!here && !here.greet);
       const { at: [x, y, z], talk, acts } = spot || who.spots[0];
       who.acts = ACTS[acts || who.id];
       who.mesh.position.set(x, y, z).add(room.root.position);
@@ -470,7 +478,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
 
   function update(dt, player, speaker) {
     for (const [id, pet] of Object.entries(pets)) {
-      const spot = active?.pets.find((p) => p.who === id && today(p.when));
+      const spot = active?.pets.find((p) => p.who === id && today(p.when) && !out.has(id));
       pet.mesh.visible = !!spot;
       if (!spot) continue;
       pet.mesh.position.set(...spot.at).add(active.root.position);
@@ -489,7 +497,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
   }
 
   return {
-    rooms, build, door, enter, leave, frame, light, update, pets,
+    rooms, out, build, door, enter, leave, frame, light, update, pets,
     keep: (...list) => list.forEach((o) => keep.add(o)),
     set voisin(value) { view.uVoisin.value = value; },
     set stage(id) { stage = id; if (active) dress(active); },

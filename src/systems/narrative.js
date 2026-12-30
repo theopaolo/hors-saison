@@ -329,7 +329,8 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         }[p.id], leans(p));
       });
     }
-    const only = round < 2 && (p.usual || last) && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
+    const dry = p === calum && p.indoors; // his line about the rain is for the gate
+    const only = round < 2 && (p.usual || last) && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when) && !(dry && l.when === 'rain'));
     return only && line(() => {
       p.usual = false;
       triggered.add(key(only));
@@ -698,14 +699,13 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       const find = finds.nearest(pos, 2.8);
       const offers = [
         find && [dist(find.position), 2.8, { art: 'signe-main', name: 'Ramasser', at: find.position, lift: 1.6, run: () => pickUp(find) }],
-        ...people.filter(p => dist(p.position) < 3.4 && !(journal.stage === 'thursday' && p === calum) &&
-          !(journal.stage === 'january' && p === iain) && talks(p))
+        ...people.filter(p => dist(p.position) < 3.4 && !p.indoors && !(journal.stage === 'thursday' && p === calum) && talks(p))
           .map((p) => [dist(p.position), 3.4, { art: 'signe-parole', name: t('Parler à ', 'Talk to ') + p.name, at: p.position, lift: 1.95, run: () => meet(p), person: p }]),
         ...lost.filter((l) => l.state === 'there' && l.position).map((l) => [dist(l.position), 2.2, { art: 'signe-main', name: ASIDES.take, at: l.position, lift: 1.2, run: () => pocket(l) }]),
         ...looks.filter((l) => !l.seen && l.position).map((l) => [dist(l.position), l.reach || 2.4, { art: 'signe-main', name: ASIDES.see, at: l.position, lift: l.lift, run() { l.seen = true; see(l.text); } }]),
         ...huts.filter((h) => !h.taken.has(round)).map((h) => [dist(h.at.position), 2.3, { art: h.at.open ? 'objet-coffret' : 'signe-main', name: h.at.open ? ASIDES.cake : ASIDES.hut, at: h.at.position, lift: h.at.lift, run: () => (h.at.open ? chooseCake(h) : openHut(h)) }]),
         ...doors.map((d) => {
-          const shut = (d.id === 'lampe' && !people.find((p) => p.id === 'effie').lent) || (d.id === 'barrieres' && !people.find((p) => p.id === 'calum').lent) || (d.id === 'cafe' && round === 1);
+          const shut = (d.id === 'lampe' && !people.find((p) => p.id === 'effie').lent) || (d.id === 'barrieres' && !calum.lent && !calum.indoors) || (d.id === 'cafe' && round === 1);
           if (shut) return d.id === 'lampe' || d.knocked ? null : [dist(d.position), 1.5, { art: 'signe-main', name: ASIDES.knock, at: d.position, lift: 2.2, run: () => knock(Object.assign(d, { text: INSIDE[d.id].shut })) }];
           return [dist(d.position) - 0.6, 2.9, { art: 'signe-cle', name: INSIDE[d.id].enter, at: d.position, lift: 2.2, run: () => enter(d.id) }];
         }),

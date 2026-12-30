@@ -2,7 +2,7 @@ import { translateTree } from '../../src/english.js';
 import { PEOPLE, VILLAGERS, visit } from '../../src/story.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { following, canSleep, newJournal, owesLetter, days } from '../../src/systems/journey.js';
+import { following, canSleep, indoors, newJournal, owesLetter, days } from '../../src/systems/journey.js';
 import { say, join } from '../../src/language.js';
 import { pack, recover, unpack } from '../../src/systems/save.js';
 
@@ -103,4 +103,17 @@ test('English visits keep the book, the favour and every local place name', () =
 
 test('questions keep one id each within a round', () => {
   for (const v of VILLAGERS) for (const { asks = [] } of v.rounds) assert.equal(new Set(asks.map(q => q.art)).size, asks.length);
+});
+
+test('Iain and Calum go in when it pours and at night, and nobody misses an errand for it', () => {
+  const [dry, shower, rain, dusk, night] = [[0, 0.05], [0.3, 0.4], [1, 0.55], [0, 0.88], [0, 1]].map(([rain, darkness]) => ({ rain, darkness }));
+  const met = { stage: 'october', arrival: null };
+  for (const id of ['iain', 'calum']) {
+    assert.deepEqual([dry, shower, dusk, rain, night].map((sky) => indoors(id, met, sky)), [false, false, false, true, true], id);
+    assert.equal(indoors(id, met, shower, true), true, 'once inside they wait for the end of the shower');
+    assert.equal(indoors(id, met, dry, true), false);
+  }
+  assert.equal(indoors('iain', { stage: 'october', arrival: 'keys' }, night), false, 'he has your keys');
+  assert.equal(indoors('iain', { stage: 'january', arrival: null }, dry), true);
+  assert.equal(indoors('calum', { stage: 'thursday', arrival: null }, night), false, 'he is at the hospital, Roy waits at the gate');
 });

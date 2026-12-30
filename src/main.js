@@ -330,7 +330,7 @@ const roof = createRoof({ car, world, foot, journal, audio, narrative, checkpoin
   poutre: () => journal.beam,
   antenne: () => journal.radio === 'fixed',
 } });
-const seasons = createSeasons({scene, world, car, foot, props, rooms, weather, room, passage, journal, narrative});
+const seasons = createSeasons({scene, camera, world, car, foot, props, rooms, weather, room, passage, journal, narrative});
 narrative.restore(saved?.visits);
 const arrival = createArrival({ scene, world, props, car, foot, room, passage, narrative, notebook, finds, satchel, audio, weather, journal, checkpoint, hands: () => hands.using, leaveVan: take.leave });
 if (saved) arrival.restore();
@@ -536,6 +536,7 @@ function handleStartGame() {
   cover.hold();
   document.body.dataset.mode = saved ? 'drive' : 'crossing';
   weather.restore(saved?.weather,narrative.day.weather);
+  seasons.update(0); // who is at home, before you walk in
   if (saved) {
     const {xyz,yaw,windowOpen,wipersMode} = saved.car;
     car.state.position.fromArray(xyz);
@@ -960,7 +961,7 @@ function animate(now = 0) {
       foot.update(mine, elapsed, input, car.state);
       if (rooms.active) rooms.frame(camera, foot.state, mine);
     } else {
-      car.update(mine, parked ? PARKED : input, [[sheep.sheepList, 0.75], [props.people.filter((p) => p.mesh.visible).map((p) => p.position), 0.45], [[props.animals.roy], 0.45]], traffic.state);
+      car.update(mine, parked ? PARKED : input, [[sheep.sheepList, 0.75], [props.people.filter((p) => p.mesh.visible).map((p) => p.position), 0.45], [props.animals.roy.indoors ? [] : [props.animals.roy], 0.45]], traffic.state);
       if (parked && Math.abs(car.state.speed) < 0.5) {
         car.state.speed = 0;
         satchel.close(); // it may be open again, with the things of the van in it

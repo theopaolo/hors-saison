@@ -30,7 +30,8 @@
     ],
     "people": [
       { "who": "catriona", "at": [-0.35, 0, -1.13], "talk": 0.38 },
-      { "who": "iain", "at": [1.12, 0, -0.94], "talk": 0.52, "when": ["january"] }
+      { "who": "iain", "at": [1.12, 0, -0.94], "talk": 0.52, "when": ["january"] },
+      { "who": "iain", "acts": "abri", "at": [1.12, 0, -0.94], "talk": 0.52, "when": ["october", "november", "thursday", "april", "stay"] }
     ],
     "looks": { "horaire": [-2.174, 1.92, -1.2], "perdus": [1.422, 0.65, -1.188], "chauffage": [2.2, 1.2, -1], "naufrage": [0.15, 2, -1] }
   },
@@ -157,7 +158,10 @@
       { "id": "photo", "what": "drawing", "name": "Photo", "art": "cadeau-photo", "w": 0.4, "at": [2, 1.75, -1.96] },
       { "id": "poste-de-radio", "what": "drawing", "name": "Poste de radio", "art": "van-poste", "w": 0.4, "at": [2.6, 1.81, -1.75], "stands": true, "u": [0, 0.25] }
     ],
-    "people": [],
+    "people": [
+      { "who": "calum", "at": [-1.8, 0, -1.05], "talk": 0.9, "when": ["october", "november", "january", "april", "stay"] },
+      { "who": "roy", "at": [-0.95, 0.06, 0.16], "when": ["october", "november", "january", "april", "stay"] }
+    ],
     "looks": { "table": [0.9, 1.25, -0.45], "tablier": [-2.2, 2.15, -1.2], "panier": [-0.35, 0.75, 0.1], "laine": [2.45, 1, 0.9], "westerns": [2.5, 2.15, -1.2] }
   },
   "epicerie": {

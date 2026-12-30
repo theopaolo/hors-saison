@@ -38,7 +38,7 @@ export function createThoughts({ sky, foot, cast, flock, narrative, fromMap }) {
     for (const a of flock) if (Math.hypot(a.x - x, a.z - z) < NEAR) { out.add('mouton'); break; }
     for (const a of cast) {
       const who = a.frame.split('-')[0];
-      if (!out.has(who) && a.frame !== 'crabe-enfoui' && Math.hypot(a.x - x, a.z - z) < (CLOSE[who] ?? NEAR)) out.add(who);
+      if (!out.has(who) && a.frame !== 'crabe-enfoui' && !a.indoors && Math.hypot(a.x - x, a.z - z) < (CLOSE[who] ?? NEAR)) out.add(who);
     }
     return out;
   }

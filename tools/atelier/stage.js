@@ -36,7 +36,7 @@ export async function createStage({ onpick, onhover, ondrop, onframe, reading })
   frame.renderOrder = 9;
   scene.add(hemi, sun, sun.target, lamp, frame);
 
-  await Promise.all([loadBrush(), loadArt([...artNames(/^(iain|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|goeland-(pose|frite|crie)|chat)/), ...ROOMS_ART])]);
+  await Promise.all([loadBrush(), loadArt([...artNames(/^(iain|calum|chien|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|goeland-(pose|frite|crie)|chat)/), ...ROOMS_ART])]);
 
   // What the windows and the weather ask of the sky, without the sky
   const sky = { uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() } };

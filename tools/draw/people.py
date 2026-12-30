@@ -779,18 +779,19 @@ DRIFT = ("#8b7d68", "#5c5350", "#c0b498")
 SERGE = ("#4b433d", "#312d2f", "#766a5e")
 
 
-def calum(c, near=False, nod=0, shut=False, wind=0, lean=0, hands=None, yaw=None, look=0, dip=0, open=0.0, foot=False):
+def calum(c, near=False, nod=0, shut=False, wind=0, lean=0, hands=None, yaw=None, look=0, dip=0, open=0.0, foot=False, gate=True):
     """A hand on a gate post, and the hill to look at. lean: the weight goes to the other foot. hands: 0 off the post, 1 and 2 rubbed against each other.
-    The post does not change sides and neither does he. yaw: he shows his face, see calum_face. open: how far the shoulders have followed, 0 to 1. foot: so has a foot."""
+    The post does not change sides and neither does he. yaw: he shows his face, see calum_face. open: how far the shoulders have followed, 0 to 1. foot: so has a foot. gate: there is none in his kitchen."""
     q = lambda *pts: other(430, list(pts))
-    c.fresh("calum gate")
-    with c.cut([(524, 470, 8), (546, 446, 8), (592, 456, 8), (598, 700, 90), (592, 900), (518, 900), (520, 700, 90)], DRIFT[0], 2):
-        c.facet([(562, 430), (616, 430), (616, 910), (556, 910), (568, 680)], 0, DRIFT[1], 90)
-        c.facet([(506, 430), (534, 430), (536, 680), (532, 910), (506, 910)], 0, DRIFT[2])
-        c.dabs([(520, 800), (594, 760), (594, 896), (520, 896)], ["#6f7a45", "#969a55"], 9, 13, long=1.3)
-    for k in (0, 1):  # the hinge
-        with c.rod([(512, 540 + k * 11), (558, 550 + k * 10), (602, 540 + k * 11)], [9, 9, 9], TWINE, (2, 30, 2), 0.6):
-            pass
+    if gate:
+        c.fresh("calum gate")
+        with c.cut([(524, 470, 8), (546, 446, 8), (592, 456, 8), (598, 700, 90), (592, 900), (518, 900), (520, 700, 90)], DRIFT[0], 2):
+            c.facet([(562, 430), (616, 430), (616, 910), (556, 910), (568, 680)], 0, DRIFT[1], 90)
+            c.facet([(506, 430), (534, 430), (536, 680), (532, 910), (506, 910)], 0, DRIFT[2])
+            c.dabs([(520, 800), (594, 760), (594, 896), (520, 896)], ["#6f7a45", "#969a55"], 9, 13, long=1.3)
+        for k in (0, 1):  # the hinge
+            with c.rod([(512, 540 + k * 11), (558, 550 + k * 10), (602, 540 + k * 11)], [9, 9, 9], TWINE, (2, 30, 2), 0.6):
+                pass
     c.fresh("calum legs")
     for x, far in ((330, True), (400, False)):
         (boot_front if foot and not far else boot_side)(c, x, 856, far=far, inks=RUBBER, tall=70)
@@ -798,7 +799,7 @@ def calum(c, near=False, nod=0, shut=False, wind=0, lean=0, hands=None, yaw=None
         with c.rod([(x - 8 - lean, 640), (x - 2 - (lean * 1.6 if far else 0), 730), (x, 800)], [72, 66, 58], ink, (4, 60, 5)):
             pass
     with c.moved(-lean * 1.2, abs(lean) * 0.3, lean * 0.18, (330, 740)):
-        if open:  # the other arm, its hand in the pocket
+        if open and not hands:  # the other arm, its hand in the pocket
             c.fresh("calum far arm")
             with c.cut(sleeve([(376 + open * 34, 272), (426 + open * 36, 392), (408 + open * 22, 508)], [90, 82, 66]), "#5c5e3b", 2):
                 c.facet([(300, 240), (404 + open * 34, 240), (436 + open * 36, 392), (410 + open * 22, 520), (300, 520)], 0, WAX[3], alpha=0.5)
@@ -861,6 +862,9 @@ CALUM = {
     "-face": dict(open=1, foot=True), "-face-cligne": dict(open=1, foot=True, shut=True), "-face-bas": dict(open=1, foot=True, nod=9, dip=26),
     # And back to the hill, where the eyes are already
     "-face-colline": dict(open=1, foot=True, look=0.9), "-retour": dict(yaw=40, look=0.8, open=0.4),
+    # At home when it rains, rubbing his hands over the stove. Then his face, for whoever has come in.
+    "-chez": dict(gate=False, hands=1, nod=6), "-chez-2": dict(gate=False, hands=2, nod=7), "-chez-cligne": dict(gate=False, hands=1, nod=6, shut=True),
+    "-chez-face": dict(gate=False, hands=1, open=0.5, foot=True), "-chez-face-2": dict(gate=False, hands=2, open=0.5, foot=True), "-chez-face-cligne": dict(gate=False, hands=1, open=0.5, foot=True, shut=True),
 }
 for suffix, how in CALUM.items():
     if "-face" in suffix:
@@ -1585,10 +1589,10 @@ def walker(name, fn, crop=WALKER, **how):
 # From the side it is -vent to the back and -avant to the front. footController.js takes what there is.
 for name, fn in (("dos", walker_back), ("face", walker_face), ("cote", walker_side)):
     side = fn is walker_side
-    other = "-avant" if side else "-gauche"
+    against = "-avant" if side else "-gauche"
     for wet, rain in ((False, ""), (True, "-pluie")):
         walker(name + rain, fn, wet=wet)
-        for suffix, wind in (("-vent", 0.55), ("-vent-2", 1.45), (other, -0.7 if side else -0.55), (other + "-2", -1.45)):
+        for suffix, wind in (("-vent", 0.55), ("-vent-2", 1.45), (against, -0.7 if side else -0.55), (against + "-2", -1.45)):
             if wet or suffix != "-avant-2":
                 walker(name + rain + suffix, fn, wind=wind, wet=wet)
         for k in range(PACES):
@@ -1598,7 +1602,7 @@ for name, fn in (("dos", walker_back), ("face", walker_face), ("cote", walker_si
             if not side:
                 walker(f"{name}{rain}-{k}-vent", fn, **step, wind=1.2 if wet else 0.85)
             if not side or wet:
-                walker(f"{name}{rain}-{k}{other}", fn, **step, wind=-1.2 if wet else -0.85)
+                walker(f"{name}{rain}-{k}{against}", fn, **step, wind=-1.2 if wet else -0.85)
     # The first step starts in the knees, and after the last one the coat arrives late
     walker(name + "-part", fn, **(dict(about_to=1, wind=0.3) if side else dict(dip=13)))
     walker(name + "-stop", fn, **(dict(about_to=-1, wind=-0.4) if side else dict(dip=9, fill=0.7)))
