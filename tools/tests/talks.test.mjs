@@ -116,12 +116,12 @@ test('on the pier Iain asks for a book before the van opens', () => {
   assert.equal(g.journal.arrival, 'keys');
   assert.ok(said.some((line) => line.includes('guerre navale')), said.join(' | '));
 });
-test('in his kitchen Calum does not keep your book out of the rain', () => {
-  const wet = (line) => line.includes('gondoler');
+test('when it rains Calum has one line for the gate and one for his kitchen', () => {
   for (const inside of [false, true]) {
     const g = game({ stage: 'october' });
     const calum = PEOPLE.find((p) => p.id === 'calum');
     g.people.find((p) => p.id === 'calum').indoors = inside;
-    assert.equal(talk(g, calum, inside, (r) => r[0]).some(wet), !inside);
+    const said = talk(g, calum, inside, (r) => r[0]).join(' ');
+    assert.deepEqual([said.includes('gondoler'), said.includes('Il te le dirait lui-même')], [!inside, inside]);
   }
 });

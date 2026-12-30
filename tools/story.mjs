@@ -5,7 +5,7 @@ import { POINTS, WHENS } from '../src/points.js';
 
 const src = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 const places = [...src('world/places.js').matchAll(/id: '(\w+)'/g)].map((m) => m[1]);
-const whens = ['rain', 'dusk', ...PEOPLE.map((p) => p.id), ...Object.keys(BOOKS)];
+const whens = ['rain', 'rainOut', 'rainIn', 'dusk', ...PEOPLE.map((p) => p.id), ...Object.keys(BOOKS)];
 const bad = [];
 const drawn = (art) => existsSync(new URL(`../src/art/${art}.webp`, import.meta.url));
 const must = (ok, why, text) => ok || bad.push(`${why} : ${text}`);

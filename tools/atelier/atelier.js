@@ -46,7 +46,7 @@ const FACE = { ...Object.fromEntries(PEOPLED.map((id) => [id, `portrait-${id}`])
 const GIVER = { couverture: 'una', linaigrette: 'catriona', echarpe: 'ishbel', jumelles: 'iain' }; // what waits on the bed in the morning
 // What a question waits for: ERRANDS in src/systems/narrative.js
 const AFTER = { poupe: 'après avoir lu le nom de son bateau', seonaid: 'après avoir posé la même question à Iain', piquet: 'après avoir vu le piquet dans la forêt', bocal: 'après avoir vu le bocal à la chapelle', atlas: 'après le prêt à Iain', feux: 'après lui avoir donné l’atlas et lu le registre du phare' };
-const WHENS = { rain: 's’il pleut', dusk: 'à la tombée du jour' };
+const WHENS = { rain: 's’il pleut', rainOut: 's’il pleut et que tu es dehors', rainIn: 's’il pleut et que tu es à l’abri', dusk: 'à la tombée du jour' };
 
 let S; // the last state read
 let texts = []; // { leaf, who, day, where, limit }
