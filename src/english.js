@@ -710,8 +710,8 @@ const english = {
     'The keeper’s got a whole box of them to give away before he leaves. He’s put one aside for Catriona.',
 
   // Cover and dialogue labels
-  'Hors-saison': 'Off Season',
-  'Hors-saison, sur l’île de Lossay': 'Off Season, on the Isle of Lossay',
+  'Hors-saison': 'The Lossay Round',
+  'Hors-saison, sur l’île de Lossay': 'The Lossay Round',
   'À bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998.':
     'Aboard the Lossay mobile library, October 1997 to April 1998.',
   'Prendre le bateau': 'Take the boat',

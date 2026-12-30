@@ -9,10 +9,10 @@ const t = (fr, en) => (english ? en : fr);
 const $ = (id) => document.getElementById(id);
 
 document.documentElement.lang = t('fr', 'en');
-document.title = t(document.title, 'Off Season, on the Isle of Lossay');
+document.title = t(document.title, 'The Lossay Round');
 
 const title = document.querySelector('.cover h1');
-title.querySelector('.read').textContent = t('Hors-saison', 'Off Season');
+title.querySelector('.read').textContent = t('Hors-saison', 'The Lossay Round');
 title.prepend(Object.assign(new Image(), { className: 'word', src: titleUrl, alt: '' }));
 title.append(document.querySelector('.gull')); // it stands on the hyphen
 
