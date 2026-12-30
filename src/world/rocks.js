@@ -283,14 +283,15 @@ export function createRocks(world) {
   const lie = (x, z, turn) => new THREE.Quaternion().setFromUnitVectors(UP, world.getTerrainNormal(x, z)).multiply(new THREE.Quaternion().setFromAxisAngle(UP, turn));
   const dab = (x, z, turn, w, d) => dabs.setMatrixAt(dabs.count++, m.compose(V(x, world.getTerrainHeight(x, z) + 0.03, z), lie(x, z, turn), V(w, 1, d)));
 
-  // scale: metres for one unit of the kit. shape: stretched along its own sides. solid: feet and wheels go round it. stand: 1 is plumb whatever the slope, 0 square to the ground.
+  // scale: metres for one unit of the kit. shape: stretched along its own sides. solid: nothing else is put down there. stand: 1 is plumb whatever the slope, 0 square to the ground.
   function add(name, x, z, { turn = 0, scale = 1, shape = [1, 1, 1], sink = 0, solid = true, stand = 0.7 } = {}) {
     const { id, wide } = kit[name];
     const y = world.getTerrainHeight(x, z);
     const plumb = new THREE.Quaternion().setFromAxisAngle(UP, turn);
     mesh.setMatrixAt(mesh.addInstance(id), m.compose(V(x, y - sink, z), lie(x, z, turn).slerp(plumb, stand), V(...shape).multiplyScalar(scale)));
+    if (y > -0.8) world.wrap([kit[name].geo], m); // and those you can wade to
     if (y < 0.3) return;
-    if (solid) world.block({ x, z, r: wide * scale * 0.86 });
+    if (solid) world.solids.push({ x, z, r: wide * scale * 0.86 }); // others keep clear of it
     dab(x, z, turn, wide * scale * 2.2, wide * scale * 2.2);
   }
 

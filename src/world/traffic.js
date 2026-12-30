@@ -82,7 +82,8 @@ export function createLocalTraffic(scene, world) {
     position: new THREE.Vector3(),
   };
 
-  function update(dt, carState, darkness, callbacks) {
+  // walker: you, on foot, or null. flock: the sheep
+  function update(dt, carState, darkness, callbacks, walker = null, flock = []) {
     if (state.waveCooldown > 0) state.waveCooldown -= dt;
     if (state.flashTimer > 0) state.flashTimer -= dt;
 
@@ -100,7 +101,10 @@ export function createLocalTraffic(scene, world) {
     // Check distance & interaction with the library van
     const distToPlayer = Math.hypot(basePos.x - carState.position.x, basePos.z - carState.position.z);
     const playerRq = world.queryRoad(carState.position.x, carState.position.z);
-    const playerPulledOver = Math.abs(playerRq.lateral) > 1.35 || playerRq.dist > 3.1;
+    // Out of his way with all its length: parked across the road, it needs more room
+    const across = Math.abs(Math.sin(carState.yaw) * fwd.z - Math.cos(carState.yaw) * fwd.x);
+    const enough = Math.max(1.35, 1.2 + 2.6 * across);
+    const playerPulledOver = Math.abs(playerRq.lateral) > enough || playerRq.dist > Math.max(3.1, enough);
 
     if (distToPlayer < 75 && callbacks.onSpotted) {
       callbacks.onSpotted();
@@ -139,6 +143,15 @@ export function createLocalTraffic(scene, world) {
         state.targetLateral = 1.55;
       }
     }
+
+    // He stops for somebody on the road, and creeps up on sheep until they have moved
+    const inFront = ({ x, z }, far) => {
+      const [dx, dz] = [x - state.position.x, z - state.position.z];
+      const ahead = dx * fwd.x + dz * fwd.z;
+      return ahead > 0 && ahead < far && Math.abs(dx * fwd.z - dz * fwd.x) < 1.6;
+    };
+    if (walker && inFront(walker, 10)) targetSpeed = 0;
+    else if (flock.some((sh) => inFront(sh, 9))) targetSpeed = Math.min(targetSpeed, 1.2);
 
     // Advance smoothly along road spline
     state.speed = lerp(state.speed, targetSpeed, clamp(dt * 3.2, 0, 1));

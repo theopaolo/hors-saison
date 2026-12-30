@@ -225,6 +225,7 @@ function createPlantation(world) {
     if (rq.dist < rq.width + 3.2) return;
     const y = world.getTerrainHeight(x, z);
     if (y > 3) spots.push([x, y, z, 14 + rand() * 5]);
+    if (y > 3) world.block({ x, z, r: 0.24 }, false);
     if (y > 3) world.dropNeedles(x, z);
   };
   for (let z = -760; z < -400; z += 6.2) {

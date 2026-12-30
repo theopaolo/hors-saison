@@ -25,7 +25,7 @@ const LINES = [
 const SPAN = 47;
 
 // Third: what props.js has at hand. busy: spots where no loose stone may land. reeds: [x, z, height], planted by props.js. sky: the uniforms of the sky, for the sun on the wires.
-export function createTraces(scene, world, { wall, roadside, beside, skirt, solid, boxed, roofless, settle, busy, reeds, rocks, graves, jetty, empty }, sky) {
+export function createTraces(scene, world, { wall, roadside, beside, skirt, solid, clear, boxed, roofless, settle, busy, reeds, rocks, graves, jetty, empty }, sky) {
   const rand = seededRandom(1997);
   const height = world.getTerrainHeight;
   const squares = new Map(); // everything that stands still, by squares of the map, so that what is out of view costs nothing
@@ -33,14 +33,15 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   const UP = new THREE.Vector3(0, 1, 0);
 
   // Sets a thing down, its -z towards turn. It lies with the slope unless level is given. drape: every point of it follows the land.
-  function put(list, x, z, turn = 0, { sink = 0, level = false, drape = false, tilt = 0, y = height(x, z) } = {}) {
+  // through: you may walk in, somebody else says where its walls are.
+  function put(list, x, z, turn = 0, { sink = 0, level = false, drape = false, tilt = 0, y = height(x, z), through = false } = {}) {
     const q = new THREE.Quaternion();
     if (!level && !drape) q.setFromUnitVectors(UP, world.getTerrainNormal(x, z));
     q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn, tilt, 'YXZ')));
-    lay(list, new THREE.Matrix4().compose(new THREE.Vector3(x, y - sink, z), q, new THREE.Vector3(1, 1, 1)), drape && y);
+    lay(list, new THREE.Matrix4().compose(new THREE.Vector3(x, y - sink, z), q, new THREE.Vector3(1, 1, 1)), drape && y, through);
   }
   // drape: the height its own ground had, or false
-  function lay(list, m, drape = false) {
+  function lay(list, m, drape = false, through = false) {
     const key = [12, 14].map((i) => Math.round(m.elements[i] / 700)).join();
     if (!squares.has(key)) squares.set(key, []);
     for (const g of list) {
@@ -54,6 +55,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
       if (drape !== false) g.computeVertexNormals();
       squares.get(key).push(g);
     }
+    if (!through) world.wrap(list);
   }
   const at = (u, v, turn = 0) => {
     const [x, z] = fromMap(u, v);
@@ -103,7 +105,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
       const tired = rand() < 0.2 ? 0.09 : 0.035; // a few have had enough
       const m = new THREE.Matrix4().compose(new THREE.Vector3(x, height(x, z), z), new THREE.Quaternion().setFromEuler(new THREE.Euler((rand() - 0.5) * tired, turn, (rand() - 0.5) * tired * 2, 'YXZ')), new THREE.Vector3(1, 0.94 + rand() * 0.1, 1));
       lay(left.pole(), m);
-      solid(x, z, 0.35);
+      clear(x, z, 0.35);
       const pins = left.PINS.map((q) => new THREE.Vector3(...q).applyMatrix4(m));
       if (last) pins.forEach((to, k) => wires.push({ from: last[k], to, sag: (0.75 + rand() * 0.5) * (last[k].distanceTo(to) / SPAN) ** 2, swing: 0.12 }));
       last = pins;
@@ -141,7 +143,8 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
     const mesh = new THREE.InstancedMesh(card, mat, spots.length);
     spots.forEach(([x, z, h], i) => {
       mesh.setMatrixAt(i, new THREE.Matrix4().makeScale(h * mat.userData.aspect, h, 1).setPosition(x, height(x, z) - 0.12, z));
-      solid(x, z, 0.6);
+      clear(x, z, 0.6);
+      world.block({ x, z, r: 0.22 }, false); // its trunk
       skirt(x, z, 0.9, 0.7, 0);
     });
     mesh.name = name;
@@ -161,7 +164,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   const [slip, slipTurn] = [at(842, 418.5), 0.62];
   put(left.fishingBoat(), slip.x, slip.z, slipTurn, { sink: -0.12 });
   put(left.props(), slip.x, slip.z, slipTurn);
-  boxed(slip.x, slip.z, slipTurn, 6.6, 2.4);
+  clear(slip.x, slip.z, Math.hypot(6.6, 2.4) / 2);
   skirt(slip.x, slip.z, 5, 1.6, slipTurn);
   const mooring = at(858, 413);
   const dinghy = wornMesh([...left.hull(4.4, 1.7, 0.75, { ink: '#e4dcc9', band: '#b2433a', keel: '#2f4650' })], world.land);
@@ -173,15 +176,16 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   for (const [u, v] of [[737.5, 359.5], [736.3, 361], [738.8, 361.8], [731, 358.6], [743.5, 366]]) {
     const s = at(u, v, rand() * 3);
     put(left.bale(), s.x, s.z, s.turn, { sink: 0.05 });
-    solid(s.x, s.z, 0.9);
+    clear(s.x, s.z, 0.9);
     skirt(s.x, s.z, 1.3, 1.2, s.turn);
     world.bare(s.x, s.z, 1.6, 0.4);
   }
 
   // Where the road to the south leaves the other one, somewhere to wait out of the wind
   const stop = beside(724, 350, 6.2);
-  put(left.busShelter(), stop.x, stop.z, stop.turn, { level: true });
+  put(left.busShelter(), stop.x, stop.z, stop.turn, { level: true, through: true });
   for (const [w, d, a, b] of [[3.3, 0.2, 0, 0.85], [0.2, 1.7, -1.57, 0], [0.2, 1.7, 1.57, 0], [0.75, 0.2, 1.25, -0.85]]) boxed(stop.x, stop.z, stop.turn, w, d, a, b);
+  world.block({ ...stop, x: from(stop, 0, 0.55)[0], z: from(stop, 0, 0.55)[1], w: 2.9, d: 0.42, low: true }, false); // its bench
   skirt(stop.x, stop.z, 3.6, 2, stop.turn);
 
   // The meadow ends here: a grid the sheep will not cross, and a fence that goes up the hill on both sides
@@ -196,20 +200,29 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
       return from({ ...grid, turn: across }, side * d, Math.sin(d * 0.02) * d * bend);
     }));
   }
-  // Posts, and two strands between them. whole: how many spans still have their wire.
+  // Posts, and two strands between them, which you climb over like a wall. whole: how many spans still have their wire.
   function fence(points, whole = 1, tall = 1.1) {
     let last = null;
     for (const [x, z] of points) {
       put(left.post(tall), x, z, 0, { level: true, tilt: (rand() - 0.5) * 0.12 });
       const tops = [0.92, 0.5].map((k) => new THREE.Vector3(x, height(x, z) + tall * k, z));
-      if (last && rand() < whole) tops.forEach((to, k) => wires.push({ from: last[k], to, thick: 0.014, sag: 0.05 + rand() * 0.06 }));
+      if (last && rand() < whole) {
+        tops.forEach((to, k) => wires.push({ from: last[k], to, thick: 0.014, sag: 0.05 + rand() * 0.06 }));
+        const [a, b] = [last[0], tops[0]];
+        world.block({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, w: Math.hypot(b.x - a.x, b.z - a.z), d: 0.08, turn: Math.atan2(a.z - b.z, b.x - a.x), low: true, climb: tall }, false);
+      }
       last = tops;
     }
   }
 
   // Peat: the cutting, what was cut last spring and never fetched, and the stack
   function cutting(s, n, rows, stack) {
-    put(left.peatBank(n), s.x, s.z, s.turn, { drape: true });
+    put(left.peatBank(n), s.x, s.z, s.turn, { drape: true, through: true });
+    // You walk up its back, and not up the cut. The van stays off it.
+    const over = { x: s.x, z: s.z, turn: s.turn, w: n, d: 13 };
+    world.raise({ ...over, on: 'grass', up: (a, b) => left.bankAt(n, a, b) });
+    const [bx, bz] = from(s, 0, 2.4);
+    world.block({ x: bx, z: bz, w: n - 1.5, d: 4.4, turn: s.turn, low: true, water: true }, false);
     for (let x = -n / 2 + 1; x < n / 2 - 0.5; x += 1.2) world.bare(...from(s, x, -1.3), 2.1);
     for (let k = 0; k < rows * 5; k++) {
       const [x, z] = from(s, -n * 0.4 + (k % 5) * 2.3 + rand() * 0.5 + Math.floor(k / 5) * 0.7, -3.6 - Math.floor(k / 5) * 1.9 + rand() * 0.4);
@@ -220,7 +233,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
     const [a, b] = from(s, ...stack);
     put(left.peatStack(5.5), a, b, s.turn + stack[2]);
     world.bare(a, b, 2.6, 0.7);
-    solid(a, b, 2.2);
+    clear(a, b, 2.2);
   }
   cutting(beside(634, 266, -17), 24, 3, [9, -7, 0.4]);
   cutting(beside(338, 354, 21), 30, 3, [-11, -9, 0.3]);
@@ -248,12 +261,14 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   man.position.set(top.x, height(top.x, top.z) - 0.1, top.z);
   man.scale.setScalar(1.9);
   scene.add(man);
-  solid(top.x, top.z, 1);
+  man.updateMatrixWorld();
+  world.wrap([man.geometry], man.matrixWorld);
+  clear(top.x, top.z, 1);
 
   // Somebody carried a bench out here, for the lighthouse and the evening
   const seat = at(250.8, 343.4, Math.atan2(46, 26));
   put(left.bench(), seat.x, seat.z, seat.turn, { level: true });
-  solid(seat.x, seat.z, 1);
+  clear(seat.x, seat.z, 1);
   for (const [a, b] of [[0, 0], [0, -2], [1.4, -1], [-1.4, -1], [0, 2]]) world.bare(...from(seat, a, b), 2, 0.75);
 
   // The fank, on the floor of the glen: a pen, two small ones, and the walls that lead the sheep in
@@ -273,13 +288,13 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   // Below the road, as far as it went
   const old = at(548.5, 434.5, 2.2);
   put(left.tractor(), old.x, old.z, old.turn, { sink: 0.2, tilt: 0.05 });
-  solid(old.x, old.z, 1.7);
+  clear(old.x, old.z, 1.7);
   for (const w of [1.8, 1, 0.5]) skirt(old.x, old.z, w * 1.4, w, old.turn);
 
   // Hens like it better than the henhouse
   const coop = at(559.5, 495.6, 0.5);
   put(left.henCar(), coop.x, coop.z, coop.turn, { sink: 0.02 });
-  solid(coop.x, coop.z, 1.9);
+  clear(coop.x, coop.z, 1.9);
   skirt(coop.x, coop.z, 3.8, 1.4, coop.turn);
   world.bare(...from(coop, -3.4, 0), 2.6, 0.8);
   for (const [a, b, ink, up] of [[-3.9, 0.7, '#a35c3a', 0], [-4.4, -0.9, '#e8e0cf', 0], [-3.2, 1.6, '#8a4a34', 0], [-0.5, 0.1, '#a35c3a', 1.44]]) {
@@ -290,7 +305,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   // The end of somebody's track: milk goes, letters come
   const track = beside(571, 508, -5.6);
   put(left.churnStand(), track.x, track.z, track.turn + Math.PI, { level: true });
-  solid(track.x, track.z, 1.1);
+  clear(track.x, track.z, 1.1);
   skirt(track.x, track.z, 1.6, 1, track.turn);
   const post = beside(571, 508, -4.6, 4.2);
   put(left.letterbox(), post.x, post.z, post.turn, { level: true });
@@ -305,7 +320,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   // A gate. There has not been a wall in anybody's lifetime.
   const alone = beside(511.5, 379, -10);
   put(left.gate(), alone.x, alone.z, alone.turn + 0.5, { level: true });
-  solid(alone.x, alone.z, 1.2);
+  clear(alone.x, alone.z, 1.2);
   world.bare(alone.x, alone.z, 1.5, 0.5);
   skirt(alone.x, alone.z, 3.4, 0.4, alone.turn + 0.5);
 
@@ -332,7 +347,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   // Overturned for the winter
   const shore = { ...edgeOf(world.lochs[0], -0.3, 2.4), turn: 0.9 };
   put(left.hull(4.2, 1.6, 0.72, { ink: '#3f7f86', band: '#d9d0bd', keel: '#7a7067' }).map((g) => g.rotateX(Math.PI - 0.16).translate(0, 0.86, 0)), shore.x, shore.z, shore.turn, { sink: 0.1 });
-  solid(shore.x, shore.z, 1.5);
+  clear(shore.x, shore.z, 1.5);
 
   createBurns(scene, world, sky, { put, reeds });
   for (const line of world.burns) line.forEach((p, i) => i % 4 || p.off < 4 || (busy.push([p.x, p.z]), world.bare(p.x, p.z, p.wide + 0.6, 0.8)));
@@ -357,7 +372,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
     for (let a = 0; a < 6.28; a += 0.4) busy.push(edge(a, 0));
   }
 
-  const outside = createOutside(scene, world, { put, beside, from, at, boxed, solid, settle, graves, jetty, busy, spots: { slip: { ...slip, turn: slipTurn }, stop, old, coop, seat, rowan: house, empty } });
+  const outside = createOutside(scene, world, { put, beside, from, at, boxed, solid, clear, settle, graves, jetty, busy, spots: { slip: { ...slip, turn: slipTurn }, stop, old, coop, seat, rowan: house, empty } });
   busy.push(...[slip, stop, grid, seat, old, coop, track, alone, house, shore].map((s) => [s.x, s.z]));
   for (const parts of squares.values()) {
     const mesh = wornMesh(parts, world.land);

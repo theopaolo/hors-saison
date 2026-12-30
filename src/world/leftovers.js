@@ -102,10 +102,16 @@ export const props = () => [
 
 /* ---------- Peat ---------- */
 // A bank n metres long. Turf on top, sloping down at the back into the moor, the black cut in front.
+const bankTall = (n, x) => 0.95 * Math.min(1, (n / 2 - Math.abs(x)) / 1.6) + 0.02;
+const bankEdge = (x) => Math.sin(x * 0.45) * 0.35 + Math.floor(x / 5.2) % 2 * 0.55; // somebody else's piece begins a step further
+// How high its turf is over the ground, seen from its middle
+export const bankAt = (n, x, z) => {
+  const back = (z - bankEdge(x)) / 5;
+  return back < 0 || back > 1 ? 0 : Math.max(0, bankTall(n, x) * (1 - back) - 0.12 * back);
+};
 export function peatBank(n) {
   const [top, face, lip] = [[], [], []];
-  const tall = (x) => 0.95 * Math.min(1, (n / 2 - Math.abs(x)) / 1.6) + 0.02;
-  const edge = (x) => Math.sin(x * 0.45) * 0.35 + Math.floor(x / 5.2) % 2 * 0.55; // somebody else's piece begins a step further
+  const [tall, edge] = [(x) => bankTall(n, x), bankEdge];
   for (let x = -n / 2; x < n / 2 - 0.1; x += 1.3) {
     const [a, b] = [x, Math.min(x + 1.3, n / 2)];
     const row = (q, y, z) => [q, y(q), z(q)];

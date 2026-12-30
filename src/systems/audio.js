@@ -111,7 +111,8 @@ export function createSoundscape({ world, props, sheep, camera }) {
   function ground(x, z, surface = world.getSurfaceType(x, z)) {
     const y = world.getTerrainHeight(x, z);
     const cover = world.coverAt(x, z);
-    if (world.standAt(x, z) > y + 0.12) return 'wood';
+    const floor = world.floorAt(x, z);
+    if (floor && floor.on !== 'grass') return floor.on;
     if (surface === 'road') {
       const road = world.queryRoad(x, z);
       return road.dist > road.width - 0.35 ? 'gravel' : 'road';

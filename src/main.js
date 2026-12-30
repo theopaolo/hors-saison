@@ -922,6 +922,7 @@ let place = null;
 let here = null;
 let placeSince = -99;
 const PARKED = { handbrake: true };
+const cows = props.animals.cast.filter((a) => a.who?.startsWith('vache'));
 let flow = 1; // the world nearly stops while you rummage in the satchel
 let going = 1; // and you stop while you read. Both ease, or the road would jerk.
 
@@ -947,6 +948,7 @@ function animate(now = 0) {
   if (foot.state.seated && Math.abs(input.y) > 0.3) foot.standUp();
   changeShot();
   let hurry = foot.state.seated || (room.state.active && room.state.lying) ? 8 : 1; // time runs faster sitting down
+  const standing = props.people.filter((p) => p.mesh.visible);
   if (gameStarted && going > 0.02) {
     if (passage.state.shot) {
       car.update(mine, PARKED);
@@ -958,10 +960,10 @@ function animate(now = 0) {
     } else if (foot.state.active) {
       // Keep car parked gently with handbrake while player explores on foot
       car.update(mine, PARKED);
-      foot.update(mine, elapsed, input, car.state);
+      foot.update(mine, elapsed, input, car.state, traffic.state, [[sheep.sheepList, 0.75], [standing.filter((p) => p.id !== 'effie').map((p) => p.position), 0.45], [cows, 1.3]]); // she stays in her door
       if (rooms.active) rooms.frame(camera, foot.state, mine);
     } else {
-      car.update(mine, parked ? PARKED : input, [[sheep.sheepList, 0.75], [props.people.filter((p) => p.mesh.visible).map((p) => p.position), 0.45], [props.animals.roy.indoors ? [] : [props.animals.roy], 0.45]], traffic.state);
+      car.update(mine, parked ? PARKED : input, [[sheep.sheepList, 0.75], [standing.map((p) => p.position), 0.45], [props.animals.roy.indoors ? [] : [props.animals.roy], 0.45], [cows, 1.3]], traffic.state);
       if (parked && Math.abs(car.state.speed) < 0.5) {
         car.state.speed = 0;
         satchel.close(); // it may be open again, with the things of the van in it
@@ -1026,11 +1028,11 @@ function animate(now = 0) {
       car.wave();
       narrative.announce(ASIDES.wave);
     },
-  });
+  }, foot.state.active && !foot.state.room ? foot.state.position : null, sheep.sheepList);
 
   sheep.update(mine, activePos, camera, () => {
     if (gameStarted) narrative.once('first_sheep', () => narrative.announce(ASIDES.sheep));
-  }, car.state);
+  }, [car.state, traffic.state]);
 
   audio.update(dt, elapsed, car.state, weather.current, inside() ? 'cockpit' : 'exterior', foot.state, world.getTerrainHeight(activePos.x, activePos.z), { place: here?.id, room: rooms.active, person: narrative.speaker, reading: isReading() || home.dozing, rummaging: satchel.isOpen, traffic: traffic.state, radio: radio.heard });
   if (gameStarted) radio.update(dt, { inside: inside(), busy: !!narrative.speaker || isReading() || home.dozing });
@@ -1072,7 +1074,7 @@ function animate(now = 0) {
 
   view.setMood(weather.current, weather.wet, room.state.active ? 2.8 : 2.4);
   lookAtWhatMatters();
-  foot.walker.visible = foot.state.active && !viewfinder.isRaised; // you are the one holding the camera
+  foot.walker.visible = foot.state.active && !foot.state.close && !viewfinder.isRaised; // you are the one holding the camera
   leaveOut();
   if (!foot.state.room) puddles(camera, [...(inside() ? [] : [car.root]), traffic.root, foot.walker, props.animals.roy.mesh, ...props.people.map((p) => p.mesh)]);
   view.render(dt);

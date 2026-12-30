@@ -102,7 +102,10 @@ export function createSeasons({ scene, camera, world, car, foot, props, rooms, w
     const { front, light } = props.cafe;
     const away = rooms.round === 1; // Donnie cooks in Inverness
     const shown = { before: !spring, after: spring, open: !away && journal.stage !== 'april', shut: away };
-    for (const part of front.children) part.visible = shown[part.name];
+    for (const part of front.children) {
+      part.visible = shown[part.name];
+      for (const s of part.userData.solids || []) s.gone = !part.visible;
+    }
     for (const l of light) l.visible = outside && !away;
     const birds = props.animals.puffins;
     for (let i = 4; i < birds.length; i++) birds[i].hidden = rooms.round === 1;

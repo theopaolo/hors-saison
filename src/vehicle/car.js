@@ -38,7 +38,7 @@ export function createVan(scene, world, start) {
   const startYaw = Math.atan2(-startTang.x, -startTang.z);
 
   const state = {
-    position: new THREE.Vector3(startPos.x, world.getTerrainHeight(startPos.x, startPos.z), startPos.z),
+    position: new THREE.Vector3(startPos.x, world.standAt(startPos.x, startPos.z), startPos.z),
     yaw: startYaw,
     speed: 0, // m/s (forward positive)
     steerAngle: 0,
@@ -159,8 +159,8 @@ export function createVan(scene, world, start) {
     const fwdX = -Math.sin(state.yaw);
     const fwdZ = -Math.cos(state.yaw);
 
-    const hAhead = world.getTerrainHeight(state.position.x + fwdX * 1.8, state.position.z + fwdZ * 1.8);
-    const hBehind = world.getTerrainHeight(state.position.x - fwdX * 1.8, state.position.z - fwdZ * 1.8);
+    const hAhead = world.standAt(state.position.x + fwdX * 1.8, state.position.z + fwdZ * 1.8);
+    const hBehind = world.standAt(state.position.x - fwdX * 1.8, state.position.z - fwdZ * 1.8);
     const grade = (hAhead - hBehind) / 3.6;
     Object.assign(state, { throttle, grade }); // the engine is heard working
     if (!input.handbrake) {
@@ -208,7 +208,7 @@ export function createVan(scene, world, start) {
 
     // Every wheel has its own ground
     const [c, k] = [Math.cos(state.yaw), Math.sin(state.yaw)];
-    for (const w of wheels) w.ground = world.getTerrainHeight(state.position.x + c * w.x + k * w.z, state.position.z - k * w.x + c * w.z);
+    for (const w of wheels) w.ground = world.standAt(state.position.x + c * w.x + k * w.z, state.position.z - k * w.x + c * w.z);
     const [hFL, hFR, hRL, hRR] = wheels.map((w) => w.ground);
 
     const before = state.position.y;

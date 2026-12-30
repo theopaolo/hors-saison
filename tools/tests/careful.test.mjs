@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { danger, GIRTH, safeSpeed, SPINE, steer } from '../../src/vehicle/careful.js';
+import { danger, inside, safeSpeed, steer } from '../../src/vehicle/careful.js';
 
 // A field with a house and a boulder in it, a cliff to the west, the sea to the east
 const solids = [{ x: 0, z: -30, w: 12, d: 6 }, { x: 14, z: 5, r: 2 }];
@@ -12,13 +12,10 @@ const offSolid = (s, x, z) => {
 const height = (x) => (x > 40 ? 5 - (x - 40) * 0.3 : 5);
 const world = {
   offSolid, inBounds: (x, z) => Math.abs(x) < 90 && Math.abs(z) < 90,
-  blockedBy: (x, z, pad) => solids.find((s) => offSolid(s, x, z) < pad),
+  blockedBy: (x, z, pad) => solids.find((s) => offSolid(s, x, z) < pad), floorAt: () => null,
   getTerrainHeight: height, getTerrainNormal: (x) => ({ y: x < -40 ? 0.5 : x > 40 ? 0.958 : 1 }),
 };
-const deep = ({ x, z, yaw }) => Math.max(...SPINE.map((d) => {
-  const at = [x - Math.sin(yaw) * d, z - Math.cos(yaw) * d];
-  return Math.max(...solids.map((s) => GIRTH - offSolid(s, ...at)));
-}));
+const deep = ({ x, z, yaw }) => inside(world, x, z, yaw);
 
 function drive(at, seconds, hands, bodies = []) {
   let speed = 0;
@@ -52,7 +49,7 @@ test('along a wall it slides and goes on', () => {
 test('it stops for somebody, and may back away from them', () => {
   const sheep = [{ x: 0, z: 0, r: 0.45 }];
   const end = drive({ x: 0, z: 40, yaw: 0 }, 12, () => ({}), sheep);
-  assert.ok(end.z - 1.45 - GIRTH > 0.3, 'the nose is short of the sheep');
+  assert.ok(end.z - 2.6 > 0.2, 'the nose is short of the sheep');
   assert.ok(drive(end, 4, () => ({ y: -0.35 }), sheep).z > end.z + 3);
 });
 
@@ -67,4 +64,27 @@ test('no way of driving gets it into a wall, down the cliff, into the sea or off
       return hands;
     });
   }
+});
+
+test('on the pier it drives to the end, and never over the edge', () => {
+  // Nine and a half metres wide, over the sea, from the shore at x = 34 out to x = 64
+  const deck = { ...world, floorAt: (x, z) => (x > 34 && x < 64 && Math.abs(z) < 4.75 ? { y: 5 } : null) };
+  let seed = 5;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let farthest = 0;
+  for (let run = 0; run < 12; run++) {
+    let [at, speed, x, y] = [{ x: 38, z: 0, yaw: -Math.PI / 2 }, 0, 0, 1];
+    for (let t = 0; t < 30; t += 1 / 60) {
+      if (run && rand() < 0.01) [x, y] = [rand() * 2 - 1, rand() < 0.7 ? 1 : -0.35];
+      speed += (y * 15.8 - speed) * 0.01;
+      speed = Math.sign(speed) * Math.min(Math.abs(speed), safeSpeed(deck, at, speed, x * 0.12));
+      at = steer(deck, at, (x * 0.12 * speed) / 60, speed / 60);
+      farthest = Math.max(farthest, at.x);
+      for (const d of [1.5, -1.36]) for (const s of [-0.9, 0.9]) {
+        const [wx, wz] = [at.x - Math.sin(at.yaw) * d + Math.cos(at.yaw) * s, at.z - Math.cos(at.yaw) * d - Math.sin(at.yaw) * s];
+        assert.ok(deck.floorAt(wx, wz) || height(wx) > 1, `a wheel over the sea at ${wx}, ${wz}`);
+      }
+    }
+  }
+  assert.ok(farthest > 58, `it only got to ${farthest}`);
 });

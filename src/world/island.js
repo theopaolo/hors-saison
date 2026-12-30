@@ -20,6 +20,9 @@ const SPAN_Z = 2650;
 const BEDS = [[396, 344, 62], [309, 402, 66], [518, 452, 60]];
 const LINE_RANGE = 16; // metres covered by the distance fields in lines.png
 export const ROAD_HALF_WIDTH = 2.45;
+// What stops you is what stands between the shin and the shoulder. Its outline is how far it reaches in each of these directions.
+const [SHIN, SHOULDER] = [0.35, 1.5];
+const WAYS = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) / 12), Math.sin((i * Math.PI) / 12)]);
 const PUDDLE = 0.66; // how low a dip has to be to keep its water in dry weather. Lower: more of them.
 
 export const fromMap = (u, v) => [(u - 480) * 5, (v - 360) * 5];
@@ -286,7 +289,8 @@ export async function loadIsland() {
   }
 
   /* ---------- What nobody walks or drives through ---------- */
-  // Circles { x, z, r }, or boxes { x, z, w, d, turn } as wide as the thing itself. low: you see over it. climb: how high it is, for whoever steps over. water: only the van minds.
+  // Circles { x, z, r }, boxes { x, z, w, d, turn } as wide as the thing itself, or outlines { x, z, r, hull }, see wrap().
+  // low: you see over it. climb: how high it is, for whoever steps over. water: only the van minds. gone: it is not there today.
   const solids = [];
   const squares = new Map();
   const TILE = 16;
@@ -297,7 +301,7 @@ export async function loadIsland() {
       [s.c, s.k] = [Math.cos(s.turn || 0), Math.sin(s.turn || 0)];
     }
     if (listed) solids.push(s);
-    const reach = (s.w ? Math.hypot(s.w, s.d) / 2 : s.r) + 1.2;
+    const reach = (s.w ? Math.hypot(s.w, s.d) / 2 : s.r) + 1.3;
     for (let i = Math.floor((s.x - reach) / TILE); i <= (s.x + reach) / TILE; i++) {
       for (let j = Math.floor((s.z - reach) / TILE); j <= (s.z + reach) / TILE; j++) {
         const k = i * 4096 + j;
@@ -310,12 +314,127 @@ export async function loadIsland() {
   // Metres from a point to the side of a solid, below 0 inside
   function offSolid(s, x, z) {
     const [dx, dz] = [x - s.x, z - s.z];
+    if (s.hull) return s.hull.reduce((far, d, i) => Math.max(far, dx * WAYS[i][0] + dz * WAYS[i][1] - d), -Infinity);
     if (!s.w) return Math.hypot(dx, dz) - s.r;
     const [a, b] = [Math.abs(dx * s.c - dz * s.k) - s.w / 2, Math.abs(dx * s.k + dz * s.c) - s.d / 2];
     return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0);
   }
-  // Whatever stands less than pad (at most 1.2 m) from a point
-  const blockedBy = (x, z, pad, mind = () => true) => (squares.get(Math.floor(x / TILE) * 4096 + Math.floor(z / TILE)) || []).find((s) => mind(s) && offSolid(s, x, z) < pad);
+  // What stands closest, if it is less than pad (at most 1.2 m) from a point
+  function blockedBy(x, z, pad, mind = () => true) {
+    let best;
+    for (const s of squares.get(Math.floor(x / TILE) * 4096 + Math.floor(z / TILE)) || []) {
+      const off = s.gone ? Infinity : offSolid(s, x, z);
+      if (off < pad && mind(s)) [best, pad] = [s, off];
+    }
+    return best;
+  }
+
+  // Makes solid whatever a drawing puts between the shin and the shoulder. Triangles that touch are one thing, and each thing gets its outline:
+  // how far it reaches in 24 directions. shapes: geometries, set down by the matrix m. Returns the solids.
+  function wrap(shapes, m = new THREE.Matrix4()) {
+    const heaps = new Map(); // by squares of 25 cm
+    const v = new THREE.Vector3();
+    const corner = [0, 0, 0];
+    const cut = new Float64Array(12); // x and z of both ends of each side of a triangle, as far as it lies in between
+    for (const { attributes: { position }, index } of shapes) {
+      const [xs, zs, up] = [0, 1, 2].map(() => new Float64Array(position.count));
+      let top = 0;
+      for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i).applyMatrix4(m);
+        xs[i] = v.x;
+        zs[i] = v.z;
+        up[i] = v.y - standAt(v.x, v.z);
+        if (up[i] > top) top = up[i];
+      }
+      if (top < SHIN) continue;
+      for (let i = 0, n = index ? index.count : position.count; i < n; i += 3) {
+        for (let k = 0; k < 3; k++) corner[k] = index ? index.getX(i + k) : i + k;
+        const tall = Math.max(up[corner[0]], up[corner[1]], up[corner[2]]);
+        if (tall < SHIN || Math.min(up[corner[0]], up[corner[1]], up[corner[2]]) > SHOULDER) continue;
+        let ends = 0;
+        for (let k = 0; k < 3; k++) {
+          const a = corner[k];
+          const b = corner[(k + 1) % 3];
+          const ha = up[a];
+          const hb = up[b];
+          if (Math.max(ha, hb) < SHIN || Math.min(ha, hb) > SHOULDER) continue;
+          for (let end = 0; end < 2; end++) {
+            const t = ha === hb ? end : (clamp(end ? hb : ha, SHIN, SHOULDER) - ha) / (hb - ha);
+            cut[ends++] = xs[a] + (xs[b] - xs[a]) * t;
+            cut[ends++] = zs[a] + (zs[b] - zs[a]) * t;
+          }
+        }
+        let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
+        for (let e = 0; e < ends; e += 2) {
+          x0 = Math.min(x0, cut[e]);
+          x1 = Math.max(x1, cut[e]);
+          z0 = Math.min(z0, cut[e + 1]);
+          z1 = Math.max(z1, cut[e + 1]);
+        }
+        [x0, x1, z0, z1] = [Math.floor(x0 * 4) - 1, Math.floor(x1 * 4), Math.floor(z0 * 4) - 1, Math.floor(z1 * 4)];
+        let heap = heaps.get(x0 * 65536 + z0) || { hull: new Float64Array(24).fill(-Infinity), squares: [], tall: 0 };
+        for (let x = x0; x <= x1; x++) {
+          for (let z = z0; z <= z1; z++) {
+            const other = heaps.get(x * 65536 + z);
+            if (!other || other === heap) continue;
+            const [big, small] = other.squares.length > heap.squares.length ? [other, heap] : [heap, other];
+            for (let k = 0; k < 24; k++) if (small.hull[k] > big.hull[k]) big.hull[k] = small.hull[k];
+            for (const key of small.squares) heaps.set(key, big), big.squares.push(key);
+            big.tall = Math.max(big.tall, small.tall);
+            heap = big;
+          }
+        }
+        for (let e = 0; e < ends; e += 2) {
+          for (let k = 0; k < 24; k++) {
+            const far = cut[e] * WAYS[k][0] + cut[e + 1] * WAYS[k][1];
+            if (far > heap.hull[k]) heap.hull[k] = far;
+          }
+        }
+        heap.tall = Math.max(heap.tall, tall);
+        for (let x = x0; x <= x1; x++) {
+          for (let z = z0; z <= z1; z++) {
+            const key = x * 65536 + z;
+            if (heaps.get(key) !== heap) heaps.set(key, heap), heap.squares.push(key);
+          }
+        }
+      }
+    }
+    return [...new Set(heaps.values())].map(({ hull: far, tall }) => {
+      const [x, z] = [(far[0] - far[12]) / 2, (far[6] - far[18]) / 2]; // the middle, between what is farthest on each side
+      const hull = WAYS.map(([a, b], k) => Math.max(0.03, far[k] - x * a - z * b));
+      return block({ x, z, hull, r: Math.max(...hull), low: tall < 1.6 }, false);
+    });
+  }
+
+  /* ---------- What you stand on that is not the land ---------- */
+  // { x, z, w, d, turn }, and y, how high it is, or up(a, b), how high over the land. on: what boots hear there.
+  const floors = new Map(); // by the same squares as the solids
+  function raise(f) {
+    const [r, made] = [Math.hypot(f.w, f.d) / 2, { on: 'wood', ...f, c: Math.cos(f.turn), k: Math.sin(f.turn) }];
+    for (let i = Math.floor((f.x - r) / TILE); i <= (f.x + r) / TILE; i++) {
+      for (let j = Math.floor((f.z - r) / TILE); j <= (f.z + r) / TILE; j++) {
+        const key = i * 4096 + j;
+        if (!floors.has(key)) floors.set(key, []);
+        floors.get(key).push(made);
+      }
+    }
+  }
+  function floorAt(x, z) {
+    let best = null;
+    const here = floors.get(Math.floor(x / TILE) * 4096 + Math.floor(z / TILE));
+    if (!here) return best;
+    for (const f of here) {
+      const [dx, dz] = [x - f.x, z - f.z];
+      const [a, b] = [dx * f.c - dz * f.k, dx * f.k + dz * f.c];
+      if (Math.abs(a) > f.w / 2 || Math.abs(b) > f.d / 2) continue;
+      const land = getTerrainHeight(x, z);
+      const y = f.up ? land + f.up(a, b) : f.y;
+      if (y > land + 0.02 && !(best?.y > y)) best = { y, on: f.on };
+    }
+    return best;
+  }
+  // Where feet and wheels go
+  const standAt = (x, z) => floorAt(x, z)?.y ?? getTerrainHeight(x, z);
 
   // Where two roads meet
   const seen = new Set();
@@ -330,6 +449,10 @@ export async function loadIsland() {
     block,
     offSolid,
     blockedBy,
+    wrap,
+    raise,
+    floorAt,
+    standAt,
     isStrand,
     depthAt,
     burnAt,

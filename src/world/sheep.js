@@ -252,8 +252,9 @@ export function createSheepFlocks(scene, world) {
     sh.mesh.show(frame, flip);
   }
 
-  // Which way leads away from the van, and how far off it is
-  function offVan({ position, yaw }, x, z) {
+  // Which way leads away from the nearest van, and how far off it is
+  const offVan = (vans, x, z) => vans.map((van) => offOne(van, x, z)).reduce((a, b) => (b.d < a.d ? b : a));
+  function offOne({ position, yaw }, x, z) {
     const [dx, dz] = [x - position.x, z - position.z];
     const along = clamp(-dx * Math.sin(yaw) - dz * Math.cos(yaw), -1.5, 1.5);
     const [ox, oz] = [dx + Math.sin(yaw) * along, dz + Math.cos(yaw) * along];
@@ -261,9 +262,12 @@ export function createSheepFlocks(scene, world) {
     return { d, x: ox / d, z: oz / d };
   }
 
+  // A wall, a gate, a rock in its way. It may still walk off one it stands against.
+  const wall = (sh, x, z) => world.blockedBy(x, z, 0.45, (s) => world.offSolid(s, x, z) < world.offSolid(s, sh.x, sh.z));
+
   let wet = 0;
-  // carPos: where you are, in the van or on foot. van: { position, yaw }
-  function update(dt, carPos, camera, onNearRoadSheep, van) {
+  // carPos: where you are, in the van or on foot. vans: yours and the postman's, { position, yaw }
+  function update(dt, carPos, camera, onNearRoadSheep, vans) {
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     camera.getWorldDirection(ahead);
     let closeToRoadSheep = false;
@@ -376,10 +380,10 @@ export function createSheepFlocks(scene, world) {
         const nx = sh.x - Math.sin(sh.yaw) * sh.speed * dt;
         const nz = sh.z - Math.cos(sh.yaw) * sh.speed * dt;
         const ny = world.getTerrainHeight(nx, nz);
-        const off = offVan(van, sh.x, sh.z).d;
-        const next = offVan(van, nx, nz).d;
+        const off = offVan(vans, sh.x, sh.z).d;
+        const next = offVan(vans, nx, nz).d;
         if (next < ROOM && next < off) sh.targetYaw += 0.9 * (sh.homeX % 2 > 0 ? 1 : -1); // round it, not through it
-        else if (ny > 2.0) {
+        else if (ny > 2.0 && !wall(sh, nx, nz)) {
           sh.x = nx;
           sh.z = nz;
           sh.y = ny + (world.queryRoad(nx, nz).dist < ROAD_HALF_WIDTH + 0.4 ? 0.06 : 0);
@@ -389,9 +393,9 @@ export function createSheepFlocks(scene, world) {
         sh.walkPhase += (sh.speed * dt) / (STRIDE * sh.tall);
       }
       // The van swings round and its side comes closer: it makes room
-      const off = offVan(van, sh.x, sh.z);
-      if (off.d < ROOM) {
-        const give = Math.min(ROOM - off.d, dt * 3);
+      const off = offVan(vans, sh.x, sh.z);
+      const give = Math.min(ROOM - off.d, dt * 3);
+      if (give > 0 && !wall(sh, sh.x + off.x * give, sh.z + off.z * give)) {
         sh.x += off.x * give;
         sh.z += off.z * give;
         sh.y = world.getTerrainHeight(sh.x, sh.z);

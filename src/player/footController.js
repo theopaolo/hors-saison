@@ -3,6 +3,7 @@ import { clamp, lerp } from '../world/noise.js';
 import { actor, calm, film, gustAt, oneOf, play, shoot, SHOT } from '../world/acting.js';
 import { artTexture, createCutout, wind } from '../world/paint.js';
 import { placeAt } from '../world/places.js';
+import { out } from '../vehicle/careful.js';
 import { looking } from './hands.js';
 
 const HEIGHT = 1.84; // the card, a little taller than who is on it
@@ -59,6 +60,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     muddy: 0, // metres of wet prints your boots still leave
     room: null,
     laden: false, // carrying a suitcase
+    close: false, // the camera is so near that your back would fill the picture
     look: 0, // in a room: how far you have turned the picture, and how far up
     nod: 0,
     onDeep() {}, // the water has found the top of a boot
@@ -109,16 +111,15 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
   let snap = true;
 
   function enterFromCar(carState) {
-    // Step out on the driver side (+X), or the other side if that drops into the sea
-    const rightX = Math.cos(carState.yaw);
-    const rightZ = -Math.sin(carState.yaw);
-    const at = (side) => {
-      const x = carState.position.x + rightX * 2.35 * side;
-      const z = carState.position.z + rightZ * 2.35 * side;
-      return [x, world.getTerrainHeight(x, z), z];
+    // Step out on the driver side (+X), or the other side if that drops into the sea or there is a wall, or by the back doors
+    const [c, k] = [Math.cos(carState.yaw), Math.sin(carState.yaw)];
+    const at = (side, back) => {
+      const [x, z] = [carState.position.x + c * side + k * back, carState.position.z - k * side + c * back];
+      return [x, world.standAt(x, z), z];
     };
-    const bad = ([x, , z]) => world.depthAt(x, z) > 0.3 || world.blockedBy(x, z, PAD, (s) => !s.water);
-    const spot = bad(at(1)) && !bad(at(-1)) ? at(-1) : at(1);
+    const bad = ([x, y, z]) => (!world.floorAt(x, z) && world.depthAt(x, z) > 0.3) || Math.abs(y - carState.position.y) > 1 || world.blockedBy(x, z, PAD, (s) => !s.water);
+    const spots = [at(2.35, 0), at(-2.35, 0), at(0, 3.4), at(0, -3.4)];
+    const spot = spots.find((s) => !bad(s)) || spots[0];
 
     state.active = true;
     state.seated = false;
@@ -213,7 +214,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     state.seated = false;
     if (onLog) {
       const { x, z } = beachSeat.back.clone().multiplyScalar(1.5).add(beachSeat.position);
-      state.position.set(x, world.getTerrainHeight(x, z), z);
+      state.position.set(x, world.standAt(x, z), z);
     }
     state.pitch = 0.17;
     [still, next, tale.film] = [0, 10, null];
@@ -224,25 +225,40 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
 
   // You never get any closer to a thing you touch, but you can always walk away from it
   const nearer = (s, x, z) => world.offSolid(s, x, z) < world.offSolid(s, state.position.x, state.position.z) - 1e-5;
-  const inTheWay = (x, z) => world.blockedBy(x, z, PAD, (s) => !s.water && nearer(s, x, z));
-  function canStand(x, z, carState) {
+  const around = []; // the two vans, people and animals close by, as solids
+  const inTheWay = (x, z) => world.blockedBy(x, z, PAD, (s) => !s.water && nearer(s, x, z)) || around.find((s) => world.offSolid(s, x, z) < PAD && nearer(s, x, z));
+  // post: the other van. crowd: [who, how much room the van leaves them]
+  function gather(carState, post, crowd) {
+    const { x, z } = state.position;
+    const near = (p) => Math.abs(p.x - x) < 5 && Math.abs(p.z - z) < 5;
+    const box = ({ position: p, yaw }, w, d) => ({ x: p.x, z: p.z, w, d, c: Math.cos(yaw), k: Math.sin(yaw) });
+    around.length = 0;
+    if (near(carState.position)) around.push(box(carState, 2.1, 5.1));
+    if (post && near(post.position)) around.push(box(post, 1.84, 4.3));
+    for (const [list, r] of crowd) for (const p of list) if (near(p)) around.push({ x: p.x, z: p.z, r: r * 0.6 - 0.12 });
+  }
+  function canStand(x, z) {
     if (state.room) return state.room.free(x, z, state.position);
     const y = world.standAt(x, z);
     return (
       (y > world.getTerrainHeight(x, z) + 0.1 || (world.depthAt(x, z) < WADE && world.getTerrainNormal(x, z).y >= 0.56)) &&
       Math.abs(y - world.standAt(state.position.x, state.position.z)) < 0.8 && // the edge of the jetty
       world.inBounds(x, z) &&
-      !inTheWay(x, z) &&
-      !beside(carState, x, z)
+      !inTheWay(x, z)
     );
   }
-  // The van is a box too: you can walk along its side
-  function beside({ position, yaw }, x, z) {
-    const off = (px, pz) => {
-      const [dx, dz, c, s] = [px - position.x, pz - position.z, Math.cos(yaw), Math.sin(yaw)];
-      return Math.max(Math.abs(dx * c - dz * s) - 1.45, Math.abs(dx * s + dz * c) - 2.75);
-    };
-    return off(x, z) < 0 && off(x, z) < off(state.position.x, state.position.z);
+  // Where a step takes you: on, along whatever is in the way, or nowhere
+  function onward(dx, dz, step) {
+    const { x, z } = state.position;
+    const ways = [[dx, dz], [dx, 0], [0, dz]];
+    const wall = !state.room && inTheWay(x + dx * step, z + dz * step);
+    if (wall) {
+      const [a, b] = out(world, wall, x, z);
+      const into = dx * a + dz * b;
+      ways.splice(1, 0, [dx - a * into, dz - b * into]);
+    }
+    const way = ways.find(([a, b]) => canStand(x + a * step, z + b * step));
+    return way ? [x + way[0] * step, z + way[1] * step] : [x, z];
   }
   // Leaning on a dry-stone wall or a gate for a moment takes you over it
   function climb(dt, dx, dz) {
@@ -270,7 +286,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     audio.playFootstep(world.getSurfaceType(state.position.x, state.position.z));
   }
 
-  function walk(dt, input, carState) {
+  function walk(dt, input) {
     if (over) return clamber(dt);
     const [f, r] = [input.y, input.x];
     const run = input.sprint || input.run;
@@ -289,8 +305,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
       const slow = 1 - 0.5 * clamp((state.depth - 0.08) / 0.4, 0, 1); // water holds you back
       const step = (run ? (state.room ? 3.4 : 5.8) : state.room ? 2.3 : 3.1) * slow * Math.min(1, len) * (0.3 + 0.7 * pace) * dt;
       const p = state.position;
-      // Slide along whatever blocks one axis
-      const [nx, nz] = [[p.x + dx * step, p.z + dz * step], [p.x + dx * step, p.z], [p.x, p.z + dz * step]].find(([x, z]) => canStand(x, z, carState)) || [p.x, p.z];
+      const [nx, nz] = onward(dx, dz, step);
       moved = Math.hypot(nx - p.x, nz - p.z);
       if (Math.hypot(nx - p.x, nz - p.z) < step * 0.5) climb(dt, dx, dz);
       else pushing = 0;
@@ -462,8 +477,9 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
     walker.position.set(x, y + hop * 0.015 - 0.02, z);
   }
 
-  function update(dt, elapsed, input, carState) {
+  function update(dt, elapsed, input, carState, post = null, crowd = []) {
     if (!state.active) return;
+    state.close = false;
     if (!state.room && camera.fov !== 40) {
       camera.fov = 40;
       camera.updateProjectionMatrix();
@@ -474,7 +490,8 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
       state.camYaw -= input.x * 0.9 * dt;
       state.camYaw = seatedBaseYaw + clamp(state.camYaw - seatedBaseYaw, -1.1, 1.1);
     } else {
-      walk(dt, input, carState);
+      gather(carState, post, crowd);
+      walk(dt, input);
     }
     draw(dt, elapsed);
 
@@ -487,27 +504,34 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
       const [s, c] = [Math.sin(carState.yaw), Math.cos(carState.yaw)];
       return Math.abs(x * c - z * s) < 1.7 && Math.abs(x * s + z * c) < 3.7;
     };
-    // Whoever you walk up to would stand behind your coat, and you behind the van. The camera steps aside, the short way round.
-    if (!looking.held && !state.seated && (state.company || still > 0.5)) {
+    // How far back it can go on this side before a house or a big rock, up to most
+    const free = (yaw, most) => {
+      const [bx, bz] = [Math.sin(yaw), Math.cos(yaw)];
+      for (let far = 0.4; far < most; far += 0.4) if (world.blockedBy(p.x + bx * far, p.z + bz * far, Math.min(0.7, 0.2 + far * 0.2), (s) => s.r > 1.2 && !s.low)) return far - 0.2;
+      return most;
+    };
+    // Whoever you walk up to would stand behind your coat, and you behind the van. With a wall at your back there is no room for the camera.
+    // It steps aside, the short way round, at once when you have just come out of a door.
+    if (!looking.held && !state.seated && (snap || state.company || still > 0.5 || free(state.camYaw, 2.4) < 2.4)) {
       const { company } = state;
-      const blocked = (yaw) =>
-        (company && Math.abs(wrap(yaw - Math.atan2(p.x - company.x, p.z - company.z))) < 0.7) || [1.5, 3, 4.5, 6, 7.5, 8.5].some((far) => inVan(yaw, far));
-      let turn = 0;
-      while (blocked(state.camYaw + turn) && Math.abs(turn) < 3.1) turn = turn > 0 ? -turn : 0.1 - turn;
-      state.camYaw += (turn + Math.sign(turn) * 0.1) * clamp(dt * 2, 0, 1);
+      for (const need of snap ? [7, 4.5, 3] : [still > 0.5 ? 3.6 : 2.4]) {
+        const blocked = (yaw) =>
+          (company && Math.abs(wrap(yaw - Math.atan2(p.x - company.x, p.z - company.z))) < 0.7) || [1.5, 3, 4.5, 6, 7.5, 8.5].some((far) => inVan(yaw, far)) || free(yaw, need) < need;
+        let turn = 0;
+        while (blocked(state.camYaw + turn) && Math.abs(turn) < 3.1) turn = turn > 0 ? -turn : 0.1 - turn;
+        if (Math.abs(turn) >= 3.1) continue; // nowhere to go
+        state.camYaw += snap ? turn + Math.sign(turn) * 0.3 : (turn + Math.sign(turn) * 0.1) * clamp(dt * 2, 0, 1);
+        break;
+      }
     }
 
     let dist = state.seated ? 6.2 : 8.2;
     while (dist > 3 && inVan(state.camYaw, dist)) dist -= 0.4;
-    // A house or a big rock at your back: the camera comes closer, in front of it
-    if (!state.seated) {
-      const [bx, bz] = [Math.sin(state.camYaw), Math.cos(state.camYaw)];
-      const wall = (far) => world.blockedBy(p.x + bx * far, p.z + bz * far, 0.7, (s) => s.r > 1.2 && !s.low);
-      for (let far = 2.4; far < dist; far += 0.4) if (wall(far)) dist = far - 0.2;
-    }
+    if (!onLog || !state.seated) dist = free(state.camYaw, dist);
+    state.close = dist < 1.3;
     const flat = Math.cos(state.pitch) * dist;
     want.set(p.x + Math.sin(state.camYaw) * flat, p.y + 1.1 + Math.sin(state.pitch) * dist, p.z + Math.cos(state.camYaw) * flat);
-    want.y = Math.max(want.y, world.getTerrainHeight(want.x, want.z) + 1.7);
+    want.y = Math.max(want.y, world.standAt(want.x, want.z) + 1.7);
     look.set(p.x, p.y + (state.seated ? 1.7 : 1.75), p.z);
     const k = snap ? 1 : clamp(dt * (state.seated ? 2.2 : 7), 0, 1);
     camPos.lerp(want, k);

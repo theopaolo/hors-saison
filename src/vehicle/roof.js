@@ -14,13 +14,17 @@ const ROPE = '#b9ab86';
 const cloth = (geo, options) => new THREE.Mesh(geo, paint({ side: THREE.DoubleSide, ...options }, { brushed: false }));
 
 const MAKE = {
-  // Hangs from the corner of the rack, so its foot is the knot
+  // Hangs from a stick lashed across the rack, or it would swing inside the van. Its foot is the knot.
   flotteur() {
     const k = kit().add(new THREE.SphereGeometry(0.17, 20, 14), '#2f7f79', [0, -0.36, 0]).add(new THREE.SphereGeometry(0.075, 12, 8), '#a8d3c6', [0.07, -0.28, 0.1], [0, 0, 0], [1, 0.8, 0.6]);
     for (let i = 0; i < 4; i++) k.add(new THREE.TorusGeometry(0.173, 0.009, 5, 24), ROPE, [0, -0.36, 0], [0, (i * Math.PI) / 4, 0]);
     for (const [y, r] of [[-0.29, 0.158], [-0.36, 0.175], [-0.43, 0.158]]) k.add(new THREE.TorusGeometry(r, 0.008, 5, 24), ROPE, [0, y, 0], [Math.PI / 2, 0, 0]);
     k.add(pipe([[0, 0.02, 0], [0.012, -0.1, 0], [0, -0.2, 0]], 0.011, 5), ROPE);
-    return { mesh: k.mesh(), at: [-0.87, RACK, 2.3], ground: [0, 0.53, 0], hangs: true };
+    const root = new THREE.Group();
+    const ball = k.mesh();
+    const stick = kit().add(new THREE.CylinderGeometry(0.016, 0.02, 1.0, 7), '#8b6a49', [0.44, 0.012, 0], [0, 0, Math.PI / 2]).add(new THREE.TorusGeometry(0.03, 0.009, 5, 12), ROPE, [0.4, 0.004, 0], [0, 0, 0]).mesh();
+    root.add(ball, stick);
+    return { mesh: root, ball, stick, at: [-1.28, RACK, 2.12], ground: [0, 0.53, 0], hangs: true };
   },
   // The flag on a stick that marks a line of creels at sea
   fanion() {
@@ -168,7 +172,7 @@ export function createRoof({ car, world, foot, journal, audio, narrative, checkp
       if (k < 1) {
         const [gx, gz] = SLOTS[t.slot];
         const [c, s] = [Math.cos(state.yaw), Math.sin(state.yaw)];
-        low.set(gx, world.getTerrainHeight(x + c * gx + s * gz, z - s * gx + c * gz) - state.position.y + ground[1], gz);
+        low.set(gx, world.standAt(x + c * gx + s * gz, z - s * gx + c * gz) - state.position.y + ground[1], gz);
       }
       // The rack moves with the body on its springs, the ground does not
       high.set(...at).applyEuler(car.bodyGroup.rotation).add(car.bodyGroup.position);
@@ -177,7 +181,13 @@ export function createRoof({ car, world, foot, journal, audio, narrative, checkp
       const much = t.hangs ? 1 : t.sways || 0;
       const lean = t.lean.step(t.hangs ? -state.suspRoll * 2.4 - state.steerAngle * state.speed * 0.012 : 0, dt) + (t.hangs ? 0 : (state.suspRoll * 0.6 + rattle * 0.05) * much);
       const nod = t.nod.step(t.hangs ? clamp(-state.suspPitch * 3, -0.4, 0.4) : 0, dt) - clamp(state.speed * 0.012, -0.05, 0.2) * (t.hangs ? -1 : much) * k;
-      mesh.rotation.set(ground[0] * (1 - k) + nod, (t.turn || 0) * k, ground[2] * (1 - k) + lean * k);
+      if (t.ball) {
+        // It knocks against the side of the van, and does not go through
+        if (t.lean.x > 0.1) [t.lean.x, t.lean.v] = [0.1, Math.abs(t.lean.v) * -0.4];
+        t.stick.visible = k === 1;
+        t.ball.rotation.set(nod, 0, Math.min(lean, 0.1) * k);
+        mesh.rotation.set(0, 0, t.stick.visible ? car.bodyGroup.rotation.z : 0);
+      } else mesh.rotation.set(ground[0] * (1 - k) + nod, (t.turn || 0) * k, ground[2] * (1 - k) + lean * k);
       t.update?.(clock, state.speed * k, breeze, dt);
     }
   }

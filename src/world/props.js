@@ -160,12 +160,13 @@ export function createWorldProps(scene, world, sky) {
   const rand = seededRandom(190012);
   const height = world.getTerrainHeight;
   const solid = (x, z, r) => world.block({ x, z, r });
+  const clear = (x, z, r) => world.solids.push({ x, z, r }); // what is put down later keeps its distance, feet and wheels do not mind
   // A box w by d, its middle at a, b in the frame of whatever stands at x, z
   const boxed = (x, z, turn, w, d, a = 0, b = 0, more) => world.block({ x: x + a * Math.cos(turn) + b * Math.sin(turn), z: z - a * Math.sin(turn) + b * Math.cos(turn), w, d, turn, ...more });
   // The four walls of build.ruin(w, d), with the way in at the front
   function roofless(x, z, turn, w, d) {
     const half = w / 2 - 0.7;
-    for (const [long, wide, a, b] of [[w, 0.55, 0, d / 2], [half, 0.55, -w / 2 + half / 2, -d / 2], [half, 0.55, w / 2 - half / 2, -d / 2], [0.55, d, -w / 2, 0], [0.55, d, w / 2, 0]]) boxed(x, z, turn, long, wide, a, b);
+    for (const [long, wide, a, b] of [[w, 0.55, 0, d / 2], [half, 0.55, -w / 2 + half / 2, -d / 2], [half, 0.55, w / 2 - half / 2, -d / 2], [0.55, d, -w / 2, 0], [0.55, d, w / 2, 0]]) boxed(x, z, turn, wide === d ? 0.95 : long, wide === d ? d : 0.95, a, b, { r: Math.hypot(long, wide) / 2 });
   }
 
   const place = (object, x, z, turn = 0, sink = 0) => {
@@ -174,6 +175,13 @@ export function createWorldProps(scene, world, sky) {
     scene.add(object);
     return object;
   };
+  // Makes a thing solid as it stands, see wrap() in island.js
+  function hard(object) {
+    object.updateWorldMatrix(true, true);
+    const made = [];
+    object.traverse((o) => o.isMesh && made.push(...world.wrap([o.geometry], o.matrixWorld)));
+    return (object.userData.solids = made);
+  }
   // A spot next to the road, "off" metres to one side (negative for the other), and the turn that faces the road
   function beside(u, v, off, along = 0) {
     const i = world.roadNear(u, v);
@@ -232,7 +240,15 @@ export function createWorldProps(scene, world, sky) {
     }
     skirt(s.x, s.z, w + 0.3, d + 0.3, s.turn, look.work && seededRandom(v));
     boxed(s.x, s.z, s.turn, w, d, 0, 0, { r: w * 0.56 });
-    if (look.porch) boxed(s.x, s.z, s.turn, 1.5, 1.9, 0, -d / 2 - 0.9);
+    if (look.porch) boxed(s.x, s.z, s.turn, 1.9, 1.5, 0, -d / 2 - 0.7);
+    built.updateMatrixWorld();
+    world.wrap(built.userData.loose, built.matrixWorld);
+    // You climb the doorsteps. The van does not.
+    for (const o of built.userData.steps) {
+      const at = { x: s.x + o.x * c + o.z * k, z: s.z - o.x * k + o.z * c, w: o.w, d: o.d, turn: s.turn };
+      world.raise({ ...at, y: sunk + o.y, on: 'stone' });
+      if (sunk + o.y > height(at.x, at.z) + 0.1) world.block({ ...at, low: true, water: true }, false);
+    }
     if (look.shed) boxed(s.x, s.z, s.turn, 2.35, d * 0.66 + 0.1, w / 2 + 1.1, d * 0.08);
     world.mow(s.x, s.z, w * 0.5 + 3.4);
     const door = d / 2 + (look.porch ? 1.9 : 0.6);
@@ -254,17 +270,15 @@ export function createWorldProps(scene, world, sky) {
   const end = world.roadSamples[pierEnd];
   const out = new THREE.Vector3().subVectors(end, world.roadSamples[inland[4]]).setY(0).normalize();
   place(build.jetty(), end.x + out.x * 5, end.z + out.z * 5, Math.atan2(out.x, out.z)).position.y = end.y - 0.55;
+  world.raise({ x: end.x + out.x * 15.5, z: end.z + out.z * 15.5, turn: Math.atan2(out.x, out.z), w: 9.5, d: 29, y: end.y + 0.05 });
   for (const a of [0, 7, 14, 21]) world.mow(end.x + out.x * a, end.z + out.z * a, 7);
   boxed(end.x + out.x * 5, end.z + out.z * 5, Math.atan2(out.x, out.z), 4.4, 2.9, -4.6, -2); // the waiting room
+  for (const a of [8, 14.5, 21, 27.5]) world.block({ x: end.x + out.x * a + out.z * 4, z: end.z + out.z * a - out.x * 4, r: 0.3, low: true }, false); // the bollards
   // Creels, rope and boxes along its edges, on the deck
   const gear = [[6, -3.6], [7.8, -3.2], [10.2, -3.7], [16, 3.3], [17.6, 3.5], [22, -3.4], [26, 3.4]].map(([a, b]) => [end.x + out.x * a - out.z * b, end.z + out.z * a + out.x * b, 0.85 + rand() * 0.35, end.y + 0.05]);
+  for (const [x, z] of gear) world.block({ x, z, r: 0.3, low: true }, false);
   // The van has just rolled off the ferry
   const start = { position: world.roadSamples[inland[1]], ahead: world.roadSamples[inland[5]] };
-  // Where feet go: the ground, or the deck of the jetty
-  world.standAt = (x, z) => {
-    const [a, b] = [(x - end.x) * out.x + (z - end.z) * out.z, (x - end.x) * out.z - (z - end.z) * out.x];
-    return Math.max(height(x, z), a > 1 && a < 29.3 && Math.abs(b) < 4.6 ? end.y + 0.05 : -Infinity);
-  };
 
   /* ---------- Kilmoran. One lit bookshop, the rest is dark after the season. ---------- */
   home(792, 372, 11, { w: 10.5, d: 6, ink: '#d9ab52', door: '#35586a', trim: '#efe6d2', lit: true, shop: true });
@@ -284,12 +298,13 @@ export function createWorldProps(scene, world, sky) {
   home(552, 497, 22, { w: 8.2, lit: true, thatched: true });
   home(520, 440, 62, { w: 7.4, shed: 1 });
   const box = beside(528, 462, 4.6, -7);
-  place(build.postbox(), box.x, box.z);
+  hard(place(build.postbox(), box.x, box.z));
 
   /* ---------- Bealach na Gaoithe: the weather station, on the edge ---------- */
   const passNormal = world.roadNormalsXZ[world.roadNear(566, 338)];
   const pass = beside(566, 338, passNormal.x < 0 ? 8 : -8);
   const station = place(build.weatherStation((x, z) => height(pass.x + x, pass.z + z) - height(pass.x, pass.z), world.land), pass.x, pass.z);
+  hard(station);
 
   const ravenAt = [pass.x, height(pass.x, pass.z) + 2.55, pass.z];
 
@@ -300,7 +315,8 @@ export function createWorldProps(scene, world, sky) {
   const light = place(build.lighthouse((x, z) => height(...fromTower(x, z)) - lhY), lhX, lhZ, aim);
   light.position.y = lhY;
   const keeper = fromTower(10.4, 1.8);
-  solid(lhX, lhZ, 5.6);
+  clear(lhX, lhZ, 5.6);
+  world.block({ x: lhX, z: lhZ, r: 5.1 }, false); // at the height of a knee: there is a way between it and the house
   boxed(...keeper, aim, 8.5, 5.6);
   boxed(...keeper, aim, 2.35, 3.8, 5.35, 0.45);
   world.mow(...keeper, 7.5);
@@ -318,13 +334,15 @@ export function createWorldProps(scene, world, sky) {
   };
   const cafe = work.cafe;
   const front = place(build.cafeFront(9.2, 5.6, (x, z) => height(cafe.x + x * Math.cos(cafe.turn) + z * Math.sin(cafe.turn), cafe.z - x * Math.sin(cafe.turn) + z * Math.cos(cafe.turn)) - height(cafe.x, cafe.z) + 0.2), cafe.x, cafe.z, cafe.turn, 0.2);
+  for (const part of front.children) if (part.name === 'open') hard(part);
   // Two sheep at the shop. They are not customers, they like the wall.
   for (const [art, a, b, tall] of [['mouton-couche', 2.3, 3.6, 0.74], ['mouton-couche-2', -3.1, 4.3, 0.78]]) {
     const s = work.epicerie;
-    place(createCutout(art, tall), s.x + a * Math.cos(s.turn) - b * Math.sin(s.turn), s.z - a * Math.sin(s.turn) - b * Math.cos(s.turn), 0, 0.02);
+    const { position: p } = place(createCutout(art, tall), s.x + a * Math.cos(s.turn) - b * Math.sin(s.turn), s.z - a * Math.sin(s.turn) - b * Math.cos(s.turn), 0, 0.02);
+    world.block({ x: p.x, z: p.z, r: 0.4, low: true }, false);
   }
   const way = beside(546, 484, 5, -17);
-  place(build.roadBoard(), way.x, way.z, way.turn + Math.PI / 2, 0.04);
+  hard(place(build.roadBoard(), way.x, way.z, way.turn + Math.PI / 2, 0.04));
 
   /* ---------- Tràigh Bhàn ---------- */
   const [bx, bz] = fromMap(384, 290);
@@ -342,6 +360,7 @@ export function createWorldProps(scene, world, sky) {
   const [far, near] = [1.7, -1.7].map((t) => height(bx + Math.sin(log.rotation.y) * t, seatZ + Math.cos(log.rotation.y) * t));
   log.rotation.order = 'YXZ';
   log.rotation.x = -Math.atan2(far - near, 3.4);
+  hard(log);
   rocks.dab(bx, seatZ, log.rotation.y, 1.9, 5.4);
   beachSeat.perch = beachSeat.position.clone().addScaledVector(beachSeat.back, 0.42).setY(beachSeat.position.y + 0.27);
   for (const [name, ahead, side, scale, turn] of [['split', 5.2, 4.6, 0.42, 1], ['lone', 3.4, -4.6, 0.46, 2.6], ['tall', 17, 13, 0.8, 3.6]]) {
@@ -349,6 +368,7 @@ export function createWorldProps(scene, world, sky) {
   }
   const boat = place(build.rowboat(), bx + 17, seatZ + 2, 1.9);
   boat.position.y += 0.2;
+  hard(boat);
   const wet = (low, high) => (y, x, z) => y > low && y < high && world.coverAt(x, z).sand > 0.2;
   const animals = createAnimals(scene, world);
   for (const [art, dx, low, high, flip] of [['vache', -24, 0.08, 0.35, false], ['vache', -30, 0.02, 0.2, true], ['vache', 32, 0.5, 1.3, false], ['vache-brune', 46, 1.6, 2.6, true]]) {
@@ -505,7 +525,7 @@ export function createWorldProps(scene, world, sky) {
 
   /* ---------- Loose stones, and the stacks out at sea ---------- */
   for (const [name, u, v, scale, turn] of [['needle', 321, 270, 5.6, 0.4], ['door', 448, 236, 5.4, 1.2], ['door', 181, 329, 5.8, 2.2]]) rocks.add(name, ...fromMap(u, v), { scale, turn, stand: 1 });
-  const traces = createTraces(scene, world, { wall, roadside, beside, skirt, solid, boxed, roofless, settle, busy: walls, reeds: plants.roseaux, rocks, graves, jetty: { end, out }, empty: stillOut }, sky);
+  const traces = createTraces(scene, world, { wall, roadside, beside, skirt, solid, boxed, roofless, settle, clear, busy: walls, reeds: plants.roseaux, rocks, graves, jetty: { end, out }, empty: stillOut }, sky);
   rocks.scatter([...walls, [pass.x, pass.z], [box.x, box.z]], skirt);
 
   scene.add(createShelter(world, tufts, { ...plants, casier: gear }));
@@ -612,6 +632,7 @@ export function createWorldProps(scene, world, sky) {
   const posts = new THREE.InstancedMesh(...build.signPost(), signs.length);
   const plates = build.painted('panneau', 0.9, 0.9, signs.length * 2);
   signs.forEach(({ x, z, turn }, k) => {
+    world.block({ x, z, r: 0.06 }, false);
     const m = new THREE.Matrix4().makeRotationY(turn).setPosition(x, height(x, z) - 0.1, z);
     posts.setMatrixAt(k, m);
     // Written on both sides
@@ -712,7 +733,10 @@ export function createWorldProps(scene, world, sky) {
     const [c, k, x, z] = [Math.cos(yardOf.turn), Math.sin(yardOf.turn), a * (yardOf.w / 2 + 4), b * (yardOf.d / 2 + 3)];
     return [yardOf.x + x * c + z * k, yardOf.z - x * k + z * c];
   }).find(([x, z]) => world.queryRoad(x, z).dist > 7 && !walls.some(([a, b]) => Math.hypot(a - x, b - z) < 3.4) && !houses.some((h) => h !== yardOf && Math.hypot(h.x - x, h.z - z) < h.w / 2 + 3.4));
-  if (line) place(washing(), ...line, yardOf.turn + 0.35, 0.05);
+  if (line) {
+    place(washing(), ...line, yardOf.turn + 0.35, 0.05);
+    world.block({ x: line[0], z: line[1], w: 5.7, d: 0.2, turn: yardOf.turn + 0.35 }, false);
+  }
   const sock = windsock();
   sock.position.set(2.2, 5.15, 0.8);
   station.add(sock);

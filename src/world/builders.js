@@ -167,6 +167,7 @@ export function quads(list) {
 const FOOT = -1.5; // walls go on underground, for the slopes
 const DEEP = 0.27; // how thick a wall looks in a window
 const STONE = '#a9a29b';
+const STEP = { high: 0.06, deep: 0.75, out: 0.675 }; // the doorstep: its top, and how far it comes out of the wall
 
 // The marks, and others between them, never more than step apart
 const spread = (marks, step) => [...marks].sort((a, b) => a - b).flatMap((v, i, all) => {
@@ -200,7 +201,7 @@ function wall(w, h, holes, { ink, trim, what = LIME }, eaves) {
     band(0.13, t - Math.max(b, FOOT), r + 0.065, (t + b) / 2);
     band(o.w + 0.34, 0.16, o.x, t + 0.08);
     if (b > 0.2) parts.push(piece(box(o.w + 0.36, 0.1, DEEP + 0.16).translate(o.x, b - 0.05, 0.08 - DEEP / 2), PLAIN, STONE, { warm: (x, y) => (o.lit && y > b - 0.05 ? 0.9 : 0), dark: (x, y) => (y < b - 0.05 ? 0.5 : 0) }));
-    else if (what === LIME) parts.push(piece(box(o.w + 0.5, 0.5, 0.75).translate(o.x, b - 0.24, 0.3), PLAIN, STONE, { warm: o.open ? 0.4 : 0 }));
+    else if (what === LIME) parts.push(piece(box(o.w + 0.5, 0.5, STEP.deep).translate(o.x, b - 0.24, STEP.out - STEP.deep / 2), PLAIN, STONE, { warm: o.open ? 0.4 : 0 }));
   }
   return parts;
 }
@@ -315,7 +316,7 @@ export function house(w, d, { ink = '#efe9dc', door = '#5b6f6a', trim = '#c3bcb4
   const parts = thatched ? [...block(w, d, H, look), ...thatch(w, d, H, rise)] : gabled(w, d, H, rise, look);
   if (what !== BOARDS) for (const s of [-1, 1]) parts.push(...chimney(s * (thatched ? w / 2 - 1.5 : w / 2 - 0.4), H + rise + (thatched ? 0.25 : 0.42), ink, thatched ? 1.2 : 1.5));
   const spill = Object.entries(SIDES).flatMap(([side, [turn, end]]) => look[side].filter((o) => o.lit).map((o) => ({ x: o.x, out: end ? w / 2 : d / 2, turn, w: o.w, door: o.y < 0.2 })));
-  if (work) parts.push(...WORK[work].around(w, d, ground, H, rise));
+  const loose = work ? WORK[work].around(w, d, ground, H, rise) : []; // what leans on the walls, and stops you
   if (porch) {
     // Its ridge runs out from the house, and the door is in its gable
     const nib = gabled(1.5, 1.9, 2.25, 0.8, { ink, trim, right: [entry], left: [], front: [], back: [] });
@@ -335,13 +336,27 @@ export function house(w, d, { ink = '#efe9dc', door = '#5b6f6a', trim = '#c3bcb4
     parts.push(piece(box(0.05, 0.84, 0.84).translate(x, 2.42, z - 0.62), PLAIN, '#24333f'), piece(box(0.05, 0.05, 1.15).translate(x, 2.9, z - 0.55), PLAIN, '#2c2f3c'));
     parts.push(piece(new THREE.CylinderGeometry(0.05, 0.2, 0.2, 8).translate(0, 2.62, z - 0.3), PLAIN, '#2c2f3c'), piece(new THREE.SphereGeometry(0.09, 8, 6).translate(0, 2.52, z - 0.3), GLOW, '#ffd08a'), piece(box(0.04, 0.04, 0.34).translate(0, 2.74, z - 0.16), PLAIN, '#2c2f3c'));
     for (const cx of [1.25, 2.0]) {
-      parts.push(piece(box(0.66, 0.34, 0.4).translate(cx, 0.17, z - 0.3), BOARDS, '#a08a6c'));
-      for (let k = 0; k < 7; k++) parts.push(piece(box(0.066, 0.2 + rand() * 0.1, 0.24).rotateZ((rand() - 0.5) * 0.16).translate(cx - 0.25 + k * 0.083, 0.4, z - 0.3), PLAIN, ['#2f6f6a', '#cdb98f', '#8d3f35', '#35506e', '#b9a14e', '#5c5d6b'][Math.floor(rand() * 6)]));
+      loose.push(piece(box(0.66, 0.34, 0.4).translate(cx, 0.17, z - 0.3), BOARDS, '#a08a6c'));
+      for (let k = 0; k < 7; k++) loose.push(piece(box(0.066, 0.2 + rand() * 0.1, 0.24).rotateZ((rand() - 0.5) * 0.16).translate(cx - 0.25 + k * 0.083, 0.4, z - 0.3), PLAIN, ['#2f6f6a', '#cdb98f', '#8d3f35', '#35506e', '#b9a14e', '#5c5d6b'][Math.floor(rand() * 6)]));
     }
     // The foot of the wall in the colour of the door
     for (const s of [-1, 1]) parts.push(piece(box(w / 2 - 0.72, 0.5 - FOOT, 0.06, 4, 1, 1).translate(s * (w / 4 + 0.33), (0.5 + FOOT) / 2, z - 0.02), LIME, '#3b6b6e'), piece(box(0.06, 0.5 - FOOT, d - 0.1).translate(s * (w / 2 + 0.02), (0.5 + FOOT) / 2, 0), LIME, '#3b6b6e'));
   }
 
+  // Doorsteps. Where the ground falls away, more of them go down to the grass. { x, z, w, d, y }, for whoever climbs them.
+  const steps = [];
+  for (const o of look.what && look.what !== LIME ? [] : porch ? [entry] : look.front.filter((o) => o.y < 0.2)) {
+    const wall = -d / 2 - (porch ? 1.45 : 0);
+    const add = (out, deep, y, wide) => steps.push({ x: -o.x, z: wall - out + deep / 2, w: wide, d: deep, y });
+    add(STEP.out, STEP.deep, STEP.high, o.w + 0.5);
+    for (let k = 1; k < 5; k++) {
+      const [out, y] = [STEP.out + k * 0.32, STEP.high - k * 0.2];
+      if (y < ground(-o.x, wall - out) + 0.06) break;
+      add(out, 0.36, y, o.w + 0.5 + k * 0.24);
+      parts.push(piece(box(o.w + 0.5 + k * 0.24, 0.7, 0.36).translate(-o.x, y - 0.35, wall - out + 0.18), PLAIN, STONE));
+    }
+  }
+  parts.push(...loose);
   // Nothing in it is quite straight: walls lean in, the ridge sags, corners wander
   const geo = mergeGeometries(parts);
   const [pos, made] = [geo.attributes.position, geo.attributes.made];
@@ -355,7 +370,7 @@ export function house(w, d, { ink = '#efe9dc', door = '#5b6f6a', trim = '#c3bcb4
   }
   const built = new THREE.Mesh(geo, builtMat());
   built.castShadow = built.receiveShadow = true;
-  built.userData.spill = spill;
+  Object.assign(built.userData, { spill, steps, loose });
   return built;
 }
 

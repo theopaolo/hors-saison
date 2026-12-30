@@ -10,8 +10,8 @@ import { IRON, PLAIN, STONE, WOOD, wornMesh } from './worn.js';
 
 // The small things: what lies on the quay, what the sea has brought, what children have built, what somebody has lost.
 // The words for them are LOOKS and LOST in story.js. Here is where they are.
-// put, beside, from, at: see traces.js. graves: the nine without a name. jetty: its landward end, and the way out to sea.
-export function createOutside(scene, world, { put, beside, from, at, boxed, solid, settle, graves, jetty, spots, busy }) {
+// put, beside, from, at, clear: see traces.js. graves: the nine without a name. jetty: its landward end, and the way out to sea.
+export function createOutside(scene, world, { put, beside, from, at, boxed, solid, clear, settle, graves, jetty, spots, busy }) {
   const rand = seededRandom(1884);
   const height = world.getTerrainHeight;
   const looks = {}; // id: { position, lift }
@@ -25,11 +25,11 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   // a: metres out to sea, b: to the side with the bollards
   const quay = (a, b) => [end.x + out.x * a + out.z * b, end.z + out.z * a - out.x * b];
   const lay = (list, a, b, turn = 0, up = 0) => put(list, ...quay(a, b), seaward + turn, { level: true, y: deck + up });
-  const stop = (a, b, w, d, turn = 0) => boxed(...quay(a, b), seaward + turn, w, d, 0, 0, { low: true });
+  const stop = (a, b, w, d) => clear(...quay(a, b), Math.hypot(w, d) / 2);
 
   lay(left.netHeap(2.5, 1.7, 0.55, '#3f7a6c'), 13.6, -2.6, 0.3);
   lay(left.netHeap(1.3, 1.1, 0.4, '#4a6f8c', 4), 15.3, -3.1, 1.2);
-  stop(13.6, -2.6, 2.1, 1.3, 0.3);
+  stop(13.6, -2.6, 2.1, 1.3);
   mark('filet', ...quay(13.2, -1.6), 1.2, deck);
   // Eleven boxes, none of them from here
   [[0, 0, 0], [0, 0, 1], [0, 0, 2], [0.03, 0.02, 3], [0, 0.52, 0], [0.02, 0.5, 1], [0, 0.52, 2], [0.95, 0.1, 0], [0.92, 0.12, 1], [0.95, 0.62, 0]].forEach(([a, b, k], i) => lay(left.fishBox(['#5b7f8c', '#8c5a4a', '#5b7f8c', '#a89a5a', '#4f6f66'][i % 5]), 11.2 + b, 3.1 - a, Math.PI / 2 + (rand() - 0.5) * 0.12, k * 0.25));
@@ -52,7 +52,7 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   lay(left.pallet(), 18.2, -2.9, 0.2);
   lay([...left.pallet().map((g) => g.rotateX(1.25))], 9.3, -3.9, 0.1, 0.5);
   lay(left.barrow(), 3.6, 3.2, 1.35);
-  stop(3.6, 3.2, 1.3, 0.8, 1.35);
+  stop(3.6, 3.2, 1.3, 0.8);
   // The ladder at the end, with weed on its feet
   lay([...[-0.22, 0.22].map((x) => left.bar([x, -4.5, 0], [x, 0.7, 0], 0.05, 0.05, IRON, '#6a5a50')), ...Array.from({ length: 13 }, (_, k) => left.bar([-0.22, -4.2 + k * 0.36, 0], [0.22, -4.2 + k * 0.36, 0], 0.035, 0.035, IRON, '#6a5a50'))], 30.14, -1.8);
   // Buoys on a line along the hut, crab shells where the gulls have lunch, a bucket
@@ -98,7 +98,7 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   [[0, 0, 1.15, 0.3], [1.5, 0.35, 1, 0.7], [2.8, 1.1, 0.85, 1.3]].forEach(([a, b, s, turn]) => put(left.vertebra(s), whX + a, whZ + b, turn, { sink: 0.1 }));
   put([left.rib(1.25).translate(0, -0.25, 0)], whX - 1.6, whZ + 0.9, 0.5);
   put([left.rib(0.95).translate(0, -0.3, 0)], whX - 1.9, whZ + 1.7, 0.7);
-  solid(whX, whZ, 0.5);
+  clear(whX, whZ, 0.5);
   mark('baleine', whX, whZ + 0.4, 1.3);
 
   /* ---------- What children build ---------- */
@@ -118,7 +118,7 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   const flagMesh = wornMesh([flag, piece(new THREE.PlaneGeometry(0.42, 0.24).rotateY(Math.PI).translate(0.22, 0, 0), PLAIN, '#a8393a')], world.land);
   flagMesh.position.set(...((p) => [p[0], height(den.x, den.z) + 1.6, p[1]])(from(den, 1.12, 0.5)));
   scene.add(flagMesh);
-  boxed(den.x, den.z, den.turn, 2.2, 0.9, 0, 0.25, { low: true });
+  clear(...from(den, 0, 0.25), Math.hypot(2.2, 0.9) / 2);
   mark('cabane', ...from(den, 0, -0.7), 1.3);
   // A dam on the burn behind the village
   const burn = world.burns[4];
@@ -316,6 +316,7 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   const over = { x: wet.p.x, z: wet.p.z, turn: wet.turn };
   const bank = Math.max(...[-2.1, 2.1].map((b) => height(...from(over, 0, b))));
   put([...[-0.2, 0.2].map((x) => piece(box(0.36, 0.09, 4.6).translate(x, 0, 0), WOOD, '#94897f', { warm: rand() })), ...[-1.9, 1.9].map((z) => piece(box(1.0, 0.16, 0.2).translate(0, -0.12, z), WOOD, '#7d7069')), piece(box(0.6, 0.025, 1.0).translate(0, 0.055, 0.2), PLAIN, '#8a6a45'), piece(box(0.42, 0.004, 0.09).translate(0, 0.07, 0.2), PLAIN, '#3a3038')], over.x, over.z, over.turn, { level: true, y: bank + 0.09 });
+  world.raise({ x: over.x, z: over.z, turn: over.turn, w: 0.76 + 0.3, d: 4.6, y: bank + 0.135 });
   mark('passerelle', over.x, over.z, 1.4, bank);
   const spit = trail.at(-1);
   const point = { x: spit[0] + 4, z: spit[1] + 3.6 };

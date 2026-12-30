@@ -286,6 +286,8 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
       free(x, z, from) {
         const [a, c, a0, c0] = [x - root.position.x, z, from.x - root.position.x, from.z];
         if (Math.abs(a) > w / 2 - 0.36 || c < -d / 2 + 0.34 || c > d / 2 - 0.16) return false;
+        const past = ({ x: px, z: pz }) => Math.hypot(x - px, z - pz) < Math.min(0.5, Math.hypot(from.x - px, from.z - pz) - 1e-5);
+        if (room.folk.some((who) => !who.away && past(who.mesh.position))) return false;
         return !room.blocks.some(([bx, bz, bw, bd]) => {
           const off = (px, pz) => Math.max(Math.abs(px - bx) - bw / 2, Math.abs(pz - bz) - bd / 2) - 0.24;
           return off(a, c) < 0 && off(a, c) < off(a0, c0) - 1e-5;
