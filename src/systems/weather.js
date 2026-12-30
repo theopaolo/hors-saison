@@ -118,7 +118,7 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
     return over();
   }
 
-  // Evening comes to whoever sits down to look at it, and it stays. The road only changes its light.
+  // Evening comes to whoever sits down to look at it. Drive on through it and it becomes night, which stays until you sleep. By day the road only changes its light.
   function update(dt, carPos, cameraMode, _wipersMode, wiperSwipeTriggered, { stage = 'october', resting = false, evening = false } = {}) {
     const late = ['dusk', 'night'].includes(over());
     if (resting !== rested) [rested, autoCycleTimer] = [resting, 0]; // the sun waits for you to be sitting
@@ -131,7 +131,7 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
       if (over() === 'dusk') toward(nextSky(stage)); // sit through it and it has become a night like any other
     }
     if (!posed && resting && autoCycleTimer >= EVENING && over() !== 'night') toward(late ? 'night' : 'dusk');
-    else if (!posed && !resting && !late && autoCycleTimer >= DAY) toward(nextSky(stage));
+    else if (!posed && !resting && !passing && autoCycleTimer >= DAY && over() !== 'night') toward(late ? 'night' : nextSky(stage));
 
     const tgt = posed || WEATHER_PRESETS[targetIndex];
     const k = clamp(dt * (tgt.slow || (passing ? 0.2 : 0.45)), 0, 1);

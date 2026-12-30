@@ -66,7 +66,7 @@ Le passage d'une saison à l'autre suit ces règles :
 - **Poster la lettre à Ishbel tourne la page.** Le joueur le décide, et le jeu le lui dit avant : "Après cette lettre, ce sera l'hiver."
 - **Rien ne se perd.** Une course commencée en automne se termine en hiver ou au printemps, avec une réplique adaptée. Mutazione raye les rendez-vous manqués, mais pas nous.
 - **Dormir ne coûte rien.** On se réveille dans la même saison, avec un autre temps.
-- **La lumière ne presse plus.** Il fait jour sur la route. Le soir vient quand on s'assoit pour le regarder ou quand on dort.
+- **La lumière ne presse plus.** Il fait jour sur la route. Le soir vient quand on s'assoit pour le regarder ou quand on dort. Après quelques minutes de route, ce soir devient la nuit, et elle dure jusqu'au prochain sommeil. Le Mile noir fait exception, pour ses lucioles : en automne et au printemps, le soir y tombe tout seul. Il tombe une fois par saison quand on passe devant, puis seulement quand on entre dans le bois, et le jour revient quand on s'éloigne. Il attend la fin de la pluie.
 
 Les trois journées secondaires deviennent des événements. La réservation d'Una est une course d'automne. La journée avec Roy commence quand Calum te confie le chien, en hiver, et finit quand tu le ramènes. Le retour d'avril reste l'épilogue.
 
