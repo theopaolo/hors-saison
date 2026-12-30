@@ -13,7 +13,7 @@ export const artUrl = (name) => urls[name];
 export const artNames = (like) => Object.keys(urls).filter((name) => like.test(name));
 
 // Shared by every material that sways
-export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uSnow: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uTrail: { value: null }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
+export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uSnow: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uVans: { value: [new THREE.Vector4(1e5), new THREE.Vector4(1e5)] }, uTrail: { value: null }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
 
 // Linear GLSL literal of an sRGB colour
 export const lin = (hex) => `vec3(${new THREE.Color(hex).toArray().map((v) => v.toFixed(5)).join(', ')})`;
@@ -43,9 +43,7 @@ export async function loadBrush() {
 // Shade is laid with a crayon: where light turns into shadow, only the tops of the grain catch it.
 // The grain sticks to things and doubles in size with every doubling of the distance, so a speck stays about two pixels wide.
 const CHUNK = THREE.ShaderChunk;
-CHUNK.lights_toon_pars_fragment = /* glsl */ `
-  uniform sampler2D uGrain;
-  float crayon = 0.5;
+export const GRAIN_GLSL = /* glsl */ `
   float grainAt(vec3 p, vec3 n, float away) {
     vec3 side = abs(n);
     vec2 q = side.y > max(side.x, side.z) ? p.xz : side.x > side.z ? p.zy : p.xy;
@@ -53,6 +51,11 @@ CHUNK.lights_toon_pars_fragment = /* glsl */ `
     float k = 3.6 * exp2(-floor(oct));
     return mix(texture2D(uGrain, q * k).r, texture2D(uGrain, q * k * 0.5).r, smoothstep(0.25, 0.75, fract(oct)));
   }
+`;
+CHUNK.lights_toon_pars_fragment = /* glsl */ `
+  uniform sampler2D uGrain;
+  float crayon = 0.5;
+  ${GRAIN_GLSL}
   float inked(float shadow) { // 0.32 is the darkest a shadow gets, see main.js
     float lit = (shadow - 0.32) / 0.68;
     return mix(0.32, 1.0, smoothstep(-0.16, 0.16, lit - 0.14 - 0.72 * crayon));
@@ -102,6 +105,25 @@ export const CLOUD_GLSL = /* glsl */ `
   uniform float uTime, uWind, uCloudShade, uWet;
   uniform vec4 uPress[2]; // x, z and reach of who pushes through the plants: the van, and you
   uniform highp sampler2D uTrail; // where the wheels went, see render/tracks.js
+  uniform vec4 uVans[2]; // x, z, then the sine and cosine of its yaw, both divided by its length next to the library's
+  // Where a point is next to a van: metres to its right, and behind its middle
+  vec2 byVan(vec2 p, int i) {
+    vec2 d = p - uVans[i].xy;
+    return vec2(d.x * uVans[i].w - d.y * uVans[i].z, d.x * uVans[i].z + d.y * uVans[i].w);
+  }
+  // Little of the sky comes in under a van, and none where a wheel stands. 0 in the open. rough: grain, eats into the rim.
+  float underVans(vec2 p, float rough) {
+    float dark = 0.0;
+    for (int i = 0; i < 2; i++) {
+      vec2 q = byVan(p, i);
+      if (dot(q, q) > 16.0) continue;
+      vec2 off = abs(q) - vec2(0.72, 2.1);
+      float side = length(max(off, 0.0)) + min(max(off.x, off.y), 0.0);
+      vec2 wheel = vec2(abs(q.x) - 0.92, 0.8 * min(abs(q.y + 1.5), abs(q.y - 1.36)));
+      dark = max(dark, max(0.75 * smoothstep(0.5, -0.25, side + (rough - 0.5) * 0.35), 0.92 * smoothstep(0.42, 0.12, length(wheel) + (rough - 0.5) * 0.12)));
+    }
+    return dark;
+  }
   // A plant that is pushed bends over its foot and keeps its length: xy where its top goes, z how high it still stands
   vec3 pressed(vec2 p) {
     vec2 a = p - uPress[0].xy, b = p - uPress[1].xy;
@@ -255,10 +277,21 @@ export const MELT = /* glsl */ `
     if (diffuseColor.a < 0.1) discard;
   }`;
 
+// A blade of grass between you and a low sun lets it through, yellower than it came. Only the light of the sun does that: in the shade, nothing.
+// Where the sun is comes from render/air.js. p: the root. bright: cloudShade() there.
+export const BACKLIT_GLSL = /* glsl */ `
+  uniform vec4 uAir[8];
+  float backlit(vec3 p, float bright) {
+    vec3 look = normalize(p - cameraPosition), sun = normalize(uAir[2].xyz * vec3(1.0, 0.35, 1.0));
+    return pow(max(dot(look, sun), 0.0), 3.0) * uAir[2].w * smoothstep(0.75, 1.15, bright);
+  }`;
+export const THROUGH = /* glsl */ `#include <lights_fragment_end>
+  reflectedLight.directDiffuse *= 1.0 + vThrough * vec3(3.2, 2.8, 1.0);`;
+
 // Upright card that turns to face whichever camera draws it. The shadow pass draws from the sun, so shadows stay full width.
 function billboard(shader, sway, place, strip) {
   Object.assign(shader.uniforms, wind);
-  shader.vertexShader = `varying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\n${place ? place.header : CLOUD_GLSL}\n${shader.vertexShader}`
+  shader.vertexShader = `varying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\nvarying float vThrough;\n${place ? place.header : CLOUD_GLSL}\n${shader.vertexShader}`
     .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);')
     .replace(
       '#include <project_vertex>',
@@ -272,6 +305,7 @@ function billboard(shader, sway, place, strip) {
       vTint = vec3(1.0);
       vPale = 0.0;
       vShown = 1.0;
+      vThrough = 0.0;
       vec3 trod = vec3(0.0, 0.0, 1.0); // see pressed()
       float flip = 0.0;
       ${place ? place.body : ''}
@@ -306,7 +340,7 @@ export function cutoutMaterial(name, sway = 0, place = null) {
   mat.onBeforeCompile = (shader) => {
     if (place) Object.assign(shader.uniforms, place.uniforms);
     billboard(shader, sway, place, strip);
-    shader.fragmentShader = `varying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\n${shader.fragmentShader}`.replace('#include <alphatest_fragment>', '').replace(
+    shader.fragmentShader = `varying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\nvarying float vThrough;\n${shader.fragmentShader}`.replace('#include <alphatest_fragment>', '').replace('#include <lights_fragment_end>', THROUGH).replace(
       '#include <color_fragment>',
       /* glsl */ `${strip > 1 && sway ? 'diffuseColor.a *= smoothstep(0.0, 0.09, vUp + (diffuseColor.g - 0.3) * 0.1); // the foot is lost in the grass' : ''}
       ${DRY_EDGE}

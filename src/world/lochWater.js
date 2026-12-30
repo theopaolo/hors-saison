@@ -11,11 +11,8 @@ const VERTEX = /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
   }`;
 
-const FRAGMENT = /* glsl */ `
-  varying vec3 vAt;
-  ${SKY_GLSL}
-  ${LAND_GLSL}
-  ${CLOUD_GLSL}
+// vec4 shoreIn(vec3 from, vec3 dir). After the sky, LAND_GLSL and CLOUD_GLSL.
+export const SHORE_GLSL = /* glsl */ `
   // The hills on the other side, upside down: walk along the mirrored ray until it meets the ground. a: 1 where it does.
   vec4 shoreIn(vec3 from, vec3 dir) {
     float t = 5.0, last = 0.0;
@@ -39,7 +36,14 @@ const FRAGMENT = /* glsl */ `
       t *= 1.2;
     }
     return vec4(0.0);
-  }
+  }`;
+
+const FRAGMENT = /* glsl */ `
+  varying vec3 vAt;
+  ${SKY_GLSL}
+  ${LAND_GLSL}
+  ${CLOUD_GLSL}
+  ${SHORE_GLSL}
   void main() {
     vec2 p = vAt.xz;
     float deep = vAt.y - landHeight(p);

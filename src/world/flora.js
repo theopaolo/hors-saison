@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { seededRandom } from './noise.js';
 import { LAND_GLSL } from './island.js';
-import { artTexture, card, CLOUD_GLSL, cutoutMaterial, DRY_EDGE, MELT, paint, SOFT, wind } from './paint.js';
+import { artTexture, BACKLIT_GLSL, card, CLOUD_GLSL, cutoutMaterial, DRY_EDGE, MELT, paint, SOFT, THROUGH, wind } from './paint.js';
 
 // Many plants are beside or behind the lens. Their vertices stop here, before the dear part: reading the land.
 // reach: metres it may stand up or lean out from its root
@@ -77,7 +77,7 @@ export function createFlora(scene, world) {
     const place = {
       id: sp.name,
       uniforms: world.land,
-      header: `attribute vec4 aSeed;\n${LAND_GLSL}\n${CLOUD_GLSL}`,
+      header: `attribute vec4 aSeed;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${BACKLIT_GLSL}`,
       body: /* glsl */ `
         ${wrap(sp.span, 0.32)}
         float drift = midBrush.b * 0.6 + farBrush.b * 0.5 - 0.05;
@@ -93,7 +93,9 @@ export function createFlora(scene, world) {
         trod = pressed(root);
         cardOrigin = vec3(root.x, ground - tall * 0.04, root.y);
         cardMatrix = mat4(tall * ASPECT, 0, 0, 0, 0, tall, 0, 0, 0, 0, 1, 0, cardOrigin, 1);
-        vTint = cloudShade(root) * (0.78 + 0.4 * fract(aSeed.x * 91.0)) * mix(vec3(1.05, 0.98, 0.9), vec3(0.94, 1.0, 1.06), fract(aSeed.y * 53.0));`,
+        vec3 light = cloudShade(root);
+        vThrough = backlit(cardOrigin, light.x) * smoothstep(0.1, 0.7, uv.y) * 0.7;
+        vTint = light * (0.78 + 0.4 * fract(aSeed.x * 91.0)) * mix(vec3(1.05, 0.98, 0.9), vec3(0.94, 1.0, 1.06), fract(aSeed.y * 53.0));`,
     };
     const mat = cutoutMaterial(sp.name, sp.sway, place);
     place.body = place.body.replace('ASPECT', mat.userData.aspect.toFixed(4));
@@ -136,7 +138,7 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
   mat.customProgramCacheKey = () => `grass${span}`;
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, wind, world.land);
-    shader.vertexShader = `uniform float uWinter; attribute vec4 aSeed;\nvarying vec3 vFoot;\nvarying vec3 vTip;\nvarying float vUp;\nvarying float vShown;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${shader.vertexShader}`
+    shader.vertexShader = `uniform float uWinter; attribute vec4 aSeed;\nvarying vec3 vFoot;\nvarying vec3 vTip;\nvarying float vUp;\nvarying float vShown;\nvarying float vThrough;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${BACKLIT_GLSL}\n${shader.vertexShader}`
       .replace('#include <defaultnormal_vertex>', `${wrap(span, 0.3)}\nvec3 transformedNormal = mat3(viewMatrix) * landNormal(reliefHere);`)
       .replace(
         '#include <project_vertex>',
@@ -160,7 +162,9 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
         grassWorld.y += position.y * tall * trod.z * (1.0 - 0.3 * gust * uWind);
         vMapUv.x = (floor(aSeed.z * 4.0) + 0.5 + (uv.x - 0.5) * (fract(aSeed.z * 37.0) < 0.5 ? -1.0 : 1.0)) / 4.0;
         float tone = clamp(0.34 + (midBrush.r - 0.5) * 0.4 + (aSeed.w - 0.5) * 0.45 + (farBrush.b - 0.5) * 1.1, 0.0, 1.0);
-        vec3 light = cloudShade(root) * mix(0.8, 1.16, smoothstep(0.25, 0.75, midBrush.b * 0.45 + farBrush.b * 0.6));
+        vec3 sunny = cloudShade(root);
+        vThrough = backlit(vec3(root.x, ground, root.y), sunny.x) * smoothstep(0.0, 0.8, position.y);
+        vec3 light = sunny * mix(0.8, 1.16, smoothstep(0.25, 0.75, midBrush.b * 0.45 + farBrush.b * 0.6)) * (1.0 - 0.7 * underVans(root, 0.5));
         float dry = bleach(root);
         vFoot = turf(moor, dry, tone * 0.8, 0.5) * light;
         vTip = turf(moor, dry, min(tone + 0.32, 1.0), 0.5) * light * (1.0 + gust * (0.35 + uWind * 0.45));
@@ -171,13 +175,14 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
       )
       // Shadow is read at the root so a tuft is lit as one piece
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(root.x, ground + 0.05, root.y, 1.0);');
-    shader.fragmentShader = `varying vec3 vFoot;\nvarying vec3 vTip;\nvarying float vUp;\nvarying float vShown;\n${shader.fragmentShader}`
+    shader.fragmentShader = `varying vec3 vFoot;\nvarying vec3 vTip;\nvarying float vUp;\nvarying float vShown;\nvarying float vThrough;\n${shader.fragmentShader}`
       .replace('#include <color_fragment>', /* glsl */ `
         diffuseColor.a *= smoothstep(0.02, 0.3, vUp + (diffuseColor.g - 0.4) * 0.3); // the foot melts into the ground
         ${DRY_EDGE}
         ${MELT}
         diffuseColor.rgb = mix(vFoot, vTip, clamp(vUp * 1.2 + (diffuseColor.g - 0.4) * 0.4, 0.0, 1.0)) * mix(1.0, 0.72 + diffuseColor.g * 0.6, smoothstep(0.05, 0.5, vUp));`)
-      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+      .replace('#include <lights_fragment_end>', THROUGH);
   };
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = `herbe ${span}`;

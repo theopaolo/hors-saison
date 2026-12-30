@@ -30,6 +30,7 @@ import { createThoughts } from './systems/thoughts.js';
 import { createHome } from './systems/home.js';
 import { createFlora } from './world/flora.js';
 import { createPebbles } from './world/pebbles.js';
+import { createPuddles } from './world/puddles.js';
 import { createRooms, ROOMS_ART } from './world/rooms.js';
 import { artNames, artTexture, artUrl, loadArt, loadBrush, wind } from './world/paint.js';
 import { createNames, placeAt } from './world/places.js';
@@ -143,6 +144,7 @@ scene.traverse((o) => { // a lamp that disappears would have every shader built 
 });
 rooms.keep(sunLight.target, splashes.mesh);
 const leaveOut = createUnseen(scene, world, camera);
+const puddles = createPuddles(renderer, scene, world, skyAndWater.sky);
 const passage = createPassage({ scene, camera, world, props, car, weather });
 const album = await albumReady;
 const saved = album?.saved;
@@ -970,6 +972,7 @@ function animate(now = 0) {
   particles.update(dt, elapsed, weather.current, car.state);
   tracks.update(elapsed, car.state, foot.state);
   wind.uPress.value[0].set(car.state.position.x, car.state.position.z, 2.6, 0);
+  wind.uVans.value[0].set(car.state.position.x, car.state.position.z, Math.sin(car.state.yaw), Math.cos(car.state.yaw));
   wind.uPress.value[1].set(foot.state.position.x, foot.state.position.z, foot.state.active ? 0.9 : 0, 0);
   props.update(dt, elapsed, weather.current.wind, weather.current.darkness, camera, activePos, car.state);
   if (gameStarted && !isReading()) roy.update(mine);
@@ -1037,6 +1040,7 @@ function animate(now = 0) {
   lookAtWhatMatters();
   foot.walker.visible = foot.state.active && !viewfinder.isRaised; // you are the one holding the camera
   leaveOut();
+  if (!foot.state.room) puddles(camera, [...(inside() ? [] : [car.root]), traffic.root, foot.walker, props.animals.roy.mesh, ...props.people.map((p) => p.mesh)]);
   view.render(dt);
   if (!gameStarted) cover.render(dt);
 }

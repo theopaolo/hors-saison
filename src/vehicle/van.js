@@ -145,6 +145,7 @@ export function createVanModel() {
     const steer = new THREE.Group();
     steer.position.set(s * 0.9, WHEEL, z);
     const spin = kit().add(tyre(WHEEL), '#33323a').add(hub(s), CREAM);
+    spin.add(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 20), '#2a2a31', [0, 0, 0], [0, 0, Math.PI / 2]); // or a puddle shows that the wheels are hollow
     for (let k = 0; k < 6; k++) spin.add(new THREE.SphereGeometry(0.012, 6, 5), STEEL, [s * 0.065, Math.cos(k) * 0.115, Math.sin(k) * 0.115]);
     const mesh = spin.mesh();
     steer.add(mesh);

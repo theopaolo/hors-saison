@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { artTexture, softBox } from './paint.js';
+import { artTexture, softBox, wind } from './paint.js';
 import { clamp, lerp } from './noise.js';
 import { bodywork, cutout, kit, lofted, tyre } from '../vehicle/shell.js';
 
@@ -158,6 +158,7 @@ export function createLocalTraffic(scene, world) {
     const pitch = Math.atan2(hAhead - hBehind, 3.2);
     vanGroup.rotation.order = 'YXZ';
     vanGroup.rotation.set(pitch, yaw, 0);
+    wind.uVans.value[1].set(wx, wz, Math.sin(yaw) / 0.87, Math.cos(yaw) / 0.87);
 
     // Wheel spin
     state.wheelSpin += (state.speed / 0.36) * dt;
@@ -178,6 +179,7 @@ export function createLocalTraffic(scene, world) {
 
   return {
     state,
+    root: vanGroup,
     answer({ position, yaw }) {
       const dx = state.position.x - position.x;
       const dz = state.position.z - position.z;

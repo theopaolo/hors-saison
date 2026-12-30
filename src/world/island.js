@@ -10,9 +10,9 @@ import linesUrl from '../island/lines.webp';
 
 // Lossay, baked by tools/island/build.py. One map unit is 5 m, and the map's (480, 360) is the origin.
 const [NX, NZ] = roads.size;
-const CELL = roads.cell;
-const X0 = (-(NX - 1) * CELL) / 2;
-const Z0 = -1325;
+export const CELL = roads.cell;
+export const X0 = (-(NX - 1) * CELL) / 2;
+export const Z0 = -1325;
 const [LOW, HIGH] = roads.range;
 const SPAN_X = (NX - 1) * CELL;
 const SPAN_Z = 2650;
@@ -456,6 +456,27 @@ export const LAND_GLSL = /* glsl */ `
   // A carved surface: xy how the plane leans, z its edges, pale on a ridge and dark in a crack, around 0
   vec3 facet(vec2 q) { return texture2D(uFacets, q).rgb - 0.5; }`;
 
+// The road, for the ground and for the water that stands on it (puddles.js)
+export const PUDDLES_NEAR = 'smoothstep(180.0, 130.0, away)'; // where puddles.js draws them. Further off they are one pale ink.
+export const ROAD_GLSL = /* glsl */ `
+  // far: metres to the middle of the road. x: the same with a sign for the side, y: with an edge that wanders, z: 1 in the tracks of the wheels.
+  // lane: see laneTexture(). worn: strokes that run along it.
+  vec3 roadAt(vec2 p, float far, float slow, float rough, out vec3 lane, out vec3 worn) {
+    lane = texture2D(uLane, linesUv(p)).rgb;
+    // Where two roads meet the sign flips: there, fall back on the plain distance
+    float side = abs(lane.x) < far - 1.3 ? far : lane.x;
+    float along = lane.y > 0.5 ? p.x : p.y;
+    side += (slow - 0.5) * 1.2;
+    worn = texture2D(uStrokes, vec2(along * 0.045, side * 0.1)).rgb;
+    return vec3(side, far + (worn.r - 0.5) * 0.5 + (slow - 0.5) * 0.9 + (rough - 0.5) * 0.3, smoothstep(0.42, 0.26, abs(abs(side) - 0.9) + (rough - 0.5) * 0.12));
+  }
+  // How far the water is from filling a hollow, 0 and below where it stands, and how wide its rim is: about a pixel, or it turns into steps
+  vec2 dryAt(vec2 p, float track, float slow, float rough) {
+    float low = (1.0 - textureLod(uBrush, p * 0.043 + 0.1, 1.0).b) * 0.75 + (1.0 - slow) * 0.25 + track * 0.045;
+    float rim = clamp(fwidth(low) * 1.6, 0.012, 0.08);
+    return vec2(${PUDDLE.toFixed(3)} - 0.09 * uWet - low - (rough - 0.5) * 0.02 * smoothstep(0.04, 0.012, rim), rim);
+  }`;
+
 /* ---------- Ground: nested grids that follow the camera, each twice as coarse as the last ---------- */
 function createGround(land) {
   const N = 160;
@@ -509,7 +530,7 @@ function createGround(land) {
         vec3 transformed = vec3(xz.x, y, xz.y);
         vLand = transformed;`
       );
-    shader.fragmentShader = `varying vec3 vLand;\nuniform float uSnow;\nuniform vec4 uBeds[${BEDS.length}];\n${LAND_GLSL}\n${CLOUD_GLSL}\n${SEABED}\n${shader.fragmentShader}`
+    shader.fragmentShader = `varying vec3 vLand;\nuniform float uSnow;\nuniform vec4 uBeds[${BEDS.length}];\n${LAND_GLSL}\n${CLOUD_GLSL}\n${ROAD_GLSL}\n${SEABED}\n${shader.fragmentShader}`
       .replace('void main() {', `${STRAND}\nvoid main() {`) // after the air, which it reads
       .replace('#include <color_fragment>', GROUND_COLOR)
       .replace(
@@ -751,18 +772,13 @@ const GROUND_COLOR = /* glsl */ `
   // Single-track road: a worn verge, one flat ink of tarmac, two darker tracks, grass on the crown
   float onRoad = 0.0;
   if (lines.x < 7.0) {
-    vec3 lane = texture2D(uLane, linesUv(p)).rgb;
-    // Where two roads meet the sign flips: there, fall back on the plain distance
-    float side = abs(lane.x) < lines.x - 1.3 ? lines.x : lane.x;
-    float along = lane.y > 0.5 ? p.x : p.y;
-    side += (slow - 0.5) * 1.2;
-    vec3 worn = texture2D(uStrokes, vec2(along * 0.045, side * 0.1)).rgb;
-    float edge = lines.x + (worn.r - 0.5) * 0.5 + (slow - 0.5) * 0.9 + (rough - 0.5) * 0.3;
+    vec3 lane, worn;
+    vec3 road = roadAt(p, lines.x, slow, rough, lane, worn);
+    float side = road.x, edge = road.y, track = road.z;
 
     vec3 verge = four(${lin('#5f5650')}, ${lin('#7b6e5c')}, ${lin('#9a8b72')}, ${lin('#bdaf90')}, 0.5 + (mid.b - 0.5) * 0.9 + (worn.r - 0.5) * 0.12, rough);
     ground = mix(ground, verge, smoothstep(3.5, 3.1, edge + eaten * 1.6 + tuft + (mid.b - 0.5) * 1.4) * 0.9 * (1.0 - needles * 0.6));
 
-    float track = smoothstep(0.42, 0.26, abs(abs(side) - 0.9) + (rough - 0.5) * 0.12);
     vec3 tar = four(${lin('#434d59')}, ${lin('#666a70')}, ${lin('#878482')}, ${lin('#a19d90')}, 0.52 + (mid.b - 0.5) * 0.9 + (worn.r - 0.5) * 0.1, rough);
     tar *= 1.0 - 0.2 * track;
     float crown = smoothstep(0.34, 0.2, abs(side) + (rough - 0.5) * 0.3 + (worn.r - 0.5) * 0.3) * smoothstep(0.44, 0.52, slow * 0.6 + mid.b * 0.4) * smoothstep(6.0, 11.0, lane.z); // no grass where roads cross
@@ -770,14 +786,13 @@ const GROUND_COLOR = /* glsl */ `
     onRoad = smoothstep(2.55, 2.4, edge);
     // Rain: the tarmac turns dark, and the hollows and the wheel tracks hold a piece of sky
     {
-      vec2 dips = vec2(textureLod(uBrush, p * 0.043 + 0.1, 1.0).b, slow);
-      float low = (1.0 - dips.x) * 0.75 + (1.0 - dips.y) * 0.25 + track * 0.045 + (rough - 0.5) * 0.02;
-      float puddle = smoothstep(0.012, 0.0, ${PUDDLE.toFixed(3)} - 0.09 * uWet - low) * onRoad;
-      tar *= 1.0 - 0.3 * smoothstep(0.05, 0.0, ${PUDDLE.toFixed(3)} - 0.09 * uWet - low); // the rim is damp
+      vec2 dry = dryAt(p, track, slow, rough);
+      float puddle = smoothstep(dry.y, 0.0, dry.x) * onRoad;
+      tar *= 1.0 - 0.3 * smoothstep(0.05, 0.0, dry.x); // the rim is damp
       float graze = pow(1.0 - clamp(normalize(cameraPosition - vLand).y, 0.0, 1.0), 2.0);
       tar *= 1.0 - 0.34 * uWet;
       tar *= 1.0 - puddle * 0.75;
-      totalEmissiveRadiance += (uAir[0].rgb * 0.45 + uAir[1].rgb * 0.35) * (puddle * mix(0.12, 0.72, graze) + onRoad * uWet * graze * 0.09);
+      totalEmissiveRadiance += (uAir[0].rgb * 0.45 + uAir[1].rgb * 0.35) * (puddle * mix(0.12, 0.72, graze) * (1.0 - ${PUDDLES_NEAR}) + onRoad * uWet * graze * 0.09);
     }
     ground = mix(ground, tar, onRoad);
     // Gravel pushed aside by the wheels
@@ -798,4 +813,5 @@ const GROUND_COLOR = /* glsl */ `
     ground = mix(ground, four(${lin('#8fa3b8')}, ${lin('#bccad4')}, ${lin('#e3e8e6')}, ${lin('#f8f5ea')}, 0.62 + (mid.b - 0.5) * 0.5 + dot(plane.xy, vec2(-0.35, -0.2)), rough), snow);
     grit = mix(grit, 0.5, snow * 0.5);
   }
+  ground *= mix(vec3(1.0), vec3(0.14, 0.17, 0.25), underVans(p, rough));
   diffuseColor.rgb = ground * cloudShade(p);`;
