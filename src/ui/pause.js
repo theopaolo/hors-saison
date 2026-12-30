@@ -1,4 +1,5 @@
 import { english as en, say as t } from '../language.js';
+import { calm } from '../world/acting.js';
 import { artUrl } from '../world/paint.js';
 import { $, el } from './dom.js';
 import { painted } from './painted.js';
@@ -31,7 +32,7 @@ function preferences() {
     size: SIZES.includes(saved?.size) ? saved.size : 100,
     quality: QUALITY.includes(saved?.quality) ? saved.quality : 'auto',
     pad: validButtons(saved?.pad) ? saved.pad : { ...PAD }, family: FAMILIES.includes(saved?.family) ? saved.family : 'auto',
-    muted: saved?.muted === true, manual: saved?.manual === true, cabin: saved?.cabin === true,
+    muted: saved?.muted === true, manual: saved?.manual === true, cabin: saved?.cabin === true, shake: saved?.shake !== false,
   };
 }
 
@@ -278,6 +279,7 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     choice('cabin', t('Écriture', 'Typeface'), [false, true], [t('Manuscrite', 'Handwriting'), 'Cabin']);
     choice('manual', t('Dialogues', 'Dialogue'), [false, true], [t('Automatiques', 'Automatic'), t('Manuels', 'Manual')]);
     choice('quality', t('Qualité graphique', 'Graphics quality'), QUALITY, [t('Auto', 'Auto'), t('Basse', 'Low'), t('Haute', 'High')], () => onQuality?.());
+    if (!calm) choice('shake', t('Secousses de caméra', 'Camera shake'), [true, false], [t('Oui', 'On'), t('Non', 'Off')]); // with reduced motion there is none
     for (const [channel, label] of Object.entries(volumes)) {
       const level = el('output', { value: settings[channel] + ' %' });
       const slider = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings[channel], ariaLabel: label });

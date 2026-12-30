@@ -32,6 +32,7 @@ import { createFlora } from './world/flora.js';
 import { createPebbles } from './world/pebbles.js';
 import { createPuddles } from './world/puddles.js';
 import { createRooms, ROOMS_ART } from './world/rooms.js';
+import { gustAt } from './world/acting.js';
 import { artNames, artTexture, artUrl, loadArt, loadBrush, wind } from './world/paint.js';
 import { createNames, placeAt } from './world/places.js';
 import { POINTS } from './points.js';
@@ -863,6 +864,22 @@ function walkOver(dt) {
   camera.updateProjectionMatrix();
 }
 
+// The camera feels the ground under the van, and the gusts that cross the grass once the wind is up. Otherwise it is still.
+// In the cab it already moves with the body. In parts of the height of the picture, so that a long lens shakes no more than a wide one.
+const TREMBLE = { ground: 0.008, wind: 0.007 };
+let rough = 0;
+function tremble(dt) {
+  const { jolt, speed, wheelSpin } = car.state;
+  const driving = !foot.state.active && Math.abs(speed) > 0.3;
+  rough += ((driving ? jolt : 0) - rough) * (1 - Math.exp(-dt * 5));
+  if (calm || !pause.settings.shake || inside() || passage.state.shot || foot.state.room) return;
+  const tall = 2 * Math.tan((camera.getEffectiveFOV() * Math.PI) / 360);
+  const ground = rough * TREMBLE.ground * tall;
+  const gust = Math.max(0, weather.current.wind - 0.3) * (0.25 + gustAt(camera.position.x, camera.position.z)) * TREMBLE.wind * tall;
+  camera.rotateX(ground * Math.sin(wheelSpin) * Math.sin(wheelSpin * 0.37) + gust * 0.6 * Math.sin(elapsed * 3.1) * Math.sin(elapsed * 1.3));
+  camera.rotateY(ground * 0.4 * Math.sin(wheelSpin * 0.71) + gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
+}
+
 const MOST = matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a telephone has small pixels and a small card
 const LEAST = 0.7;
 // Pixels of the world to a CSS pixel, on a canvas that has most. Three quarters pass for all of them under the grain, but never less than one: where pixels are large, it would show.
@@ -938,6 +955,7 @@ function animate(now = 0) {
     }
     if (car.state.bump) audio.hand('books',{gain:0.22 + car.state.bump * 0.65, rate:0.65});
     walkOver(Math.min(frame, 0.05));
+    tremble(mine);
   } else if (!gameStarted) {
     // Title: the car waits on the pier road, under the hill
     const back = car.state.yaw + 0.62 + Math.sin(elapsed * 0.05) * 0.09;
