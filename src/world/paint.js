@@ -355,7 +355,7 @@ export function cutoutMaterial(name, sway = 0, place = null) {
       diffuseColor.rgb *= mix(vec3(0.72, 0.7, 0.8), vec3(1.06), smoothstep(0.0, 0.55, vUp)) * vTint;`
     ).replace('#include <map_fragment>', map.userData.multiplied ? /* glsl */ `
       vec4 drawn = texture2D(map, vMapUv);
-      diffuseColor *= sRGBTransferEOTF(vec4(drawn.rgb / max(drawn.a, 0.004), drawn.a));` : '#include <map_fragment>').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, sqrt(uAir[0].rgb) * vec3(0.44, 0.54, 0.56), vPale);\n#include <opaque_fragment>');
+      diffuseColor *= sRGBTransferEOTF(vec4(drawn.rgb / max(drawn.a, 0.004), drawn.a));` : '#include <map_fragment>').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, sqrt(uAir[0].rgb) * vec3(0.44, 0.54, 0.56), vPale * mix(0.4, 1.0, smoothstep(0.001, 0.005, uAir[1].w)));\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => `card${sway}${place?.id}${strip}${!!map.userData.multiplied}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
