@@ -61,26 +61,6 @@ def book(c, x, y, w, h, ink, kind=0, lean=0):
     c.c.restore()
 
 
-def row(c, x0, x1, y, tall, *kept):
-    """A shelf of books, in sets of the same binding. kept: (from, to) left empty."""
-    x, last = x0 + 2, None
-    while x < x1 - 10:
-        w, h, kind = c.rng.uniform(14, 27), tall * c.rng.uniform(0.68, 0.97), int(c.rng.integers(5))
-        ink = BOOKS[int(c.rng.integers(len(BOOKS)))]
-        if ink == last:
-            continue
-        last = ink
-        for _ in range(int(c.rng.choice([1, 1, 2, 3]))):
-            if x + w > x1:
-                return
-            book(c, x, y, w, h, ink, kind)
-            x += w + 0.8
-        if c.rng.random() < 0.13 and x + 60 < x1:  # somebody has borrowed the next one
-            w, h = c.rng.uniform(14, 20), tall * c.rng.uniform(0.7, 0.85)
-            book(c, x + h * 0.17, y, w, h, BOOKS[int(c.rng.integers(len(BOOKS)))], 1, lean=-9)
-            x += h * 0.17 + w + 3
-
-
 # ---- walls ----
 def wall_counter():
     c = Fig(1000, 740, 81)
@@ -112,44 +92,13 @@ def wall_counter():
     save(c, "chambre-mur-comptoir")
 
 
-SHELVES, GAPS = (0.95, 1.31, 1.67, 2.03, 2.39), (0.72, 1.0, 1.28)
-
-
 def wall_books():
     c = Fig(1000, 740, 88)
     X, Y = lambda z: (2.28 - z) * K, lambda y: (2.64 - y) * K
     sheet(c, rect(-20, -20, 1020, 760), WOOD, ((150, 200), (1, 0.3), 330, WOOD_SHADE, 0.8), grain=False)
     seams(c, [X(z) for z in np.arange(2.21, 1.5, -0.14)], 0, 740)
-    # the bookcase: a dark back, five shelves, two uprights
-    a, b = X(1.5), X(0.5)
-    back = rect(a, -20, b, 760)
-    sheet(c, back, "#3d2b26", ((a + 230, 300), (1, 0.25), 260, "#2b1f20", 0.85), grain=False)
-    for y in (*SHELVES, 2.75):
-        c.flat(rect(a, Y(y - 0.025), b, Y(y - 0.075)), "#241a1c", 0.55)
-    for y in SHELVES:
-        inner, top = (a + 15, b - 15), Y(y)
-        if y == 1.67:
-            edges = [inner[0], *(X(z) + s * 44 for z in reversed(GAPS) for s in (-1, 1)), inner[1]]
-            for (x0, x1), pair in zip(zip(edges[::2], edges[1::2]), (((27, 104, 0),), ((22, 112, 2),), ((21, 96, 3),), ((27, 108, 1),))):
-                x = x0 + (x1 - x0 - sum(w for w, _, _ in pair)) / 2
-                for w, h, kind in pair:
-                    book(c, x, top, w, h, {27: "#2f5561", 22: "#7d3b34", 21: "#c9bd9e"}[w] if h != 108 else "#41553c", kind)
-        else:
-            row(c, *inner, top, 88 if y == 2.39 else 116)
-        c.flat(rect(a, top, b, top + 11), "#8a6242")
-        c.flat(rect(a, top, b, top + 3), "#c49a62")
-        c.flat(rect(a + 210, top + 3, b, top + 11), "#6b4a34", 0.55)
-    plinth = rect(a, Y(0.92), b, 760)
-    sheet(c, plinth, PAINT, ((a + 150, 700), (1, 0.6), 240, PAINT_SHADE, 0.9))
-    c.flat(rect(a, Y(0.95) + 11, b, Y(0.95) + 16), "#2c3934")
-    for x in (a, b - 15):
-        c.flat(rect(x, -20, x + 15, 760), "#7a5438")
-        c.flat(rect(x, -20, x + 4, 760), "#b58a5a")
-        c.flat(rect(x + 11, -20, x + 15, 760), "#543826")
-    for z, y, t, d in ((1.26, 2.03, "la mer", -2), (0.72, 1.31, "crimes", 1.5), (1.2, 0.95, "tricot", -1)):
-        x, y = X(z), Y(y) + 5
-        c.flat(turned(cut((x - 34, y - 11), (x + 33, y - 12), (x + 34, y + 12), (x - 33, y + 13)), d, x, y), "#e9dcb6")
-        c.c.drawPath(word(t, HAND, 29, x, y, d), skia.Paint(AntiAlias=True, Color=skia.Color(38, 48, 74), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=0.8))
+    # behind the bookcase it is dark. The case and its books are real, see src/vehicle/books.js
+    sheet(c, rect(X(1.5), -20, X(0.5), 760), "#3d2b26", ((X(1.5) + 230, 300), (1, 0.25), 260, "#2b1f20", 0.85), grain=False)
     # the side door
     seams(c, [X(0.45)], 0, 740)
     d0 = X(0.42)
@@ -172,13 +121,23 @@ def wall_books():
     c.flat(rect(x - 6, y - 15, x + 60, y - 2, 6), BRASS[0])
     c.flat(rect(x - 3, y - 15, x + 57, y - 10, 3), BRASS[2])
     # a hook, kept free
-    x, y = X(1.72), Y(2.28)
+    x, y = X(1.98), Y(2.28)
     c.flat(rect(x - 11, y - 20, x + 11, y + 14, 4), BRASS[0])
     c.flat(rect(x + 4, y - 20, x + 11, y + 14, 3), BRASS[1])
     for path, w, ink in ((smooth([(x, y - 4), (x + 1, y + 20), (x + 13, y + 27), (x + 21, y + 13)], False), 8, BRASS[1]), (smooth([(x - 1, y - 5), (x, y + 18), (x + 12, y + 25), (x + 20, y + 12)], False), 5, BRASS[2])):
         c.c.drawPath(path, stroked(w, ink))
     glow(c, 500, 0, 700, "#ffb04a", 0.18)
     save(c, "chambre-mur-livres")
+
+
+def shelf_label(text, deg):
+    """A strip of card on the edge of a shelf, in Ishbel's hand."""
+    def paint():
+        c = Fig(220, 88, len(text))
+        c.flat(turned(cut((16, 14), (203, 11), (206, 74), (18, 77)), deg, 110, 44), "#e9dcb6")
+        c.c.drawPath(word(text, HAND, 76, 110, 45, deg), skia.Paint(AntiAlias=True, Color=skia.Color(38, 48, 74), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=2.4))
+        save(c, f"chambre-rayon-{text.split()[-1]}", True)
+    return paint
 
 
 # ---- the bed ----
@@ -1109,12 +1068,112 @@ def ishbel_cup():
     save(c, "cadeau-tasse-ishbel", True)
 
 
+def end_of_roll():
+    """What Murdo had left: the colour of the hill, a white thread for the sheep, an orange one for the twine."""
+    c = Fig(300, 230, 104)
+    heath, dark, pale = "#6f6a4c", "#474736", "#8f8a66"
+    roll = carve([(28, 60, 26), (246, 60, 26), (252, 130, 30), (246, 224, 24), (28, 224, 24), (18, 140, 30)])
+    c.flat(roll, heath)
+    with within(c, roll):
+        for x in range(26, 262, 13):
+            c.flat(rect(x, 50, x + 5, 230), dark, 0.32)
+        for y in range(66, 226, 13):
+            c.flat(rect(0, y, 270, y + 4), pale, 0.28)
+        for x, ink in ((84, "#efe6cc"), (172, "#d9793a")):
+            c.flat(rect(x, 50, x + 6, 230), ink)
+        c.facet([(0, 168), (280, 160), (280, 232), (0, 232)], 90, "#262a24", alpha=0.55)
+        c.facet([(0, 60), (280, 60), (280, 82), (0, 86)], 90, "#fff3d6", alpha=0.26)
+    end = carve([(226, 60, 30), (276, 60, 30), (288, 142, 40), (276, 224, 30), (226, 224, 30), (214, 142, 40)])
+    c.flat(end, dark)
+    with within(c, end):
+        for r, ink in ((66, pale), (55, dark), (45, heath), (35, "#35362b"), (24, pale), (14, "#241f1c")):
+            c.flat(ellipse(251, 142, r * 0.5, r * 1.2), ink)
+    # the last hand of it, too short for a scarf
+    flap = cut((30, 196), (150, 190), (156, 218), (150, 229), (20, 229), (14, 214))
+    c.flat(flap, pale)
+    with within(c, flap):
+        for x in range(20, 160, 13):
+            c.flat(rect(x, 180, x + 5, 230), dark, 0.32)
+        c.flat(rect(84, 180, 90, 230), "#efe6cc")
+    for x in range(22, 150, 8):
+        c.pencil([(x, 222), (x + c.rng.uniform(-2, 2), 229)], heath, 2.4, 0.9)
+    save(c, "cadeau-rouleau", True)
+
+
+def first_proof():
+    """Agnes prints it, and there you are on the road: a millimetre and a half, with the coat."""
+    c = Fig(300, 390, 105)
+    paper, black = "#ece3cb", "#24242c"
+    leaf = cut((14, 26), (287, 22), (290, 378), (10, 381))
+    c.flat(leaf, paper)
+    with within(c, leaf):
+        c.facet([(200, 20), (300, 20), (300, 390), (150, 390)], 0, "#cfc3a3", 120, 0.5)
+    pic = cut((40, 56), (262, 53), (264, 286), (38, 288))
+    c.flat(pic, black)
+    with within(c, pic):
+        for y in range(62, 132, 9):  # a sky in strokes of the burin
+            c.pencil([(36, y), (110, y - 2 + c.rng.uniform(-2, 2)), (266, y + c.rng.uniform(-2, 2))], paper, 1.8 + (132 - y) / 34, 0.95)
+        c.flat(ellipse(212, 88, 17, 17), paper)
+        c.flat(cut((36, 168), (92, 112), (128, 138), (176, 96), (268, 160), (268, 200), (36, 200)), black)
+        for x, y, w in ((86, 124, 26), (170, 108, 34), (112, 146, 18), (204, 128, 30), (150, 136, 14)):
+            for k in range(4):
+                c.pencil([(x + k * 5, y + k * 6), (x + w + k * 5, y + 16 + k * 7)], paper, 1.7, 0.85)
+        c.flat(cut((36, 196), (268, 184), (268, 214), (36, 222)), paper)  # the loch
+        for y in (201, 208):
+            c.pencil([(60, y), (230, y - 5)], black, 1.6, 0.8)
+        road = smooth([(120, 292), (150, 262), (206, 246), (196, 226), (146, 218), (150, 212), (206, 222), (226, 244), (184, 268), (166, 292)])
+        c.flat(road, paper)
+        for x in range(44, 262, 12):  # heather
+            y = 232 + (x * 37) % 46
+            c.pencil([(x, y + 9), (x + 3, y)], paper, 1.8, 0.8)
+        c.flat(rect(186, 211, 203, 221, 2), black)  # the van
+        c.flat(rect(188, 213, 193, 217), paper)
+        c.flat(cut((158, 250), (163, 250), (165, 264), (156, 264)), black)  # and you
+        c.flat(ellipse(160.5, 247, 2.8, 2.8), black)
+    c.pencil([(48, 306), (74, 304)], "#6a5f58", 2.2, 0.9)
+    c.c.drawPath(word("1/1", HAND, 30, 62, 312, -2), skia.Paint(AntiAlias=True, Color=skia.Color(90, 80, 78)))
+    c.c.drawPath(word("Agnes", HAND, 36, 226, 312, -3), skia.Paint(AntiAlias=True, Color=skia.Color(90, 80, 78)))
+    c.flat(ellipse(116, 350, 15, 13), "#a77a4c", 0.35)  # her tea
+    for x in (96, 206):  # it is drying
+        c.flat(rect(x, 6, x + 14, 52, 2), "#d8b988")
+        c.flat(rect(x + 8, 6, x + 14, 52, 2), "#a9834f")
+        c.flat(rect(x - 1, 24, x + 15, 29), "#7d827e")
+    save(c, "cadeau-epreuve", True)
+
+
+def parcel():
+    """Hector's. Biscuits, whatever it says."""
+    c = Fig(330, 250, 106)
+    kraft, dark, pale = "#b08a58", "#7d5c39", "#cfae7b"
+    lid = cut((44, 44), (276, 40), (316, 84), (14, 90))
+    front = cut((14, 88), (316, 83), (308, 246), (22, 248))
+    c.flat(front, kraft)
+    c.flat(lid, pale)
+    with within(c, front):
+        c.facet([(210, 70), (330, 70), (330, 260), (180, 260)], 0, dark, 130, 0.7)
+        c.facet([(0, 226), (330, 222), (330, 260), (0, 260)], 90, dark, alpha=0.5)
+    c.flat(cut((14, 88), (316, 83), (316, 89), (14, 94)), dark, 0.6)
+    for pts in ([(158, 42), (164, 88), (163, 247)], [(16, 168), (166, 164), (313, 163)]):
+        c.rope(pts, 7, "#e2d4b0", "#6b5740")
+    for pts in ([(163, 64), (138, 38), (120, 50), (160, 66)], [(163, 64), (190, 34), (208, 48), (166, 66)], [(163, 66), (150, 84), (142, 104)], [(163, 66), (180, 82), (190, 98)]):
+        c.c.drawPath(smooth(pts, False), stroked(5.4, "#6b5740"))
+        c.c.drawPath(moved(smooth(pts, False), -1), stroked(3.4, "#e2d4b0"))
+    tag = turned(cut((30, 106), (150, 103), (152, 154), (32, 157)), -2, 90, 130)
+    c.flat(tag, "#efe6cc")
+    ink = skia.Paint(AntiAlias=True, Color=skia.Color(38, 48, 74), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=0.8)
+    c.c.drawPath(word("pièces", HAND, 34, 90, 120, -3), ink)
+    c.c.drawPath(word("détachées", HAND, 34, 91, 141, -3), ink)
+    c.flat(ellipse(262, 196, 20, 13), "#8a6a40", 0.8)  # butter
+    save(c, "cadeau-colis", True)
+
+
 ART = {"chambre-mur-comptoir": wall_counter, "chambre-mur-livres": wall_books, "chambre-drap": ishbel_blanket, "chambre-couverture": una_blanket,
        "cadeau-lampe": lamp, "cadeau-lampe-allumee": lambda: lamp(True), "cadeau-figure": carved_figure, "chambre-cles": van_keys,
        "chambre-plafond": ceiling, "chambre-rideau": drawn_curtain, "chambre-tiroirs": drawers, "chambre-comptoir": counter_top, "chambre-oreiller": pillow, "chambre-livres-1": lambda: cluster(1), "chambre-livres-2": lambda: cluster(2),
        "chambre-livres-3": lambda: cluster(3), "chambre-pile": pile, "chambre-bouilloire": kettle, "chambre-caisse": fish_crate,
        "cadeau-couverture": folded_blanket, "cadeau-linaigrette": bog_cotton, "cadeau-jumelles": binoculars, "cadeau-tableau": effie_seascape, "cadeau-photo": old_photograph,
-       "cadeau-echarpe": folded_scarf, "cadeau-echarpe-pendue": hung_scarf, "cadeau-tasse": own_cup, "cadeau-tasse-ishbel": ishbel_cup}
+       "cadeau-echarpe": folded_scarf, "cadeau-echarpe-pendue": hung_scarf, "cadeau-tasse": own_cup, "cadeau-rouleau": end_of_roll, "cadeau-epreuve": first_proof, "cadeau-colis": parcel,
+       "chambre-rayon-mer": shelf_label("la mer", -2), "chambre-rayon-crimes": shelf_label("crimes", 1.5), "chambre-rayon-tricot": shelf_label("tricot", -1), "cadeau-tasse-ishbel": ishbel_cup}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ART:

@@ -85,6 +85,13 @@ for (const stage of ['october', 'january', 'thursday', 'april', 'stay']) {
     });
   }
 }
+test('what a villager offers in a reply waits in the van', () => {
+  for (const [stage, id, gift] of [['october', 'hector', 'disquette'], ['october', 'rhona', 'oeuf'], ['april', 'hector', 'colis'], ['april', 'murdo', 'rouleau'], ['april', 'agnes', 'epreuve']]) {
+    const g = game({ stage });
+    talk(g, VILLAGERS.find((v) => v.id === id), true, (r) => r[0]);
+    assert.equal(g.journal.gifts.filter((it) => it === gift).length, 1, `${id}, ${gift}`);
+  }
+});
 test('leaving ends the talk and leaves the rest for later', () => {
   const g = game({ stage: 'october' });
   const hector = VILLAGERS.find((v) => v.id === 'hector');

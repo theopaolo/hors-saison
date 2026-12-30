@@ -225,7 +225,7 @@ const take = {
     audio.hand('box');
     cards.open(from, CARDS.find((c) => c.place && c.place === here?.id)?.id);
   },
-  shelf: () => (arrival.choosing ? arrival.pick() : scenes.openShelf({returned:journal.returned})),
+  shelf: (first) => (arrival.choosing ? arrival.pick() : scenes.openShelf({returned:journal.returned, first})),
   flash() {
     car.flash();
     audio.hand('switch');
@@ -393,7 +393,7 @@ $('advance').addEventListener('click', () => {
 });
 
 const home = createHome({
-  room, passage, car, foot, journal, checkpoint, people: props.people, narrative, cards, satchel, audio, weather, take, closeBook, write: () => readLetter(),
+  room, passage, car, foot, journal, checkpoint, people: props.people, narrative, cards, satchel, audio, weather, take, closeBook, write: () => readLetter(), finds, notebook,
   here: currentPlace,
   // Nothing in your hands and nobody talking
   idle: () => gameStarted && !foot.state.active && !passage.state.shot && !isReading() && !satchel.isOpen && !viewfinder.isRaised && lastLetter === narrative.day && Math.abs(car.state.speed) < 0.5 && !$('speech').classList.contains('shown'),

@@ -486,6 +486,11 @@ export const ROOM = {
   linaigrette: 'Les linaigrettes de Catriona',
   echarpe: 'L’écharpe d’Ishbel',
   'tasse-ishbel': 'La tasse d’Ishbel',
+  disquette: 'La disquette d’Hector',
+  oeuf: 'Les œufs de Rhona',
+  rouleau: 'La fin du rouleau de Murdo',
+  epreuve: 'La première épreuve d’Agnes',
+  colis: 'Les biscuits d’Hector',
   bed: 'Dormir un peu',
   night: 'Dormir jusqu’au matin',
   front: 'Reprendre le volant',
@@ -523,7 +528,7 @@ export const ENDING = {
 };
 
 // People you find indoors. Three rounds each: what they say first, what you can ask (each question once), and the rest of their talk.
-// A round without greet: they are not there.
+// A round without greet: they are not there. gift: a thing you go home with, by its name in ROOM. How big it is: GIFTS in vehicle/room.js.
 export const VILLAGERS = [
   {
     id: 'una',
@@ -613,7 +618,7 @@ export const VILLAGERS = [
         greet: 'Entre. À gauche, c’est l’épicerie, et à droite, la poste. Pour les vis, il faut se baisser.',
         asks: [
           { art: 'signe-registre', name: 'C’est quoi, cette caisse ?', reply: 'L’école jetait cet ordinateur. J’y ai mis un logiciel libre, et maintenant il fait la caisse. Il ne s’est trompé qu’une fois, et c’était moi.' },
-          { art: 'objet-disquette', name: 'Un logiciel libre ?', reply: 'C’est comme une recette. Si tu trouves que c’est meilleur avec un œuf de plus, tu le notes avant de la passer au voisin. Tu veux une disquette ? J’en ai copié trente.' },
+          { art: 'objet-disquette', gift: 'disquette', name: 'Un logiciel libre ?', reply: 'C’est comme une recette. Si tu trouves que c’est meilleur avec un œuf de plus, tu le notes avant de la passer au voisin. Tu veux une disquette ? J’en ai copié trente.' },
           { art: 'signe-lettre', name: 'Tu gardes aussi les colis ?', reply: 'Dans la réserve, entre les clous et le thé. Il y en a un pour le gardien du phare depuis avril. Il fait un petit bruit quand on le penche, alors je ne le penche plus.' },
         ],
         lines: [
@@ -636,7 +641,7 @@ export const VILLAGERS = [
         greet: 'Depuis février, il y en a qui disent "open source". J’ai rajouté ça sous "logiciel libre" sur la caisse. Il a fallu une plus grande étiquette.',
         asks: [
           { art: 'signe-cle', name: 'Tu as trouvé ta pièce ?', reply: 'Ishbel me prête la librairie le samedi. La première fois, on a réparé le poêle. La deuxième fois, on a réparé ce qu’on avait fait au poêle.' },
-          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Attends, j’ai un colis pour le continent. Enfin, il est pour toi. C’est des biscuits, mais j’ai marqué "pièces détachées".' },
+          { art: 'objet-billet', gift: 'colis', name: 'Je prends le ferry.', reply: 'Attends, j’ai un colis pour le continent. Enfin, il est pour toi. C’est des biscuits, mais j’ai marqué "pièces détachées".' },
         ],
         lines: [
           'Le colis du gardien est reparti. J’ai écrit dessus que le phare marchait tout seul. Je n’ai jamais su ce que c’était.',
@@ -655,7 +660,7 @@ export const VILLAGERS = [
           { art: 'objet-poule', name: 'Il y a une poule au salon.', reply: 'C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je donne à mes poules des noms de médecins. Elles non plus ne s’excusent jamais.' },
           { art: 'signe-releve', name: 'Tu étais infirmière ?', reply: 'Trente-cinq ans. J’ai mis au monde la moitié de l’île et j’ai vacciné l’autre moitié. Iain a pleuré. Il avait quarante ans.' },
           { art: 'objet-lentille', name: 'C’est quoi, cette lumière ?', reply: 'Au bout de la pointe ? C’est {veilleuse}. Un petit phare sans gardien. J’y vais à pied tous les dimanches, parce qu’on ne peut pas y aller autrement. Prends un bonnet.' },
-          { art: 'objet-oeuf', name: 'Tu vends des œufs ?', reply: 'Soixante pence les six, dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.' },
+          { art: 'objet-oeuf', gift: 'oeuf', name: 'Tu vends des œufs ?', reply: 'Soixante pence les six, dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.' },
           { art: 'ui-roue', name: 'Et les autres poules ?', reply: 'Elles dorment dans la vieille Hillman, au bord de la route. Elle ne roule plus depuis des années, mais elles se disputent encore les places de devant.' },
         ],
         lines: [
@@ -719,7 +724,7 @@ export const VILLAGERS = [
         greet: 'Ça fait drôle de ne plus entendre le métier. J’ai fini mes soixante-dix mètres ce matin, pile sur la dernière note. Je ne sais plus quoi faire de mes pieds.',
         asks: [
           { art: 'objet-navette', name: 'Elle est de quelle couleur ?', reply: 'Regarde la colline et plisse les yeux. Voilà. J’ai ajouté un fil blanc pour les moutons et un orange pour la ficelle qui traîne partout.' },
-          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Alors prends ça, c’est la fin du rouleau. C’est trop court pour une écharpe et trop grand pour un marque-page. Tu trouveras.' },
+          { art: 'objet-billet', gift: 'rouleau', name: 'Je prends le ferry.', reply: 'Alors prends ça, c’est la fin du rouleau. C’est trop court pour une écharpe et trop grand pour un marque-page. Tu trouveras.' },
         ],
         lines: [
           'Demain, je commence une pièce toute bleue. Pour la couleur, il paraît qu’en mai il suffit de lever la tête.',
@@ -759,7 +764,7 @@ export const VILLAGERS = [
         greet: 'Tu veux bien prendre la loupe ? Regarde sur la route, juste après le virage. Un peu plus bas.',
         asks: [
           { art: 'objet-gravure', name: 'C’est moi ?', reply: 'Oui. Un millimètre et demi, avec le manteau. J’aurais dû te demander avant. Si ça t’ennuie, je peux encore mettre un mouton devant.' },
-          { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Alors emporte la première épreuve. D’habitude, je la garde. J’en ferai une autre, la route ne va pas bouger.' },
+          { art: 'objet-billet', gift: 'epreuve', name: 'Je prends le ferry.', reply: 'Alors emporte la première épreuve. D’habitude, je la garde. J’en ferai une autre, la route ne va pas bouger.' },
         ],
         lines: [
           'Eilidh voudrait mes corbeaux sur des bonnets. Je lui ai dit non et je n’en ai pas dormi. J’ai glissé un mouton sous sa porte.',

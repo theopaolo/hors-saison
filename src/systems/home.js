@@ -7,7 +7,7 @@ import { $ } from '../ui/dom.js';
 const DOZE = 3.4; // seconds from the pillow to closed eyes, then the picture goes up the hill
 const NAP = 4.6; // with no letter to answer you only wake up later, and they stay closed a little
 
-export function createHome({ room, passage, car, foot, people, narrative, cards, satchel, audio, weather, take, idle, here, closeBook, journal, checkpoint, write }) {
+export function createHome({ room, passage, car, foot, people, narrative, cards, satchel, audio, weather, take, idle, here, closeBook, journal, checkpoint, write, finds, notebook }) {
   const given = (journal.gifts ||= []);
   let offered = false;
   let asked = false;
@@ -24,6 +24,9 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     given.push(id);
     room.give(id);
   }
+
+  // The books that are out leave a hole on the shelf. Calum's goes on to Una, who sends it back in the spring.
+  const lent = () => people.filter((p) => p.lent && (!p.returned || (p.id === 'calum' && journal.collected && !['april', 'stay'].includes(journal.stage)))).map((p) => p.lent);
 
   /* ---------- Nights ---------- */
   const sleepLabel = () => journal.stage === 'stay' ? t('Fermer le livre', 'Close the book') : narrative.next.until;
@@ -138,8 +141,8 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     },
     cards: take.cards,
     book: at => journal.stage === 'stay' ? finishOrStay() : take.book(at),
-    pile: take.shelf,
-    shelf: take.shelf,
+    pile: () => take.shelf(),
+    shelf: () => take.shelf(),
     case: () => narrative.aside(t('Pas encore.', 'Not yet.')),
   };
 
@@ -162,7 +165,11 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     if (!target) return false;
     if (target.id === 'bed' && journal.stage === 'stay') finishOrStay();
     else if (target.id === 'bed' && finger) satchel.open([{ art: 'chambre-oreiller', name: target.name, run: sleep }, { art: 'ui-thermos', name: 'Rester encore un peu', run() {} }]);
-    else if (!target.thing) FIXED[target.id](at);
+    else if (target.book) take.shelf(target.book);
+    else if (target.find) { // you read its card again
+      audio.hand('touch');
+      notebook.showCard(target.find, at);
+    } else if (!target.thing) FIXED[target.id](at);
     else if (journal.end === 'ticket' && target.thing.spot) { // on the last day, what you take down goes back to whoever gave it
       room.lift(target.thing);
       room.drop(null);
@@ -186,6 +193,10 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
     // A few times a second
     tick() {
       for (const p of people) if (p.served) give(round()?.[p.id]);
+      for (const id of given) room.give(id); // the villagers hand you theirs while they talk, see gift in story.js
+      const posted = Object.values(journal.mail).some((m) => m.type === 'bruyere');
+      room.lay(finds.items.filter((f) => f.found && f.id !== 'flotteur' && !(posted && f.id === 'bruyere'))); // the float is on the roof
+      room.lend(lent());
       if (journal.stage === 'stay') room.rename('book',sleepLabel());
       room.rename('bed', canSleep() ? sleepLabel() : late() ? ROOM.night : ROOM.bed);
       if (journal.stage !== 'april' || journal.end || !narrative.complete || !idle()) return;

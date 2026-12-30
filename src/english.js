@@ -392,6 +392,11 @@ const english = {
 
   // The back of the van and the last round
   'La lampe d’Effie': 'Effie’s lamp',
+  'La disquette d’Hector': 'Hector’s floppy disk',
+  'Les œufs de Rhona': 'Rhona’s eggs',
+  'La fin du rouleau de Murdo': 'The end of Murdo’s roll',
+  'La première épreuve d’Agnes': 'Agnes’s first proof',
+  'Les biscuits d’Hector': 'Hector’s biscuits',
   'La mer, par Effie': 'The sea, by Effie',
   'Ma tasse': 'My cup',
   'Une poutre de Calum': 'One of Calum’s beams',

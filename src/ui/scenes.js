@@ -161,7 +161,7 @@ export function createScenes({ audio, journal, settings }) {
     } else if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
   };
 
-  function openShelf({ reader, choices = [], returned = [], onLend, date, verb }) { // verb: when you only take it with you, and nothing is stamped yet
+  function openShelf({ reader, choices = [], returned = [], onLend, date, verb, first }) { // verb: when you only take it with you, and nothing is stamped yet
     const books = shelfBooks();
     const offered = reader ? choices.slice(0, 3) : [];
     const title = id => BOOKS[id].title;
@@ -173,7 +173,7 @@ export function createScenes({ audio, journal, settings }) {
       return button;
     });
     start(say('Le rayon', 'Bookshelf'), ...covers);
-    pick(offered[0]?.book || Object.keys(BOOKS)[0]);
+    pick(offered[0]?.book || (BOOKS[first] && first) || Object.keys(BOOKS)[0]);
 
     function pick(id) {
       audio.hand('book');

@@ -67,7 +67,10 @@ for (const it of ROOF) must(src('vehicle/roof.js').includes(`  ${it.id}() {`) &&
 spoken.push(RADIO.reply, RADIO.far);
 must(RADIO.ask.length <= 34, 'question trop longue', RADIO.ask);
 for (const [id, tape] of Object.entries(RADIO.tapes)) must(tape.name.length <= 34 && drawn(`van-cassette-${id}`), 'cassette sans dessin ou au nom trop long', id);
-for (const v of VILLAGERS) for (const q of v.rounds.flatMap((r) => r.asks || [])) must(!q.tape || RADIO.tapes[q.tape], 'cassette qui n’existe pas', q.name);
+for (const v of VILLAGERS) for (const q of v.rounds.flatMap((r) => r.asks || [])) {
+  must(!q.tape || RADIO.tapes[q.tape], 'cassette qui n’existe pas', q.name);
+  must(!q.gift || (ROOM[q.gift] && src('vehicle/room.js').includes(`  ${q.gift}: { w:`)), 'cadeau que le fourgon ne connaît pas', q.name);
+}
 const seen = [...ROOF.map((it) => it.text), RADIO.first, ...RADIO.waves.flatMap((w) => [w.cut, w.full]), ...Object.values(RADIO.tapes).flatMap((t) => [t.got, t.text]), ...Object.values(LOOKS), ...KNOCKS, ...Object.values(HUTS).flat().flatMap((r) => [r.see, ...r.cakes.map((c) => c.text)]), ...LOST.map((l) => l.found), ...Object.values(INSIDE).flatMap((r) => Object.values(r.what).flat().filter(Boolean))];
 for (const text of seen) must(text.length <= 150, `trop long à lire en passant, ${text.length} signes`, text);
 for (const rounds of Object.values(HUTS)) {

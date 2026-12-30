@@ -489,6 +489,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     return hub(left, (q) => {
       v.asked.add(q);
       if (q.gives === 'atlas') journal.atlas = 'carried';
+      if (q.gift && !journal.gifts.includes(q.gift)) journal.gifts.push(q.gift); // it waits on the bed of the van
       if (q.mends) radio().mend();
       if (q.tape || q.mends) radio().give(q.tape || 'ete', 3200 + q.reply.length * 40); // once it is said
       if (q.art === 'objet-billet' && round === 2) journal.departure = true;
