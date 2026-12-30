@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // The air between the lens and things. It takes the place of three's fog, so every material breathes it without being told.
 // Eight vec4: horizon + haze density, cool haze + mist density, sun direction + strength, sun colour + seconds, mist colour + thickness, drift x, drift z, mist floor,
-// then the sea: its ink in the shallows + height of the waves, its ink in the deep.
+// then the sea: its ink in the shallows + height of the waves, its ink in the deep + how much the foam glows.
 // A typed array is passed by reference to each material, so writing here is enough.
 export const air = { uAir: { value: new Float32Array(32) } };
 
@@ -41,6 +41,12 @@ export const AIR_GLSL = /* glsl */ `
   vec3 seaInk(float deep) { return mix(uAir[6].rgb, uAir[7].rgb, smoothstep(0.0, 7.0, deep)); }
   // Foam where it breaks, white in the sun and grey without
   vec3 foamInk(float sun) { return mix(uAir[0].rgb * 0.62, mix(vec3(0.84, 0.87, 0.85), uAir[3].rgb, 0.2) * smoothstep(-0.12, 0.2, uAir[2].y), clamp(sun * uAir[2].w + 0.12, 0.0, 1.0)); }
+  // Mareel: on a dark night the foam of the shallows burns blue. uAir[7].w: how much, see world/wonders.js
+  vec3 seaFoam(float sun, float deep, vec2 p) {
+    if (uAir[7].w < 0.01) return foamInk(sun);
+    float live = smoothstep(0.3, 0.72, airNoise(p * 0.13 + uAir[3].w * vec2(0.11, -0.07)));
+    return mix(foamInk(sun), mix(vec3(0.03, 0.2, 0.34), vec3(0.05, 0.6, 1.1), live), uAir[7].w * smoothstep(5.0, 1.0, deep));
+  }
   // Whatever lies below the surface is seen through that much water, red going first
   vec3 throughSea(vec3 c, vec3 ray) {
     vec3 at = cameraPosition + ray;

@@ -74,6 +74,7 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
   let autoCycleTimer = 0;
   let posed = null;
   let rested = false;
+  let passing = false; // an evening that lasts as long as you stay where it fell, see world/wonders.js
 
   // The weather right now, on its way to the next preset
   const { id, slow, ...now } = WEATHER_PRESETS[0];
@@ -118,15 +119,22 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
   }
 
   // Evening comes to whoever sits down to look at it, and it stays. The road only changes its light.
-  function update(dt, carPos, cameraMode, _wipersMode, wiperSwipeTriggered, { stage = 'october', resting = false } = {}) {
+  function update(dt, carPos, cameraMode, _wipersMode, wiperSwipeTriggered, { stage = 'october', resting = false, evening = false } = {}) {
     const late = ['dusk', 'night'].includes(over());
     if (resting !== rested) [rested, autoCycleTimer] = [resting, 0]; // the sun waits for you to be sitting
     autoCycleTimer += dt;
+    if (!posed && evening && !passing && !late && over() !== 'rain') {
+      passing = true;
+      toward('dusk');
+    } else if (!evening && passing) {
+      passing = false;
+      if (over() === 'dusk') toward(nextSky(stage)); // sit through it and it has become a night like any other
+    }
     if (!posed && resting && autoCycleTimer >= EVENING && over() !== 'night') toward(late ? 'night' : 'dusk');
     else if (!posed && !resting && !late && autoCycleTimer >= DAY) toward(nextSky(stage));
 
     const tgt = posed || WEATHER_PRESETS[targetIndex];
-    const k = clamp(dt * (tgt.slow || 0.45), 0, 1);
+    const k = clamp(dt * (tgt.slow || (passing ? 0.2 : 0.45)), 0, 1);
     // The sun does not run across the sky to become the moon: one goes out, then the other comes up
     const other = current.sunDir.dot(tgt.sunDir) < 0.3;
 
@@ -177,13 +185,17 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
 
   return {
     current,
+    get passing() {
+      return passing;
+    },
     get wet() {
       return wet;
     },
-    snapshot: () => ({ id: WEATHER_PRESETS[targetIndex].id, time: Math.floor(autoCycleTimer) }),
+    snapshot: () => ({ id: WEATHER_PRESETS[targetIndex].id, time: Math.floor(autoCycleTimer), passing }),
     restore(saved, fallback) {
       show(WEATHER_PRESETS.some(w => w.id === saved?.id) ? saved.id : fallback);
       autoCycleTimer = saved?.time || 0;
+      passing = !!saved?.passing;
     },
     toward,
     show,

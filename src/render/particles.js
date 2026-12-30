@@ -208,7 +208,7 @@ export function createParticles(scene, world, chimneys) {
     uPale: { value: new THREE.Color() }, uDark: { value: new THREE.Color() },
   };
 
-  function cards(count, map, body, { spots, header = '', extra } = {}) {
+  function cards(count, map, body, { spots, header = '', extra, uniforms: own } = {}) {
     const geo = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(1, 1);
     geo.index = plane.index;
@@ -218,7 +218,7 @@ export function createParticles(scene, world, chimneys) {
     geo.instanceCount = count;
     const mat = new THREE.ShaderMaterial({
       vertexShader: header + vertex(body), fragmentShader: fragment(extra),
-      uniforms: { ...uniforms, uMap: { value: maps[map] } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { ...uniforms, ...own, uMap: { value: maps[map] } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
@@ -315,5 +315,5 @@ export function createParticles(scene, world, chimneys) {
     for (let i = 0; i < PUFFS; i++) points.setY(index * PUFFS + i, open ? chimneys[index].y : -100);
     points.needsUpdate = true;
   }
-  return { update, hearth };
+  return { update, hearth, cards };
 }

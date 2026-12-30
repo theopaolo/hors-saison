@@ -83,7 +83,7 @@ const RING_FRAGMENT = /* glsl */ `
     float gone = fract(beat + 0.4);
     want = max(want, side * 0.6 * (1.0 - gone) * smoothstep(0.55, 0.0, abs(off - 0.4 - gone * 2.6 * rough)));
     float net = marks(p, mat2(0.17), vec2(sin(uTime * 0.2), cos(uTime * 0.17)) * 0.012, max(log2(pixel / 0.016), 0.0)).g;
-    lay(foamInk(0.75), cut(net + want - 1.0) * step(0.01, want));
+    lay(seaFoam(0.75, 0.0, p), cut(net + want - 1.0) * step(0.01, want));
     if (page.a < 0.004) discard;
 
     gl_FragColor = vec4(hazed(page.rgb / page.a, ray), 1.0);

@@ -53,6 +53,7 @@ import { createPassage } from './render/passage.js';
 import { createTracks } from './render/tracks.js';
 import { createUnseen } from './render/unseen.js';
 import { createSplashes } from './render/splashes.js';
+import { createWonders } from './world/wonders.js';
 
 // The cover first: everything below keeps the page busy for a while
 const albumReady = openAlbum().catch(error => { console.warn('Lossay', error); });
@@ -153,6 +154,7 @@ const journal = album?.journal || newJournal();
 const notebook = createNotebook(audio);
 const names = createNames();
 const map = createMap(world, props.people, finds, names, journal, rooms);
+const wonders = createWonders({ scene, world, particles, weather, journal, car, foot, audio, passage });
 const cards = createCards(names, audio, props.people);
 const pause = createPause({ audio, notebook, names, here: () => currentPlace(), journal,
   onReset: restart, onLanguage: switchLanguage, onQuality: resize });
@@ -228,12 +230,14 @@ const take = {
   shelf: (first) => (arrival.choosing ? arrival.pick() : scenes.openShelf({returned:journal.returned, first})),
   flash() {
     car.flash();
+    wonders.flash();
     audio.hand('switch');
     traffic.answer(car.state);
   },
   horn() {
     audio.playHorn();
     car.smile();
+    wonders.horn();
     traffic.answer(car.state);
     if (journal.stage === 'april' && currentPlace()?.id === 'compagnie' && props.people.find(p => p.id === 'effie').served && !journal.horn) {
       journal.horn = true;
@@ -1008,7 +1012,7 @@ function animate(now = 0) {
     inside() ? 'cockpit' : 'exterior',
     car.state.wipersMode,
     car.state.wiperSwipeTriggered,
-    { stage: journal.stage, resting: gameStarted && (foot.state.seated || (room.state.active && room.state.lying)) }
+    { stage: journal.stage, resting: gameStarted && (foot.state.seated || (room.state.active && room.state.lying)), evening: gameStarted && !passage.state.shot && wonders.evening }
   );
   car.followWeather(weather.current.rain, weather.current.darkness, weather.current.sunDir);
   car.showRoom(inside(), room.state.active);
@@ -1024,6 +1028,7 @@ function animate(now = 0) {
   wind.uPress.value[0].set(car.state.position.x, car.state.position.z, 2.6, 0);
   wind.uVans.value[0].set(car.state.position.x, car.state.position.z, Math.sin(car.state.yaw), Math.cos(car.state.yaw));
   wind.uPress.value[1].set(foot.state.position.x, foot.state.position.z, foot.state.active ? 0.9 : 0, 0);
+  if (gameStarted && !isReading()) wonders.update(mine);
   props.update(dt, elapsed, weather.current.wind, weather.current.darkness, camera, activePos, car.state);
   if (gameStarted && !isReading()) roy.update(mine);
   roof.update(mine, weather.current.wind);
@@ -1103,6 +1108,6 @@ function animate(now = 0) {
 }
 
 // Handle for the browser console
-if (import.meta.env.DEV) window.hs = { cover, arrival, roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms };
+if (import.meta.env.DEV) window.hs = { cover, arrival, roof, radio, journal, checkpoint:saveNow, scenes, post, pause, roy, seasons, map, act, viewfinder, cut: () => (walked = 1), room, home, passage, hands, input, narrative, take, audio, view, car, foot, weather, world, renderer, camera, cameraRig, finds, props, placeAt, notebook, cards, satchel, scene, names, sheep, traffic, tracks, splashes, rooms, wonders };
 
 animate();

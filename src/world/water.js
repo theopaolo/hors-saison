@@ -202,7 +202,7 @@ const WATER_FRAGMENT = /* glsl */ `
         float r = length(fract(p * 1.1) - 0.3 - 0.4 * vec2(h, fract(h * 57.0))) / 1.1;
         ring = max(ring, clamp((0.012 - abs(r - t * 0.24)) / pixel + 0.5, 0.0, 1.0) * (1.0 - t) * 0.5 * storm * smoothstep(0.06, 0.02, pixel) * step(fract(h * 23.0), 0.5));
       }
-      lay(foamInk(0.8), ring * 0.85);
+      lay(seaFoam(0.8, depth, p), ring * 0.85);
     #endif
 
     // Foam: lace along the land that comes and goes with the breakers, their white fronts, and what the wind tears off the crests
@@ -221,7 +221,7 @@ const WATER_FRAGMENT = /* glsl */ `
       mat2 m = mat2(-0.785, 0.62 * 0.5, 0.62, 0.785 * 0.5) * 0.25;
       f = max(f, torn - 1.0 + marks(p, m, vec2(0.0), max(oct - 1.5, 0.0)).g * 0.62 + marks(p, m * 3.1, vec2(0.4), oct).g * 0.38);
     }
-    lay(foamInk(clamp(patches, 0.0, 1.0)), max(cut(f), max(wave.x * mix(0.1, 0.8, storm), surf.x * 0.75)));
+    lay(seaFoam(clamp(patches, 0.0, 1.0), depth, p), max(cut(f), max(wave.x * mix(0.1, 0.8, storm), surf.x * 0.75)));
     #ifndef FAR // drawn without blending: what the edge cuts off would come out black, at the foot of the cliffs
       page *= clamp((shore - edge) / max(fwidth(shore - edge), 0.001) + 0.5, 0.0, 1.0);
     #endif

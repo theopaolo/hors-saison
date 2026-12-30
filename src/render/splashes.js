@@ -49,7 +49,7 @@ export function createSplashes(scene, sea) {
       ${RIPPLE_GLSL}
       void main() {
         float d = length(vAt), a;
-        vec3 ink = foamInk(0.7);
+        vec3 ink = seaFoam(0.7, vHere.y < 0.9 ? 0.0 : 9.0, vHere.xz); // a puddle has nothing in it that shines
         if (vWhat.x < 0.5) a = smoothstep(1.0, 0.7, d) * 0.9;
         else {
           // The crests of the sea (world/water.js), in the time and the room they have here
