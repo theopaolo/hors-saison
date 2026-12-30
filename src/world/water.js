@@ -222,7 +222,9 @@ const WATER_FRAGMENT = /* glsl */ `
       f = max(f, torn - 1.0 + marks(p, m, vec2(0.0), max(oct - 1.5, 0.0)).g * 0.62 + marks(p, m * 3.1, vec2(0.4), oct).g * 0.38);
     }
     lay(foamInk(clamp(patches, 0.0, 1.0)), max(cut(f), max(wave.x * mix(0.1, 0.8, storm), surf.x * 0.75)));
-    page *= clamp((shore - edge) / max(fwidth(shore - edge), 0.001) + 0.5, 0.0, 1.0);
+    #ifndef FAR // drawn without blending: what the edge cuts off would come out black, at the foot of the cliffs
+      page *= clamp((shore - edge) / max(fwidth(shore - edge), 0.001) + 0.5, 0.0, 1.0);
+    #endif
 
     gl_FragColor = vec4(hazed(page.rgb / max(page.a, 0.001), ray), 1.0);
     #include <colorspace_fragment>
