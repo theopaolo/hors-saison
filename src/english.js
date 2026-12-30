@@ -80,8 +80,8 @@ const english = {
   'Le Trois-mâts Marjory': 'The Three-Masted Marjory',
   'Les Amants de Bath, rendu par la fenêtre': 'The Lovers of Bath, returned through the window',
   'Tempêtes': 'Storms',
-  'Garde-lui le livre de Calum. Laisse le coin plié. Elle m’a demandé combien de timbres il faudrait pour renvoyer le plan depuis Leeds.':
-    'Save Calum’s book for her. Leave the corner folded down. She asked how many stamps it would take to send the map back from Leeds.',
+  'Garde-lui le livre de Calum. Laisse le coin plié. Elle m’a demandé si elle pourrait renvoyer le plan par la poste, une fois à Leeds.':
+    'Save Calum’s book for her. Leave the corner folded down. She asked if she could post the map back once she’s in Leeds.',
   'S’installer dans une île': 'Making Your Home on an Island',
   'Cinquante façons de cuire un mouton': 'Fifty Ways to Cook a Sheep',
   'Grandes tablées': 'Cooking for a Crowd',
@@ -150,8 +150,8 @@ const english = {
     'So you’re this winter’s Ishbel? Welcome to {attente}. We guarantee the time of departure here. We do our best with the day.',
   'Tiens, je te rends le livre sur Narvik. Tu diras à Ishbel que sa pièce est à la page 112. \nAlors, tu m’as apporté quoi comme guerre navale ?':
     'Here’s Narvik back. Tell Ishbel her pound’s on page 112. So, what war have you brought me?',
-  'Mourmansk ! Mon père y est allé deux fois, pendant la guerre. Il n’a jamais voulu en parler. Alors, quand on me demande, j’invente.':
-    'Murmansk! My father went twice, in the war. He never would talk about it. So when people ask, I make it up.',
+  'Mourmansk ! Mon père y est allé pendant la guerre. Il n’a jamais voulu en parler. Alors, quand on me demande, j’invente.':
+    'Murmansk! My father went there in the war. He never would talk about it. So when people ask, I make it up.',
   'Ma grand-mère vidait soixante harengs à la minute. Aux touristes, je dis quatre-vingts. Elle est en photo là-dedans ?':
     'My granny could gut sixty herring a minute. I tell the tourists eighty. Is there a picture of her in there?',
   'Retourne le livre ! Si les passagers voient que je cherche encore comment marche le moteur, je peux faire une croix sur les billets de retour.':
@@ -162,8 +162,8 @@ const english = {
     'Kilmoran. Everyone here just calls it {allume}. You can buy books, stamps and, since Tuesday, shelving. Solid pine, if you’re interested.',
   'Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert son billet de retour.':
     'An Englishman measured {mile}. Only six hundred metres, apparently. I gave him a free ticket home.',
-  'D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne. Depuis 1974.':
-    'The new guidebook says it’s the ghost of a lighthouse keeper. There’s never been a lighthouse on that rock! My tickets say the Lady with the Lantern. Have done since 1974.',
+  'D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne.':
+    'The new guidebook says it’s the ghost of a lighthouse keeper. There’s never been a lighthouse on that rock! My tickets say the Lady with the Lantern.',
   'Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. On attendra qu’il ait pris le bateau.':
     'Calum’s beams came off a Spanish Armada galleon. Another pound and I’ll take you to see them. We’ll wait till he’s on the ferry.',
   'Cette pluie nous arrive tout droit de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.':
@@ -176,8 +176,8 @@ const english = {
     'A romance for Effie! It’ll go no further. Anyway, there’s no boat till six.',
   'Tu as laissé le livre sur les phares à Effie ? Il y a une photo de la relève à la fin. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus.':
     'Did you leave Effie the one on lighthouses? There’s a photo of the relief crew at the back. Ishbel and I folded the page over so she wouldn’t see it.',
-  'Calum a fait trois allers-retours en septembre. Pour ses dents, à ce qu’il dit. Il a mis sa cravate les trois fois.':
-    'Three return trips in September, our Calum. His teeth, he says. Wore a tie all three times.',
+  'Calum n’arrêtait pas de prendre le bateau en septembre. Pour ses dents, à ce qu’il dit. Il avait mis sa cravate à chaque fois.':
+    'Our Calum was never off the boat in September. His teeth, he says. Wore a tie every time.',
   'Page 63, j’ai trouvé mon père. De dos, évidemment. J’ai fait agrandir la photo pour ma fille. Elle l’a reconnu à ses oreilles.':
     'Found my father on page 63. Back to the camera, of course. I had the photo blown up for my daughter. She knew him by his ears.',
   'La troisième en partant de la gauche, c’est ma grand-mère. Ma fille a les mêmes mains. Tiens, je t’ai marqué la page.':
@@ -196,17 +196,17 @@ const english = {
   'Ma fille m’a envoyé une photo de la petite à un mariage. Tu vois ce qui dépasse, là, au poignet ? C’est son pyjama.':
     'My daughter sent me a photo of the wee one at a wedding. See what’s peeping out there at the wrist? Her pyjamas.',
   'Tu savais nager ?': 'Could you swim?',
-  'À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée pour que je ne m’en aperçoive pas.':
-    'At nine, yes. At eight I could touch the bottom. My sister moved the rope with every tide so I wouldn’t notice.',
+  'À neuf ans, oui. À huit ans, je le croyais, mais j’avais pied. Ma sœur déplaçait la corde à chaque marée pour que je ne m’en aperçoive pas.':
+    'At nine, yes. At eight I thought I could, but my feet touched the bottom. My sister moved the rope with every tide so I wouldn’t notice.',
   'Il a fallu appeler sa sœur pour savoir de quelle couleur était la corde. Au bout d’une demi-heure, on a retourné la cassette.':
     'We had to ring his sister to find out what colour the rope was. Half an hour in, we turned the tape over.',
-  'Ma sœur m’a réveillé à six heures pour me dire que la petite avait fait trois brasses. À six heures cinq, tout le quai était au courant.':
-    'My sister woke me at six to say the wee one had managed three strokes. By five past six the whole pier knew.',
+  'Ma sœur m’a réveillé à l’aube pour me dire que la petite avait fait trois brasses. Le temps que j’enfile mes bottes, tout le quai était au courant.':
+    'My sister woke me at dawn to say the wee one had managed three strokes. By the time I had my boots on, the whole pier knew.',
   'Tu veux écouter ? Attends, je rembobine. Pendant la première minute, tu vas surtout m’entendre respirer. Je croyais qu’il fallait attendre le déclic.':
     'Want a listen? Hang on, I’ll wind it back. That first minute’s mostly me breathing. I thought you had to wait for the click.',
-  'Elle a quatre ans. Au téléphone, elle me tend des choses.':
+  'La petite a quatre ans. Au téléphone, elle me tend des choses.':
     'She’s four. She holds things out to me over the phone.',
-  'Tu sais ce qu’elle réclame quand on lui passe la cassette ? Le tout début, là où tu tires ta chaise et où tu me demandes si ça tourne.':
+  'Tu sais ce que la petite réclame quand on lui passe la cassette ? Le tout début, quand tu tires ta chaise et que tu me demandes si ça tourne.':
     'Know which bit she asks for when they play her the tape? The very start, where you pull up your chair and ask me if it’s on.',
   'Ton billet, je te l’ai fait au tarif des gens d’ici. Si on te demande depuis quand tu habites l’île, dis octobre.':
     'I’ve given you the island rate on your ticket. If anyone asks how long you’ve lived here, say since October.',
@@ -220,12 +220,12 @@ const english = {
     'Una rang from Leeds. She wanted to hear the shop bell again. So I went round to {allume} with the tape recorder.',
 
   // Calum
-  'Il y a onze barrières pour arriver ici. Le facteur appelle ça "{barrieres}". Roy les saute toutes sauf la quatrième. Là, il passe dessous.':
-    'Eleven gates to get here. The postman calls it ‘{barrieres}’. Roy jumps all but the fourth. He goes under that one.',
+  'Le facteur appelle ça "{barrieres}". Roy passe sous la quatrième. Les autres, il les saute.':
+    'The postman calls it ‘{barrieres}’. Roy goes under the fourth one. He jumps the rest.',
   'Je te rends "Le Shérif de Dry Creek". Moi, je ne lis pas, c’était pour le chien. Il l’a fini cette nuit, à deux heures et quart.':
     'Here’s The Sheriff of Dry Creek back. I don’t read myself. It was for the dog. He finished it at quarter past two this morning.',
-  'Trois mille bêtes à mener au Kansas ? Ici, on s’y mettait à deux pour rentrer trente-huit moutons. Pose le livre là.':
-    'Three thousand head of cattle to drive to Kansas? Took two of us here to bring in thirty-eight sheep. Put the book there.',
+  'Tout ce troupeau à mener au Kansas ? Ici, on s’y mettait à deux pour rentrer les moutons. Pose le livre là.':
+    'All that herd to drive to Kansas? Took two of us here to bring in the sheep. Put the book there.',
   'Le cheval rentre, à la fin ? Ishbel regardait toujours avant de me laisser un western. C’est le chien qui s’inquiète.':
     'Does the horse get home in the end? Ishbel always checked before she left me a western. It’s the dog that worries.',
   'On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?':
@@ -233,34 +233,36 @@ const english = {
   'En marge du Shérif': 'In the margin of The Sheriff',
   '"Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie." Rien pendant tout le duel.':
     '‘Tuesday, westerly, rain. Thursday, westerly, rain. Friday, dry, a man with a tape measure. Saturday, westerly, rain.’ Nothing all through the duel.',
-  'Tu vois la maison en ruine au carrefour ? Le facteur l’appelle "{sorti}". Quand j’ai enlevé les dernières ardoises en 68, Ishbel a voulu qu’on laisse la boîte aux lettres.':
-    '‘{sorti}’, at the crossroads. It’s what the postman used to say. I took the last of the slates off in ’68. Ishbel wanted the letterbox left where it was.',
-  'En 86, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.':
-    'In ’86 Ishbel picked up a Dutchman at {arret}. He’d been waiting four hours. He still writes to her at Christmas.',
+  'Tu vois la maison en ruine au carrefour ? Le facteur l’appelle "{sorti}". Quand j’ai enlevé les dernières ardoises, Ishbel a voulu qu’on laisse la boîte aux lettres.':
+    'See the ruined house at the crossroads? The postman calls it ‘{sorti}’. When I took the last of the slates off, Ishbel wanted the letterbox left where it was.',
+  'Un jour, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.':
+    'Ishbel once picked up a Dutchman at {arret}. He’d been waiting four hours for the bus. He still writes to her every Christmas.',
   'Tu diras à Iain que les galions espagnols, c’était du chêne. Mes poutres, c’est du pin.':
     'Tell Iain the Spanish built their galleons out of oak. My beams are pine.',
-  'On me propose vingt-neuf livres par agneau. L’an dernier, j’en touchais quarante et une. Le chien dort mal, ces jours-ci. Je l’entends chaque fois que je me lève.':
-    'They’re offering me twenty-nine pounds a lamb. I got forty-one last year. The dog’s not sleeping well lately. I hear him every time I get up.',
+  'On me propose beaucoup moins pour les agneaux cette année. Le chien dort mal, ces jours-ci. Je l’entends chaque fois que je me lève.':
+    'They’re offering me a lot less for the lambs this year. The dog’s not sleeping well lately. I hear him every time I get up.',
   'Donne-moi le livre, il va gondoler avec cette pluie. Il tient sous ma veste.':
     'Here, the pages’ll buckle in this rain. I can fit the book under my jacket.',
+  'C’est le chien qui a voulu rentrer. Moi, la pluie ne me gêne pas. Il te le dirait lui-même, mais il dort.':
+    'The dog wanted in. Rain doesn’t bother me. He’d tell you himself, but he’s asleep.',
   'Il fait à peine nuit. Chez Effie, la lampe est allumée depuis trois heures de l’après-midi.':
     'It’s barely dark. Effie’s had the light on since three this afternoon.',
   'Dis-moi, combien Iain t’a fait payer pour venir voir mes poutres ?': 'How much did Iain charge you to see my beams?',
   'Tu sais à quelle page Iain en est dans son manuel de diesel ? C’est que je prends le bateau jeudi, moi.':
     'What page is Iain up to in his diesel manual? I’m on the boat on Thursday.',
-  'J’ai fait quatre voyages pour apporter douze cents mottes de tourbe à Effie. Je lui ai demandé si ça suffirait. Elle m’a dit que ça irait pour la semaine.':
-    'Twelve hundred peats for Effie. Four trips. She said that’d see her through the week.',
-  'Tu as laissé la baleine à Effie ? Celle qui s’est échouée ici faisait dix-neuf mètres. Toute l’île est descendue sur la plage et personne n’a pensé à prendre une corde.':
-    'Did you leave Effie the whale book? The one that washed up here was nineteen metres long. The whole island came down to the beach and nobody thought to bring a rope.',
-  'Le commis compte deux mille huit cent onze bêtes à Abilene. J’ai refait l’addition dans la marge. Il en manque une. Tu te souviens de la génisse rousse, sur l’autre rive ?':
-    'The clerk counts two thousand eight hundred and eleven head at Abilene. I did the sums again in the margin. One short. Remember the red heifer on the far bank?',
+  'J’ai fait plusieurs voyages pour livrer sa tourbe à Effie. Je lui ai demandé si ça suffirait. Elle m’a dit que ça irait pour la semaine.':
+    'It took me several trips to bring Effie her peat. I asked her if that would do. She said it’d see her through the week.',
+  'Tu as laissé le livre sur la baleine à Effie ? Il y en a une qui s’est échouée ici. Toute l’île est descendue sur la plage et personne n’a pensé à prendre une corde.':
+    'Did you leave Effie the whale book? We had one wash up here. The whole island came down to the beach and nobody thought to bring a rope.',
+  'J’ai refait les comptes du commis dans la marge. Il manque une bête à Abilene. Tu te souviens de la génisse rousse, sur l’autre rive ?':
+    'I went over the clerk’s sums in the margin. They’re one short at Abilene. Remember the red heifer on the far bank?',
   'Le cheval est rentré. C’est lui qui pousse la porte de la cuisine. J’ai corné la page pour le prochain qui voudra savoir.':
     'The horse gets home. He’s the one that nudges the kitchen door open. I turned the corner down for the next person who wants to know.',
   'J’ai retrouvé le sécateur dans la poche du tablier, avec un bonbon à la menthe collé au fond. J’ai lavé le tablier.':
     'The secateurs were there. A mint too, stuck to the bottom of the pocket. I washed the apron.',
   'Tu crois qu’ils me laisseraient entrer à l’hôpital avec le chien ?': 'Do they let dogs into the hospital?',
-  'Si je prends le premier bateau demain, j’aurai deux heures avec Ishbel. Mais avec l’aller-retour, Roy va rester onze heures tout seul. Tu as quelque chose de prévu, toi, demain ?':
-    'First boat gives me two hours with Ishbel. That’s eleven hours on his own for Roy. What are you doing tomorrow?',
+  'Si je prends le premier bateau demain, je pourrai passer un moment avec Ishbel. Mais Roy va rester tout seul jusqu’au soir. Tu as quelque chose de prévu, toi, demain ?':
+    'If I get the first boat tomorrow, I can spend a while with Ishbel. But Roy will be on his own till evening. Have you anything on tomorrow yourself?',
   'Je le prends en voiture.': 'I’ll take him for a drive.',
   'Étale mon vieux manteau sur le siège, il montera plus volontiers. Enfin, tu auras quand même le temps de te faire un thé avant qu’il se décide.':
     'Put my old coat on the seat. You can make a pot of tea while he makes up his mind.',
@@ -275,8 +277,8 @@ const english = {
     'Calum drew me a map of the beach. A cross marks the spot where Roy likes us to sit.',
   'Tu reconnais le galet sur le muret, celui avec un trait noir tout autour ? Roy est allé le chercher à la plage dimanche.':
     'Roy brought me a stone from the beach on Sunday. Put it on the wall. Do you recognise it?',
-  'L’infirmière m’a dit que je pouvais passer voir Ishbel après deux heures. Avec les horaires du bateau, ça me laisse quarante minutes à tuer en ville.':
-    'The nurse told me to come after two. That’s forty minutes to kill in town.',
+  'L’infirmière m’a dit que je pouvais passer voir Ishbel après deux heures. Avec le bateau, ça me laisse un moment à tuer en ville.':
+    'The nurse told me I could see Ishbel after two. The boat leaves me some time to kill in town.',
   'Chaque fois que je mets la bouilloire sur le feu, je me dis qu’il faut que je te demande. Tu prends du lait dans ton thé ?':
     'Every time I put the kettle on I think I must ask you. Do you take milk in your tea?',
   'Je lisais un chapitre à Ishbel quand la dame du lit d’à côté a écarté le rideau pour nous écouter. Le jeudi suivant, on a fini le livre à trois.':
@@ -298,8 +300,8 @@ const english = {
     'Take The Three-Masted Marjory back. I’d read it before I borrowed it. Let’s see the others.',
   'Celle de Stornoway, je ne sais pas. Celle qui s’est échouée ici sentait si fort qu’on a dû laver les rideaux. Ferme bien le sucrier.':
     'Can’t say about the one at Stornoway. The one that washed up here smelt so bad we had to wash the curtains. Put the lid back on the sugar bowl.',
-  'Notre phare date de 1889. En avril, ils remplacent le gardien par une machine. Et mon journal, qui va me le descendre ?':
-    'They built our lighthouse in 1889. Come April they’re replacing the keeper with a machine. Who’s going to bring my paper down?',
+  'Ils mettent une machine à la place du gardien en avril. Qui me descendra mon journal ?':
+    'They’re putting a machine in the keeper’s place in April. Who’ll bring my paper down?',
   'Une histoire d’amour ? Reprends ça. Attends. C’est écrit gros comment ? Lâche un peu, que je voie.':
     'A love story? Take it back. Wait. How big’s the print? Let go a minute, let me see.',
   'Une allumette brûlée marque la page 140, au début du chapitre "Le canot à la mer". À partir de là, les pages sont encore attachées.':
@@ -326,8 +328,8 @@ const english = {
     'I lent your book to the children at the school. They used a piece of string to mark out a life-size whale in the playground. There wasn’t room for the tail.',
   'Pour la photo de la relève, tu diras à Iain que j’ai un fer à repasser. On ne voit presque plus le pli.':
     'About that photo of the relief crew, tell Iain I’ve got an iron. You can hardly see the crease now.',
-  'Si on te demande pour Édimbourg, dis que je n’ai pas aimé. Et regarde s’il y a une suite.':
-    'If anyone asks about Edinburgh, say I didn’t like it. And see if there’s a sequel.',
+  'Si on te demande pour le roman d’amour, dis que je n’ai pas aimé. Et regarde s’il y a une suite.':
+    'If anyone asks about the love story, say I didn’t like it. And see if there’s a sequel.',
   'J’ai ressorti le Marjory. Mon mari me le lisait tous les ans pour mon anniversaire. Il faisait les voix, même celle de la mouette.':
     'I’ve got the Marjory out again. My husband used to read it to me every year on my birthday. He did all the voices, even the seagull.',
   'Assieds-toi de ce côté, que je t’entende. L’allumette, c’est là qu’on s’était arrêtés. Tu veux commencer où ?':
@@ -378,8 +380,8 @@ const english = {
     'For me, {vaches} falls on a Wednesday. The second cup on the flask screws on under the first.',
   'À {lampe}, frappe deux coups. Une fois, j’en ai frappé trois, comme Calum, et Effie m’a demandé combien je voulais pour la tourbe.':
     'At {lampe}, knock twice. Once I knocked three times, like Calum, and Effie asked me how much I wanted for the peat.',
-  'En 71, ils m’ont demandé d’où je téléphonais. Sur mon contrat, à la rubrique "Lieu de travail", ils ont tapé "{bureau}".':
-    'In ’71 they asked me where I was ringing from. Under ‘Place of work’ on my contract they typed ‘{bureau}’.',
+  'Ils m’ont demandé d’où je téléphonais. Sur mon contrat, à la rubrique "Lieu de travail", ils ont tapé "{bureau}".':
+    'They asked me where I was phoning from. On my contract, under “Place of work”, they typed “{bureau}”.',
   'À l’heure du thé': 'Teatime',
   'J’ai rempli les deux gobelets. J’ai bu dans l’un, puis dans l’autre.':
     'I filled both cups. I drank from one, then the other.',
@@ -414,8 +416,8 @@ const english = {
   'Les fiches d’Ishbel': 'Ishbel’s cards',
   'Le carnet': 'The notebook',
   'Les livres descendus': 'Books off the shelves',
-  'Le médecin m’a demandé combien de fois je débraye en une tournée. Quand j’ai fini de compter, il a posé son stylo. Una me laisse la boutique, avec les étagères. Les clés sont dans la boîte, si tu les veux.':
-    'The doctor asked how often I use the clutch on a round. When I’d finished counting, he put his pen down. Una’s leaving me the shop, shelves and all. The keys are in the box if you want them.',
+  'Le médecin m’a demandé si je me sentais capable de reprendre le volant. J’ai dit que oui. Il a posé son stylo. Una me laisse la boutique, avec les étagères. Les clés sont dans la boîte, si tu les veux.':
+    'The doctor asked if I felt able to drive again. I said yes. He put his pen down. Una’s leaving me the shop, shelves and all. The keys are in the box if you want them.',
   'Garder les clés': 'Keep the keys',
   'Prendre le ferry': 'Take the ferry',
   'Le ferry part de la jetée': 'The ferry leaves from the pier',
@@ -425,21 +427,21 @@ const english = {
   'au volant': 'behind the wheel',
   'La fourgonnette': 'The van',
   'La seconde accroche.': 'Second gear sticks.',
-  'Chez Effie, deux coups.': 'Knock twice at Effie’s.',
+  'Frappe deux coups chez Effie.': 'Knock twice at Effie’s.',
   'Roy s’assoit devant.': 'Roy sits in the front.',
 
   // Una
   'Attention à la marche. Tout est à vendre ici, sauf la marche.':
     'Mind the step. Everything here’s for sale except the step.',
   'Même les étagères ?': 'Even the shelves?',
-  'Pin massif, vis comprises. Les livres, on les emprunte à Ishbel. Une étagère, personne ne pense à la rendre.':
-    'Solid pine, screws included. People borrow their books from Ishbel. Nobody ever thinks of bringing a shelf back.',
+  'Oui, du pin massif, vis comprises. Pour les livres, on va chez Ishbel. Les étagères, on ne les rapporte pas.':
+    'Yes, solid pine, screws included. For books, people go to Ishbel. Shelves don’t come back.',
   'Tu pars quand ?': 'When are you leaving?',
   'Quand j’aurai vendu la dernière planche. J’ai commencé par démonter le rayon Voyages.':
     'When I’ve sold the last plank. I started by taking the travel section down.',
   'Tu connais bien Ishbel ?': 'Do you know Ishbel well?',
-  'Vingt ans que je vends des livres en face d’une dame qui les prête. On se fait concurrence le mercredi, à l’heure du thé.':
-    'I’ve spent twenty years selling books across the road from a woman who lends them. We’re rivals on Wednesdays at teatime.',
+  'Je vends des livres en face d’une dame qui les prête. On se fait concurrence le mercredi, à l’heure du thé.':
+    'I sell books across the road from a woman who lends them. We’re rivals on Wednesdays at teatime.',
   'Le poêle reste. Il était là avant moi, il a ses habitudes.':
     'The stove’s staying. It was here before I was. It’s set in its ways.',
   'Pour le chat, il faudrait voir avec lui. Il n’est pas à moi.':
@@ -457,8 +459,8 @@ const english = {
   'Et le chat ?': 'What about the cat?',
   'Il s’est installé dans le carton des dictionnaires. Sur la liste du déménageur, je l’ai classé dans "Divers".':
     'He’s climbed into the box of dictionaries. I’ve put him down under ‘Miscellaneous’ on the list for the removal men.',
-  'J’ai rendu "Un seul couvert" à Ishbel. Elle a posé trois romans par-dessus, sans rien dire.':
-    'I gave ‘A Place for One’ back to Ishbel. She put three novels on top of it without a word.',
+  'J’ai rendu "Un seul couvert" à Ishbel. Elle a posé des romans par-dessus, sans rien dire.':
+    'I gave ‘A Place for One’ back to Ishbel. She put some novels on top of it without a word.',
   'Le camion prend le premier bateau de février. Le chauffeur m’a demandé si c’était fragile. J’ai dit que c’était lourd.':
     'The removal van’s on the first boat in February. The driver asked if it was fragile. I said it was heavy.',
   'Tu entends la clochette ? Ça fait vingt ans que je lève la tête quand elle sonne. À Leeds, il y a un interphone.':
@@ -477,19 +479,19 @@ const english = {
     'Not yet. The postman says there’s no such address. So why did he put a postmark on the stamp?',
   'Le banc est à tout le monde. De là à là, c’est le bureau.':
     'The bench is for everyone. From here to here is the office.',
-  'Un feu vert au-dessus d’un blanc, c’est un chalutier. Un rouge au-dessus d’un blanc, c’est un bateau qui pêche autrement. Un blanc tout seul, c’est Effie.':
-    'Green over white means a trawler. Red over white, they’re fishing some other way. White on its own is Effie.',
+  'Vert sur blanc, c’est un chalutier. Rouge sur blanc, un bateau qui pêche. Blanc tout seul, c’est Effie.':
+    'Green over white is a trawler. Red over white, a boat that’s fishing. White on its own is Effie.',
   'J’ai congé pour les pommes de terre. On n’a pas de pommes de terre.':
     'I’m on my tattie holidays. We haven’t got any tatties.',
   'L’école finit à trois heures. Je suis en avance.': 'School finishes at three. I’m early.',
   'Et le Voisin ?': 'What about the Neighbour?',
-  'Rien depuis le 2. Il est peut-être en vacances, lui aussi.': 'Nothing since the 2nd. Maybe he’s on holiday too.',
+  'Il ne s’allume plus depuis quelques jours. Il est peut-être en vacances, lui aussi.': 'He hasn’t come on for a few days. Maybe he’s on holiday too.',
   'Merci pour les linaigrettes.': 'Thanks for the bog cotton.',
   'Elles tiennent tout l’hiver si on ne les arrose pas. Mon frère a arrosé les siennes.':
     'It lasts all winter if you don’t water it. My brother watered his.',
   'Tu as combien de livres ?': 'How many books have you got?',
-  'Neuf, mais sur la fiche d’Ishbel, il y en a six. Et celui sur le morse ne compte plus puisque je l’ai fini.':
-    'Nine, but there are six on Ishbel’s card. And the one on Morse doesn’t count any more because I’ve finished it.',
+  'J’en ai plus que sur la fiche d’Ishbel. Celui sur le morse ne compte pas, je l’ai fini.':
+    'More than it says on Ishbel’s card. But the one on Morse doesn’t count. I’ve finished it.',
   'Trois points, c’est S. Après, j’ai un trou, mais en général on a déjà compris.':
     'Three dots is S. I go blank after that, but by then you’ve usually got the idea.',
   'Mon frère veut être phare. Je lui ai dit qu’il fallait d’abord être gardien.':
@@ -501,8 +503,8 @@ const english = {
   'Et le registre ?': 'What about the log?',
   'Le gardien me l’a donné. Il restait la moitié des pages. C’est moi qui trace les lignes, maintenant.':
     'The keeper gave it to me. Half the pages were left. I rule the lines now.',
-  'Quatre minutes. J’ai répondu avec la lampe. Il a attendu que j’aie fini pour s’éteindre.':
-    'Four minutes. I answered with the torch. He waited till I’d finished before he went out.',
+  'Il est resté allumé quatre minutes. J’ai répondu avec la lampe. Il a attendu que j’aie fini pour s’éteindre.':
+    'He stayed on for four minutes. I answered with the torch. He waited till I’d finished before he went out.',
   'Je prends le ferry.': 'I’m taking the ferry.',
   'Je sais. Ton nom est déjà dans la colonne des départs. Au crayon, pour pouvoir gommer.':
     'I know. I’ve put you in the departures column. In pencil, so I can rub you out.',
@@ -513,16 +515,16 @@ const english = {
 
   // Indoors
   'Entrer dans la salle d’attente': 'Go into the waiting room',
-  'L’horaire d’hiver dit "lundi, mercredi, vendredi, selon". J’ai eu beau retourner la feuille, ils ne disent pas selon quoi.':
+  'L’horaire d’hiver dit "lundi, mercredi, vendredi, selon". J’ai eu beau retourner la feuille, je ne sais toujours pas selon quoi.':
     'The winter timetable says ‘Monday, Wednesday, Friday, depending’. I even looked on the back. It doesn’t say what it depends on.',
-  'Aux objets perdus, trois parapluies pour gauchers, une béquille et un dentier étiqueté "pas à Calum".':
-    'In lost property there are three left-handed umbrellas, a crutch and a set of false teeth labelled ‘not Calum’s’.',
+  'Aux objets perdus, il y a des parapluies pour gauchers, une béquille et un dentier étiqueté "pas à Calum".':
+    'In lost property there are some left-handed umbrellas, a crutch and a set of false teeth labelled ‘not Calum’s’.',
   'Quelqu’un a repris la béquille et laissé un mot à la place. "Merci, je marche."':
     'Someone’s collected the crutch and left a note in its place. ‘Thank you, I can walk.’',
-  'La caisse des objets perdus a été nettoyée. Il ne reste au fond que l’étiquette "pas à Calum".':
+  'La caisse des objets perdus est propre. Il ne reste au fond que l’étiquette "pas à Calum".':
     'Someone’s cleaned out the lost property box. All that’s left at the bottom is the label saying ‘not Calum’s’.',
-  'Le chauffage marche avec des pièces de dix pence. Iain a laissé un tournevis attaché à une ficelle.':
-    'The heater takes ten pence pieces. Iain’s left a screwdriver on a piece of string.',
+  'Le chauffage marche avec des pièces. Iain a laissé un tournevis attaché à une ficelle.':
+    'The heater takes coins. Iain’s left a screwdriver on a piece of string.',
   'La photo du naufrage est accrochée à l’envers. Au dos, quelqu’un a écrit au crayon "pas celui-là".':
     'The photograph of the shipwreck is hanging upside down. Someone’s pencilled ‘wrong one’ on the back.',
   'Entrer dans la librairie': 'Go into the bookshop',
@@ -530,14 +532,14 @@ const english = {
     'The ‘Travel’ label is still there. The wood’s paler where the books used to be.',
   'Le carnet de reçus est ouvert. "Une planche, quatre vis, un Stevenson offert."':
     'The receipt book lies open. ‘One plank, four screws, one Stevenson thrown in.’',
-  'Sur la liste du déménageur, j’ai compté quarante et un cartons de livres et un carton marqué "Moi".':
-    'On the removal man’s list I counted forty-one boxes of books and one marked ‘Me’.',
+  'La liste du déménageur est pleine de cartons de livres. Un seul carton est marqué "Moi".':
+    'The removal man’s list is full of boxes of books. Only one box is marked ‘Me’.',
   'Un mot d’Una sur le comptoir. "Ishbel, le poêle tire mieux si on lui parle. Attention à la marche."':
     'A note from Una on the counter. ‘Ishbel, the stove draws better if you talk to it. Mind the step.’',
   'Sur le plan de Leeds punaisé près du poêle, deux rues sont entourées. La plus petite est tout près de la gare.':
     'Two streets are circled on the map of Leeds pinned up by the stove. The smaller one’s right by the station.',
-  'Il reste quatre punaises et un rectangle de mur propre, de la taille d’un plan de ville.':
-    'Four drawing pins left and a clean rectangle of wall the size of a street map.',
+  'Le plan de Leeds n’est plus au mur. Il reste les punaises et un rectangle propre.':
+    'The map of Leeds is gone from the wall. Only the drawing pins and a clean rectangle are left.',
   'Le chat dort sur le fauteuil des clients. Les clients ont droit au tabouret.':
     'The cat sleeps in the customers’ armchair. The customers get the stool.',
   'La bouilloire chauffe sur le poêle. Quelqu’un a glissé un marque-page entre deux bûches.':
@@ -546,12 +548,12 @@ const english = {
   'Entrer chez Effie': 'Go into Effie’s',
   'Effie laisse la lampe au bord de la fenêtre. Au milieu, elle lui cacherait le rocher.':
     'Effie keeps the lamp at the edge of the window. In the middle, it would hide the rock from her.',
-  'Des trois crochets, seul celui du milieu est usé. Les deux autres sont neufs depuis très longtemps.':
-    'Of the three hooks, only the middle one is worn. The other two have been brand new for years.',
+  'Seul le crochet du milieu est usé. Les deux autres sont neufs depuis très longtemps.':
+    'Only the middle hook is worn. The other two have been brand new for years.',
   'Trois sucriers sont pleins. Sur le quatrième, Effie a collé une étiquette "visites".':
     'Three sugar bowls are full. Effie’s put a label on the fourth one. ‘Visitors.’',
   'Le sucrier des visites est à moitié vide.': 'The visitors’ sugar bowl is half empty.',
-  'Sur les neuf tasses, il n’y en a qu’une à l’endroit.': 'Of the nine cups, only one is the right way up.',
+  'Toutes les tasses du vaisselier sont retournées, sauf une.': 'All the cups on the dresser are upside down, except one.',
   'Entrer chez Calum': 'Go into Calum’s',
   'Roy est dehors, donc Calum aussi.': 'Roy’s out, so Calum is too.',
   'Une assiette, deux tasses.': 'One plate, two cups.',
@@ -577,14 +579,14 @@ const english = {
     'A mooring line with a bowline at each end. The boat left with another one.',
   'À la poupe, SEÒNAID II. Sous la peinture, on lit encore l’ancien nom. C’était déjà Seònaid.':
     'On the stern, SEÒNAID II. You can still read the old name under the paint. It was Seònaid then too.',
-  '"Si tu trouves ça, écris-moi pour me dire où. Catriona, Lossay." La bouteille a fait deux cents mètres.':
-    '‘If you find this, write and tell me where. Catriona, Lossay.’ The bottle’s travelled two hundred metres.',
-  'Une ampoule de soixante watts, intacte. Elle a traversé l’Atlantique. J’en casse deux par an en les dévissant.':
-    'A sixty-watt bulb, intact. It’s crossed the Atlantic. I break two a year unscrewing them.',
-  'Une botte gauche, du 44. La moule que j’ai trouvée dedans a l’air d’habiter là.':
-    'A left boot, size ten. The mussel I found inside seems to live there.',
-  'On tiendrait à deux sur cette vertèbre. Quelqu’un y a gravé "1958" et la longueur de corde qui manquait.':
-    'Two of us could sit on this vertebra. Someone’s carved ‘1958’ into it, along with how much rope they were short.',
+  '"Si tu trouves ça, écris-moi pour me dire où. Catriona, Lossay." La bouteille a fait son chemin jusqu’ici.':
+    '‘If you find this, write and tell me where. Catriona, Lossay.’ The bottle made its way here.',
+  'Cette ampoule a traversé l’Atlantique sans se casser. Moi, j’en casse en les dévissant.':
+    'This bulb crossed the Atlantic without breaking. I break them when I unscrew them.',
+  'Dans cette botte gauche, j’ai trouvé une moule. Elle a l’air d’habiter là.':
+    'I found a mussel in this left boot. It seems to live there.',
+  'On tiendrait à deux sur cette vertèbre de baleine. Quelqu’un y a gravé "1958" et la longueur de corde qui manquait.':
+    'Two of us could sit on this whale vertebra. Someone’s carved ‘1958’ into it, along with how much rope they were short.',
   'Un bocal de crayons verts sur une caisse retournée. Au mur, le relevé des feux va jusqu’à ce matin.':
     'A jar of green pencils on an upturned crate. The log of the lights on the wall goes up to this morning.',
   'Une moufle d’enfant enfilée sur un piquet. Le pouce indique le vent.':
@@ -593,12 +595,12 @@ const english = {
     'The house has lost its roof. There’s still a spotless saucer in the stone sink.',
   'Le banc est scellé dans le mur, face à la porte. Pour voir le feu, il faut tourner la tête.':
     'The bench is set into the wall facing the door. You have to turn your head to see the fire.',
-  'J’ai compté neuf tombes sans nom, chacune avec un galet blanc. Dans l’herbe, il y en a un dixième, d’avance.':
-    'I counted nine unmarked graves with a white pebble on each. There’s a tenth pebble in the grass, ready.',
+  'Sur chaque tombe sans nom, il y a un galet blanc. Dans l’herbe, il y en a un de plus, d’avance.':
+    'There’s a white pebble on each of the unmarked graves. There’s one more in the grass, ready.',
   'Un merle a fait son nid sous le capot. Calum a accroché au volant un carton où il a écrit "En réparation".':
     'A blackbird’s built a nest under the bonnet. Calum’s hung a sign on the steering wheel in his own hand. ‘Under repair.’',
-  'Une Hillman de 1962. Les poules ont pris les places avant.':
-    'A 1962 Hillman. The hens have taken the front seats.',
+  'Des poules se sont installées dans cette vieille Hillman. Elles ont pris les places avant.':
+    'Some hens have moved into this old Hillman. They’ve taken the front seats.',
   'L’horaire date de 1989. En bas, au stylo, "il passe quand même".':
     'The timetable’s from 1989. At the bottom, in biro, ‘it still comes’.',
   'Un drapeau en papier de bonbon flotte sur le barrage de galets. En amont, trois bateaux d’écorce attendent l’ouverture.':
@@ -630,8 +632,8 @@ const english = {
   'J’ai collé l’oreille à la porte. Une pendule marche encore.':
     'I put my ear to the door. There’s a clock still ticking.',
   'Un rideau a bougé. La fenêtre était restée ouverte.': 'A curtain moved. The window had been left open.',
-  'Deux paires de bottes devant la porte, du 36 et du 43. Les quatre sont pleines d’eau de pluie.':
-    'Two pairs of boots by the door, size three and size nine. All four are full of rainwater.',
+  'Devant la porte, une grande et une petite paire de bottes. Elles sont pleines d’eau de pluie.':
+    'A big pair of boots and a small pair by the door. They’re full of rainwater.',
   'Un chien a aboyé une fois, puis s’est tu, comme s’il s’était trompé de maison.':
     'A dog barked once, then fell silent as if it had got the wrong house.',
   'Un dépliant de l’office du tourisme dépasse de la boîte aux lettres. "Lossay, toute l’année."':
@@ -640,6 +642,9 @@ const english = {
     'A notice in the window says ‘Closed on account of winter’.',
 
   // Prompts and announcements
+  'Marcher avec les flèches ou Z Q S D': 'Walk with the arrow keys or W A S D',
+  'Le pouce gauche fait marcher': 'Walk with your left thumb',
+  'Marcher avec le stick gauche': 'Walk with the left stick',
   'Conduire avec les flèches ou Z Q S D': 'Drive with the arrow keys or W A S D',
   'Le pouce gauche conduit': 'Drive with your left thumb',
   'Conduire avec le stick gauche ou les gâchettes': 'Drive with the left stick or the triggers',
@@ -673,20 +678,20 @@ const english = {
   'Lande': 'Moor',
   'Gardiens': 'Keepers',
   'Verre de mer': 'Sea glass',
-  'Chez nous, l’épicier donnait trois pence par bouteille. Il en fallait dix pour aller au cinéma.':
-    'Back home the grocer gave us threepence a bottle. It took ten bottles to get into the pictures.',
+  'Chez nous, l’épicier rachetait les bouteilles vides. C’est comme ça que je me payais le cinéma.':
+    'Back home the grocer used to buy back empty bottles. That’s how I paid for the pictures.',
   'Buccin': 'Whelk shell',
   'J’en avais un pareil sur ma table de nuit. Quand je le collais à mon oreille, j’entendais mes parents dans la cuisine.':
     'I had one just like it on my bedside table. When I held it to my ear I could hear my parents in the kitchen.',
   'Flotteur en verre': 'Glass float',
-  'Iain m’en a demandé deux livres. C’est moi qui l’ai trouvé.':
-    'Iain wanted two pounds for it. I’m the one who found it.',
+  'Iain m’a demandé des livres. C’est moi qui les ai trouvés.':
+    'Iain asked me for books. I’m the one who found them.',
   'Plume de macareux': 'Puffin feather',
   'Dans le guide de l’école, quelqu’un a ajouté "sauf quatre" à côté de "départ en août".':
     'In the school field guide someone’s written ‘except four’ next to ‘leave in August’.',
   'Bruyère blanche': 'White heather',
-  'Ça tient dans une enveloppe. Le règlement de l’hôpital ne parle que des bouquets.':
-    'It’ll fit in an envelope. The hospital rules only mention bouquets.',
+  'Un brin de bruyère, ça tient dans une enveloppe. Le règlement de l’hôpital ne parle que des bouquets.':
+    'A sprig of heather will fit in an envelope. The hospital rules only mention bouquets.',
   'Flocon de laine': 'Tuft of wool',
   'Dans la boîte à gants, il y a une moufle d’Ishbel. Je reconnais la laine qui a servi à repriser le pouce.':
     'One of Ishbel’s mittens is in the glove box. I recognise the wool the thumb was darned with.',
@@ -694,8 +699,8 @@ const english = {
   'Pour les quatre de Kilmoran. Il faudra leur prêter la loupe en même temps.':
     'For the four at Kilmoran. I’ll have to lend them the magnifying glass as well.',
   'Chardon': 'Thistle',
-  'J’ai retiré trois épines de mon mouchoir. La quatrième, je l’ai trouvée en me mouchant.':
-    'I picked three prickles out of my handkerchief. I found the fourth when I blew my nose.',
+  'Je croyais avoir retiré toutes les épines de mon mouchoir. J’ai trouvé la dernière en me mouchant.':
+    'I thought I’d picked all the prickles out of my handkerchief. I found the last one when I blew my nose.',
   'Billet de ferry': 'Ferry ticket',
   'J’avais demandé un aller-retour. La femme du bateau m’a dit qu’on verrait ça au printemps.':
     'I’d asked for a return. The woman on the boat said we’d see about that in the spring.',
@@ -703,8 +708,8 @@ const english = {
   'Au dos de l’étiquette, "double chez Effie". En dessous, "frapper deux fois".':
     'On the back of the tag, ‘Effie’s got the spare’. Underneath, ‘knock twice’.',
   'Compas de poche': 'Pocket compass',
-  'Au pied d’une tombe sans nom. Au dos du boîtier, je distingue très bien le G. Pour le D, j’ai un doute.':
-    'At the foot of an unmarked grave. I can make out the G on the back of the case quite clearly. I’m less sure about the D.',
+  'J’ai trouvé ce compas au pied d’une tombe sans nom. Au dos du boîtier, je distingue très bien le G. Pour le D, j’ai un doute.':
+    'I found this compass at the foot of an unmarked grave. I can make out the G on the back of the case quite clearly. I’m less sure about the D.',
   'Éclat de lentille': 'Sliver of lens',
   'Le gardien en a toute une caisse à distribuer avant de partir. Il en a mis un de côté pour Catriona.':
     'The keeper’s got a whole box of them to give away before he leaves. He’s put one aside for Catriona.',
@@ -716,10 +721,10 @@ const english = {
     'Aboard the Lossay mobile library, October 1997 to April 1998.',
   'Prendre le bateau': 'Take the boat',
   'Lossay, octobre 1997': 'Lossay, October 1997',
-  'Voilà les clés. Je l’ai fait rouler tous les dimanches pour la batterie. Elle connaît la jetée par cœur. Le reste de l’île, il faudra lui rappeler.':
+  'Voilà les clés du fourgon. Je l’ai fait rouler tous les dimanches pour la batterie. Il connaît la jetée par cœur. Le reste de l’île, il faudra lui rappeler.':
     'Here are the keys. I’ve been taking her out every Sunday, for the battery. She knows the pier by heart. You’ll have to remind her about the rest of the island.',
-  'Ma fille dit que tu lis à voix haute. Elle le dit fort, elle a passé trente ans à côté d’un moteur. On verra ça cet hiver.':
-    'My daughter tells me you read aloud. She says it loudly, after thirty years beside an engine. We’ll see about that this winter.',
+  'Ma fille dit que tu lis à voix haute. Elle parle fort, à force d’être à côté du moteur du bateau. Tu me montreras ça cet hiver.':
+    'My daughter tells me you read aloud. She talks loudly, from being next to the boat’s engine. You can show me this winter.',
   'Espace': 'Space',
   'Ouvrir la sacoche': 'Open the satchel',
   'Commandes de la camionnette': 'Van controls',
@@ -821,16 +826,16 @@ const english = {
     'The school was throwing that computer out. I put free software on it and now it’s my till. It’s only been wrong once, and that was me.',
   'Un logiciel libre ?':
     'Free software?',
-  'C’est comme une recette. Si tu trouves que c’est meilleur avec un œuf de plus, tu le notes avant de la passer au voisin. Tu veux une disquette ? J’en ai copié trente.':
-    'It’s like a recipe. If you like it better with an extra egg, you write that down before you pass it on to your neighbour. Want a disk? I’ve made thirty copies.',
+  'C’est comme une recette. Si tu trouves que c’est meilleur avec un œuf de plus, tu le notes avant de la passer au voisin. Tu veux une disquette ? J’en ai copié pour toute l’île.':
+    'It’s like a recipe. If you like it better with an extra egg, you write that down before you pass it on to your neighbour. Want a disk? I’ve made copies for the whole island.',
   'Tu gardes aussi les colis ?':
     'You keep parcels as well?',
   'Dans la réserve, entre les clous et le thé. Il y en a un pour le gardien du phare depuis avril. Il fait un petit bruit quand on le penche, alors je ne le penche plus.':
     'In the back, between the nails and the tea. There’s been one for the lighthouse keeper since April. It makes a wee noise when you tilt it, so I’ve stopped tilting it.',
   'Donnie, au café, a la même caisse que moi. Murdo aussi. Quand il y en a une qui tombe en panne, je prends le vélo.':
     'Donnie at the café has the same till as me. So does Murdo. When one of them breaks down, I get on the bike.',
-  'Les gens rachètent un grille-pain parce qu’ils n’ont pas le bon tournevis. Avec celui-là, tu le répares en dix minutes. Tu veux l’emprunter ?':
-    'People buy a new toaster for want of the right screwdriver. With this one you can mend it in ten minutes. Want to borrow it?',
+  'Les gens rachètent un grille-pain parce qu’ils n’ont pas le bon tournevis pour ouvrir l’ancien. Tiens, c’est celui-là qu’il faut. Tu veux l’emprunter ?':
+    'People buy a new toaster because they haven’t the right screwdriver to open the old one. Here, this is the one you need. Want to borrow it?',
   'Ferme vite, le vent lit mon journal. Tu veux du thé, un timbre ou un joint de robinet ?':
     'Shut the door, the wind’s reading my paper. Is it tea you’re after, a stamp or a tap washer?',
   'Tu répares quoi, là ?':
@@ -845,8 +850,8 @@ const english = {
     'Once Una’s gone I’ll be the only one selling stamps. I wasn’t particularly after a monopoly.',
   'Ma caisse comptait mal les œufs. J’ai écrit au monsieur qui a fait le logiciel, en Finlande. Il l’a corrigé dans la nuit. Il ne m’a même pas demandé combien d’œufs.':
     'My till couldn’t count eggs. I wrote to the man in Finland who made the software and he’d fixed it by morning. He never even asked how many eggs.',
-  'Depuis février, il y en a qui disent "open source". J’ai rajouté ça sous "logiciel libre" sur la caisse. Il a fallu une plus grande étiquette.':
-    'Since February some folk have been saying ‘open source’. I’ve put that under ‘free software’ on the till. Had to get a bigger label.',
+  'Maintenant, il y en a qui disent "open source". J’ai rajouté ça sous "logiciel libre" sur la caisse. Il a fallu une plus grande étiquette.':
+    'Some folk are saying ‘open source’ now. I’ve put that under ‘free software’ on the till. Had to get a bigger label.',
   'Tu as trouvé ta pièce ?':
     'Did you find your room?',
   'Ishbel me prête la librairie le samedi. La première fois, on a réparé le poêle. La deuxième fois, on a réparé ce qu’on avait fait au poêle.':
@@ -855,18 +860,18 @@ const english = {
     'Hold on, I’ve a parcel for the mainland. Well, it’s for you. It’s biscuits, but I’ve put “spare parts” on it.',
   'Le colis du gardien est reparti. J’ai écrit dessus que le phare marchait tout seul. Je n’ai jamais su ce que c’était.':
     'The keeper’s parcel has gone back. I wrote on it that the light works by itself now. I never did find out what it was.',
-  'On a réparé quatre grille-pain samedi. Il y en a un qui ne grille que d’un côté. Sa propriétaire l’a repris comme ça, elle préfère.':
-    'We mended four toasters on Saturday. One of them only does the one side. The owner took it home like that, she prefers it.',
-  'Entre donc, tu as les mains bleues. Approche-les du poêle. Il pleut depuis juin et ils ont le culot d’appeler ça de la brume.':
-    'In you come, your hands are blue. Hold them by the stove. It’s been raining since June and they’ve got the cheek to call it mist.',
+  'Samedi, on a réparé des grille-pain. Il y en a un qui ne grille que d’un côté. Sa propriétaire l’a repris comme ça, elle préfère.':
+    'We mended some toasters on Saturday. One of them only does the one side. The owner took it home like that, she prefers it.',
+  'Entre donc, tu as les mains bleues. Approche-les du poêle. Il pleut depuis juin et la météo a le culot d’appeler ça de la brume.':
+    'In you come, your hands are blue. Hold them by the stove. It’s been raining since June and the forecast has the cheek to call it mist.',
   'Il y a une poule au salon.':
     'There’s a hen in the lounge.',
   'C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je donne à mes poules des noms de médecins. Elles non plus ne s’excusent jamais.':
     'That’s Dr Fraser. She caught a chill one winter and never went back out. I name my hens after doctors. They never say sorry either.',
   'Tu étais infirmière ?':
     'Were you a nurse?',
-  'Trente-cinq ans. J’ai mis au monde la moitié de l’île et j’ai vacciné l’autre moitié. Iain a pleuré. Il avait quarante ans.':
-    'Thirty-five years. I delivered half the island and vaccinated the other half. Iain cried. He was forty.',
+  'Toute l’île. J’en ai mis au monde la moitié et j’ai vacciné l’autre. Iain a pleuré. Il avait quarante ans.':
+    'The whole island. I delivered half of it and vaccinated the other half. Iain cried. He was forty.',
   'Et les autres poules ?':
     'And the other hens?',
   'Elles dorment dans la vieille Hillman, au bord de la route. Elle ne roule plus depuis des années, mais elles se disputent encore les places de devant.':
@@ -879,8 +884,8 @@ const english = {
     'Wipe your feet, Dr Fraser’s just done her rounds in the sitting room. This rain will be the death of me. It’s been trying since I got here.',
   'Tu as toujours vécu ici ?':
     'Have you always lived here?',
-  'Je suis venue faire un remplacement de six semaines, en 1951. Personne ne m’a jamais dit que c’était fini.':
-    'I came to fill in for six weeks, in 1951. Nobody ever told me it was over.',
+  'Je suis venue pour un remplacement. Ça devait durer six semaines. Personne ne m’a jamais dit que c’était fini.':
+    'I came to fill in. It was meant to be six weeks. Nobody ever told me it was over.',
   'Comment va la poule ?':
     'How’s the hen?',
   'Elle a pondu dans le tiroir à cuillères. Je n’ose plus l’ouvrir. Je mange ma soupe à la tasse depuis lundi.':
@@ -923,18 +928,18 @@ const english = {
     'Come in by the loom, it’s all the heating I’ve got! You’ve timed it well, I’m changing colour. Sit down, I have to explain this.',
   'C’est quoi, ce motif ?':
     'What’s the pattern?',
-  'Les onze barrières de Calum. Un fil foncé pour chacune. Sous le quatrième, j’ai laissé un trou pour le chien.':
-    'Calum’s eleven gates. One dark thread for each. I’ve left a gap under the fourth, for the dog.',
+  'Ce sont les barrières de Calum. Suis mon doigt, il y a un fil foncé pour chacune. Sous la quatrième, j’ai laissé un trou pour Roy.':
+    'They’re Calum’s gates. Follow my finger, there’s one dark thread for each. I’ve left a gap under the fourth, for Roy.',
   'C’est pour qui, l’écharpe ?':
     'Who’s the scarf for?',
   'Pour la boutique d’Eilidh. Elle brode les mots et je tisse ce qu’il y a autour. Elle voudrait plus de mots. Moi, je suis payé au mètre.':
     'For Eilidh’s shop. She stitches the words and I weave what goes round them. She’d like more words. I’m paid by the yard.',
   'Mon fil a cassé hier soir. Calum n’a plus entendu le métier et il est venu voir. Il était en pantoufles.':
     'My thread broke last night. Calum couldn’t hear the loom any more, so he came over to check. He was in his slippers.',
-  'J’ai fait le compte. En décembre, j’ai pédalé jusqu’à Glasgow. Il ne me manquait que la route.':
-    'I worked it out. In December, I pedalled all the way to Glasgow. All I was missing was the road.',
-  'Ça fait drôle de ne plus entendre le métier. J’ai fini mes soixante-dix mètres ce matin, pile sur la dernière note. Je ne sais plus quoi faire de mes pieds.':
-    'It’s odd not hearing the loom. I finished my seventy metres this morning, right on the last note. I don’t know what to do with my feet.',
+  'Tu as vu mon compteur ? Avec tout ce que j’ai pédalé en décembre, j’aurais pu arriver à Glasgow. Il ne me manquait que la route.':
+    'Have you seen my counter? With all the pedalling I did in December, I could have got to Glasgow. All I was missing was the road.',
+  'Ça fait drôle de ne plus entendre le métier. J’ai fini ma pièce de tissu ce matin, pile sur la dernière note. Je ne sais plus quoi faire de mes pieds.':
+    'It’s odd not hearing the loom. I finished my piece of cloth this morning, right on the last note. I don’t know what to do with my feet.',
   'Elle est de quelle couleur ?':
     'What colour is it?',
   'Regarde la colline et plisse les yeux. Voilà. J’ai ajouté un fil blanc pour les moutons et un orange pour la ficelle qui traîne partout.':
@@ -949,26 +954,26 @@ const english = {
     'Oh. Hello. I’m sorry, I didn’t hear the door. Let me finish this wing and I’m all yours.',
   'C’est si petit que ça ?':
     'Is it really that small?',
-  'C’est du buis. L’arbre ne devient jamais bien gros, alors je m’adapte. Là-dessus, il y a la baie, onze maisons et le linge de Rhona. Tiens, prends la loupe.':
-    'It’s boxwood. The tree never gets very big, so I make do. That’s the bay on there, eleven houses and Rhona’s washing. Here, take the glass.',
+  'C’est du buis. L’arbre ne devient jamais bien gros, alors je m’adapte. Là-dessus, il y a la baie, les maisons et le linge de Rhona. Tiens, prends la loupe.':
+    'It’s boxwood. The tree never gets very big, so I make do. That’s the bay on there, the houses and Rhona’s washing. Here, take the glass.',
   'Elle marche, cette presse ?':
     'Does that press work?',
-  'Très bien. Elle a plus de cent ans. Il a fallu six personnes pour lui faire passer la porte, et on a dû refaire la porte.':
-    'Very well. She’s over a hundred years old. It took six people to get her through the door, and then we needed a new door.',
+  'Très bien, malgré son âge. On s’y est mis à plusieurs pour lui faire passer la porte, et après, il a fallu refaire la porte.':
+    'Very well, for her age. It took several of us to get her through the door, and then we needed a new door.',
   'Et ce corbeau ?':
     'And that raven?',
-  'Il vient se poser sur le rebord de la fenêtre vers dix heures. Comme je n’ose pas bouger, je grave toujours le même profil.':
-    'He lands on the windowsill about ten. I daren’t move, so I always engrave the same profile.',
-  'Depuis ce matin, j’ai avancé d’un centimètre. Sur du buis, c’est une bonne journée.':
-    'I’ve done a centimetre since this morning. On boxwood that’s a good day.',
+  'Il vient le matin, sur le rebord de la fenêtre. Comme je n’ose pas bouger, je grave toujours le même profil.':
+    'He comes to the windowsill in the morning. I daren’t move, so I always engrave the same profile.',
+  'Depuis ce matin, j’ai à peine avancé. Sur du buis, c’est une bonne journée.':
+    'I’ve barely made progress since this morning. On boxwood, that’s a good day.',
   'Sur le papier, ce que je creuse restera blanc et le reste sortira noir. Les taches brunes, c’est mon thé.':
     'Whatever I cut away comes out white. Whatever I leave comes out black. The brown marks are my tea.',
   'Entre, entre. Je n’attendais personne, mais il y a une deuxième tasse. Pas sur cette chaise, s’il te plaît. La mer est en train d’y sécher.':
     'Come in, come in. I wasn’t expecting anyone, but there’s a second cup. Not that chair, please. That’s the sea drying.',
   'C’est le fourgon, là ?':
     'Is that the van?',
-  'Oui, il fait deux millimètres et demi. Ça ne t’ennuie pas que je l’aie gravé ? Pour le moment, je n’ai mis personne au volant. Je voulais te demander d’abord.':
-    'Yes, two and a half millimetres long. You don’t mind me putting it in, do you? I’ve left the driver’s seat empty for now. I wanted to ask you first.',
+  'Oui, c’est minuscule. Ça ne t’ennuie pas que je l’aie gravé ? Pour le moment, je n’ai mis personne au volant. Je voulais te demander d’abord.':
+    'Yes, it’s tiny. You don’t mind me putting it in, do you? I’ve left the driver’s seat empty for now. I wanted to ask you first.',
   'Et cette lumière au large ?':
     'And that light out at sea?',
   'Sur {voisin} ? Il y avait un éclat dans le bois, juste à cet endroit. J’aurais pu le boucher. J’ai regardé par la fenêtre et je l’ai laissé.':
@@ -997,8 +1002,8 @@ const english = {
     'In the same tortilla? Hang on. Cabbage, a bit of sauce, and not a word to my mother. Taste that. No, taste it before you talk.',
   'C’est ton goéland ?':
     'Is that your gull?',
-  'Gordon ? Il a plus d’ancienneté que moi. Il prend une frite par client et il ne fait jamais la vaisselle.':
-    'Gordon? He’s been on the staff longer than I have. Takes one chip per customer and he’s never once done the dishes.',
+  'Gordon ? On travaille ensemble. Il goûte les frites des clients et il me laisse la vaisselle.':
+    'Gordon? We work together. He tastes the customers’ chips and leaves me the dishes.',
   'De l’avoine, des haricots, des carottes et beaucoup de poivre. C’est un haggis sans mouton. Calum appelle ça un porridge qui a mal tourné.':
     'Oats, beans, carrots and plenty of pepper. It’s haggis without the sheep. Calum calls it porridge gone wrong.',
   'Cet hiver, je cuisine dans un hôtel d’Inverness. J’ai dit à Gordon que je partais en vacances.':
@@ -1007,18 +1012,18 @@ const english = {
     'We don’t reopen till Easter, but come in. Look at the top of the board. ‘Vegetarian haggis taco’. I’ve moved the soup down.',
   'Un taco de haggis ?':
     'A haggis taco?',
-  'En octobre, j’avais deux restes et quelqu’un au comptoir qui avait faim. J’en ai vendu tout l’hiver à Inverness. Assieds-toi, le premier est pour toi.':
-    'In October I had two lots of leftovers and somebody hungry at the counter. I sold them all winter in Inverness. Sit down, the first one’s yours.',
+  'Assieds-toi et goûte, le premier est pour toi. En octobre, il me restait du haggis et des galettes, et quelqu’un au comptoir avait faim. À Inverness, j’ai vendu des tacos comme ça tout l’hiver.':
+    'Sit down and taste it, the first one’s yours. In October I had haggis and tortillas left over, and somebody hungry at the counter. I sold tacos like that all winter in Inverness.',
   'Et Gordon ?':
     'And Gordon?',
   'D’après lui, il a passé tout l’hiver de garde sur le toit. Rhona l’a vu manger avec ses poules.':
     'According to him, he spent all winter on duty on the roof. Rhona saw him eating with her hens.',
   'Avant l’ouverture ? Alors emporte un taco, et mange-le à l’intérieur. Gordon connaît les horaires du bateau.':
     'Before we open? Then take a taco with you, and eat it below deck. Gordon knows the ferry times.',
-  'Gordon s’est assis sur l’enseigne pendant que la peinture était encore fraîche. Des deux goélands que tu vois, je n’en ai peint qu’un.':
-    'Gordon sat on the sign while the paint was still wet. Of the two gulls you see up there, I only painted one.',
-  'Les autres ont répété tout l’hiver sans batterie. Depuis que j’ai repris les baguettes, ils disent qu’on entend à peine la différence. Je n’ai pas insisté.':
-    'The others rehearsed all winter without drums. Now I’m back behind the kit they say you can hardly tell the difference. I left it at that.',
+  'Gordon s’est assis sur l’enseigne avant que la peinture sèche. J’avais peint un goéland. L’autre marque, c’est lui.':
+    'Gordon sat on the sign before the paint dried. I’d painted one gull. The other mark is his.',
+  'Dans mon groupe, les autres ont répété tout l’hiver sans batterie. Depuis que j’ai repris les baguettes, ils disent qu’on entend à peine la différence. Je n’ai pas insisté.':
+    'The rest of my band rehearsed all winter without drums. Now I’m back behind the kit they say you can hardly tell the difference. I left it at that.',
   'C’est fermé jusqu’à Pâques. Entre, il fait froid.':
     'We’re closed till Easter. Come in, it’s freezing.',
   'Comment tu prononces ton prénom ?':
@@ -1033,22 +1038,22 @@ const english = {
     'What are you drawing?',
   'La pochette d’une cassette pour un groupe d’ici. Ils s’appellent "Selon". Ils ont trouvé le nom sur l’horaire du ferry.':
     'A cassette cover for a local band. They got their name off the ferry timetable. ‘Selon’, as in ‘depending’.',
-  'Donnie est leur batteur. Il travaille à Inverness jusqu’en mars, alors ils jouent sans batterie. Les gens croient que c’est un style.':
-    'Donnie’s their drummer. He’s working in Inverness till March, so they play without drums. People think it’s a style.',
-  'À l’école, on punissait ma grand-mère quand elle parlait gaélique. Moi, je le brode sur des bonnets à douze livres. Il m’en reste deux.':
-    'They punished my grandmother at school for speaking Gaelic. I stitch it on hats at twelve pounds each. I’ve two left.',
+  'Donnie, du café, est le batteur du groupe "Selon". Cet hiver, il travaille à Inverness, alors les autres jouent sans batterie. Les gens croient que c’est un style.':
+    'Donnie from the café is the drummer in Selon, the band. He’s working in Inverness this winter, so the others play without drums. People think it’s a style.',
+  'À l’école, on punissait ma grand-mère quand elle parlait gaélique. Moi, je le brode sur des bonnets et les gens les achètent.':
+    'They punished my grandmother at school for speaking Gaelic. I stitch it on hats and people buy them.',
   'Lis-moi l’enseigne à voix haute, pour voir. Encore une fois, un peu moins vite. Voilà, tu te débrouilles déjà mieux que le facteur.':
     'Read me the sign out loud, go on. Once more, a wee bit slower. There, you’re doing better than the postman already.',
   'Et la cassette ?':
     'And the cassette?',
-  'On en a sorti cent exemplaires. J’ai vérifié le gaélique mot à mot et j’ai laissé une faute dans le seul mot anglais.':
-    'We put out a hundred copies. I checked the Gaelic word by word and missed a mistake in the only English word.',
+  'Elle est sortie. Sur la pochette, j’ai vérifié le gaélique mot à mot et j’ai laissé une faute dans le seul mot anglais.':
+    'It’s out. I checked the Gaelic on the cover word by word and missed a mistake in the only English word.',
   'Alors prends un bonnet. Si on te demande ce qui est écrit, lis-le à voix haute et ne traduis pas. C’est bon pour le commerce.':
     'Then take a hat. If anyone asks what it says, read it out loud and don’t translate. It’s good for business.',
   'La caisse d’Hector ne connaissait pas nos accents. Il a passé une nuit à les lui apprendre. Maintenant, elle en met sur les prix.':
     'Hector’s till didn’t know our accents. He spent a night teaching it. Now it puts them on the prices.',
-  'Agnes m’a dit non pour les corbeaux. Le lendemain, j’ai trouvé un dessin de mouton sous ma porte.':
-    'Agnes said no about the ravens. Next day I found a drawing of a sheep under my door.',
+  'Je voulais broder les corbeaux d’Agnes sur mes bonnets. Elle m’a dit non. Le lendemain, j’ai trouvé un dessin de mouton sous ma porte.':
+    'I wanted to stitch Agnes’s ravens on my hats. She said no. Next day I found a drawing of a sheep under my door.',
   'Entrer dans l’épicerie':
     'Go into the shop',
   'Sur l’écran de la caisse, "6 œufs". Dessous, au feutre, à même la vitre, "ou 7".':
@@ -1057,31 +1062,31 @@ const english = {
     'The till still says ‘6 eggs’. Someone’s wiped ‘or 7’ off the glass.',
   'Un colis pour le gardien du phare. Il attend depuis avril. Quelqu’un a écrit dessus "ne pas pencher".':
     'A parcel for the lighthouse keeper. It’s been here since April. Somebody’s written “do not tilt” on it.',
-  'Sur l’étagère, un rectangle sans poussière, de la taille d’un colis.':
-    'On the shelf, a rectangle with no dust on it, the size of a parcel.',
-  'Les vingt-quatre tiroirs de vis ont chacun leur étiquette. Celui marqué "divers" ne ferme plus.':
-    'All twenty-four drawers of screws have labels. The one marked ‘Miscellaneous’ won’t shut.',
+  'Le colis du gardien n’est plus là. Il a laissé un rectangle sans poussière sur l’étagère.':
+    'The keeper’s parcel is gone. It’s left a rectangle with no dust on the shelf.',
+  'Chaque tiroir de vis a son étiquette. Celui marqué "divers" ne ferme plus.':
+    'Every drawer of screws has a label. The one marked ‘Miscellaneous’ won’t shut.',
   'Une ardoise au guichet, "Poste ouverte quand je suis à droite".':
     'A slate at the post office window, “Open when I’m on the right”.',
-  'Un vélo à vendre, un chiot à donner, une chorale qui cherche une basse. L’annonce du chiot date de 1994.':
-    'A bicycle for sale, a puppy free to a good home, a choir in need of a bass. The puppy is dated 1994.',
+  'Sur le panneau, un vélo à vendre, une chorale qui cherche une basse et un chiot à donner depuis 1994.':
+    'On the board, a bicycle for sale, a choir in need of a bass and a puppy free to a good home since 1994.',
   'Entrer dans l’atelier de gravure':
     'Go into the engraver’s',
   'La presse en fonte est plus haute que moi. Le levier est noir, sauf là où les mains d’Agnes l’ont poli.':
     'The cast-iron press is taller than I am. The lever’s black except where Agnes’s hands have polished it.',
-  'L’encre est encore humide. Je reconnais la baie, la route et les onze maisons. Pas un chat dehors.':
-    'The ink’s still wet. I recognise the bay, the road and all eleven houses. There’s nobody out.',
+  'L’encre de la gravure est encore humide. Je reconnais la baie, la route et les maisons. Pas un chat dehors.':
+    'The ink on the print is still wet. I recognise the bay, the road and the houses. There’s nobody out.',
   'Sur la route, Agnes a ajouté un fourgon gros comme une miette. J’arrive même à voir que le siège du conducteur est vide.':
     'Agnes has added a van the size of a crumb on the road. I can even see that the driver’s seat is empty.',
   'À côté du fourgon, Agnes a gravé une silhouette en manteau, pas plus haute qu’un cil.':
     'Beside the van Agnes has engraved a figure in a coat, no taller than an eyelash.',
-  'Sur les blocs de bois rangés debout, Agnes a tout gravé à l’envers. J’ai mis un moment à trouver le phare, à l’est.':
+  'Sur les blocs de bois rangés debout, Agnes a tout gravé à l’envers. J’ai mis un moment à trouver le phare, là-bas à l’est.':
     'Agnes has carved everything in reverse on the woodblocks standing in rows. It took me a while to find the lighthouse, over in the east.',
   'Agnes fait ses essais sur les chutes de buis. En fouillant dans le panier, j’ai trouvé un œil, une plume et un autre œil.':
     'Agnes tries things out on scraps of boxwood. Rummaging in the basket I found an eye, a feather and another eye.',
   'Entrer dans l’atelier de tissage':
     'Go into the weaving shed',
-  'Sur le métier à tisser, Murdo a installé une selle et un compteur de vélo. Il en est à 4 112 kilomètres.':
+  'Sur le métier à tisser, Murdo a installé une selle et un compteur de vélo. Le compteur indique 4 112 kilomètres.':
     'Murdo’s fitted a bicycle saddle and a counter to his loom. He’s up to 4,112 kilometres.',
   'Depuis octobre, Murdo a fait quatre cents kilomètres sans quitter la pièce.':
     'Murdo’s done four hundred kilometres since October without leaving the room.',
@@ -1090,14 +1095,14 @@ const english = {
   'Sur les bobines, je lis des noms de lieux. Sur la plus grosse, "Pluie, lundi".':
     'The bobbins have place names on them. The biggest one says ‘Rain, Monday’.',
   'D’après ses cassettes, Murdo a tissé neuf mètres avec Mozart, sept avec Brahms et deux avec Wagner. Le deux est souligné.':
-    'Going by his tapes, Murdo’s woven nine metres to Mozart, seven to Brahms and two to Wagner. The two is underlined.',
+    'From his tapes, Murdo wove nine metres with Mozart, seven with Brahms and two with Wagner. The two is underlined.',
   'Des couvertures pliées par couleur. Sur la grise, un papier, "Una, à emporter".':
     'Blankets folded by colour. There’s a note on the grey one, “Una, to take with her”.',
   'La couverture grise n’est plus là. Sur l’étagère, il reste le papier "Una, à emporter".':
     'The grey blanket’s gone. The slip of paper saying ‘Una, to take with her’ is still on the shelf.',
   'Entrer chez Rhona':
     'Go into Rhona’s',
-  'De la grande fenêtre qui donne sur la baie, je vois un piquet de clôture. Le reste est dans la brume.':
+  'Par la grande fenêtre, je vois un piquet de clôture. Le reste de la baie est dans la brume.':
     'From the big window overlooking the bay I can see one fence post. The rest is lost in the mist.',
   'La baie a disparu sous la pluie. Rhona a essuyé un coin de la vitre, juste à la hauteur de ses yeux.':
     'The bay’s disappeared in the rain. Rhona’s wiped a patch of glass clear, just at her eye level.',
@@ -1107,16 +1112,16 @@ const english = {
     'The spoons in the drawer are laid out by size, like surgical instruments.',
   'Une bande de sparadrap tient le tiroir à cuillères fermé. On a écrit "occupé" dessus.':
     'A strip of sticking plaster holds the spoon drawer shut. Someone’s written ‘Occupied’ on it.',
-  'Le tiroir est ouvert. Il y a six cuillères, un peu de paille et une plume rousse.':
-    'The drawer’s open. Six spoons, a little straw and a ginger feather.',
+  'Le tiroir est ouvert. Au milieu des cuillères, il y a un peu de paille et une plume rousse.':
+    'The drawer’s open. In among the spoons there’s a little straw and a ginger feather.',
   'Sous les manteaux, on distingue encore les pieds d’une chaise.':
     'I can just make out the legs of a chair under all those coats.',
   'La pile de manteaux a grandi. Même les pieds de la chaise ont disparu.':
     'The pile of coats has grown. Even the legs of the chair have disappeared.',
-  'La deuxième chaise est à table, avec une tasse devant. Les manteaux sont au crochet.':
-    'The second chair’s at the table, with a cup in front of it. The coats are on their hook.',
-  'Rhona a rempli trente-cinq carnets, un par an. Au dos de celui de 1961, je lis "hiver long, douze bébés".':
-    'Rhona’s filled thirty-five notebooks, one a year. On the spine of the one for 1961 she’s written ‘long winter, twelve babies’.',
+  'Les manteaux sont au crochet. Il y a maintenant une deuxième chaise à table, avec une tasse devant.':
+    'The coats are on their hook. There’s a second chair at the table now, with a cup in front of it.',
+  'Rhona a rempli un carnet par an. Au dos de celui de 1961, je lis "hiver long, douze bébés".':
+    'Rhona filled a notebook every year. On the spine of the 1961 one she’s written ‘long winter, twelve babies’.',
   'La radio ne capte plus que la météo marine. Rhona lui répond.':
     'The radio only picks up the shipping forecast now. Rhona talks back to it.',
   '"Phare, à pied seulement, une demi-heure." Dessous, au crayon, "une heure avec Rhona, elle s’arrête pour les oiseaux".':
@@ -1129,17 +1134,17 @@ const english = {
     'In the red cupboard I found cakes and a little box for the money. I waited a bit before helping myself.',
   'Un sablé':
     'A piece of shortbread',
-  'J’ai mis quarante pence dans le coffret, à côté d’un bouton de manteau.':
-    'I put forty pence in the box beside a coat button.',
+  'J’ai mis mes pièces dans le coffret, à côté d’un bouton de manteau.':
+    'I put my coins in the box beside a coat button.',
   'Un carré au chocolat':
     'A brownie',
-  'Soixante pence. J’ai mis une livre et repris la monnaie. Un mouton me regardait, alors j’ai recompté.':
-    'Sixty pence. I put in a pound and took my change. A sheep was watching me, so I counted it again.',
+  'J’ai mis une livre dans le coffret et repris la monnaie. Un mouton me regardait, alors j’ai recompté.':
+    'I put a pound in the box and took my change. A sheep was watching me, so I counted it again.',
   'Une boîte sur deux est vide. Sur un couvercle, je lis "Peu d’œufs cette semaine. Voir le docteur Fraser."':
     'Half the tins are empty. There’s a note on one lid. ‘Short of eggs this week. See Dr Fraser.’',
   'Un carré d’avoine':
     'A flapjack',
-  'Sans œufs. Je l’ai mangé sous la pluie et il a mieux résisté que moi.':
+  'Ce carré d’avoine est sans œufs. Je l’ai mangé sous la pluie et il a mieux résisté que moi.':
     'No eggs in it. I ate it in the rain, and it held up better than I did.',
   'Il y a un bouton de manteau parmi les pièces. Après avoir payé, je l’ai remis bien en vue.':
     'There’s a coat button among the coins. Once I’d paid I put it back on top where it could be seen.',
@@ -1153,40 +1158,40 @@ const english = {
     'I left a pound and didn’t take my change. The sheep saw it all.',
   'Une armoire à gâteaux, et pas une maison en vue. Le pain aux bananes est encore tiède.':
     'A cake cupboard, and not a house in sight. The banana bread’s still warm.',
-  'J’ai laissé soixante pence et regardé des deux côtés de la route. Ça fait une heure que je n’ai croisé personne.':
-    'I left sixty pence and looked both ways along the road. I haven’t passed anyone in an hour.',
+  'J’ai laissé mes pièces et regardé des deux côtés de la route. Ça fait une heure que je n’ai croisé personne.':
+    'I left my coins and looked both ways along the road. I haven’t passed anyone in an hour.',
   'Mes cinquante pence ont rejoint un franc et dix pfennigs au fond du coffret.':
     'My fifty pence joined a franc and ten pfennigs at the bottom of the box.',
   'La pluie tambourine sur le toit de l’armoire. Pas une empreinte dans la boue, et le gâteau est encore tiède.':
     'Rain’s drumming on the cupboard roof. Not a footprint in the mud, and the cake’s still warm.',
-  'J’ai laissé soixante pence et attendu dix minutes, au cas où. Puis j’ai repris une tranche et laissé soixante pence de plus.':
-    'I left sixty pence and waited ten minutes, just in case. Then I took another slice and left another sixty pence.',
+  'J’ai payé ma tranche et attendu un peu, au cas où quelqu’un viendrait. Puis j’en ai repris une, et je l’ai payée aussi.':
+    'I paid for my slice and waited a bit, in case someone came. Then I had another, and paid for that one too.',
   'J’ai laissé un mot. "C’est très bon. Qui êtes-vous ?" La pluie a effacé la moitié de la question.':
     'I left a note. ‘It’s lovely. Who are you?’ The rain washed away half the question.',
-  'Le gâteau est encore tiède. Au dos d’un mot de janvier, quelqu’un a répondu "Moins de sucre qu’avant".':
+  'Le gâteau est encore tiède. Au dos d’un mot laissé en janvier, quelqu’un a répondu "Moins de sucre qu’avant".':
     'The cake’s still warm. On the back of a note from January someone’s written back, ‘Less sugar than before’.',
-  'J’ai laissé soixante pence. Des traces de pas vont jusqu’à la maison en ruine. Je cherche celles du retour.':
-    'I left sixty pence. Footprints lead to the ruined house. I’m looking for the ones coming back.',
-  'Quarante pence. J’en ai laissé un sur le rebord, face à la ruine. Ça m’a paru poli.':
-    'Forty pence. I left one on the ledge, facing the ruin. It seemed polite.',
+  'Des traces de pas vont jusqu’à la maison en ruine. Je cherche celles du retour.':
+    'Footprints lead to the ruined house. I’m looking for the ones coming back.',
+  'J’ai laissé un sablé sur le rebord, face à la maison en ruine. Ça m’a paru poli.':
+    'I left a piece of shortbread on the ledge, facing the ruined house. It seemed polite.',
   'Sur la porte, on a écrit "Fermez bien, le mouton sait ouvrir". Il manque la moitié du gâteau.':
     'The notice on the door says ‘Shut it properly, the sheep can open it’. Half the cake’s gone.',
-  'Cinquante pence. Un mouton m’a regardé manger jusqu’à la dernière miette.':
-    'Fifty pence. A sheep watched me eat it, down to the last crumb.',
-  'Soixante pence. J’ai bien refermé la porte. À peine le dos tourné, j’ai entendu la poignée bouger.':
-    'Sixty pence. I shut the door firmly. The moment I turned my back I heard the handle move.',
+  'Un mouton m’a regardé manger jusqu’à la dernière miette.':
+    'A sheep watched me eat it, down to the last crumb.',
+  'J’ai bien refermé la porte. À peine le dos tourné, j’ai entendu la poignée bouger.':
+    'I shut the door firmly. The moment I turned my back I heard the handle move.',
   'On a posé un verrou neuf. Juste en dessous, à hauteur de museau, la peinture est toute léchée.':
     'There’s a new bolt. Just below it, at nose height, the paint’s been licked clean.',
-  'Quarante pence. J’ai fait coulisser le verrou vers la gauche sans un bruit. Le mouton regardait.':
-    'Forty pence. I slid the bolt to the left without a sound. The sheep was watching.',
-  'Cinquante pence. Je l’ai mangé dans le fourgon, vitres fermées.':
-    'Fifty pence. I ate it in the van, with the windows up.',
+  'J’ai fait coulisser le verrou vers la gauche sans un bruit. Le mouton regardait.':
+    'I slid the bolt to the left without a sound. The sheep was watching.',
+  'J’ai mangé mon carré d’avoine dans le fourgon, vitres fermées.':
+    'I ate my flapjack in the van, with the windows up.',
   'La pancarte a changé. "Fermez bien, l’agneau apprend vite."':
     'There’s a new sign. ‘Shut it properly, the lamb’s a quick learner.’',
-  'Soixante pence. L’agneau a goûté mon lacet. Il n’a pas laissé de monnaie.':
-    'Sixty pence. The lamb tried my shoelace. He didn’t leave any money.',
-  'Soixante pence. J’ai mangé ma tranche d’une main en tenant le verrou de l’autre.':
-    'Sixty pence. I ate my slice with one hand and held the bolt shut with the other.',
+  'J’ai payé mon gâteau. L’agneau a goûté mon lacet et il n’a rien payé.':
+    'I paid for my cake. The lamb tried my shoelace and didn’t pay a thing.',
+  'J’ai mangé ma tranche d’une main en tenant le verrou de l’autre.':
+    'I ate my slice with one hand and held the bolt shut with the other.',
   'C’est quoi, cette lumière ?':
     'What’s that light?',
   'Au bout de la pointe ? C’est {veilleuse}. Un petit phare sans gardien. J’y vais à pied tous les dimanches, parce qu’on ne peut pas y aller autrement. Prends un bonnet.':
@@ -1199,12 +1204,12 @@ const english = {
     'Choose a cake',
   'Refermer':
     'Shut it',
-  'Œufs, soixante pence les six. Chaque boîte porte le nom de la poule. Celle du docteur Fraser est vide.':
-    'Eggs, sixty pence for six. Each box has the hen’s name on it. Dr Fraser’s is empty.',
+  'Sur chaque boîte d’œufs, on a écrit le nom de la poule. La boîte du docteur Fraser est vide.':
+    'Each egg box has the hen’s name on it. Dr Fraser’s is empty.',
   'Tu vends des œufs ?':
     'You sell eggs?',
-  'Soixante pence les six, dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.':
-    'Sixty pence for six, in the crate by the road. I’ve put the hens’ names on the boxes, for compliments. Complaints come to me.',
+  'Ils sont dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.':
+    'They’re in the crate by the road. I’ve put the hens’ names on the boxes, for compliments. Complaints come to me.',
   'Tu loues une chambre ?':
     'You’ve a room to let?',
   'Celle du fond, depuis que je suis à la retraite. Les gens viennent pour la vue et ils ont de la pluie. Alors je leur prends la tension, c’est compris dans le prix.':
@@ -1223,7 +1228,7 @@ const english = {
     'Chips for two. Donnie isn’t expecting anyone, but Gordon keeps going past the window.',
   'La fenêtre ferme avec une ficelle et trois nœuds. Gordon sait en défaire deux.':
     'The window is held shut with string and three knots. Gordon can undo two of them.',
-  'Donnie a fait un quatrième nœud à la ficelle de la fenêtre. Je l’ai retrouvée par terre.':
+  'Donnie a fait un quatrième nœud à la ficelle de la fenêtre. J’ai retrouvé la ficelle par terre.':
     'Donnie’s tied a fourth knot in the window string. I found it on the floor.',
   'À voir le sucrier sur la nappe, j’aurais dit une table ronde. Mais il y a une pédale de batterie qui dépasse.':
     'With the sugar bowl on the cloth I’d have said it was a round table. Only there’s a drum pedal sticking out.',
@@ -1251,8 +1256,8 @@ const english = {
     'The chair from the bookshop. Una sold it on Monday, and I’ve just found out who to.',
   'Attacher la poutre au toit':
     'Tie the beam to the roof',
-  'Pour faire entrer le bout de poutre de Calum dans le fourgon, il faudrait en sortir deux cents livres.':
-    'I’d have to take two hundred books out of the van to fit Calum’s bit of beam inside.',
+  'Le bout de poutre de Calum ne rentre pas dans le fourgon. Il faut en sortir une bonne partie des livres.':
+    'Calum’s bit of beam won’t fit in the van. I’ll have to take out a good part of the books.',
   'Attacher l’antenne au toit':
     'Tie the aerial to the roof',
   'Une antenne d’Hector, faite avec un cintre. Quand il pleut, on peut toujours y pendre un manteau.':
@@ -1287,8 +1292,8 @@ const english = {
     '“For nice tall scones, all you need to add is patience. The full recipe tomorrow.”',
   '"Et maintenant, un message pour Lossay, de la part de…"':
     '“And now a message for Lossay, from…”',
-  '"Et maintenant, un message pour Lossay, de la part d’Ishbel, chambre 12. Doucement dans les descentes."':
-    '“And now a message for Lossay, from Ishbel in room 12. Go easy on the hills.”',
+  '"Et maintenant, un message pour Lossay, de la part d’Ishbel. Elle vous demande d’aller doucement dans les descentes."':
+    '“And now a message for Lossay, from Ishbel. She asks you to go easy on the hills.”',
   'Kilmoran, août 74':
     'Kilmoran, August 74',
   'Hector m’a rendu la cassette d’Ishbel. La bande est encore un peu frisée.':
@@ -1303,8 +1308,8 @@ const english = {
     'I can hear Murdo’s loom keeping time in the background of the Brahms lullaby.',
   'Selon, les répétitions':
     'Selon, the rehearsals',
-  'Donnie m’a donné la cassette de son groupe. Il en a trente autres chez sa mère.':
-    'Donnie gave me his band’s tape. There are thirty more at his mother’s.',
+  'Donnie m’a donné la cassette de son groupe. Il en a encore tout un tas chez sa mère.':
+    'Donnie gave me his band’s tape. He’s still got a whole pile of them at his mother’s.',
   'Sur la face A, ils ont laissé un silence à la place de chaque solo de Donnie. Sur la face B, il est rentré.':
     'On side A they left a silence for each of Donnie’s solos. On side B he’s back.',
   'C’est quoi, cette cassette ?':
@@ -1327,4 +1332,14 @@ const english = {
     'Someone’s painted ‘600 m’ on the post. Underneath, someone else has carved ‘One mile’ with a knife. Twelve people have signed it.',
   'Dans le bocal bien fermé, une boîte d’allumettes au sec, avec une mouette sur l’étiquette. Il manque une allumette.':
     'A box of matches kept dry in a sealed jar, with a gull on the label. One match is missing.',
+  'À 23 h 10 ? Moi aussi. Papa a noté l’heure et m’a dit d’aller dormir. Je l’ai mis comme témoin.':
+    'At ten past eleven? Me too. Dad noted the time and told me to go to bed. I’ve put him down as a witness.',
+  'Seònaid avait le mal de mer sur la jetée. Et Iain, il l’a mise sur un rocher, la nuit, avec une lanterne. Il aurait pu lui donner un manteau.':
+    'Seònaid got seasick on the pier. And Iain put her on a rock, at night, with a lantern. He could have given her a coat.',
+  'La caisse affiche "6 œufs". Quelqu’un a ajouté "ou 7" au feutre, à même la vitre.':
+    'On the screen of the till, “6 eggs”. Under it, in felt pen on the glass, “or 7”.',
+  'Un colis pour le gardien du phare attend ici depuis avril. Quelqu’un a écrit dessus "ne pas pencher".':
+    'A parcel for the lighthouse keeper. It’s been here since April. Somebody’s written “do not tilt” on it.',
+  'Les couvertures sont pliées et rangées par couleur. Sur la grise, un papier dit "Una, à emporter".':
+    'Blankets folded by colour. There’s a note on the grey one, “Una, to take with her”.',
 };

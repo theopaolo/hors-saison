@@ -162,7 +162,7 @@ export function createRoy({ scene, world, car, foot, props, audio, narrative, jo
     mouth(stone);
     if (game.phase === 'bring' && reached) {
       game.phase = 'offer';
-      if (!roy.pebble) narrative.announce(say('Un galet blanc. Une veine noire en fait le tour.', 'A white pebble with a black line all the way round.'));
+      if (!roy.pebble) narrative.announce(say('Roy m’a apporté un galet blanc, avec un trait noir tout autour.', 'Roy’s brought me a white pebble with a black line all the way round.'));
       roy.pebble = true;
     }
   }
@@ -176,8 +176,8 @@ export function createRoy({ scene, world, car, foot, props, audio, narrative, jo
         roy.joined = true;
         roy.rode = roy.pebble = false;
         audio.hand('coat');
-        if (roy.mode === 'beach') narrative.aside(say('Sur son plan, Calum a mis une croix à Tràigh Bhàn.', 'Calum’s put a cross beside Tràigh Bhàn.'));
-        else narrative.aside(say('Sur la serviette, Calum a écrit "Le deuxième est pour toi".', 'Calum’s written ‘The second one’s yours’ on the towel.'));
+        if (roy.mode === 'beach') narrative.aside(say('Sur le plan que Calum m’a dessiné, il y a une croix à Tràigh Bhàn.', 'On the map Calum drew me, there’s a cross at Tràigh Bhàn.'));
+        else narrative.aside(say('Sur la serviette, Calum a écrit "Le deuxième biscuit est pour toi".', 'Calum’s written ‘The second biscuit’s yours’ on the towel.'));
       } };
     }
     const game = roy.game;

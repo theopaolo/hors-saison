@@ -84,9 +84,9 @@ Dans `PEOPLE`, chaque personne a ses habitudes et ses propres souvenirs. On peut
 2. En janvier, `winter.returns` reprend un détail du livre choisi. La personne te demande un service dans `ask`. Chaque réponse de `choices` donne lieu à une réplique, `reply`, puis à un souvenir dans le carnet, `memory`.
 3. En avril, la première réplique vient du choix de janvier, dans `april`. Les adieux suivent dans `spring.goodbye`. Garde une petite chose à dire à qui s’attarde, dans les `lines` de la saison.
 
-En octobre, `sometimes` glisse une phrase entre deux répliques habituelles, une seule fois. La condition `when` peut être `rain`, `dusk`, une personne déjà vue (`iain`, `calum`, `effie`) ou un livre laissé à quelqu’un (`coeur`, `roses`…).
+En octobre, `sometimes` glisse une phrase entre deux répliques habituelles, une seule fois. La condition `when` peut être `rain`, `rainOut` (il pleut et tu es dehors), `rainIn` (il pleut et tu es à l’abri), `dusk`, une personne déjà vue (`iain`, `calum`, `effie`) ou un livre laissé à quelqu’un (`coeur`, `roses`…).
 
-Quand il pleut fort et la nuit, Iain se met à l’abri dans la salle d’attente et Calum rentre chez lui avec Roy. Leurs répliques doivent donc marcher dehors et dedans. Seule la phrase `rain` de Calum est gardée pour la barrière. La règle est dans `indoors`, dans `src/systems/journey.js`.
+Quand il pleut fort et la nuit, Iain se met à l’abri dans la salle d’attente et Calum rentre chez lui avec Roy. Leurs répliques doivent donc marcher dehors et dedans, sauf celles qui portent `rainOut` ou `rainIn`. La règle est dans `indoors`, dans `src/systems/journey.js`.
 
 Un nom entre accolades, comme `{voisin}`, est un lieu. Il s’affiche à la main, et l’entendre l’inscrit sur la carte.
 
@@ -105,30 +105,31 @@ Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
 Tu as laissé la baleine à Effie, et Calum l’apprend. Dans `PEOPLE`, chez Calum, il a suffi d’une ligne dans `sometimes` :
 
 ```js
-{ when: 'baleine', say: 'Alors, Effie a choisi « La Baleine de Stornoway » ? En 58, une baleine de dix-neuf mètres s’est échouée sur notre plage. Toute l’île est venue la voir et personne n’a pensé à prendre une corde.' },
+{ when: 'baleine', say: 'Tu as laissé le livre sur la baleine à Effie ? Il y en a une qui s’est échouée ici. Toute l’île est descendue sur la plage et personne n’a pensé à prendre une corde.' },
 ```
 
 Lance ensuite `node tools/story.mjs`. Il vérifie les parcours de chaque lecteur, la longueur des répliques, les noms de lieux et les dates des prêts. Pour entendre cette phrase, ouvre le jeu avec `npm run dev`, prête la baleine à Effie, puis reste bavarder avec Calum.
 
 ## Les voix
 
-- **Iain** vend tout, même la pluie, et dit une phrase de trop.
-- **Calum** donne un chiffre pour ne pas donner de nouvelles. Ses émotions sont celles du chien.
-- **Effie** donne des ordres, se répète et parle de sucre dès qu’on approche de la mer.
-- **Ishbel** n’existe que par écrit. Elle est pratique, drôle au passage, et tendre quand elle ne fait pas attention.
-- **Una** compte en étagères. Elle plaisante au moment où quelqu’un d’autre soupirerait.
-- **Catriona** a dix ans et tient un registre. Elle est exacte, même sur ce qu’elle ne sait pas.
-- **Hector** donne tout ce qui peut se copier et raconte lui-même ce qui a raté.
-- **Rhona** se plaint du temps, l’oublie dès qu’il fait beau et regarde tes mains.
-- **Murdo** explique tout, avec les mains, et recommence volontiers. Il classe les compositeurs selon ce qu’ils lui font tisser.
-- **Agnes** est timide. Elle s’excuse, compte en millimètres et demande la permission après coup.
-- **Donnie** parle du goéland comme d’un collègue.
+- **Iain** vend et embellit ses histoires. Il en dit trop et transforme les objets en argument de vente. Son humour vient de l’exagération, pas des mesures.
+- **Calum** répond par des gestes pratiques et laisse Roy porter ce qu’il ne dit pas. Un chiffre peut lui servir à éviter une nouvelle, pas à remplir chaque réplique.
+- **Effie** donne des ordres courts, se répète et revient au sucre ou à la mer.
+- **Ishbel** écrit de façon pratique, avec un humour discret. Sa tendresse et sa peur de perdre son indépendance passent par ce qu’elle corrige, garde ou transmet, pas par des additions.
+- **Una** parle de livres, de cartons et de déménagement. Elle plaisante au moment où un autre soupirerait. Les étagères sont des objets, pas une grille de calcul.
+- **Catriona** a dix ans et prend ses observations au sérieux. Son registre peut être exact sans que chaque phrase devienne un relevé.
+- **Hector** donne ce qui peut être copié et raconte aussi ce qui a raté. Il explique avec des objets concrets.
+- **Rhona** se plaint du temps puis l’oublie au soleil. Elle regarde les mains et soigne par des gestes pratiques.
+- **Murdo** montre avec ses pieds et ses mains, puis recommence. La musique et le rythme du métier portent sa voix, pas les mètres tissés.
+- **Agnes** est timide et demande pardon. Sa précision peut servir un détail gravé, pas transformer chaque phrase en mesure.
+- **Donnie** fait goûter avant de discuter. Gordon est un collègue, pas un faire-valoir chiffré d’ancienneté.
 - **Eilidh** fait répéter et ne traduit pas. Aucun mot gaélique n’est écrit tant que personne ne l’a relu.
-- **Le carnet**, c’est toi : ce que tu as vu, sans commentaire. Les choses à regarder parlent avec cette voix-là.
+- **Roy** existe par ses gestes et ses choix. Ne pas lui prêter une voix humaine ni des raisonnements chiffrés.
+- **Le carnet et les pensées** sont à la première personne. Ils notent ce qui a été vu ou ressenti physiquement, sans commentaire abstrait ni inventaire de détails.
 
 ## Ce qu’on évite
 
-Personne ne dit ce qu’il ressent, et personne n’explique l’île. On peut taire ce que quelqu’un ressent, mais on dit toujours de quoi il parle : un livre, un moteur, un touriste. Une blague doit se comprendre à la première lecture, sans connaître la suite. Si une phrase pourrait finir sur une carte postale, on la remplace par une marée, un gond ou un prix. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
+Personne ne dit ce qu’il ressent, et personne n’explique l’île. On peut taire ce que quelqu’un ressent, mais on dit toujours de quoi il parle : un livre, un moteur, un touriste. Une blague doit se comprendre à la première lecture, sans connaître la suite. Si une phrase pourrait finir sur une carte postale, on la remplace par un geste, un objet ou une chose vue. Les dates et les nombres ne servent que d’indice ou à montrer un changement, pas à faire étalage de précision. On n’invente pas de nom gaélique, on n’accorde rien au masculin ou au féminin quand on s’adresse à toi, et une réplique tient en 220 signes.
 
 ## Ce qu’on ne peut pas inventer à ta place
 

@@ -242,7 +242,7 @@ const take = {
     if (journal.stage === 'april' && currentPlace()?.id === 'compagnie' && props.people.find(p => p.id === 'effie').served && !journal.horn) {
       journal.horn = true;
       audio.mixer.play('van/horn',{gain:0.12,rate:0.94,at:audio.mixer.now+0.78,tone:700});
-      narrative.note('chapel', {title:names.of(currentPlace()), body:t('En octobre, j’avais coupé le moteur pour ne pas le réveiller.', 'In October I turned the engine off so I wouldn’t wake him.')});
+      narrative.note('chapel', {title:names.of(currentPlace()), body:t('J’avais coupé le moteur pour ne pas réveiller le mari d’Effie.', 'I had turned off the engine so I wouldn’t wake Effie’s husband.')});
     }
     props.hail();
     if (sheep.nudgeWithHorn(car.state.position)) narrative.announce(ASIDES.horn);
@@ -413,7 +413,7 @@ function extraAction() {
     return {art:'signe-lettre',name:t('Descendre le journal à Effie', 'Take Effie her paper'),run() {
       journal.paper = 'carried';
       audio.hand('fold');
-      narrative.aside(t('Sur le pli, "pour Effie".', 'On the fold, “For Effie”.'));
+      narrative.aside(t('Sur le pli du journal, on lit "pour Effie".', 'On the fold of the paper, it says “For Effie”.'));
     }};
   }
   if (!journal.called && pos.distanceTo(props.phone) < 5) {

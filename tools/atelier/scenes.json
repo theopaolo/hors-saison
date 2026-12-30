@@ -151,7 +151,7 @@
       "when": "au réveil qui suit ta lettre de l’automne",
       "lines": [
         {
-          "text": "Je recopiais ta liste au propre quand ils ont déplacé mon lit. J’en étais au milieu du deuxième titre. J’ai tout recommencé.",
+          "text": "Je recopiais ta liste au propre quand ils ont déplacé mon lit. J’ai perdu ma place et j’ai tout recommencé.",
           "if": "si tu as posté la liste seule"
         }
       ]
@@ -179,7 +179,7 @@
       "when": "au réveil, après ta lettre de janvier",
       "lines": [
         {
-          "text": "Les prêts, j’ai su les compter. Le médecin veut savoir combien de fois je débraye pour monter au col. Tu as déjà compté, toi ?",
+          "text": "Ta liste est au propre. Le médecin m’a demandé si je me sentais capable de remonter le col. Je lui ai dit que oui. Toi, tu aurais dit quoi ?",
           "if": "si tu as posté la liste seule"
         }
       ]
@@ -245,7 +245,7 @@
       "title": "Sa réponse sur la bande",
       "lines": [
         {
-          "text": "À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée, tout doucement."
+          "text": "À neuf ans, oui. À huit ans, je le croyais, mais j’avais pied. Ma sœur déplaçait la corde à chaque marée, tout doucement."
         }
       ]
     },
@@ -392,7 +392,7 @@
       "when": "si tu lui reparles",
       "lines": [
         {
-          "text": "Tiens, je t’ai gardé un bout de l’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
+          "text": "Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
         }
       ]
     },
@@ -577,7 +577,7 @@
       "title": "Après la lecture",
       "lines": [
         {
-          "text": "Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire."
+          "text": "Le petit tableau est sec. Accroche-le au-dessus de ta bouilloire."
         },
         {
           "text": "Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.",
@@ -637,15 +637,15 @@
           "if": "si tu n’es pas encore passé chez Calum"
         },
         {
-          "text": "Il a corné la page du cheval. Ça m’évite de lui demander.",
+          "text": "Il a corné la page du cheval. Je n’ai pas eu à lui demander pourquoi.",
           "if": "si le livre est « Sept hommes au canyon »"
         },
         {
-          "text": "Il m’a encore laissé ses notes. C’est pour ça que je passe après lui.",
+          "text": "Il m’a encore laissé ses notes dans la marge. C’est pour ça que je passe après lui.",
           "if": "si c’est un autre livre"
         },
         {
-          "text": "Una a calé le livre entre deux serre-livres, à même le sol. Elle a vendu la planche.",
+          "text": "Una a posé le livre par terre, entre ses serre-livres. Elle a vendu l’étagère.",
           "if": "carnet",
           "by": "toi"
         }
@@ -686,7 +686,7 @@
       "when": "si le Voisin a répondu à ta lampe, une nuit (aussi les autres jours)",
       "lines": [
         {
-          "text": "Les deux points, là. Celui de droite, c’est ta fenêtre."
+          "text": "Regarde les deux points, là. Celui de droite, c’est ta fenêtre."
         }
       ]
     },
@@ -715,7 +715,7 @@
           "if": "si tu lui avais annoncé ton départ"
         },
         {
-          "text": "J’ai ajouté une colonne. Les habitués sont à gauche.",
+          "text": "J’ai ajouté une colonne au registre. Les habitués sont à gauche.",
           "if": "sinon"
         }
       ]
@@ -728,12 +728,12 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Sur la serviette, Calum a écrit \"Le deuxième est pour toi\".",
+          "text": "Sur la serviette, Calum a écrit \"Le deuxième biscuit est pour toi\".",
           "if": "si tu as choisi la voiture",
           "by": "toi"
         },
         {
-          "text": "Sur son plan, Calum a mis une croix à Tràigh Bhàn.",
+          "text": "Sur le plan que Calum m’a dessiné, il y a une croix à Tràigh Bhàn.",
           "if": "si tu as choisi la plage",
           "by": "toi"
         }
@@ -748,7 +748,7 @@
       "place": "vaches",
       "lines": [
         {
-          "text": "Un galet blanc. Une veine noire en fait le tour.",
+          "text": "Roy m’a apporté un galet blanc, avec un trait noir tout autour.",
           "if": "il te l’apporte",
           "by": "toi"
         },
@@ -818,7 +818,7 @@
           "text": "Descendre le journal à Effie"
         },
         {
-          "text": "Sur le pli, \"pour Effie\"."
+          "text": "Sur le pli du journal, on lit \"pour Effie\"."
         }
       ]
     },
@@ -830,7 +830,7 @@
       "place": "compagnie",
       "lines": [
         {
-          "text": "En octobre, j’avais coupé le moteur pour ne pas le réveiller."
+          "text": "J’avais coupé le moteur pour ne pas réveiller le mari d’Effie."
         }
       ]
     },
@@ -955,7 +955,7 @@
       "why": "Le carnet note autre chose depuis que la scène se joue."
     },
     {
-      "text": "À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée pour que je ne m’en aperçoive pas.",
+      "text": "À neuf ans, oui. À huit ans, je le croyais, mais j’avais pied. Ma sœur déplaçait la corde à chaque marée pour que je ne m’en aperçoive pas.",
       "why": "La cassette jouée a pris sa place."
     },
     {
@@ -979,7 +979,7 @@
       "why": "Le carnet note autre chose depuis que la scène se joue."
     },
     {
-      "text": "Tu sais ce qu’elle réclame quand on lui passe la cassette ? Le tout début, là où tu tires ta chaise et où tu me demandes si ça tourne.",
+      "text": "Tu sais ce que la petite réclame quand on lui passe la cassette ? Le tout début, quand tu tires ta chaise et que tu me demandes si ça tourne.",
       "why": "La réponse de la petite prend toujours sa place."
     }
   ]

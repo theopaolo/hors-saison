@@ -265,7 +265,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   }
 
   // What a "sometimes" line can wait for: the weather, somebody you have seen, a book you have left somewhere
-  const now = () => [sky.rain > 0.5 && 'rain', sky.darkness > 0.75 && 'dusk', ...people.filter((p) => p.lent).flatMap((p) => [p.id, p.lent])];
+  const now = () => [...(sky.rain > 0.5 ? ['rain', foot.state.room ? 'rainIn' : 'rainOut'] : []), sky.darkness > 0.75 && 'dusk', ...people.filter((p) => p.lent).flatMap((p) => [p.id, p.lent])];
 
   // A line in brackets is a gesture: you see it, nobody says it
   const bare = (text) => {
@@ -329,8 +329,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         }[p.id], leans(p));
       });
     }
-    const dry = p === calum && p.indoors; // his line about the rain is for the gate
-    const only = round < 2 && (p.usual || last) && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when) && !(dry && l.when === 'rain'));
+    const only = round < 2 && (p.usual || last) && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
     return only && line(() => {
       p.usual = false;
       triggered.add(key(only));
@@ -451,13 +450,13 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
           audio.hand('pencil');
         });
       }
-      return says(t('J’ai ajouté une colonne. Les habitués sont à gauche.', 'I’ve added a column. Regulars on the left.'), false, () => (v.met = journal.stage));
+      return says(t('J’ai ajouté une colonne au registre. Les habitués sont à gauche.', 'I’ve added a column. Regulars on the left.'), false, () => (v.met = journal.stage));
     }
     if (v.id === 'catriona' && calum.lent === 'abilene' && calum.returned && !journal.counted) {
       return says(t('Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées.', 'Tell Calum that makes three thousand. I put the red one under arrivals.'), true, () => (journal.counted = true));
     }
     if (v.id === 'catriona' && journal.watch.answered && !journal.drawn) {
-      return says(t('Les deux points, là. Celui de droite, c’est ta fenêtre.', 'Those two dots there. The one on the right is your window.'), false, () => (journal.drawn = true));
+      return says(t('Regarde les deux points, là. Celui de droite, c’est ta fenêtre.', 'Those two dots there. The one on the right is your window.'), false, () => (journal.drawn = true));
     }
     if (v.met !== journal.stage) {
       return says(greet, false, () => {
@@ -506,8 +505,8 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     scenes.openShelf({reader:una, returned:journal.returned, choices:[{book}], date:day().date, onLend() {
       journal.reserved = true;
       cards.lend('una',BOOKS[book].title,day().date);
-      note('una_loan',{title:BOOKS[book].title, body:t('Una a calé le livre entre deux serre-livres, à même le sol. Elle a vendu la planche.', 'Una stood the book between two bookends on the floor. She’s sold the shelf.')});
-      talk(una, book === 'canyon' ? t('Il a corné la page du cheval. Ça m’évite de lui demander.', 'He folded down the page with the horse. Saves me asking.') : t('Il m’a encore laissé ses notes. C’est pour ça que je passe après lui.', 'He’s left me his notes again. That’s why I like to go second.'),true);
+      note('una_loan',{title:BOOKS[book].title, body:t('Una a posé le livre par terre, entre ses serre-livres. Elle a vendu l’étagère.', 'Una stood the book on the floor between her bookends. She’s sold the shelf.')});
+      talk(una, book === 'canyon' ? t('Il a corné la page du cheval. Je n’ai pas eu à lui demander pourquoi.', 'He folded down the page with the horse. I didn’t have to ask him why.') : t('Il m’a encore laissé ses notes dans la marge. C’est pour ça que je passe après lui.', 'He’s left me his notes in the margin again. That’s why I like to go second.'),true);
     }});
   }
   // Six books each. She has nine, so one has to come back before the atlas goes in.
@@ -586,7 +585,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     }
     if (p.served) {
       if (p === calum && round === 1 && !journal.beam) {
-        return says(t('Tiens, je t’ai gardé un bout de l’une de mes poutres. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'), () => (journal.beam = true));
+        return says(t('Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'), () => (journal.beam = true));
       }
       if (p === iain && round === 2 && !journal.listened) return scene(t('Écouter la cassette', 'Play the tape'), () => scenes.listen());
       return linger(p);
@@ -645,7 +644,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
           ? result.cut ? t('Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.', 'The butter knife left a breadcrumb between pages 140 and 141.') : t('Le coin de la page sent le thé.', 'The corner of the page smells of tea.')
           : result.chair ? t('Au début de la bande, on m’entend tirer ma chaise. Iain a tenu à garder ce bruit-là.', 'At the start of the tape you can hear me pull up my chair. Iain wanted to keep that bit.') : t('Face A. Premier départ à huit heures dix.', 'Side A. First sailing at ten past eight.');
         note('winter_'+p.id,{title:p.name,body});
-        if (p === effie) talk(p, t('Le petit tableau est sec. Pour le mur au-dessus de ta bouilloire.', 'The little painting’s dry. For the wall above your kettle.'), true);
+        if (p === effie) talk(p, t('Le petit tableau est sec. Accroche-le au-dessus de ta bouilloire.', 'The little painting’s dry. Hang it above your kettle.'), true);
         else if (p.lent !== 'moteurs') talk(p, t('Garde la photo. Ma fille m’en a fait deux exemplaires.', 'Keep the print. My daughter did me two.'));
         if (p === iain && p.lent === 'moteurs') note('injector',{title:BOOKS.moteurs.title,body:t('Au dos du schéma de l’injecteur, la fille d’Iain a recopié la recette des scones.', 'Iain’s daughter copied the recipe for scones onto the back of the injector diagram.')});
       }

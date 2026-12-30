@@ -35,7 +35,7 @@ function shelfBooks() {
       left: say('Planche VII. Vue éclatée de l’injecteur.', 'Plate VII. Exploded view of the injector.'),
       right: say('À mesure que vous démontez l’injecteur, alignez les pièces sur un linge blanc.', 'As you dismantle the injector, lay the parts in a row on a white cloth.'),
       end: say('Pour le remontage, suivez l’ordre inverse. En cas de doute, reportez-vous à la planche VII.', 'Reassemble in reverse order. If in doubt, refer to plate VII.'),
-      last: say('Pour obtenir une nouvelle planche, écrivez à l’éditeur en précisant son numéro.', 'For a replacement plate, write to the publisher quoting the plate number.'),
+      last: say('Pour obtenir une nouvelle planche, envoyez son numéro à l’éditeur.', 'For a replacement plate, write to the publisher quoting the plate number.'),
       mark: say('La planche est chez ma fille. La tache était déjà là.', 'My daughter has the diagram. The stain was there already.'),
     },
     abilene: {
@@ -60,7 +60,7 @@ function shelfBooks() {
       art: 'aubepine', page: 14,
       jacket: say('Quand et comment tailler vos rosiers si votre jardin est exposé au vent.', 'When and how to prune roses in a windswept garden.'),
       left: say('En bord de mer, attendez la fin du mois de mars pour tailler vos rosiers.', 'On the coast, wait until the end of March to prune your roses.'),
-      right: say('Choisissez un œil tourné vers l’extérieur du rosier et coupez juste au-dessus.', 'Choose an outward-facing bud and cut just above it.'),
+      right: say('Choisissez un bourgeon tourné vers l’extérieur du rosier et coupez juste au-dessus.', 'Choose an outward-facing bud and cut just above it.'),
       end: say('La taille terminée, essuyez les lames du sécateur.', 'When you’ve finished pruning, wipe the blades of your secateurs.'),
       last: say('Cousez une poche profonde à votre tablier. Vous n’aurez plus à chercher le sécateur dans l’herbe.', 'Sew a deep pocket into your apron. You’ll never have to hunt for your secateurs in the grass again.'),
       mark: say('Fin mars. Elle avait raison.', 'Late March. She was right.'),
@@ -370,7 +370,7 @@ export function createScenes({ audio, journal, settings }) {
       later(1600, () => {
         const reply = voyage
           ? say('Papa avait dit qu’on dormirait à bord. J’avais déjà mon pyjama sous mon pantalon en quittant la maison.', 'Dad said we’d sleep aboard. I had my pyjamas on under my trousers before we even left the house.')
-          : say('À neuf ans, oui. À huit ans, j’avais pied. Ma sœur déplaçait la corde à chaque marée, tout doucement.', 'At nine, aye. At eight I could touch the bottom. My sister moved the rope a wee bit every tide.');
+          : say('À neuf ans, oui. À huit ans, je le croyais, mais j’avais pied. Ma sœur déplaçait la corde à chaque marée, tout doucement.', 'At nine, aye. At eight I thought I could, but my feet touched the bottom. My sister moved the rope a wee bit every tide.');
         tape(reply, say('Glasgow, pour le soir', 'Glasgow, for bedtime'), [
           action(say('Garder cette prise', 'Keep this take'), () => {
             audio.hand('switch');

@@ -23,12 +23,12 @@ export function reply(journal, stage) {
     `“${both(letter.caption).en}.” I knew the place before I turned the photo over. It went round the ward. I had a job getting it back after visiting hours.`
   );
   if (previous === 'thursday') return say(
-    'Les prêts, j’ai su les compter. Le médecin veut savoir combien de fois je débraye pour monter au col. Tu as déjà compté, toi ?',
-    'I could count the loans all right. The doctor wants to know how often I use the clutch on the way up the pass. Have you ever counted?'
+    'Ta liste est au propre. Le médecin m’a demandé si je me sentais capable de remonter le col. Je lui ai dit que oui. Toi, tu aurais dit quoi ?',
+    'Your list is fair copied. The doctor asked if I felt able to tackle the pass. I told him yes. What would you have said?'
   );
   return say(
-    'Je recopiais ta liste au propre quand ils ont déplacé mon lit. J’en étais au milieu du deuxième titre. J’ai tout recommencé.',
-    'They moved my bed while I was making a fair copy of your list. I was halfway through the second title. I started again from the top.'
+    'Je recopiais ta liste au propre quand ils ont déplacé mon lit. J’ai perdu ma place et j’ai tout recommencé.',
+    'They moved my bed while I was making a fair copy of your list. I lost my place and started again.'
   );
 }
 
