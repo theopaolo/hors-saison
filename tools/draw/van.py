@@ -560,6 +560,10 @@ def dashboard():
     c.fill(turned(rect(X(-0.64), Y(0.58), X(-0.55), Y(0.66), 3), 8, X(-0.6), Y(0.62)), "#7d9fae", angle=10, size=7, feather=1.2)
     c.fill([(X(-0.625), Y(0.632)), (X(-0.6), Y(0.6)), (X(-0.57), Y(0.632)), (X(-0.6), Y(0.645))], "#e6dcc0", angle=0, size=5, feather=1)
     # wireless
+    c.c.save()
+    c.c.translate(X(-0.26), Y(0.55))
+    c.c.scale(0.8, 0.8)
+    c.c.translate(-X(-0.26), -Y(0.55))
     r = rect(X(-0.42), Y(0.5), X(-0.1), Y(0.64), 9)
     c.fill(r, "#3a332f", angle=0, size=12, tones=["#463d37"], feather=2)
     c.fill(rect(X(-0.36), Y(0.52), X(-0.16), Y(0.565), 3), "#d9c995", angle=0, size=8, tones=["#e6d9ae"], feather=1.2)
@@ -570,15 +574,14 @@ def dashboard():
         c.fill(ellipse(X(x), Y(0.6), 13, 13), "#b8ae95", angle=45, size=6, tones=["#d0c6ab"], feather=1.4)
     for i in range(4):
         c.fill(rect(X(-0.345 + i * 0.05), Y(0.585), X(-0.305 + i * 0.05), Y(0.615), 3), "#c9bd9c", angle=90, size=5, feather=1)
+    c.c.restore()
     # heater
     for i in range(6):
         c.flat(rect(X(-0.04), Y(0.5 + i * 0.03), X(0.17), Y(0.512 + i * 0.03), 3), "#26322f")
         c.flat(rect(X(-0.04), Y(0.512 + i * 0.03), X(0.17), Y(0.5155 + i * 0.03), 1), "#b7cfc0", 0.7)
-    # pull knobs, and the key with its luggage label
-    for x, col in ((0.72, "#d8cba8"), (0.8, "#7a3a35"), (0.88, "#d8cba8")):
-        c.fill(ellipse(X(x), Y(0.53), 11, 11), col, angle=30, size=6, feather=1.4)
-        c.pencil([(X(x) + 9, Y(0.53) + 10), (X(x), Y(0.53) + 15), (X(x) - 9, Y(0.53) + 10)], "#26332f", 3, 0.6)
-    c.fill(turned(rect(X(0.68), Y(0.62), X(0.76), Y(0.72), 5), 12, X(0.72), Y(0.62)), "#d9c594", angle=80, size=7, feather=1.4)
+    # a plate for the pull knobs and the key, which are solid
+    c.flat(rect(X(0.675), Y(0.495), X(0.925), Y(0.565), 9), "#3a332f")
+    c.flat(rect(X(0.675), Y(0.495), X(0.925), Y(0.5), 3), "#8f7055", 0.8)
     save(c, "van-tableau")
 
 
@@ -687,15 +690,17 @@ def chart():
 
 
 def notebook():
+    """Unbleached linen, so that it shows against the green of the dashboard. Same inks as ui-carnet and ui-reliure in paper.py."""
     c = Canvas(360, 320, 45)
     c.flat(cut((46, 268), (330, 262), (336, 292), (56, 300)), "#efe6cc")
     for k in (6, 13, 20):
         c.flat(cut((52, 272 + k), (333, 265 + k), (333, 266.6 + k), (52, 273.6 + k)), "#a89a78")
     cover = cut((36, 34), (326, 30), (334, 272), (46, 282))
-    sheet(c, cover, "#2b5a6b", ((210, 150), (1, 0.5), 170, "#1c3f50", 0.9))
-    c.flat(cut((36, 34), (62, 33.6), (72, 281), (46, 282)), "#1c3f50")
-    c.flat(cut((62, 33.6), (65, 33.6), (75, 281), (72, 281)), "#5f94a0")
-    c.flat(turned(rect(118, 82, 274, 154, 2), -2, 196, 118), "#efe6cc")
+    sheet(c, cover, "#c7ae7e", ((210, 150), (1, 0.5), 170, "#957b50", 0.9))
+    c.flat(cut((36, 34), (62, 33.6), (72, 281), (46, 282)), "#2b3d57")
+    c.flat(cut((62, 33.6), (65, 33.6), (75, 281), (72, 281)), "#8d744b")
+    c.flat(turned(rect(114, 78, 278, 158, 2), -2, 196, 118), "#2b3d57")
+    c.flat(turned(rect(118, 82, 274, 154, 2), -2, 196, 118), "#f3ebd4")
     c.flat(word("Lossay", HAND, 62, 197, 116, -3), "#26364f")
     c.flat(cut((296, 30.4), (306, 30.2), (314, 273), (304, 273.4)), "#c8553d")
     c.flat(cut((322, 50), (335, 50), (347, 278), (334, 278)), "#c9a94a")
@@ -727,14 +732,21 @@ def camera():
 
 
 def thermos():
-    """A plain enamel flask, and its cup."""
+    """A tartan flask, the only red thing on the shelf, and its cup."""
     c = Canvas(200, 512, 47)
     body_ = cut((34, 132), (166, 132), (170, 146), (168, 484), (160, 498), (40, 498), (32, 484), (30, 146))
-    sheet(c, body_, "#2c5f63", ((112, 300), (1, 0.12), 120, "#173a42", 0.9), grain=False)
-    c.flat(rect(47, 150, 54, 470, 3), "#cfe3d6", 0.75)
-    for y, h, tone in ((232, 26, "#e8dcbd"), (266, 7, "#c8553d")):
-        c.flat(rect(30, y, 170, y + h), tone)
-        c.flat(rect(124, y, 170, y + h), "#1a1f2c", 0.28)
+    sheet(c, body_, "#a8483a")
+    with within(c, body_):
+        for x in (52, 116):
+            c.flat(rect(x, 120, x + 30, 510), "#33283a", 0.5)
+        for y in (160, 252, 344, 436):
+            c.flat(rect(20, y, 180, y + 34), "#33283a", 0.5)
+        for x in (99, 163):
+            c.flat(rect(x, 120, x + 4, 510), "#e8dcbd", 0.8)
+        for y in (221, 313, 405, 494):
+            c.flat(rect(20, y, 180, y + 4), "#e8dcbd", 0.8)
+    c.plane(body_, (122, 300), (1, 0.12), 90, "#2a1c2a", 0.75)
+    c.flat(rect(42, 150, 48, 470, 3), "#f3d9c0", 0.6)
     cup = cut((46, 18), (154, 18), (162, 118), (38, 118))
     sheet(c, cup, "#e4d9ba", ((112, 60), (1, 0.1), 60, "#b3a57f", 0.9))
     c.flat(rect(50, 26, 57, 110, 3), "#fffaf0", 0.8)
@@ -1292,7 +1304,37 @@ def corner():
     save(c, "van-coin", True)
 
 
-PROPS = {"fiches": card_box, "tampon": stamp, "crayons": pencils, "carte": chart, "carnet": notebook, "photo": camera, "thermos": thermos, "tasse": mug, "coquillage": shell_,
+def horn_button():
+    """In the middle of the wheel. The sheep somebody drew in the dust of the back door, cast in the factory of nowhere."""
+    c = Canvas(300, 300, 63)
+    c.flat(ellipse(150, 150, 146, 146), "#7a3a35")
+    disc = ellipse(150, 150, 126, 126)
+    sheet(c, disc, "#e2d6b4", ((196, 150), (1, 0.5), 110, "#b3a57f", 0.8))
+    c.c.drawPath(ellipse(150, 150, 110, 110), stroked(3, "#8f7055", 0.8))
+    ink = "#26364f"
+    cloud = [(146 + (56 + 6 * math.sin(k * 2.9)) * math.cos(k * math.tau / 11), 142 + (36 + 5 * math.cos(k * 3.7)) * math.sin(k * math.tau / 11)) for k in range(11)]
+    for x in (112, 126, 162, 176):
+        c.flat(cut((x, 166), (x + 9, 166), (x + 8, 208), (x + 1, 208)), ink)
+    c.flat(smooth(cloud), ink)
+    c.flat(cut((190, 112), (222, 116), (232, 134), (226, 150), (200, 146)), ink)
+    c.flat(cut((190, 112), (180, 104), (196, 104)), ink)
+    c.flat(ellipse(212, 128, 3, 3), "#e2d6b4")
+    save(c, "van-moyeu", True)
+
+
+def label():
+    """On the key of the van."""
+    c = Canvas(160, 300, 64)
+    tag = cut((44, 14), (116, 14), (146, 52), (146, 286), (14, 286), (14, 52))
+    sheet(c, tag, "#dccba0", ((92, 180), (1, 0.2), 80, "#b39d6e", 0.7))
+    c.c.drawPath(ellipse(80, 46, 13, 13), stroked(7, "#8a3b38"))
+    c.flat(word("BJS", HAND, 62, 80, 128, -4), "#26364f")
+    c.flat(word("284 K", HAND, 58, 82, 188, -4), "#26364f")
+    c.pencil([(36, 226), (80, 221), (126, 225)], "#26364f", 3)
+    save(c, "van-etiquette", True)
+
+
+PROPS = {"moyeu": horn_button, "etiquette": label, "fiches": card_box, "tampon": stamp, "crayons": pencils, "carte": chart, "carnet": notebook, "photo": camera, "thermos": thermos, "tasse": mug, "coquillage": shell_,
          "laine": wool, "frere": brother, "hareng": herring, "vignette": tax_disc, "marees": tides, "postale": postcard, "nocturne": night_card, "pare-soleil": visor, "retro": mirror, "siege": seat, "plancher": boards, "paroi": panel,
          "livres": strapped, "rideau": curtain, "pommeau": knob, "tricot": knit, "vitre": grime}
 ART = {**PROPS, "cassettes": cassettes, "radio": wireless, "coin": corner, "poste": post_van, "doigts": two_fingers, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}

@@ -1091,14 +1091,15 @@ def thing_book(c):
         for i in range(7):
             c.line([(348 + i * 3, 74 + i * 3), (366 + i * 2, 332)], "#9c8a68", 1.8, alpha=0.6)
         cover = poly((70, 74), (330, 50), (350, 322), (92, 352))
-        c.fill(cover, "#2b5a68", angle=84, size=30, tones=["#35697a", "#234a58", "#3f7684"], light=0.35, feather=3)
+        c.fill(cover, "#c7ae7e", angle=84, size=30, tones=["#d3bd90", "#b89d6c", "#dac79d"], light=0.35, feather=3)
         lit(c, cover, 18, 0.42, 0.28)
         spine = poly((70, 74), (108, 70), (130, 348), (92, 352))
-        c.fill(spine, "#23404f", angle=86, size=14, feather=2.5)
-        c.line([(110, 72), (120, 210), (132, 346)], "#15272f", 4, alpha=0.8)
+        c.fill(spine, "#2b3d57", angle=86, size=14, feather=2.5)
+        c.line([(110, 72), (120, 210), (132, 346)], "#1b2638", 4, alpha=0.8)
         for pts in ([(296, 53), (330, 50), (333, 86)], [(317, 326), (350, 322), (347, 286)]):
             c.fill(poly(*pts), "#8d3a36", size=10, feather=2)
         lab = poly((158, 116), (290, 104), (296, 188), (164, 200))
+        c.fill(poly((152, 110), (295, 97), (302, 194), (158, 207)), "#2b3d57", angle=-5, size=14, feather=2)
         c.fill(lab, CREAM, angle=-5, size=18, tones=[BONE], feather=2)
         c.line([(176, 144), (230, 138), (276, 136)], INK, 5)
         c.line([(178, 168), (220, 164), (256, 163)], INK, 3.5, alpha=0.7)
@@ -1192,8 +1193,9 @@ def satchel_bag(c):
     c.tube(pts, "#3a211c", 32)
     c.stroke(pts, 27, "#6a3d2c", dry=0.12, taper=0.03)
     c.line([(x + 3, y + 4) for x, y in pts], "#b58160", 4, alpha=0.6)
-    # what sticks out
-    c.fill(poly((134, 250), (120, 158), (214, 146), (226, 250)), "#2f6f6a", angle=84, size=16, tones=["#3b8078"], light=0.3, feather=3)
+    # what sticks out: the notebook, and a letter
+    c.fill(poly((134, 250), (120, 158), (214, 146), (226, 250)), "#c7ae7e", angle=84, size=16, tones=["#d3bd90"], light=0.3, feather=3)
+    c.fill(poly((134, 250), (120, 158), (143, 155), (156, 250)), "#2b3d57", angle=84, size=8, feather=2)
     c.fill(poly((212, 146), (222, 145), (236, 250), (226, 250)), CREAM, size=6, feather=1.6)
     c.fill(poly((240, 250), (250, 176), (344, 188), (334, 256)), "#efe5c8", angle=4, size=14, tones=[BONE], feather=2)
     c.line([(262, 200), (300, 205), (334, 208)], "#a8483f", 3)
@@ -2056,10 +2058,10 @@ def folds(c):
 def binding(c):
     """The notebook lying open: cloth boards behind the pages."""
     board = poly((0, 0), (1500, 0), (1500, 1000), (0, 1000))
-    c.flat(board, "#2b5a68")
-    c.plane(board, (180, 0), (-1, 0.1), 200, "#21485a", 0.8)
-    c.plane(board, (1180, 0), (1, 0.12), 420, "#21485a", 0.8)
-    c.flat(poly((708, 0), (792, 0), (792, 1000), (708, 1000)), "#1c3a48")
+    c.flat(board, "#c7ae7e")
+    c.plane(board, (180, 0), (-1, 0.1), 200, "#a58b5d", 0.8)
+    c.plane(board, (1180, 0), (1, 0.12), 420, "#a58b5d", 0.8)
+    c.flat(poly((708, 0), (792, 0), (792, 1000), (708, 1000)), "#2b3d57")
     for x, y, a, b in ((0, 0, 1, 1), (1500, 0, -1, 1), (0, 1000, 1, -1), (1500, 1000, -1, -1)):
         c.flat(poly((x, y), (x + a * 124, y), (x, y + b * 118)), "#8d3a36")
     c.cut(rounded(10, 10, 1490, 990, 20, 0.6, c.rng))

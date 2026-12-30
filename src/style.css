@@ -1679,7 +1679,7 @@ body:has(dialog[open]) :is(#speech, #aside, #thought, #place, #mark, #satchel, #
   bottom: 0;
   width: 3.25rem;
   height: 3.25rem;
-  background: linear-gradient(135deg, #f6ecd2 20%, #d9c79c 47%, #8f7a54 50%, #1c3a48 52%);
+  background: linear-gradient(135deg, #f6ecd2 20%, #d9c79c 47%, #8f7a54 50%, #b39a6b 52%);
   filter: drop-shadow(-3px -3px 3px rgb(60 40 24 / 0.3));
   transition: width 0.24s var(--lay), height 0.24s var(--lay);
 }

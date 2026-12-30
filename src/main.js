@@ -986,7 +986,7 @@ function animate(now = 0) {
     car.state.wiperSwipeTriggered,
     { stage: journal.stage, resting: gameStarted && (foot.state.seated || (room.state.active && room.state.lying)) }
   );
-  car.followWeather(weather.current.rain, weather.current.darkness);
+  car.followWeather(weather.current.rain, weather.current.darkness, weather.current.sunDir);
   car.showRoom(inside(), room.state.active);
   car.sit(camera.position, !inside() && !foot.state.active && !car.state.asleep);
   room.update(dt, elapsed, weather.current, inside());

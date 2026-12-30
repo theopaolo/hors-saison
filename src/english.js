@@ -750,6 +750,7 @@ const english = {
   'Klaxonner': 'Sound the horn',
   'Les essuie-glaces': 'The windscreen wipers',
   'La vitre': 'The window',
+  'Appel de phares': 'Flash headlights',
   'Souffler': 'Blow out',
   'Allumer': 'Light',
   'Déplacer': 'Move',

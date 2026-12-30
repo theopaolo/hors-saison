@@ -50,6 +50,8 @@ export function createVan(scene, world, start) {
     wiperPhase: 0,
     wiperSwipeTriggered: false,
     headlights: false,
+    flashing: false,
+    sunDir: new THREE.Vector3(0.5, 0.7, 0.5),
     windowOpen: false,
     braking: false,
     inCab: false,
@@ -78,14 +80,16 @@ export function createVan(scene, world, start) {
   let flashLeft = 0;
 
   function headlightsAtRest() {
+    state.flashing = false;
     headGlass.color.set(state.headlights ? '#fff3d2' : '#a9a89c');
     for (const light of headlights) light.intensity = state.headlights ? 30 : 0;
   }
 
+  // Again while they are lit: they go out for a moment first, so that two flashes are two
+  const LIT = 0.3;
   function flash() {
-    flashLeft = 0.32;
-    headGlass.color.setRGB(2, 1.9, 1.6);
-    for (const light of headlights) light.intensity = 115;
+    headlightsAtRest();
+    flashLeft = flashLeft ? LIT + 0.08 : LIT;
   }
 
   function cycleWipers() {
@@ -94,8 +98,9 @@ export function createVan(scene, world, start) {
 
   // Wipers and lamps follow the weather. They only move when the weather changes, so what you set by hand stays.
   let wet = 0;
-  function followWeather(rain, dark) {
+  function followWeather(rain, dark, sunDir) {
     darkness = dark;
+    state.sunDir.copy(sunDir);
     const nowWet = rain > 0.55 ? 2 : rain > 0.12 ? 1 : 0;
     const nowDim = dark > 0.5 && !state.asleep;
     if (nowWet !== wet) state.wipersMode = wet = nowWet;
@@ -108,6 +113,11 @@ export function createVan(scene, world, start) {
   // walkers: [who, how wide] for whoever stands about. post: the state of the other van.
   function update(dt, input, walkers = [], post = null) {
     if (flashLeft > 0) {
+      if (flashLeft <= LIT && !state.flashing) {
+        state.flashing = true;
+        headGlass.color.setRGB(2, 1.9, 1.6);
+        for (const light of headlights) light.intensity = state.inCab ? 60 : 115; // from the seat the road is right in front of you
+      }
       flashLeft = Math.max(0, flashLeft - dt);
       if (!flashLeft) headlightsAtRest();
     }
