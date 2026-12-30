@@ -265,16 +265,16 @@ export function createRocks(world) {
   mesh.castShadow = mesh.receiveShadow = true;
   for (const k of all) k.id = mesh.addGeometry(k.geo);
 
-  // The ground is darker around a stone, for the sky does not reach it. Printed over what is there.
+  // The ground is darker around a stone, for the sky does not reach it. Dark paint that takes the haze like the stone does, or it stays as a stain where the stone has faded.
   const soft = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
   const ctx = soft.getContext('2d');
   const fade = ctx.createRadialGradient(32, 32, 14, 32, 32, 31);
-  fade.addColorStop(0, '#84768c');
-  fade.addColorStop(1, '#fff');
+  fade.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+  fade.addColorStop(0.5, 'rgba(255, 255, 255, 0.45)');
+  fade.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, 64, 64);
-  const dabs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), blending: THREE.MultiplyBlending, transparent: true, fog: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), MOST);
-  dabs.material.map.colorSpace = THREE.SRGBColorSpace;
+  const dabs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), color: '#120c14', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), MOST);
   dabs.count = 0;
   dabs.frustumCulled = false;
   mesh.add(dabs);
