@@ -864,20 +864,28 @@ function walkOver(dt) {
   camera.updateProjectionMatrix();
 }
 
-// The camera feels the ground under the van, and the gusts that cross the grass once the wind is up. Otherwise it is still.
+// Now and then the van goes down into a hole and the camera with it, once: a puddle on the road, anything on the moor. On foot the gusts that cross the grass push it, once the wind is up. The rest of the time it is still.
 // In the cab it already moves with the body. In parts of the height of the picture, so that a long lens shakes no more than a wide one.
-const TREMBLE = { ground: 0.008, wind: 0.007 };
-let rough = 0;
+const TREMBLE = { hole: 0.0035, wind: 0.007 };
+let smooth = 60; // metres before the next hole that counts
+let knock = 0;
+let since = 9; // seconds after it
 function tremble(dt) {
-  const { jolt, speed, wheelSpin } = car.state;
-  const driving = !foot.state.active && Math.abs(speed) > 0.3;
-  rough += ((driving ? jolt : 0) - rough) * (1 - Math.exp(-dt * 5));
+  const { speed, onRoad, yaw, position: { x, z } } = car.state;
+  const pace = foot.state.active ? 0 : Math.abs(speed) / 15.8;
+  since += dt;
+  smooth -= pace * 15.8 * dt;
+  if (smooth < 0 && pace > 0.3 && (!onRoad || world.puddleAt(x - Math.sin(yaw) * 1.4, z - Math.cos(yaw) * 1.4))) {
+    smooth = (onRoad ? 90 : 30) * (1 + 1.6 * Math.random());
+    knock = pace * (onRoad ? 1 : 1.6) * (0.5 + 0.5 * Math.random());
+    since = 0;
+  }
   if (calm || !pause.settings.shake || inside() || passage.state.shot || foot.state.room) return;
   const tall = 2 * Math.tan((camera.getEffectiveFOV() * Math.PI) / 360);
-  const ground = rough * TREMBLE.ground * tall;
-  const gust = Math.max(0, weather.current.wind - 0.3) * (0.25 + gustAt(camera.position.x, camera.position.z)) * TREMBLE.wind * tall;
-  camera.rotateX(ground * Math.sin(wheelSpin) * Math.sin(wheelSpin * 0.37) + gust * 0.6 * Math.sin(elapsed * 3.1) * Math.sin(elapsed * 1.3));
-  camera.rotateY(ground * 0.4 * Math.sin(wheelSpin * 0.71) + gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
+  const dip = knock * TREMBLE.hole * tall * Math.exp(-since * 5) * Math.sin(since * 14);
+  const gust = foot.state.active ? Math.max(0, weather.current.wind - 0.3) * gustAt(camera.position.x, camera.position.z) * TREMBLE.wind * tall : 0;
+  camera.rotateX(dip + gust * 0.6 * Math.sin(elapsed * 3.1) * Math.sin(elapsed * 1.3));
+  camera.rotateY(gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
 }
 
 const MOST = matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a telephone has small pixels and a small card
