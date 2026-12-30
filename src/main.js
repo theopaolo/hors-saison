@@ -920,12 +920,13 @@ let going = 1; // and you stop while you read. Both ease, or the road would jerk
 
 function animate(now = 0) {
   requestAnimationFrame(animate);
-  if (now - painted < (pace?.hold ?? 0)) return;
+  const reading = gameStarted && isReading();
+  if (now - painted < Math.max(pace?.hold ?? 0, reading ? 30 : 0)) return; // behind a paper the world hardly moves: thirty pictures a second, for the battery
   painted = now;
   const frame = clock.getDelta();
   if (!CAST.length) {
     pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize);
-    if (gameStarted) pace.feel(frame); // the title costs more than the island
+    if (gameStarted && !reading) pace.feel(frame); // the title costs more than the island
   }
   else renderer.initTexture(artTexture(CAST.pop())); // one a frame, behind the title, or a new pose costs a couple of milliseconds the first time
   const soft = 1 - Math.exp(-frame * 14);

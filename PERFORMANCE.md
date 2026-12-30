@@ -80,10 +80,10 @@ Medians of three runs, whole frame, measured before the change above:
 | `R11F_G11F_B10F` scene colour | 7.3 ms | 8.4 ms |
 | Scene at 67%, with both of the above | 4.5 ms | 5.1 ms |
 
-1. **Store the scene in `R11F_G11F_B10F`.** It takes 4 bytes per sample where half float takes 8, and it keeps values above 1 for the glow. Nothing in the game reads the scene's alpha. Look for banding in the night sky before keeping it.
+1. **Not worth it: the scene in `R11F_G11F_B10F`.** Worked out on 30 December 2026, not tried: the scene is kept in display values, where blue has only 5 bits of mantissa in this format. Between 0.5 and 1 its steps are 1/64, four levels of the screen, so a pale sky would show bands. The original advice: **Store the scene in `R11F_G11F_B10F`.** It takes 4 bytes per sample where half float takes 8, and it keeps values above 1 for the glow. Nothing in the game reads the scene's alpha. Look for banding in the night sky before keeping it.
 2. **Try 2x multisampling.** Grass edges drop from five levels of coverage to three. The crayon grain hides most of it, but look at it in motion.
-3. **Halve the poses on phones.** A second `createImageBitmap` at half size in `loadPose()` ([paint.js:202](src/world/paint.js#L202)) brings 358 MB down to about 90. A 390-pixel-high phone paints 487 rows, and the walker's drawing alone has 512.
-4. **Paint every other frame behind letters and the pause menu.** This is for heat and battery. I did not measure it.
+3. **Done on 30 December 2026: half-size poses on phones.** A second `createImageBitmap` in `loadPose()` ([paint.js](src/world/paint.js)). There are 475 poses now, which would be 416 MB. A screen less than 600 pixels wide or high gets them at half size, 104 MB. A 390-pixel-high phone paints 487 rows, and the walker's drawing alone has 512.
+4. **Done on 30 December 2026: thirty pictures a second behind letters, books and the pause menu.** This is for heat and battery. `pace.js` does not judge the machine meanwhile.
 
 ## Do later, or only if a phone asks for it
 
