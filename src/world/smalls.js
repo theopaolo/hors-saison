@@ -145,9 +145,9 @@ function pane(name, count, options) {
   mesh.show = (k) => (map.offset.x = k / count);
   return mesh;
 }
-function hang(mesh, house, y0, x, y, w, h) {
+function hang(mesh, house, x, y, w, h) {
   const [s, c, out] = [Math.sin(house.turn), Math.cos(house.turn), -(house.d / 2 - 0.225)];
-  mesh.position.set(house.x + x * c + out * s, y0 - 0.2 + y + h / 2, house.z - x * s + out * c);
+  mesh.position.set(house.x + x * c + out * s, house.y - 0.2 + y + h / 2, house.z - x * s + out * c);
   mesh.rotation.y = house.turn;
   mesh.scale.set(w, h, 1);
   return mesh;
@@ -162,11 +162,11 @@ const NOBODY = film('', '0 90');
 const EVENING = ['1 4, 2 22, 3 4, 2 3, 3 20, 2 9, 1 4, 0 60', '1 4, 2 16, 4 26, 2 6, 1 4, 0 80', '1 5, 0 70'].map((cues) => film('', cues));
 const number = (frame) => +frame.slice(1);
 
-// home: { effie, shadow, second } the houses, height: the ground
-export function createWindows(scene, home, height) {
-  const lace = hang(pane('rideau', 4, (map) => ({ emissive: '#a8703a', emissiveMap: map })), home.effie, height(home.effie.x, home.effie.z), -home.effie.w * 0.29, 0.98, 1.0, 0.72);
-  const blind = hang(pane('store', 5, lit), home.shadow, height(home.shadow.x, home.shadow.z), home.shadow.w * 0.34, 0.95, 1.02, 1.27);
-  const late = hang(pane('store', 5, lit), home.second, height(home.second.x, home.second.z), home.second.w * 0.29, 0.95, 1.02, 1.27);
+// home: { effie, shadow, second } the houses
+export function createWindows(scene, home) {
+  const lace = hang(pane('rideau', 4, (map) => ({ emissive: '#a8703a', emissiveMap: map })), home.effie, -home.effie.w * 0.29, 0.98, 1.0, 0.72);
+  const blind = hang(pane('store', 5, lit), home.shadow, home.shadow.w * 0.34, 0.95, 1.02, 1.27);
+  const late = hang(pane('store', 5, lit), home.second, home.second.w * 0.29, 0.95, 1.02, 1.27);
   late.visible = false;
   scene.add(lace, blind, late);
   const [a, b] = [actor(), actor()];

@@ -164,7 +164,7 @@ export function quads(list) {
 }
 
 /* ---------- Houses ---------- */
-const FOOT = -1.5; // walls go on underground, for the slopes
+const FOOT = -2; // walls go on underground, for the slopes
 const DEEP = 0.27; // how thick a wall looks in a window
 const STONE = '#a9a29b';
 const STEP = { high: 0.06, deep: 0.75, out: 0.675 }; // the doorstep: its top, and how far it comes out of the wall
@@ -217,7 +217,7 @@ function block(w, d, H, look) {
     parts.push(...wall(long - C * 2, H, look[side] || [], look, !end || look.round).map((g) => g.translate(0, 0, out).rotateY(turn)));
   }
   for (const x of [-1, 1]) {
-    for (const z of [-1, 1]) parts.push(piece(new THREE.PlaneGeometry(C * 1.42, H - FOOT, 1, 3), look.what ?? LIME, paler(look.ink, look.round ? 0 : 0.3), { dark: (_, y) => (look.round ? Math.max(0, (y - (H - FOOT) / 2 + 0.5) / 0.5) * 0.8 : 0) }).rotateY(Math.atan2(x, z)).translate(x * (w / 2 - C / 2), (H + FOOT) / 2, z * (d / 2 - C / 2)));
+    for (const z of [-1, 1]) parts.push(piece(new THREE.PlaneGeometry(C * 1.42, H - FOOT, 1, 4), look.what ?? LIME, paler(look.ink, look.round ? 0 : 0.3), { dark: (_, y) => (look.round ? Math.max(0, (y - (H - FOOT) / 2 + 0.5) / 0.5) * 0.8 : 0) }).rotateY(Math.atan2(x, z)).translate(x * (w / 2 - C / 2), (H + FOOT) / 2, z * (d / 2 - C / 2)));
   }
   return parts;
 }
@@ -550,7 +550,7 @@ const WORK = {
       const at = (x, out) => ground(-x, z - out);
       const parts = [-1, 1].map((s) => piece(box(0.05, 0.05, 0.36).translate(s * 1.6, 2.72, z - 0.19), PLAIN, '#26262f'));
       // The foot of the wall, in the blue he had left
-      for (const s of [-1, 1]) parts.push(piece(box(w / 2 - 0.75, 0.42, 0.05, 4, 1, 1).translate(s * (w / 4 + 0.35), 0.24, z - 0.02), LIME, '#2f6a70'));
+      for (const s of [-1, 1]) parts.push(piece(box(w / 2 - 0.75, 0.45 - FOOT, 0.05, 4, 1, 1).translate(s * (w / 4 + 0.35), (0.45 + FOOT) / 2, z - 0.02), LIME, '#2f6a70'));
       // Where the smell of chips comes out
       parts.push(pole(0.11, H + 1.9, w / 2 + 0.2, 0, 0.9, '#8d8a92', 10), pole(0.17, 0.07, w / 2 + 0.2, H + 2.0, 0.9, '#55535f', 10), pole(0.13, 0.05, w / 2 + 0.2, 1.4, 0.9, '#55535f', 10));
       // A table for two, for the three days when one can sit outside
@@ -925,8 +925,10 @@ export function lighthouse(ground) {
     set(box(0.46, 0.84, 0.1), turn, r + 0.12, y, PLAIN, '#232634');
   }
 
-  const keeper = house(8.5, 5.6, { door: '#3f7f7a', shed: 1, ground: (x, z) => ground(x + 10.4, z + 1.8) });
-  keeper.position.set(10.4, 0, 1.8);
+  // The keeper's house, no lower than the ground at its door
+  const up = Math.max(0, ...[-0.8, 0, 0.8].flatMap((x) => [-2.8, -3.5].map((z) => ground(x + 10.4, z + 1.8) - 0.04)));
+  const keeper = house(8.5, 5.6, { door: '#3f7f7a', shed: 1, ground: (x, z) => ground(x + 10.4, z + 1.8) - up });
+  keeper.position.set(10.4, up, 1.8);
   g.add(base, shaft, mesh(parts), keeper);
 
   const beamGroup = new THREE.Group();

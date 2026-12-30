@@ -230,10 +230,15 @@ export function createWorldProps(scene, world, sky) {
     const near = beside(u, v, off, along);
     const room = Math.max(0, world.roadHalfWidths[near.i] + 4 + d / 2 - Math.abs(off));
     const s = beside(u, v, off + Math.sign(off) * room, along);
-    const [c, k, sunk] = [Math.cos(s.turn), Math.sin(s.turn), height(s.x, s.z) - 0.2];
+    const [c, k] = [Math.cos(s.turn), Math.sin(s.turn)];
+    // It stands as high as its middle, or as its doorstep if the ground comes down to it from the road
+    const step = [0, 0.7].flatMap((out) => [-0.8, 0, 0.8].map((a) => [a, -d / 2 - (look.porch ? 1.45 : 0) - out]));
+    s.y = Math.max(height(s.x, s.z), ...step.map(([a, b]) => height(s.x + a * c + b * k, s.z - a * k + b * c) + 0.16));
+    const sunk = s.y - 0.2;
     const ground = (x, z) => height(s.x + x * c + z * k, s.z - x * k + z * c) - sunk;
     const make = () => build.house(w, d, { ...look, ground });
-    const built = place(look.work ? build.apart(u, make) : make(), s.x, s.z, s.turn, 0.2);
+    const built = place(look.work ? build.apart(u, make) : make(), s.x, s.z, s.turn);
+    built.position.y = sunk;
     for (const o of built.userData.spill) {
       const turn = s.turn + o.turn;
       (look.work === 'cafe' ? late : spill).push({ x: s.x + Math.cos(turn) * o.x + Math.sin(turn) * o.out, z: s.z - Math.sin(turn) * o.x + Math.cos(turn) * o.out, turn, w: o.w });
@@ -256,8 +261,8 @@ export function createWorldProps(scene, world, sky) {
       paths.push([s.x - k * door, s.z - c * door, world.roadSamples[s.i]]);
       world.tread(...paths.at(-1));
     }
-    houses.push({ x: s.x, z: s.z, turn: s.turn, w, d, porch: !!look.porch, y: height(s.x, s.z) });
-    if (look.lit || smoke) chimneys.push(new THREE.Vector3(s.x + c * (w / 2 - 0.4), height(s.x, s.z) + (look.thatched ? 5.6 : 6.9), s.z - k * (w / 2 - 0.4)));
+    houses.push({ x: s.x, z: s.z, turn: s.turn, w, d, porch: !!look.porch, y: s.y });
+    if (look.lit || smoke) chimneys.push(new THREE.Vector3(s.x + c * (w / 2 - 0.4), s.y + (look.thatched ? 5.6 : 6.9), s.z - k * (w / 2 - 0.4)));
     if (look.shop) chimneys.at(-1).shop = true;
     if (look.work === 'cafe') chimneys.at(-1).cafe = true;
     return s;
@@ -333,7 +338,8 @@ export function createWorldProps(scene, world, sky) {
     cafe: home(771, 366, -13, { w: 9.2, d: 5.6, ink: '#f1ead8', trim: '#2f6a70', roof: '#686b76', lit: true, work: 'cafe' }),
   };
   const cafe = work.cafe;
-  const front = place(build.cafeFront(9.2, 5.6, (x, z) => height(cafe.x + x * Math.cos(cafe.turn) + z * Math.sin(cafe.turn), cafe.z - x * Math.sin(cafe.turn) + z * Math.cos(cafe.turn)) - height(cafe.x, cafe.z) + 0.2), cafe.x, cafe.z, cafe.turn, 0.2);
+  const front = place(build.cafeFront(9.2, 5.6, (x, z) => height(cafe.x + x * Math.cos(cafe.turn) + z * Math.sin(cafe.turn), cafe.z - x * Math.sin(cafe.turn) + z * Math.cos(cafe.turn)) - cafe.y + 0.2), cafe.x, cafe.z, cafe.turn);
+  front.position.y = cafe.y - 0.2;
   for (const part of front.children) if (part.name === 'open') hard(part);
   // Two sheep at the shop. They are not customers, they like the wall.
   for (const [art, a, b, tall] of [['mouton-couche', 2.3, 3.6, 0.74], ['mouton-couche-2', -3.1, 4.3, 0.78]]) {
@@ -581,8 +587,8 @@ export function createWorldProps(scene, world, sky) {
   for (const seat of [[0.55, -1.0, 0], [-0.4, -1.15, 14], [0.05, -0.55, 31]]) animals.bird('goeland', 0.62, start.position.x, start.position.z, 30 + rand() * 14, 22 + rand() * 8, { seat });
 
   // Gordon, on the ridge of the café, which he considers his
-  const ridge = [cafe.x + Math.cos(cafe.turn) * 1.6, height(cafe.x, cafe.z) + 5.4, cafe.z - Math.sin(cafe.turn) * 1.6];
-  animals.bird('goeland', 0.62, cafe.x, cafe.z, 22, height(cafe.x, cafe.z) + 15, { perch: ridge });
+  const ridge = [cafe.x + Math.cos(cafe.turn) * 1.6, cafe.y + 5.4, cafe.z - Math.sin(cafe.turn) * 1.6];
+  animals.bird('goeland', 0.62, cafe.x, cafe.z, 22, cafe.y + 15, { perch: ridge });
 
   const flocks = createFlocks(scene, rand, beachSeat.position, gaze);
 
@@ -598,7 +604,7 @@ export function createWorldProps(scene, world, sky) {
   // Effie stays in her door, a wall's thickness behind the front of the house
   const [dx, dz] = [-Math.sin(lastHouse.turn), -Math.cos(lastHouse.turn)];
   const door = createDoorway([...EFFIE.door, 'effie-3-cligne', 'effie-3-boit'], 2.55);
-  door.position.set(lastHouse.x + dx * 2.54, height(lastHouse.x, lastHouse.z) - 0.18, lastHouse.z + dz * 2.54);
+  door.position.set(lastHouse.x + dx * 2.54, lastHouse.y - 0.18, lastHouse.z + dz * 2.54);
   door.rotation.y = lastHouse.turn + Math.PI;
   const lamps = lampLight(spill, height);
   scene.add(door, lamps, wetGlow(spill, world.land));
@@ -740,7 +746,7 @@ export function createWorldProps(scene, world, sky) {
   const sock = windsock();
   sock.position.set(2.2, 5.15, 0.8);
   station.add(sock);
-  const windows = createWindows(scene, { effie: houses.find((h) => h.x === lastHouse.x), shadow: houses[1], second: houses[2] }, height);
+  const windows = createWindows(scene, { effie: houses.find((h) => h.x === lastHouse.x), shadow: houses[1], second: houses[2] });
   const swing = looseGate(scene, gates, Math.max(0, gateAt.length - 3));
   let pause = 0;
 
