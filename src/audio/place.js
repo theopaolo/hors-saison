@@ -250,6 +250,17 @@ export function createPlace(mixer, { world, props, sheep }) {
     [ajar, went] = [open, speed];
   }
 
+  // Drops one by one, often: how many a second. A few are fat, most you hardly hear. Next to no change of pitch: it turns them into notes.
+  const due = {};
+  function patter(name, often, gain, tone) {
+    due[name] = (due[name] ?? 1) - often * dt;
+    while (due[name] < 0) {
+      due[name] -= Math.log(1 - Math.random()); // the next one does not know about this one
+      const fat = Math.random() ** 3;
+      mixer.play(name, { bus: 'van', gain: gain * lerp(0.2, 1, fat), rate: some(0.94, 1.06), pan: some(-0.6, 0.6), tone: tone * some(0.5, 1), at: mixer.now + Math.random() * dt });
+    }
+  }
+
   function rain(ear, amount, cover, inWood, cab) {
     // The roof of the bus stop is concrete: dull, and it drips along the edge long after
     const stop = far(shelter, ear.x, ear.z);
@@ -257,7 +268,13 @@ export function createPlace(mixer, { world, props, sheep }) {
     puddled = Math.max(amount, puddled - dt / 120);
     keep('rain/roof@stop', !cab ? 0.3 * smoothstep(0.1, 0.8, amount) * smoothstep(13, 2.5, stop) : 0, { bus: 'far', pan: ear.of(shelter.x, shelter.z).pan * 0.6, rate: 0.72, tone: 1900, over: 0.8 });
     if (now('edge', stop < 12 && puddled > 0.15, 0.15, 0.9)) call('place/drip', ear, shelter.x + some(-2, 2), shelter.z + some(-1, 1), { close: 6, gain: some(0.5, 1.2), rate: some(0.75, 1.2) });
-    const light = smoothstep(0, 0.3, amount) * (1 - 0.45 * smoothstep(0.45, 1, amount));
+    // A shower comes drop by drop. When there are too many to count the loops take over, and a few still stand out.
+    const count = 11 * smoothstep(0, 0.4, amount) * (1 - 0.8 * smoothstep(0.4, 1, amount)) * under;
+    const gutter = 0.9 * puddled ** 2 * smoothstep(0.1, 0, amount); // what is left on the roof goes on falling
+    if (cab && !ear.room) patter('rain/tin', count + gutter, 0.5, 9000);
+    else if (!cab && !ear.foot) patter('rain/tin', count + gutter, 0.2, 6000); // the van seen from behind
+    if (ear.foot) patter('rain/hood', count, 0.4, 9000);
+    const light = smoothstep(0.08, 0.45, amount) * (1 - 0.45 * smoothstep(0.45, 1, amount));
     const heavy = smoothstep(0.35, 1, amount);
     // Dull on grass, clear on the road, white on sand and stone
     const tone = lerp(5200, 11500, Math.max(ear.onRoad ? 0.8 : 0, cover.sand * 0.6, cover.rock)) * lerp(1, 0.55, inWood);
@@ -266,7 +283,7 @@ export function createPlace(mixer, { world, props, sheep }) {
     keep('rain/hard', ear.open * 0.28 * heavy * under * (0.8 + 0.35 * gust), { into: drops, over: 0.6 });
     // On the tin over your head, or on your hood
     keep('rain/roof', cab ? 0.05 * light + 0.27 * smoothstep(0.1, 1, amount) * (0.85 + 0.3 * gust) : 0, { bus: 'van', rate: 0.94, over: 0.6 });
-    keep('rain/coat', ear.foot ? 0.22 * smoothstep(0.08, 0.9, amount) * under : 0, { bus: 'van', over: 0.8 });
+    keep('rain/coat', ear.foot ? 0.22 * smoothstep(0.25, 0.9, amount) * under : 0, { bus: 'van', over: 0.8 });
     if (now('drip', inWood > 0.6, amount > 0.2 ? 0.7 : 4, amount > 0.2 ? 2.5 : 13)) mixer.play('place/drip', { bus: 'far', gain: some(0.15, 0.5), pan: some(-0.8, 0.8), rate: some(0.7, 1.15), tone: some(2500, 9000) });
   }
 

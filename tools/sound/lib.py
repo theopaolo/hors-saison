@@ -170,6 +170,15 @@ def cut(x, a, b, before=0.006, tail=0.06):
     return fade(s, min(0.004, before), tail)
 
 
+def note_in(x):
+    """How much of a short sound is one single note above 400 Hz, 0 to 1. A small sound that has one is a beep."""
+    s = np.concatenate([x[int(np.argmax(np.abs(x))) :], np.zeros(4096)])[:4096] * np.exp(-np.arange(4096) / 1500)
+    X, f = np.abs(np.fft.rfft(s, 16384)) ** 2, np.fft.rfftfreq(16384, 1 / SR)
+    ok = (f > 400) & (f < 9000)
+    top = f[np.argmax(X * ok)]
+    return X[(f > top / 1.06) & (f < top * 1.06)].sum() / X[ok].sum()
+
+
 def calm(x, seconds, lo=150, hi=8000):
     """The steadiest stretch of that length: few bumps, no slow slope."""
     y = np.atleast_2d(x).mean(0)

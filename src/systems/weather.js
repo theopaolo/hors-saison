@@ -66,6 +66,7 @@ const SKIES = {
   april: ['golden', 'rain', 'golden', 'mist'], stay: ['golden'],
 };
 const DAY = 210; // seconds of road under one sky
+const SHOWER = 25; // seconds from the first drop to the downpour, and back
 const EVENING = 140; // seconds from the day to the dusk, and from the dusk to the night, eight times faster while you sit
 
 export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
@@ -131,6 +132,10 @@ export function createWeatherSystem(scene, sunLight, hemiLight, skyAndWater) {
 
     for (const name in current) {
       const value = current[name];
+      if (name === 'rain') {
+        current.rain += clamp(tgt.rain - value, -dt / SHOWER, dt / SHOWER);
+        continue;
+      }
       if (other && (name === 'sunDir' || name === 'sunColor')) continue;
       if (other && (name === 'sunIntensity' || name === 'sunStrength' || name === 'shafts')) current[name] = lerp(value, 0, clamp(dt * 0.3, 0, 1));
       else if (value.lerp) value.lerp(tgt[name], k);

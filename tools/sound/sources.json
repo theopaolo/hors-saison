@@ -634,5 +634,29 @@
   "file": "FOLEY/PROP/FOLYProp-Blue Snowball Microphone, CU_Seashell, Clatter 07_Nicholas Judy_TDC.wav",
   "by": "Nicholas A. Judy",
   "licence": "CC0 1.0"
+ },
+ "cartop": {
+  "item": "designers-choice-complete",
+  "file": "RAIN/GLASS/RAINGlas-Samsung Galaxy Smartphone, CU_On Car Roof_Nicholas Judy_TDC.flac",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "fountain": {
+  "item": "designers-choice-complete",
+  "file": "WATER/FOUNTAIN/WATRFoun-Samsung Galaxy Smartphone, CU_Huge, Sprays, Splashes, Distant Traffic_Nicholas Judy_TDC.flac",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "snowwalk": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Samsung Galaxy Smartphone, CU_Footsteps, Snow, Crunchy_Nicholas Judy_TDC.flac",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
+ },
+ "stonerun": {
+  "item": "designers-choice-complete",
+  "file": "FOOTSTEPS/HUMAN/FEETHmn-Samsung Galaxy Smartphone, MCU_Running, Rocky Road_Nicholas Judy_TDC.flac",
+  "by": "Nicholas A. Judy",
+  "licence": "CC0 1.0"
  }
 }

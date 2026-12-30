@@ -249,14 +249,12 @@ export function createTracks(scene, world, splash) {
         const speed = Math.min(1, Math.abs(car.speed) / 12);
         const puddle = world.puddleAt(mx, mz);
         if (puddle || world.depthAt(mx, mz) > 0.02) {
-          if (!w.in) car.puddle = 1; // heard in audio/van.js
-          w.in = true;
+          car.puddle = 1; // heard in audio/van.js
           w.water = 1;
           w.dirt *= 0.6;
           if (puddle && back) press(mx, mz, yaw, 1.2, half, WAKE + took, 0.4 + speed * 0.6, LASTS.wake);
           splash?.(mx, y + 0.03, mz, car.yaw + (w.x < 0 ? Math.PI / 2 : -Math.PI / 2), speed, back);
         } else {
-          w.in = false;
           if (!back) return;
           if (w.dirt > 0.06) press(mx, mz, yaw, 0.14, half, w.of, w.dirt, LASTS.dirt);
           else if (w.water > 0.05 && wind.uWet.value < 0.5) press(mx, mz, yaw, 0.13, half, DRIP, w.water, LASTS.road);
@@ -267,7 +265,10 @@ export function createTracks(scene, world, splash) {
         return;
       }
       // Off the road each wheel has its line, and in a bend the front ones go wide of the others
-      if (world.depthAt(mx, mz) > 0.02) return splash?.(mx, y + 0.1, mz, car.yaw + (w.x < 0 ? Math.PI / 2 : -Math.PI / 2), 0.5, back);
+      if (world.depthAt(mx, mz) > 0.02) {
+        car.puddle = 1;
+        return splash?.(mx, y + 0.1, mz, car.yaw + (w.x < 0 ? Math.PI / 2 : -Math.PI / 2), 0.5, back);
+      }
       if (!back && Math.abs(car.steerAngle) < 0.12) return;
       w.dirt = Math.min(1, w.dirt + gone / (on === 'beach' ? 12 : 26 - 18 * wind.uWet.value)); // rain makes mud
       w.of = on === 'beach' ? SAND : MUD;

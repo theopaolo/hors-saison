@@ -75,6 +75,22 @@ def steps():
     save('step/sit', mix(fade(k, 0.02, 0.4), np.concatenate([np.zeros(int(0.35 * SR)), cut(w, ev[0], min(ev[1], ev[0] + 0.8), 0.05, 0.4) * 0.3 * rms(k) / rms(w[int(ev[0] * SR) :][:9000])])), -24, kbps=64)
 
 
+
+def hurry():
+    """Somebody who runs, and boots in snow. The places were quiet enough: nothing is taken out of these."""
+    def strides(source, lo, least, most, up, n=12):
+        x = band(take(source), lo, 9000)
+        ev = [e for e in events(x, gap=0.09, up=up, lo=lo) if e[1] - e[0] > least]
+        loud = [rms(x[int(p * SR) : int(q * SR)]) for p, q in ev]
+        keep = sorted(np.argsort(loud)[::-1][len(ev) // 10 : len(ev) // 10 + n])
+        print(f'   {len(ev)} steps in {source}')
+        return [(lambda y: y / rms(y))(fade(x[max(0, int((ev[i][0] - 0.008) * SR)) : int(min(ev[i][1] + 0.05, ev[i][0] + most) * SR)], 0.008, 0.09)) for i in keep]
+    weight = lambda heavy, soft: (lambda y: y / rms(y))(boot(1, soft)) * heavy
+    # Only the blow and the body above it. The ground adds itself in the game.
+    sprite('step/run', [mix(y * 0.7, weight(0.6, 1.2)) for y in strides('stonerun', 110, 0.08, 0.2, 10)], -22, kbps=64, even=0.6)
+    sprite('step/snow', [mix(y * 0.8, weight(0.22, 1.9)) for y in strides('snowwalk', 170, 0.2, 0.44, 9)], -22, kbps=64, even=0.6)
+
+
 def paper():
     pages = [band(take(f'page{i}'), 260, 12000) for i in range(1, 7)] + [band(take('magazine'), 260, 12000)]
     whole = []
@@ -153,4 +169,4 @@ def stamp():
 
 
 if __name__ == '__main__':
-    for part in sys.argv[1:] or ['steps', 'paper', 'stamp']: globals()[part]()
+    for part in sys.argv[1:] or ['steps', 'hurry', 'paper', 'stamp']: globals()[part]()

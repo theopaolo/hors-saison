@@ -1,4 +1,4 @@
-import { clamp, lerp, smoothstep } from '../world/noise.js';
+import { airNoise, clamp, lerp, smoothstep } from '../world/noise.js';
 import { EDGE, filter, loopLength } from './mixer.js';
 
 // The library van, from the cab and from the road, and the post van that goes round the other way.
@@ -10,9 +10,13 @@ const IDLE = 640;
 const GEARS = [520, 272, 168, 118];
 // The cattle grid at the end of the meadow, as traces.js draws it: ten bars, 23 cm apart
 const [BARS, GAP, AXLE] = [10, 0.233, 1.3];
+// What the tyres say on each ground of systems/audio.js
+const TYRES = { road: 'road', wood: 'road', gravel: 'rough', shingle: 'rough', stone: 'rough', grass: 'grass', needles: 'grass', wetgrass: 'mud', sand: 'sand', wetsand: 'sand', snow: 'sand' };
+const LOUD = { road: 0.7, rough: 0.78, grass: 0.78, mud: 0.78, sand: 0.78 };
 const POST = [['van/post-820', 820], ['van/post-1700', 1700], ['van/post-2700', 2700]];
 
-export function createVanSound(mixer, world) {
+// ground: (x, z) => what lies there, see systems/audio.js
+export function createVanSound(mixer, world, ground) {
   let engine = null; // the subgraph, once the sound is open
   const turns = []; // the loops that are there, slowest first
   let fetching = false;
@@ -32,7 +36,7 @@ export function createVanSound(mixer, world) {
   let wander = 0;
   let inCab = false;
   let lastV = 0;
-  let ground = -99; // when the second gear last caught
+  let caught = -99; // when the second gear last caught
   let jolt = 0;
   let leaned = 0;
   let clinked = 0;
@@ -44,9 +48,10 @@ export function createVanSound(mixer, world) {
   let hiccup = 4; // seconds before it misses a beat
   let chirped = -99;
   let lid = 1; // 1 the lid of the glove box is loose, 0 the brakes have thrown it shut
-  let splashed = 0; // the clock when a wheel last went through a puddle
+  let parted = 0; // 1 a wheel is in water, 0 the last one has left it behind
   let post = null;
   let postFar = 0;
+  let rolled = 0; // metres
 
   // The two channels of a loop are not left and right: one is the tail pipe, the other the block.
   // Above idle there are four: both of them driven by the wheels, then both of them pulling.
@@ -162,8 +167,8 @@ export function createVanSound(mixer, world) {
         shifting = 0.42;
         mixer.play('van/shift', { bus: 'engine', gain: inCab ? 1.4 : 0.6, rate: 0.95 + Math.random() * 0.1, pan: -0.12 });
         // "La seconde accroche aussi."
-        if (gear === 1 && mixer.now - ground > 80) {
-          ground = mixer.now;
+        if (gear === 1 && mixer.now - caught > 80) {
+          caught = mixer.now;
           mixer.play('van/grind', { bus: 'engine', gain: inCab ? 0.5 : 0.25, at: mixer.now + 0.14, rate: 0.95 + Math.random() * 0.15 });
         }
       }
@@ -258,15 +263,17 @@ export function createVanSound(mixer, world) {
   }
 
   // Something that rolls along with you starts when it is needed and stops when it has been silent for a while
-  function keep(name, level, { rate = 1, over = 0.25, bus = 'van' } = {}) {
+  function keep(name, level, { rate = 1, over = 0.25, bus = 'van', pan, tone } = {}) {
     if (bed[name]?.lost > mixer.now) return;
     if (bed[name]?.lost) delete bed[name];
     const on = bed[name];
     if (level > 0.003) {
-      const b = on || (bed[name] = mixer.play(name, { into: mixer.buses[bus].in, loop: true, gain: 0, rate, offset: Math.random() * 2 }));
+      const b = on || (bed[name] = mixer.play(name, { into: mixer.buses[bus].in, loop: true, gain: 0, rate, pan, tone, offset: Math.random() * 2 }));
       b.quiet = 0;
       mixer.glide(b.gain, level, over);
       mixer.glide(b.rate, rate, over);
+      if (pan !== undefined) mixer.glide(b.pan, pan, 0.2);
+      if (tone) mixer.glide(b.tone, tone, over);
     } else if (on) {
       mixer.glide(on.gain, 0, over);
       if (++on.quiet > 90) {
@@ -322,9 +329,18 @@ export function createVanSound(mixer, world) {
     const rolling = ear.busy ? 0 : v;
     const pace = clamp(rolling / 15.8, 0, 1);
     const near = inside ? 0.8 : 0.55 * far;
-    keep('van/road', state.onRoad ? near * 0.5 * pace ** 1.2 : 0, { rate: 0.7 + pace * 0.45 });
-    keep('van/rough', state.onRoad ? 0 : near * 0.55 * Math.sqrt(pace), { rate: 0.75 + pace * 0.4 });
-    keep('van/spray', wet > 0.15 && state.onRoad ? near * 0.32 * wet * pace ** 1.5 : 0, { rate: 0.85 + pace * 0.3 });
+    // Each side has its own ground: two wheels on the verge, and the grass is on that side only
+    const lies = [-0.9, 0.9].map((side) => TYRES[ground(state.position.x + cos * side, state.position.z - sin * side)]);
+    rolled += rolling * dt;
+    const creep = smoothstep(5, 1, rolling); // that slow, you hear the stones and the tufts one by one
+    for (const on in LOUD) {
+      const [l, r] = lies.map((lie) => +(lie === on));
+      const lump = 1 + creep * (clamp(airNoise(rolled * 3.1, l - r) * 9 - 4, 0, 4.5) - 1);
+      const swell = on === 'road' ? pace ** 1.2 : Math.sqrt(pace) * lump;
+      keep(`van/${on}`, near * LOUD[on] * Math.sqrt((l + r) / 2) * swell, { rate: 0.7 + pace * 0.45, pan: inside ? (r - l) * 0.4 : at.pan, tone: inside ? lerp(5000, 9000, open) : 9000, over: lerp(0.25, 0.07, creep) });
+    }
+    const tar = lies.filter((lie) => lie === 'road').length / 2;
+    keep('van/spray', wet > 0.15 ? near * 0.32 * wet * tar * pace ** 1.5 : 0, { rate: 0.85 + pace * 0.3 });
     const sings = [1, 0.8, 0.4, 0.2][gear] * (0.25 + 0.75 * pull);
     keep('van/whine', turning && shifting <= 0 ? near * 0.05 * sings * clamp(rolling / 3, 0, 1) : 0, { bus: 'engine', rate: (rpm / 1700) * [1.25, 1, 0.82, 0.72][gear], over: 0.12 });
 
@@ -351,12 +367,10 @@ export function createVanSound(mixer, world) {
     } else if (state.throttle > 0 && rolling > 4) lid = Math.min(1, lid + dt / 3);
     keep('van/lid', lid > 0.95 ? 0.26 * rings : 0, { rate: rpm / 1500, over: 0.12 });
 
-    // Water lies in the low places of the road
-    if (state.puddle && rolling > 0.4 && mixer.now - splashed > 0.14) {
-      splashed = mixer.now;
-      const deep = 0.3 + Math.random() * 0.4 + 0.3 * wet;
-      mixer.play('step/puddle', { bus: 'van', gain: near * deep * clamp(rolling / 8, 0.2, 1) * 1.5, rate: 0.62 + Math.random() * 0.14, pan: (inside ? 0 : at.pan) + (Math.random() - 0.5) * 0.5, tone: inside ? 1700 : 9000 });
-    }
+    // Water lies in the low places of the road. A wheel parts it, it swells up and falls back a metre behind the last one.
+    parted = state.puddle ? 1 : Math.max(0, parted - (rolling * dt) / 1.2);
+    const thrown = Math.min(1, parted * 2) * clamp(rolling / 12, 0, 1) ** 1.3 * (0.6 + 0.6 * airNoise(rolled * 0.7, 5));
+    keep('van/splash', near * 0.36 * thrown, { rate: 0.85 + pace * 0.25, pan: inside ? 0 : at.pan, tone: inside ? 2600 : 9000, over: state.puddle ? 0.3 : 0.7 });
     state.puddle = 0;
     overGrid(state, near * 0.9, inside ? 0 : at.pan);
     if (inside && state.wiperSwipeTriggered) mixer.play('van/wiper', { gain: 1.3, rate: state.wipersMode === 1 ? 0.92 : 1.02, pan: 0.05 });
@@ -365,9 +379,9 @@ export function createVanSound(mixer, world) {
     nextTick -= dt;
     const cold = mixer.now - stoppedAt;
     if (!turning && cold < 90 && nextTick < 0) {
-      nextTick = 0.25 + Math.random() * (0.8 + cold * 0.09);
+      nextTick = Math.random() < 0.3 ? 0.08 + Math.random() * 0.1 : 0.5 + Math.random() * (1.4 + cold * 0.12); // some come in twos
       const heard = inside ? 0.5 : clamp(1 - at.d / 14, 0, 1) * 0.8;
-      if (heard > 0.05) mixer.play('van/tick', { bus: 'engine', gain: heard * (0.5 + Math.random() * 0.7), rate: 0.8 + Math.random() * 0.45, pan: inside ? 0 : at.pan });
+      if (heard > 0.05) mixer.play('van/tick', { bus: 'engine', gain: heard * (0.25 + 0.75 * Math.random() ** 2) * (1 - 0.6 * wet), rate: 0.92 + Math.random() * 0.16, pan: inside ? 0 : at.pan });
     }
   }
 

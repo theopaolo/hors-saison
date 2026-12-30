@@ -2,7 +2,7 @@
 import sys
 import numpy as np
 from scipy import signal
-from lib import SR, band, calm, cut, db, events, fade, frames, level, loopify, quieten, rms, save, shape, sprite, steady, take, tame
+from lib import SR, band, calm, cut, db, events, fade, frames, level, loopify, note_in, quieten, rms, save, shape, sprite, steady, take, tame
 
 rng = np.random.default_rng(7)
 
@@ -43,6 +43,27 @@ def rain():
     save('rain/hard', loopify(steady(calm(band(take('rainhard', 3, 85), 120), 19), 2, 0.9), 3), -24, loop=True, kbps=64)
     save('rain/roof', tame(loopify(steady(calm(band(take('tinroof', 20, 410, True), 130, 6500), 17), 2, 0.7), 3), 15), -24, loop=True, kbps=64)
     save('rain/coat', tame(loopify(steady(calm(band(take('umbrella', 2, 47), 160, 5000), 13), 2, 0.8), 2)), -26, loop=True, kbps=48)
+
+
+def drops():
+    """Single drops, for the beginning and the end of a shower: real ones, as they fell. No noise is taken out of them, on
+    something that short it leaves whistles. They only die away a little sooner, and those that sing are thrown out."""
+    def fallen(x, n, long, least):
+        hop = SR // 500
+        e = 20 * np.log10(np.sqrt((band(x, 250, 9000)[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1)) + 1e-9)
+        found = []
+        for i in range(60, len(e) - 150):
+            if e[i] < e[i - 12 : i + 25].max() or e[i] - np.median(e[i - 45 : i - 3]) < least: continue
+            a = i * hop - int(0.008 * SR)
+            y = x[a : a + int(long * SR)] * np.exp(-(np.arange(int(long * SR)) / SR - 0.02).clip(0) / (long / 3))
+            found.append((note_in(y), fade(y, 0.006, long / 3)))
+        found.sort(key=lambda f: f[0])
+        print(f'   {len(found)} drops, the {n} kept have at most {found[min(n, len(found)) - 1][0] * 100:.0f}% in one note')
+        return [y for _, y in found[:n]]
+    sprite('rain/tin', fallen(band(take('cartop'), 110), 30, 0.22, 9), -22, kbps=80, even=0.5)
+    # Wool and wax over your ears: the same umbrella, without what clicks
+    dull = shape(band(take('umbrella', 2, 47), 130), [(20, 0), (500, 0), (1200, -4), (2500, -11), (5000, -20), (10000, -32), (20000, -45)])
+    sprite('rain/hood', fallen(dull, 30, 0.16, 8), -22, kbps=80, even=0.5)
 
 
 def built():
@@ -114,4 +135,4 @@ def left():
 
 
 if __name__ == '__main__':
-    for part in sys.argv[1:] or ['sea', 'wind', 'rain', 'built', 'left']: globals()[part]()
+    for part in sys.argv[1:] or ['sea', 'wind', 'rain', 'drops', 'built', 'left']: globals()[part]()

@@ -5,7 +5,7 @@
 import sys
 import numpy as np
 from scipy import signal
-from lib import SR, band, calm, cut, db, events, fade, frames, loopify, quieten, rms, save, shape, sprite, steady, take, tame, to_db
+from lib import SR, band, calm, cut, db, events, fade, frames, loopify, note_in, quieten, rms, save, shape, sprite, steady, take, tame, to_db
 
 ORDER = [0, 2, 3, 1]  # which cylinder fires at each quarter of the cycle
 LATE = np.array([0.0, 0.011, -0.007, 0.016])  # each injector has its own idea of the moment, in cycles
@@ -195,14 +195,17 @@ def turning():
         k = (t - at).clip(0)
         x[1] += a * 0.32 * np.sin(2 * np.pi * (31 - 4 * at) * k) * np.exp(-k / 0.05) * (t > at) + a * 0.05 * band(rng.normal(0, 1, len(t)), 250, 1600) * np.exp(-k / 0.018) * (t > at)
     save('van/stop', np.stack([fade(c, 0.002, 0.3) for c in x]), rms_db=-24, peak=-3, kbps=96)
-    # Hot iron going cold
-    ticks = []
-    for i in range(6):
-        k = np.arange(int(0.16 * SR)) / SR
-        f = rng.uniform(1900, 3600)
-        y = sum(a * np.sin(2 * np.pi * f * r * k + rng.uniform(0, 6)) * np.exp(-k / d) for r, a, d in ((1, 1, 0.009), (1.73, 0.6, 0.009), (2.41, 0.4, 0.006), (0.37, 0.3, 0.007)))
-        ticks.append(fade(y * (1 - np.exp(-k / 0.0002)) + band(rng.normal(0, 1, len(k)), 1500, 9000) * np.exp(-k / 0.0012) * 0.8, 0, 0.03))
-    sprite('van/tick', ticks, -28, kbps=64)
+
+
+def ticks():
+    """Hot iron going cold: single knocks of the real engine, small and far down in the block. Sines sounded like beeps here."""
+    r = np.random.default_rng(8)
+    out = []
+    for i in range(60):
+        g = band(GRAINS[i % 4][r.integers(len(GRAINS[i % 4]))], 700, 7000)
+        k = np.arange(len(g)) / SR
+        out.append(np.concatenate([fade(g * np.exp(-(k - PRE / SR).clip(0) / 0.006), 0.001, 0.008), np.zeros(480)]))
+    sprite('van/tick', sorted(out, key=note_in)[:12], -28, kbps=64, even=0.4)
 
 
 def gears():
@@ -284,6 +287,40 @@ def body():
     sprite('van/books', out, -25, kbps=64)
     m = band(take('lunchbox', 0, 5.7), 260, 6000)
     sprite('van/clink', [cut(m, a, b_, 0.004, 0.12) for a, b_ in ((1.04, 1.27), (1.76, 1.83), (0.36, 0.4), (3.07, 3.12))], -28, kbps=64)
+
+
+def tyres():
+    """Off the road, one loop for each ground: the same footsteps as in foley.py, cut small and thrown under the wheels."""
+    def crumbs(source, a, b, lo, hi, long, up=9):
+        x = band(take(source, a, b), lo, hi)
+        x = quieten(x, calm(x, 0.35, lo, hi), by=18, over=1.8)
+        ev = [e for e in events(x, gap=0.05, up=up, lo=lo) if e[1] - e[0] > 0.05]
+        out = []
+        for p, q in ev[:90]:
+            for at in np.arange(p, max(p + 0.01, q - long), long * 0.7): out.append(cut(x, at, at + long, 0.02, 0.06))
+        return [g / rms(g) for g in out if len(g) > 0.04 * SR and rms(g) > 0]
+    # Under the crumbs, what the rubber does to the ground: a dull push that never stops
+    def push(seconds, lo, hi):
+        n = frames(seconds)
+        f = np.fft.rfftfreq(n, 1 / SR)
+        y = np.fft.irfft(np.fft.rfft(rng.normal(0, 1, n)) * (f > 30) / (1 + (lo / np.maximum(f, 1)) ** 4) ** 0.5 / (1 + (f / hi) ** 4) ** 0.5, n)
+        return y / rms(y)
+    over = lambda y: y / rms(y)
+    blades = crumbs('grasswalk', 0, 7.7, 500, 9000, 0.12)
+    frost = crumbs('frost', 2, 60, 350, 6000, 0.1)
+    grass = over(scatter(8, 45, blades, 0.4)) * 0.8 + over(scatter(8, 40, frost, 0.5)) * 0.5
+    # Blades that whip the floor: high and light, over a soft roll
+    save('van/grass', tame(over(shape(grass, [(20, -20), (500, -14), (1000, -7), (2500, 0), (6000, 2), (9000, 0), (20000, -14)])) * 0.8 + push(8, 60, 170) * 0.8, 11), -24, loop=True, kbps=64)
+    # Water that a wheel parts: it flies and falls back, nothing slaps
+    x = band(take('fountain', 5, 95), 250, 9000)
+    save('van/splash', tame(loopify(steady(calm(shape(x, [(20, -12), (250, -4), (600, 0), (2200, 0), (4500, -6), (9000, -16), (20000, -34)]), 10, 300, 8000), 0.5, 0.8), 2), 9), -24, loop=True, kbps=64)
+    # Peat that is full of water: it gives, it sucks at the tread, and a little of it flies up
+    water = crumbs('puddle', 0, 39, 180, 5000, 0.16)
+    mud = over(scatter(9, 14, water, 0.7)) * 0.7 + over(scatter(9, 40, frost, 0.5)) * 0.4
+    save('van/mud', tame(over(shape(mud, [(20, 0), (700, 0), (1500, -6), (3500, -16), (9000, -30), (20000, -40)])) + push(9, 70, 220) * 0.6, 11), -24, loop=True, kbps=64)
+    # So many grains that none can be heard: a long hush
+    sand = crumbs('beachwalk', 29, 56, 450, 9000, 0.14)
+    save('van/sand', over(shape(scatter(8, 160, sand, 0.2), [(20, 0), (400, 0), (900, -5), (2000, -9), (4500, -15), (9000, -26), (20000, -40)])) * 0.6 + push(8, 130, 480) * 0.8, -24, loop=True, kbps=64)
 
 
 def doors():
@@ -407,4 +444,4 @@ def post():
 rng = np.random.default_rng(31)
 
 if __name__ == '__main__':
-    for part in sys.argv[1:] or ['motor', 'turning', 'gears', 'body', 'doors', 'wipers', 'habits', 'grid', 'horn', 'post']: globals()[part]()
+    for part in sys.argv[1:] or ['motor', 'turning', 'ticks', 'gears', 'body', 'tyres', 'doors', 'wipers', 'habits', 'grid', 'horn', 'post']: globals()[part]()

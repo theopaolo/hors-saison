@@ -274,6 +274,15 @@ export async function loadIsland() {
     still ||= tileOf(wind.uBrush.value.image);
     return (1 - still(x * 0.043 + 0.1, z * 0.043 + 0.1, 1)) * 0.75 + (1 - still(z * 0.011, x * 0.011, 4)) * 0.25 > PUDDLE - 0.09 * wind.uWet.value;
   }
+  // Where the shader lays snow in January (held in GROUND_COLOR), without its grain. A road is swept: ask for that first.
+  function snowAt(x, z) {
+    const y = getTerrainHeight(x, z);
+    if (!wind.uSnow.value || y < 40) return false;
+    still ||= tileOf(wind.uBrush.value.image);
+    const far = still((0.6 * x + 0.8 * z) * 0.0045, (0.6 * z - 0.8 * x) * 0.0045, 3);
+    const mid = still((0.8 * x - 0.6 * z) * 0.031, (0.6 * x + 0.8 * z) * 0.031, 3);
+    return y + (far - 0.5) * 52 + (mid - 0.5) * 20 - smoothstep(0.16, 0.42, 1 - getTerrainNormal(x, z).y) * 46 > SNOWLINE + 2.5;
+  }
 
   /* ---------- What nobody walks or drives through ---------- */
   // Circles { x, z, r }, or boxes { x, z, w, d, turn } as wide as the thing itself. low: you see over it. climb: how high it is, for whoever steps over. water: only the van minds.
@@ -324,6 +333,7 @@ export async function loadIsland() {
     depthAt,
     burnAt,
     puddleAt,
+    snowAt,
     burns,
     getTerrainHeight,
     getTerrainNormal,

@@ -78,7 +78,7 @@ export function createSoundscape({ world, props, sheep, camera }) {
     mixer.start();
     if (place) return;
     place = createPlace(mixer, { world, props, sheep });
-    van = createVanSound(mixer, world);
+    van = createVanSound(mixer, world, ground);
     // One at a time, after the wind and the motor have had the line for themselves
     setTimeout(async () => { for (const name of SOON) await mixer.load(name).catch(() => {}); }, 2500);
     listen = new AnalyserNode(mixer.ctx, { fftSize: 1024 });
@@ -107,46 +107,56 @@ export function createSoundscape({ world, props, sheep, camera }) {
     door = slam;
   }
 
-  // Ten grounds. The game knows three, the rest is worked out here.
-  function ground(surface) {
-    const { x, z, y } = ear;
+  // Eleven grounds, for boots and for tyres. The game knows three, the rest is worked out here.
+  function ground(x, z, surface = world.getSurfaceType(x, z)) {
+    const y = world.getTerrainHeight(x, z);
     const cover = world.coverAt(x, z);
-    if (world.standAt(x, z) > world.getTerrainHeight(x, z) + 0.12) return 'wood';
+    if (world.standAt(x, z) > y + 0.12) return 'wood';
     if (surface === 'road') {
       const road = world.queryRoad(x, z);
       return road.dist > road.width - 0.35 ? 'gravel' : 'road';
     }
     if (surface === 'beach') return world.isStrand(x, z) ? 'shingle' : y < 1.05 ? 'wetsand' : 'sand';
+    if (world.snowAt(x, z)) return 'snow';
     if (cover.wood > 0.55) return 'needles';
     if (world.getTerrainNormal(x, z).y < 0.8 || cover.rock > 0.75) return 'stone';
     return wet > 0.3 || cover.moor > 0.7 ? 'wetgrass' : 'grass';
   }
 
-  const LOUD = { grass: 0.38, wetgrass: 0.74, sand: 0.37, wetsand: 0.46, road: 0.5, gravel: 0.38, stone: 0.45, wood: 0.53, needles: 0.31, puddle: 0.6, shingle: 0.24, plank: 0.55 };
+  const LOUD = { grass: 0.38, wetgrass: 0.74, sand: 0.37, wetsand: 0.46, road: 0.5, gravel: 0.38, stone: 0.45, wood: 0.53, needles: 0.31, puddle: 0.6, shingle: 0.24, plank: 0.55, snow: 0.42 };
+  const SOFT = ['grass', 'wetgrass', 'sand', 'wetsand', 'needles', 'snow']; // they swallow the blow
   // Over a wall: hands on stone, the coat, and down on the other side
   function climb() {
     if (!mixer.on) return;
     mixer.play('step/coat', { gain: 0.45, rate: 0.95 });
     for (const [after, gain] of [[0.12, 0.5], [0.5, 0.42]]) mixer.play('step/stone', { gain, rate: some(0.8, 0.95), at: mixer.now + after });
   }
-  // depth: metres of water, when you wade
-  function playFootstep(surface = 'grass', depth = 0) {
+  // depth: metres of water, when you wade. run: in a hurry. slope: metres up for each metre ahead.
+  function playFootstep(surface = 'grass', { depth = 0, run = false, slope = 0 } = {}) {
     if (!mixer.on) return;
     if (surface === 'water') {
       left = -left;
       const deep = clamp(depth / 0.5, 0, 1);
-      mixer.play('sea/wade', { gain: some(0.3, 0.42) * (0.6 + deep * 0.6), rate: some(0.95, 1.08) * (1.15 - deep * 0.25), pan: left * 0.1 });
+      mixer.play('sea/wade', { gain: some(0.3, 0.42) * (0.6 + deep * 0.6) * (run ? 1.35 : 1), rate: some(0.95, 1.08) * (1.15 - deep * 0.25), pan: left * 0.1 });
       if (deep > 0.35) mixer.play('step/coat', { gain: 0.12, pan: left * -0.12 });
       return;
     }
-    const on = surface === 'puddle' ? 'puddle' : surface === 'floor' ? 'plank' : ground(surface);
+    const on = surface === 'puddle' ? 'puddle' : surface === 'floor' ? 'plank' : ground(ear.x, ear.z, surface);
     left = -left;
     const hush = 1 - 0.55 * place.still; // on a night without wind you put your feet down softly
     if (van.onGrid(ear.x, ear.z)) mixer.play('van/grid', { gain: some(0.18, 0.3), rate: some(1.1, 1.25) });
-    mixer.play(`step/${on}`, { gain: LOUD[on] * hush * some(0.72, 1.08), rate: some(0.93, 1.06), pan: left * 0.1 });
+    const [up, down] = [clamp(slope / 0.35, 0, 1), clamp(-slope / 0.35, 0, 1)];
+    const [name, loud, rate, pan] = [`step/${on}`, LOUD[on] * hush, some(0.93, 1.06) * (1 - 0.06 * up), left * 0.1];
+    mixer.play(name, { gain: loud * some(0.72, 1.08) * (run ? 1.2 : 1 - 0.2 * up + 0.15 * down), rate, pan });
+    // Running, the whole weight comes down at once. Downhill some of it does.
+    const weight = (run ? 0.4 : 0.2 * down) * (1 + 0.25 * (down - up));
+    if (weight > 0.02 && on !== 'puddle') mixer.play('step/run', { gain: weight * hush * some(0.75, 1.1), rate, pan, tone: SOFT.includes(on) ? 900 : 3500 });
+    // Uphill the toes push off once the heel is down, downhill the sole slides a little further
+    const again = run ? 0 : 0.4 * up + 0.45 * down;
+    if (again > 0.05 && Math.random() < 0.8) mixer.play(name, { gain: loud * again * some(0.6, 1.1), rate: rate * 0.94, pan, tone: 2400, at: mixer.now + (up ? some(0.14, 0.19) : some(0.05, 0.09)) });
     // The coat moves with one leg more than with the other, the bag with neither
-    if (left > 0 || Math.random() < 0.25) mixer.play('step/coat', { gain: some(0.09, 0.2) * hush, rate: some(0.9, 1.1), pan: left * -0.12, at: mixer.now + 0.05 });
-    if (Math.random() < 0.03) mixer.play('paper/satchel', { take: 1, gain: 0.12 * hush, rate: some(1.1, 1.3), pan: 0.2 });
+    if (left > 0 || Math.random() < 0.25) mixer.play('step/coat', { gain: some(0.09, 0.2) * hush * (run ? 1.6 : 1), rate: some(0.9, 1.1), pan: left * -0.12, at: mixer.now + 0.05 });
+    if (Math.random() < (run ? 0.18 : 0.03)) mixer.play('paper/satchel', { take: 1, gain: 0.12 * hush, rate: some(1.1, 1.3), pan: 0.2 });
   }
 
   // The door of a house. The bookshop has a bell on it.

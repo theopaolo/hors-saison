@@ -109,6 +109,10 @@ The USC recordings (the gold tapes, the Red Library and the SSE Library) are the
 | OBJFurn, CU_Chair, Couch, Sit Down | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
 | OBJWrite_Pencil, Writing | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
 | RAINClth-CU_On Umbrella | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
+| WATRFoun-CU_Huge, Sprays, Splashes, Distant Traffic | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
+| FEETHmn-CU_Footsteps, Snow, Crunchy | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
+| FEETHmn-MCU_Running, Rocky Road | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
+| RAINGlas-CU_On Car Roof | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
 | RAIN, CU_Heavy | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
 | RUBRFric-MCU_Rubber Squeaking | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |
 | VEHInt, CU_Truck, Driving, Speeding | Nicholas A. Judy | CC0 1.0 | [designers-choice-complete](https://archive.org/details/designers-choice-complete) |

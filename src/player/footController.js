@@ -318,7 +318,7 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
   // What a boot does to the place it comes down on
   function footfall(run) {
     const { x, z } = state.position;
-    if (state.room) return audio.playFootstep('floor');
+    if (state.room) return audio.playFootstep('floor', { run });
     const surface = world.getSurfaceType(x, z);
     const { depth } = state;
     const puddle = depth < 0.02 && surface === 'road' && world.puddleAt(x, z);
@@ -328,7 +328,8 @@ export function createFootController(camera, world, beachSeat, audio, scene, spl
       state.muddy = 14;
       if (depth > 0.42) state.onDeep();
     } else state.muddy = Math.max(0, state.muddy - 1);
-    audio.playFootstep(depth > 0.02 ? 'water' : puddle ? 'puddle' : surface, depth);
+    const slope = (world.getTerrainHeight(x - Math.sin(state.yaw) * 0.8, z - Math.cos(state.yaw) * 0.8) - world.getTerrainHeight(x, z)) / 0.8;
+    audio.playFootstep(depth > 0.02 ? 'water' : puddle ? 'puddle' : surface, { depth, run, slope });
   }
 
   // Rain goes into the wool of the coat, and comes out again at the hem
