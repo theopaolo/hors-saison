@@ -153,6 +153,7 @@ function createGrass(world, { count, span, size, roots, carpet = false }) {
           * smoothstep(3.0, 4.4, lines.x + (midBrush.r - 0.5) * 1.6) * smoothstep(0.6, 1.3, lines.y) * smoothstep(1.0, 2.2, ground) * ${carpet ? '(0.45 + 0.55 * bed) * smoothstep(0.24, 0.4, midBrush.r * 0.45 + aSeed.w * 0.55)' : span ? 'bed' : '1.0'};
         // Meadow is grazed short, moor grass stands and leans
         float tall = room * mix(0.4, 0.8, moor) * (0.6 + aSeed.w * 0.7) * ${Math.sqrt(size).toFixed(2)} * step(0.06, room);
+        tall *= step(fract(aSeed.x * 313.0), 1.0 - 0.45 * uWinter * smoothstep(92.0, 106.0, ground + (farBrush.b - 0.5) * 52.0)); // the snow has covered some, where it lies: see SNOWLINE in island.js
         float wide = mix(tall * 2.2, tall + 0.5, 0.6) * ${size.toFixed(1)} * step(0.01, tall) * step(0.001, vShown);
         vec3 cardRight = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
         float gust = gustAt(root);

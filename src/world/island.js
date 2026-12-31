@@ -789,6 +789,15 @@ const GROUND_COLOR = /* glsl */ `
   vec3 lean = vec3(plane.x, 0.0, plane.y) * 0.4;
   float isRock = smoothstep(0.252, 0.266, steep + (cover.r - 0.35) * 0.16 + eaten * 0.14);
   if (isRock > 0.0) {
+    // Below the cliff the ledges come every ten metres. Grass has closed over most of them, and left a few outcrops.
+    // The cliff itself keeps all its rock, up to its rim: there the slope is read a little further down.
+    vec3 whole = landNormal(textureLod(uRelief, gridUv(p), 3.0));
+    vec2 down = normalize(whole.xz + 1e-4);
+    float sheer = 1.0 - min(whole.y, min(landNormal(textureLod(uRelief, gridUv(p + down * 16.0), 2.0)).y, landNormal(textureLod(uRelief, gridUv(p + down * 34.0), 2.0)).y));
+    float outcrop = textureLod(uBrush, p * vec2(0.0052, 0.0061) + 0.37, 3.0).b + (mid.b - 0.5) * 0.2 + eaten * 0.12;
+    isRock *= max(smoothstep(0.17, 0.21, sheer), smoothstep(0.5, 0.54, outcrop));
+  }
+  if (isRock > 0.0) {
     // The cliff unrolled: metres along it, and up. Which way it runs comes from the shape of the whole hill, and it turns at a black corner.
     vec3 hill = landNormal(textureLod(uRelief, gridUv(p), 3.0));
     vec2 broad = abs(hill.xz);
@@ -939,7 +948,7 @@ const GROUND_COLOR = /* glsl */ `
     float held = vLand.y + (far.b - 0.5) * 52.0 + (mid.b - 0.5) * 20.0 + (rough - 0.5) * 7.0 - smoothstep(0.16, 0.42, steep) * 46.0;
     float snow = smoothstep(${SNOWLINE.toFixed(1)}, ${(SNOWLINE + 5).toFixed(1)}, held) * uSnow * (1.0 - 0.85 * onRoad);
     ground = mix(ground, four(${lin('#8fa3b8')}, ${lin('#bccad4')}, ${lin('#e3e8e6')}, ${lin('#f8f5ea')}, 0.62 + (mid.b - 0.5) * 0.5 + dot(plane.xy, vec2(-0.35, -0.2)), rough), snow);
-    grit = mix(grit, 0.5, snow * 0.5);
+    grit = mix(grit, 0.5, snow * 0.88); // smooth, or it looks like leather
   }
   ground *= mix(vec3(1.0), vec3(0.14, 0.17, 0.25), underVans(p, rough));
   diffuseColor.rgb = ground * cloudShade(p);`;
