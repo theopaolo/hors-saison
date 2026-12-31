@@ -15,7 +15,7 @@ import { seededRandom } from './noise.js';
 import { air } from '../render/air.js';
 import { isTalking } from '../ui/speech.js';
 import { createWindows, looseGate, washing, windsock } from './smalls.js';
-import { artTexture, createCutout, createShade, paint, CLOUD_GLSL, wind } from './paint.js';
+import { artTexture, createCutout, createShade, paint, CLOUD_GLSL, underClouds, wind } from './paint.js';
 
 // How tall each card is, hat and fence post included
 const TALL = { iain: 1.86, calum: 1.98 };
@@ -57,6 +57,7 @@ function createDoorway(names, tall) {
   const mats = Object.fromEntries(names.map((name) => {
     const mat = paint({ map: artTexture(name), alphaTest: 0.5, emissive: '#ffffff' }, { brushed: false });
     mat.onBeforeCompile = (shader) => {
+      underClouds(shader, 0.85); // like the wall round it
       shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */ `
         vec3 hue = diffuseColor.rgb;
         float home = max(smoothstep(0.08, 0.56, hue.r - hue.b), smoothstep(0.93, 1.0, hue.r));

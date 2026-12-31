@@ -61,7 +61,7 @@ const INK = /* glsl */ `
 let mat;
 function wornMat(land) {
   if (mat) return mat;
-  mat = paint({ vertexColors: true });
+  mat = paint({ vertexColors: true }, { clouds: 0 }); // INK does it
   const brushed = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader) => {
     brushed(shader);

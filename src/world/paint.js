@@ -167,13 +167,27 @@ gradientMap.needsUpdate = true;
 // The rim of the paint is half transparent. The canvas keeps its own alpha, or the page would shine through there.
 export const SOFT = { alphaToCoverage: true };
 
+// What stands on the island takes the shade of the clouds with the ground around it. much: 1 all of it. Never brighter than its own ink by more than a breath.
+export function underClouds(shader, much = 1) {
+  Object.assign(shader.uniforms, wind);
+  shader.vertexShader = `varying vec3 vCloud;\n${CLOUD_GLSL}\n${shader.vertexShader}`.replace('#include <fog_vertex>', /* glsl */ `#include <fog_vertex>
+      vec4 under = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        under = instanceMatrix * under;
+      #endif
+      vCloud = mix(vec3(1.0), min(cloudShade((modelMatrix * under).xz), 1.06), ${much.toFixed(2)});`);
+  shader.fragmentShader = `varying vec3 vCloud;\n${shader.fragmentShader}`.replace('#include <lights_toon_fragment>', 'diffuseColor.rgb *= vCloud;\n#include <lights_toon_fragment>');
+}
+
 // Everything built gets the same flat ink, with a wash in it and crayon where the light turns.
 // stone: dry-stone walls, with moss where their "ball" attribute is not 0. What is carved out of one block is in rocks.js.
-export function paint(options, { brushed = true, stone = false } = {}) {
+// clouds: how much of their shade it takes, see underClouds(). 0 for whoever sees to it alone.
+export function paint(options, { brushed = true, stone = false, clouds = 0.85 } = {}) {
   const mat = new THREE.MeshToonMaterial({ gradientMap, ...options });
   if (!brushed) return mat;
   Object.assign(mat.defines, stone ? { CRAYON: 'grit' } : { CRAYON_AT: 'vOwn', CRAYON_N: 'vOwnN' }); // the grain goes where the thing goes
   mat.onBeforeCompile = (shader) => {
+    if (clouds) underClouds(shader, clouds);
     Object.assign(shader.uniforms, wind);
     // What does not move is painted where it stands, so two stones of the same shape never look alike
     shader.vertexShader = `varying vec3 vOwn; varying vec3 vOwnN; varying vec3 vBall;\n${stone ? 'attribute vec3 ball;' : ''}\n${shader.vertexShader}`.replace(
@@ -205,7 +219,7 @@ export function paint(options, { brushed = true, stone = false } = {}) {
       ${options.alphaToCoverage ? DRY_EDGE : ''}`
     );
   };
-  mat.customProgramCacheKey = () => (stone ? `stone${!!options.map}` : options.alphaToCoverage ? 'cut' : `built${!!options.map}`);
+  mat.customProgramCacheKey = () => (stone ? `stone${!!options.map}` : options.alphaToCoverage ? 'cut' : `built${!!options.map}`) + clouds;
   return mat;
 }
 

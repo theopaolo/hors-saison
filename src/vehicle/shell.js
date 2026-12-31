@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { artTexture, paint } from '../world/paint.js';
+import { artTexture, paint, underClouds } from '../world/paint.js';
 import { valueNoise2D } from '../world/noise.js';
+
+// A van takes half of the shade of the clouds: it is what you follow with your eyes
+const SHADED = 0.45;
 
 // Bodies are lofted from cross-sections, then the flat elevations painted in tools/draw/van.py are pressed onto them.
 
@@ -68,6 +71,7 @@ export function bodywork(options) {
   Object.assign(mat.defines, { CRAYON_AT: 'vOwn', CRAYON_N: 'vOwnN' });
   const own = 'varying vec3 vOwn, vOwnN;\n';
   mat.onBeforeCompile = (shader) => {
+    underClouds(shader, SHADED);
     shader.vertexShader = own + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvOwn = position; vOwnN = normal;');
     shader.fragmentShader = own + shader.fragmentShader;
   };
@@ -105,7 +109,7 @@ export function kit() {
 }
 
 let shared = null;
-const solid = () => (shared ??= paint({ vertexColors: true }));
+const solid = () => (shared ??= paint({ vertexColors: true }, { clouds: SHADED }));
 
 // A tube through a few points
 export const pipe = (points, r, sides = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), points.length * 5, r, sides);
