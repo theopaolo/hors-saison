@@ -1919,24 +1919,19 @@ def mark_key(c):
     c.fill(ellipse(62, 172, 4, 4), CREAM, size=4, feather=1.4)
 
 
-@art("curseur", 88, 88, 95)
+@art("curseur", 64, 64, 95)
 def cursor(c):
-    """A sharpened pencil, painted twice too big, for a cursor of 44 px on a dense screen. Drawn lying down, its point at 0."""
-    s = Sheet(176, 176, 2)
-    with s.moved(12, 12, 45):
-        whole = poly((0, 0), (52, -14), (194, -14), (199, -9), (199, 9), (194, 14), (52, 14))
-        s.c.drawPath(whole, skia.Paint(AntiAlias=True, Color=skia.Color(*(int(v * 255) for v in rgb("#17202c"))), Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=6, StrokeJoin=skia.Paint.kRound_Join))
+    """A sharpened pencil for a cursor of 32 px on a dense screen. Flat dull inks and no outline, so that it stays behind the landscape. Drawn lying down, its point at 0."""
+    s = Sheet(128, 128, 2)
+    with s.moved(8, 8, 45):
+        whole = poly((0, 0), (40, -13), (150, -13), (150, 13), (40, 13))
         with s.within(whole):
-            s.flat(poly((0, -14), (64, -14), (64, 14), (0, 14)), "#efdcb4")  # bare wood
-            s.flat(poly((0, 0), (64, 5), (64, 14), (0, 14)), "#cfae7c")
-            s.flat(poly((0, -14), (15, -14), (18, 0), (15, 14), (0, 14)), "#5d6675")  # lead
-            for y0, y1, tone in ((-14, -5, "#6fb0a6"), (-5, 5, "#2f7470"), (5, 14, "#1f5553")):  # three of the six sides, each scalloped by the sharpener
-                s.flat(poly((56, y0), (50, (y0 + y1) / 2), (56, y1), (168, y1), (168, y0)), tone)
-            s.flat(poly((166, -14), (182, -14), (182, 14), (166, 14)), "#d9bd72")  # ferrule
-            s.flat(poly((166, 4), (182, 4), (182, 14), (166, 14)), "#9a7c3e")
-            s.flat(poly((182, -14), (200, -14), (200, 14), (182, 14)), "#c9766a")  # rubber
-            s.flat(poly((182, 4), (200, 4), (200, 14), (182, 14)), "#97473f")
-    c.put(s, 44, 44, 0.5)
+            s.flat(whole, "#e2d2ab")  # bare wood
+            s.flat(poly((0, 0), (49, 3), (49, 13), (0, 13)), "#b39b74")
+            s.flat(poly((-2, -13), (13, -13), (15, 0), (13, 13), (-2, 13)), INK)  # lead
+            s.flat(poly((45, -13), (37, -4), (45, 3), (150, 3), (150, -13)), "#7d9a92")  # two sides, scalloped by the sharpener
+            s.flat(poly((45, 3), (39, 7), (45, 13), (150, 13), (150, 3)), "#48696b")
+    c.put(s, 32, 32, 0.5)
 
 
 # ---------- Paper for everything else ----------

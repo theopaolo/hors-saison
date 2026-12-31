@@ -163,7 +163,7 @@ const post = createPost({audio, journal, notebook, room, settings:pause.settings
 
 // 3. One key and a mouse
 for (const img of document.querySelectorAll('img[data-art]')) img.src = artUrl(img.dataset.art);
-document.body.style.cursor = `image-set(url("${artUrl('curseur')}") 2x) 3 3, auto`;
+document.body.style.cursor = `image-set(url("${artUrl('curseur')}") 2x) 2 2, auto`;
 
 let gameStarted = false;
 let parked = null; // what you get up for, once the van has stopped
