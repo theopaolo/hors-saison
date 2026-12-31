@@ -124,17 +124,19 @@ export function createScenes({ audio, journal, settings }) {
 
   function show(left, right, buttons, dir = 0) {
     clearTimeout(timer);
-    const previous = book.children[dir > 0 ? 1 : 0];
+    const [turned, covered] = dir > 0 ? [...book.children].slice(0, 2).reverse() : book.children;
     const a = el('section', { className: 'page left' }, ...left);
     const b = el('section', { className: 'page right' }, ...right);
     book.replaceChildren(a, b);
-    if (dir && previous) {
+    if (dir && turned) {
       audio.hand('page');
       const back = (dir > 0 ? a : b).cloneNode(true);
       back.classList.add('back');
-      const leaf = el('div', { className: 'leaf ' + (dir > 0 ? 'fwd' : 'bwd'), inert: true, ariaHidden: true }, previous, back);
-      book.append(leaf);
-      Promise.allSettled(leaf.getAnimations().map(anim => anim.finished)).then(() => leaf.remove());
+      const leaf = el('div', { className: 'leaf ' + (dir > 0 ? 'fwd' : 'bwd'), inert: true, ariaHidden: true }, turned, back);
+      covered.classList.add('covered'); // the old page stays until the leaf lies on it
+      covered.inert = covered.ariaHidden = true;
+      book.append(covered, leaf);
+      Promise.allSettled(leaf.getAnimations().map(anim => anim.finished)).then(() => { covered.remove(); leaf.remove(); });
     }
     actions.replaceChildren(...buttons, action(say('Ranger', 'Put away'), () => dialog.close()));
     if (!dialog.open) dialog.showModal();

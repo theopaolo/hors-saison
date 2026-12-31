@@ -81,6 +81,13 @@
   text-wrap: pretty;
 }
 
+#scenes .covered {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+
+#scenes .right.covered { inset: 0 0 0 50%; }
+
 #scenes .page > * {
   flex: none;
 }

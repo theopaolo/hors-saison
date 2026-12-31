@@ -77,7 +77,8 @@ CHUNK.lights_toon_pars_fragment = CHUNK.lights_toon_pars_fragment.replace(
   }`
 );
 // A drawing right in front of a lamp takes no more of it than one seven metres away. Past that it is whiter than paper, and view.js makes it glow.
-const CAPPED = '\n#ifdef DRAWN\n directLight.color *= min( 1.0, 6.0 / max( directLight.color.r, 0.001 ) );\n#endif';
+// most: the red it may take
+const capped = (most) => `\n#ifdef DRAWN\n directLight.color *= min( 1.0, ${most} / max( directLight.color.r, 0.001 ) );\n#endif`;
 CHUNK.lights_fragment_begin = CHUNK.lights_fragment_begin.replace(/\? getShadow\( directional(.*?) \) : 1\.0;/, (_, rest) => `? TOON_SHADOW( getShadow( directional${rest} ) ) : 1.0;`)
   .replace(/^/, `
 #ifdef TOON
@@ -97,8 +98,9 @@ CHUNK.lights_fragment_begin = CHUNK.lights_fragment_begin.replace(/\? getShadow\
   .replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', `getSpotLightInfo( spotLight, geometryPosition, directLight );
 		#ifdef TOON
 			directLight.color *= smoothstep( -0.45, 0.35, getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, dot( directLight.direction, spotLight.direction ) ) - 0.6 * crayon );
-		#endif${CAPPED}`)
-  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', (info) => info + CAPPED);
+		#endif${capped('6.0')}`)
+  // The lamp of a room hangs at the height of your face: closer than 1.3 metres, you take what you would there
+  .replace('getPointLightInfo( pointLight, geometryPosition, directLight );', (info) => info + capped('min( 6.0, 0.7 * pointLight.color.r )'));
 
 // Cloud shadows drifting over the land, plus the noise they are made of
 export const CLOUD_GLSL = /* glsl */ `
