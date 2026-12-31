@@ -273,6 +273,62 @@ def ronce(c, w, h, i):
         blade(c, walk(rng, w * (root + a / 40 * 0.08), h, 90 - a, h * rng.uniform(0.14, 0.26), bend=-a, n=4), 14, "#5a4536", "#9a8156", foot=0.7)
 
 
+@kind(360, 420)
+def prele(c, w, h, i):
+    """Water horsetail: a few thin stems that come out of the loch far apart, jointed, some of them broken or turned to rust."""
+    rng = c.rng
+    for k in range([11, 7, 13, 9][i]):
+        x = w * rng.uniform(0.12, 0.88)
+        lean = rng.normal(0, 3.2)
+        pts = walk(rng, x, h, 90 - lean, h * rng.uniform(0.34, 0.95), bend=rng.normal(0, 9), jitter=0.01, n=6)
+        if rng.random() < 0.22:  # the wind has folded it
+            bx, by, a = at(pts, 1)
+            pts = pts + walk(rng, bx, by, a - rng.choice([-1, 1]) * rng.uniform(70, 125), h * rng.uniform(0.08, 0.18), n=2)[1:]
+        if min(p[0] for p in pts) < 6 or max(p[0] for p in pts) > w - 6:
+            continue
+        ink, pale = [("#46574a", "#7f9076"), ("#5a6a50", "#a2a981"), ("#6b5141", "#a98766")][int(rng.choice(3, p=[0.45, 0.35, 0.2]))]
+        blade(c, pts, rng.uniform(5.5, 7.5), ink, pale, belly=0.1, foot=1)
+        for t in np.arange(0.24, 0.94, 0.17):  # joints, and here and there a short whorl
+            jx, jy, a = at(pts, t)
+            dab(c, jx, jy, 5, ink, a + 90, 1.3)
+            if t > 0.5 and rng.random() < 0.4:
+                for flank in (-1, 1):
+                    blade(c, walk(rng, jx, jy, a + flank * 38, h * rng.uniform(0.03, 0.07), bend=-flank * 16, n=2), 4.5, ink, foot=1)
+
+
+@kind(560, 400)
+def myriophylle(c, w, h, i):
+    """Water milfoil on the bed of a loch: a dark tangle, and soft strands that all lean the way the water goes, paler towards the light."""
+    rng = c.rng
+    lean = [16, 26, 10, 21][i]
+    for k in range(30):
+        t = k / 29  # the ones at the back first, dark
+        x = rng.normal(0, 0.13)
+        pts = walk(rng, w * (0.42 + x), h * 1.02, 92 - x * 60, h * rng.uniform(0.45, 1.0) * (1 - 0.9 * abs(x)), bend=-lean * rng.uniform(1.2, 3.4), jitter=0.09, n=10)
+        if min(p[0] for p in pts) < 14 or max(p[0] for p in pts) > w - 14 or min(p[1] for p in pts) < 10:
+            continue
+        ink, mid, tip = [("#2c2a26", "#3f3a2c", "#5b5434"), ("#46302a", "#6b4a34", "#8a7742"), ("#4d4a30", "#77733f", "#a7a457")][min(2, int(t * 3 + rng.uniform(-0.5, 0.5)))]
+        for s in np.arange(0.12, 0.99, 0.034):
+            px, py, b = at(pts, s)
+            for flank in (-1, 1):
+                blade(c, walk(rng, px, py, b + flank * rng.uniform(24, 44), h * 0.05 * (1.05 - 0.6 * s) * rng.uniform(0.6, 1.2), bend=-flank * 20, n=2), 4.2, ink if s < 0.4 else mid if s < 0.8 else tip, foot=0.8)
+        blade(c, pts, 6, ink, mid, belly=0.05, foot=1)
+
+
+@kind(900, 300)
+def paille(c, w, h, i):
+    """Bulrush leaves that lie on the water, seen from above: long, all combed the same way, bleached to straw and pink."""
+    rng = c.rng
+    inks = [("#7d6c64", "#c3b1a2"), ("#93766d", "#cfb3aa"), ("#5f684c", "#959d74"), ("#6b584e", "#a58f80")]
+    for k in range([70, 46, 84, 34][i]):
+        x, y = w * rng.uniform(0.02, 0.62), h * (0.5 + rng.normal(0, 0.15))
+        pts = walk(rng, x, y, rng.normal(0, 7), w * rng.uniform(0.22, 0.46), bend=rng.normal(0, 16), jitter=0.02, n=6)
+        if max(p[0] for p in pts) > w - 8 or min(p[1] for p in pts) < 8 or max(p[1] for p in pts) > h - 8:
+            continue
+        ink, pale = inks[int(rng.choice(4, p=[0.38, 0.27, 0.15, 0.2]))]
+        blade(c, pts, rng.uniform(6, 9.5), ink, pale, belly=0.3, foot=0.5)
+
+
 @kind(420, 1000)
 def epicea(c, w, h, i):
     """Planted spruce, grown tall for the light: a bare mast, and a dark crown cut in tiers."""

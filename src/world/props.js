@@ -206,7 +206,7 @@ export function createWorldProps(scene, world, sky) {
   const walls = []; // the middle of every length, for whoever keeps clear of them
   const chimneys = [];
   const tufts = [];
-  const plants = { fougere: [], ombelle: [], ronce: [], ajonc: [], bruyere: [], roseaux: [] };
+  const plants = { fougere: [], ombelle: [], ronce: [], ajonc: [], bruyere: [], roseaux: [], prele: [] };
   // Grass left standing around the foot of something w by d
   function skirt(x, z, w, d, turn, dice = rand) {
     const [c, s] = [Math.cos(turn), Math.sin(turn)];
@@ -532,7 +532,7 @@ export function createWorldProps(scene, world, sky) {
 
   /* ---------- Loose stones, and the stacks out at sea ---------- */
   for (const [name, u, v, scale, turn] of [['needle', 321, 270, 5.6, 0.4], ['door', 448, 236, 5.4, 1.2], ['door', 181, 329, 5.8, 2.2]]) rocks.add(name, ...fromMap(u, v), { scale, turn, stand: 1 });
-  const traces = createTraces(scene, world, { wall, roadside, beside, skirt, solid, boxed, roofless, settle, clear, busy: walls, reeds: plants.roseaux, rocks, graves, jetty: { end, out }, empty: stillOut }, sky);
+  const traces = createTraces(scene, world, { wall, roadside, beside, skirt, solid, boxed, roofless, settle, clear, busy: walls, reeds: plants.roseaux, stalks: plants.prele, rocks, graves, jetty: { end, out }, empty: stillOut }, sky);
   rocks.scatter([...walls, [pass.x, pass.z], [box.x, box.z]], skirt);
 
   scene.add(createShelter(world, tufts, { ...plants, casier: gear }));

@@ -6,6 +6,7 @@ import * as left from './leftovers.js';
 import { createOutside } from './outside.js';
 import { seededRandom } from './noise.js';
 import { createBurns } from './burnWater.js';
+import { createLochPlants } from './lochPlants.js';
 import { card, CLOUD_GLSL, cutoutMaterial } from './paint.js';
 import { cairn } from './rocks.js';
 import { createLamps, createWires } from './wires.js';
@@ -24,8 +25,8 @@ const LINES = [
 ];
 const SPAN = 47;
 
-// Third: what props.js has at hand. busy: spots where no loose stone may land. reeds: [x, z, height], planted by props.js. sky: the uniforms of the sky, for the sun on the wires.
-export function createTraces(scene, world, { wall, roadside, beside, skirt, solid, clear, boxed, roofless, settle, busy, reeds, rocks, graves, jetty, empty }, sky) {
+// Third: what props.js has at hand. busy: spots where no loose stone may land. reeds, stalks: [x, z, height, y], planted by props.js. sky: the uniforms of the sky, for the sun on the wires.
+export function createTraces(scene, world, { wall, roadside, beside, skirt, solid, clear, boxed, roofless, settle, busy, reeds, stalks, rocks, graves, jetty, empty }, sky) {
   const rand = seededRandom(1997);
   const height = world.getTerrainHeight;
   const squares = new Map(); // everything that stands still, by squares of the map, so that what is out of view costs nothing
@@ -371,6 +372,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
     for (const s of [-0.36, 0.36]) world.block({ x: loch.x + Math.cos(loch.turn) * loch.r * loch.long * s, z: loch.z + Math.sin(loch.turn) * loch.r * loch.long * s, r: loch.r * 0.86, low: true, water: true });
     for (let a = 0; a < 6.28; a += 0.4) busy.push(edge(a, 0));
   }
+  createLochPlants(scene, world, sky, reeds, stalks);
 
   const outside = createOutside(scene, world, { put, beside, from, at, boxed, solid, clear, settle, graves, jetty, busy, spots: { slip: { ...slip, turn: slipTurn }, stop, old, coop, seat, rowan: house, empty } });
   busy.push(...[slip, stop, grid, seat, old, coop, track, alone, house, shore].map((s) => [s.x, s.z]));

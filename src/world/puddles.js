@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CELL, LAND_GLSL, PUDDLES_NEAR, ROAD_GLSL, X0, Z0 } from './island.js';
-import { SHORE_GLSL } from './lochWater.js';
+import { mirror, MOST, SHORE_GLSL, STANDING_GLSL } from './lochWater.js';
 import { CLOUD_GLSL, GRAIN_GLSL, wind } from './paint.js';
 import { SKY_GLSL } from './skyAndWater.js';
 
@@ -11,7 +11,6 @@ import { SKY_GLSL } from './skyAndWater.js';
 // Each of them is drawn once more, small, turned over in its own piece of ground, so that wheels and boots meet their reflection.
 // The picture falls where it belongs on the screen, with left and right swapped: that keeps every triangle facing the right way.
 const LAYER = 2; // unseen.js has 1
-const MOST = 3; // of them in one picture, the nearest
 const FAR = 45; // metres from the eye
 const ROAD = 7; // metres from the road
 
@@ -24,36 +23,13 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
   varying vec3 vAt;
-  #define MOST ${MOST}
-  uniform sampler2D uMirror;
-  uniform vec3 uMirrorAt; // one pixel of the scene, and 1 if there is anybody
-  uniform vec2 uFeet[MOST]; // where they stand
   ${SKY_GLSL}
   ${LAND_GLSL}
   ${CLOUD_GLSL}
   ${GRAIN_GLSL}
   ${ROAD_GLSL}
   ${SHORE_GLSL}
-  // Whoever stands by the water. A puddle on tarmac is no mirror: what touches it is clear, and the further a thing is from it, the more the ripples
-  // smear it, up and down above all, and let the sky through. rough: how much they lean, in radians.
-  vec4 standing(vec2 on, vec2 p, float away, float ripple, float rough) {
-    float beside = 99.0;
-    for (int i = 0; i < 2; i++) beside = min(beside, length(max(abs(byVan(p, i)) - vec2(1.0, 2.4), 0.0)));
-    for (int i = 0; i < MOST; i++) beside = min(beside, distance(p, uFeet[i]));
-    float high = beside / (beside + away); // 0 where it touches, towards 1 for what is much further from the water than you are
-    float tall = rough * (0.16 + high * 2.4); // never quite sharp
-    on += vec2(0.5, 1.0) * ripple * tall * 1.6;
-    float lod = log2(max(tall * 0.36 * float(textureSize(uMirror, 0).y), 1.0));
-    vec4 sum = vec4(0.0);
-    float all = 0.0;
-    for (int i = -3; i <= 3; i++) {
-      float k = float(i) / 3.0, w = 1.0 - k * k * 0.7;
-      sum += textureLod(uMirror, on + vec2(0.0, k * tall), lod) * w;
-      all += w;
-    }
-    sum /= all;
-    return vec4(sum.rgb / max(sum.a, 0.004), smoothstep(0.0, 0.8, sum.a) * mix(0.95, 0.8, smoothstep(0.02, 0.3, high)));
-  }
+  ${STANDING_GLSL}
   void main() {
     vec2 p = vAt.xz;
     vec3 ray = vAt - cameraPosition;
@@ -117,10 +93,10 @@ export function createPuddles(renderer, scene, world, sky) {
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   target.isXRRenderTarget = true;
   target.texture.colorSpace = THREE.SRGBColorSpace;
-  const at = new THREE.Vector3();
-  const feet = Array.from({ length: MOST }, () => new THREE.Vector2());
+  mirror.uMirror.value = target.texture;
+  const [at, feet] = [mirror.uMirrorAt.value, mirror.uFeet.value];
   const mesh = new THREE.Mesh(roadway(world), new THREE.ShaderMaterial({
-    vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { ...sky, ...world.land, ...wind, uMirror: { value: target.texture }, uMirrorAt: { value: at }, uFeet: { value: feet } },
+    vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms: { ...sky, ...world.land, ...wind, ...mirror },
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
   }));
   mesh.name = 'puddles';
@@ -143,8 +119,10 @@ export function createPuddles(renderer, scene, world, sky) {
   const black = new THREE.Color();
   const mark = (thing, on) => thing.traverse((o) => o.isLight || (on ? o.layers.enable(LAYER) : o.layers.disable(LAYER)));
 
+  const lochBy = ({ x, y, z }) => world.lochs.find((l) => Math.abs(y - l.level) < 2 && l.across(x, z) < 1.3);
+
   return (camera, things) => {
-    const near = things.filter((o) => o.visible && o.position.distanceTo(camera.position) < FAR && world.queryRoad(o.position.x, o.position.z).dist < ROAD)
+    const near = things.filter((o) => o.visible && o.position.distanceTo(camera.position) < FAR && (world.queryRoad(o.position.x, o.position.z).dist < ROAD || lochBy(o.position)))
       .sort((a, b) => a.position.distanceToSquared(camera.position) - b.position.distanceToSquared(camera.position)).slice(0, MOST);
     at.z = near.length ? 1 : 0;
     if (!near.length) return;
@@ -162,9 +140,16 @@ export function createPuddles(renderer, scene, world, sky) {
     renderer.clear();
     for (const thing of near) {
       thing.updateMatrixWorld();
+      // Turned over in the ground under it, or in the loch it stands in
       up.setFromMatrixColumn(thing.matrixWorld, 1).normalize();
+      foot.setFromMatrixPosition(thing.matrixWorld);
+      const loch = lochBy(thing.position);
+      if (loch) {
+        up.set(0, 1, 0);
+        foot.y = loch.level;
+      }
       const { x, y, z } = up;
-      const d = -2 * up.dot(foot.setFromMatrixPosition(thing.matrixWorld));
+      const d = -2 * up.dot(foot);
       over.set(1 - 2 * x * x, -2 * x * y, -2 * x * z, -d * x, -2 * x * y, 1 - 2 * y * y, -2 * y * z, -d * y, -2 * x * z, -2 * y * z, 1 - 2 * z * z, -d * z, 0, 0, 0, 1);
       eye.matrixWorldInverse.multiplyMatrices(camera.matrixWorldInverse, over);
       eye.matrixWorld.multiplyMatrices(over, camera.matrixWorld);
