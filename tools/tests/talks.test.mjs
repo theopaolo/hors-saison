@@ -26,8 +26,8 @@ const { HUTS, LOOKS, LOST, PEOPLE, VILLAGERS } = await import('../../src/story.j
 
 const at = { x: 0, y: 0, z: 0 };
 const quiet = new Proxy({}, { get: () => () => {} });
-function game({ stage, radio, carried, compass, arrival = null }) {
-  const journal = Object.assign(newJournal(), { stage, arrival, radio, ...(compass && compass !== 'found' && { compass }), gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
+function game({ stage, radio, carried, compass, atlas, arrival = null }) {
+  const journal = Object.assign(newJournal(), { stage, arrival, radio, atlas, ...(compass && compass !== 'found' && { compass }), gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
   const people = PEOPLE.map((p) => ({ ...p, position: at, said: 0, ...(stage !== 'october' && { lent: p.offers[0], favour: p.winter.choices[0] }) }));
   const spots = (ids) => Object.fromEntries(ids.map((id) => [id, { position: at }]));
   const props = { people, landmarks: [], shut: [], beachSeat: { position: { x: 99, z: 99 }, radius: 1 }, outside: { lost: spots(LOST.map((l) => l.id)), looks: spots(Object.keys(LOOKS)), huts: spots(Object.keys(HUTS)) } };
@@ -135,4 +135,20 @@ test('the compass goes from the grave to Calum, to Ishbel, and back', () => {
   assert.match(about({ stage: 'january', compass: 'found' }).join(), /^Il n’était pas perdu[^]*Demain, j’emporte le compas/);
   assert.match(about({ stage: 'april', compass: 'grave' }).join(), /^J’ai montré le compas à Ishbel/);
   assert.match(about({ stage: 'april', compass: 'found' }).join(), /^Il n’était pas perdu[^]*l’avais\.$/, 'too late for the hospital');
+});
+
+test('Catriona and Una each ask you not to tell the other', () => {
+  const [catriona, una] = ['catriona', 'una'].map((id) => VILLAGERS.find((v) => v.id === id));
+  const all = (g, who) => talk(g, who, true, (r) => r[0]).join(' | ');
+  const turnTo = (g, stage) => { g.journal.stage = stage; g.narrative.restore(); };
+  const g = game({ stage: 'october', atlas: 'given' });
+  assert.doesNotMatch(all(g, una), /vitrine/i, 'not before Catriona has spoken of it');
+  assert.match(all(g, catriona), /Sa vitrine est la première lampe/);
+  assert.match(all(g, una), /Je sais. C’est pour elle[^]*Ne lui dis rien/);
+  turnTo(g, 'january');
+  assert.match(all(g, una), /pas voulu s’engager/);
+  assert.doesNotMatch(all(g, catriona), /Sa vitrine/, 'she does not say it twice');
+  turnTo(g, 'april');
+  assert.match(all(g, catriona), /Oui, de Leeds[^]*cinq heures dix[^]*Ne lui dis rien/);
+  assert.doesNotMatch(all(game({ stage: 'april', atlas: 'given' }), catriona), /Leeds|vitrine/, 'nothing about a lamp you have not heard of');
 });

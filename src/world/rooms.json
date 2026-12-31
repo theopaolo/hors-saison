@@ -26,14 +26,15 @@
       { "id": "facteur-de-dos", "what": "postman", "at": [-1.64, 0, -0.84], "when": ["january"], "solid": true },
       { "id": "pile-de-lettres", "what": "letters", "at": [-0.73, 0.46, -1.35], "when": ["january"] },
       { "id": "lettre", "what": "drawing", "name": "Lettre du facteur", "art": "van-postale", "w": 0.21, "at": [-1.2, 0.79, -0.85], "tilt": -11, "when": ["january"], "code": "Le facteur l’agite en triant." },
-      { "id": "torche", "what": "drawing", "name": "Lampe de poche", "art": "objet-torche", "w": 0.25, "at": [-0.74, 0.46, -1.23], "stands": true, "tilt": -37, "code": "Elle n’est là que de nuit, une fois rendue à Catriona." }
+      { "id": "torche", "what": "drawing", "name": "Lampe de poche", "art": "objet-torche", "w": 0.25, "at": [-0.74, 0.46, -1.23], "stands": true, "tilt": -37, "code": "Elle n’est là que de nuit, une fois rendue à Catriona." },
+      { "id": "atlas", "what": "drawing", "name": "Atlas d’Una", "art": "objet-atlas", "w": 0.42, "at": [0.5, 0.44, -1.38], "stands": true, "look": "atlas", "code": "Il est là une fois donné à Catriona." }
     ],
     "people": [
       { "who": "catriona", "at": [-0.35, 0, -1.13], "talk": 0.38 },
       { "who": "iain", "at": [1.12, 0, -0.94], "talk": 0.52, "when": ["january"] },
       { "who": "iain", "acts": "abri", "at": [1.12, 0, -0.94], "talk": 0.52, "when": ["october", "november", "thursday", "april", "stay"] }
     ],
-    "looks": { "horaire": [-2.174, 1.92, -1.2], "perdus": [1.422, 0.65, -1.188], "chauffage": [2.2, 1.2, -1], "naufrage": [0.15, 2, -1] }
+    "looks": { "horaire": [-2.174, 1.92, -1.2], "perdus": [1.422, 0.65, -1.188], "chauffage": [2.2, 1.2, -1], "naufrage": [0.15, 2, -1], "atlas": [0.5, 1, -0.95] }
   },
   "allume": {
     "inks": { "wall": "#d9b465", "dado": "#3b6b6e", "floor": "#a07c55", "roof": "#d8cbb0", "beam": "#7a5a40", "frame": "#efe6d2", "door": "#35586a", "cut": "#d9b765" },

@@ -40,6 +40,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   const day = () => days[journal.stage];
   const calum = people.find(p => p.id === 'calum');
   const [iain, effie] = ['iain', 'effie'].map((id) => people.find((p) => p.id === id));
+  const told = (id, when, art) => villagers.some((v) => v.id === id && v.rounds[when].asks.some((q) => q.art === art && v.asked.has(q)));
   const saw = (id) => looks.find((l) => l.id === id).seen;
   // What the papers found between the pages lead to. A question with one of these in its "after" waits for it.
   const ERRANDS = {
@@ -49,6 +50,12 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     bocal: () => effie.lent && saw('bocal'),
     compas: () => !!compass?.found && !journal.compass,
     atlas: () => !!iain.lent,
+    // The lamp in Una's window: Catriona speaks of it, then Una, and each asks you not to tell the other
+    una: () => journal.atlas === 'given' && round < 2,
+    vitrine: () => told('catriona', 0, 'objet-atlas'),
+    carton: () => told('una', 0, 'signe-registre'),
+    leeds: () => told('catriona', 0, 'objet-atlas'),
+    retard: () => told('catriona', 2, 'signe-lettre'),
     feux: () => journal.atlas === 'given' && landmarks.some((l) => l.id === 'lighthouse' && l.done),
   };
   // Nothing is lost when a season ends: what you have not asked in the autumn can still be asked in the winter
@@ -710,7 +717,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
           const p = villagers.find((o) => o.id === w.id) || people.find((o) => o.id === w.id);
           return talks(p) && [dist(w.position), 1.35, spot(w.mesh.position, t('Parler à ', 'Talk to ') + p.name, 'signe-parole', w.tall + 0.05, () => { foot.goBeside(w.mesh.position); meet(p, w.position); }, { person: p })];
         }),
-        ...room.looks.filter((l) => !l.seen.has(round) && textOf(l)).map((l) => [dist(l.position) + 0.25, 1.35, spot(l.position, ASIDES.see, 'signe-main', l.lift, () => { const text = textOf(l); l.seen.add(round); see(text); })]),
+        ...room.looks.filter((l) => !l.seen.has(round) && textOf(l) && (l.name !== 'atlas' || journal.atlas === 'given')).map((l) => [dist(l.position) + 0.25, 1.35, spot(l.position, ASIDES.see, 'signe-main', l.lift, () => { const text = textOf(l); l.seen.add(round); see(text); })]),
       ].filter((o) => o && o[0] < o[1]);
       action = nearest(offers);
     } else if (foot.state.active && !foot.state.seated) {

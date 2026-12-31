@@ -710,6 +710,23 @@ const english = {
   'Compas de poche': 'Pocket compass',
   'J’ai trouvé ce compas au pied d’une tombe sans nom. Au dos, il y a un G, et peut-être un D. L’herbe a poussé tout autour, mais le verre est bien propre.':
     'I found this compass at the foot of an unmarked grave. There’s a G on the back, and possibly a D. The grass has grown up all round it, but the glass is nice and clean.',
+  'Tu connais bien Una ?': 'Do you know Una well?',
+  'Sa vitrine est la première lampe que je note, le soir. Elle l’allume tous les jours à cinq heures. À part le phare, personne n’est aussi régulier.':
+    'Her window’s the first light I write down every evening. She puts it on at five o’clock every day. Apart from the lighthouse, nobody’s that regular.',
+  'Catriona note ta vitrine.': 'Catriona writes down your window.',
+  'Je sais. C’est pour elle que j’allume à cinq heures, même le dimanche, quand la boutique est fermée. Ne lui dis rien. Elle me croit très organisée.':
+    'I know. She’s the reason I put it on at five, even on Sundays when the shop’s shut. Don’t tell her. She thinks I’m very organised.',
+  'Qui allumera ta vitrine ?': 'Who’ll light your window?',
+  'Personne. J’en ai parlé au chat, mais il n’a pas voulu s’engager. J’ai rangé la lampe de la vitrine dans le carton marqué "Moi".':
+    'Nobody. I asked the cat, but he wouldn’t commit. I’ve packed the window lamp in the box marked “Me”.',
+  'Una t’a écrit ?': 'Has Una written to you?',
+  'Oui, de Leeds. Elle a mis sa lampe à la fenêtre et elle l’allume toujours à cinq heures. Je ne peux pas la voir d’ici, alors je la note au crayon.':
+    'Yes, from Leeds. She’s put her lamp in the window and she still lights it at five o’clock. I can’t see it from here, so I write it in pencil.',
+  'Elle est toujours à l’heure ?': 'Is she always on time?',
+  'Non. Ici, elle allumait souvent à cinq heures dix. J’écrivais cinq heures quand même. Ne lui dis rien.':
+    'No. When she was here it was often ten past five. I wrote five o’clock anyway. Don’t tell her.',
+  'J’ai ouvert l’atlas. À côté de Leeds, Catriona a dessiné une petite lampe au crayon et écrit "cinq heures".':
+    'I opened the atlas. Next to Leeds, Catriona has drawn a small lamp in pencil and written “five o’clock”.',
   'J’ai trouvé ce compas.': 'I found this compass.',
   'Il n’était pas perdu. C’est moi qui l’ai posé sur cette tombe, en souvenir d’un ami. Laisse-le-moi, je le remettrai. N’en parle pas à Ishbel. Je ne lui ai jamais dit que je l’avais.':
     'It wasn’t lost. I put it on that grave myself, in memory of a friend. Leave it with me, I’ll put it back. Don’t mention it to Ishbel. I never told her I had it.',

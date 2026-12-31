@@ -113,6 +113,7 @@ export function createSeasons({ scene, camera, world, car, foot, props, rooms, w
     rooms.rooms.barrieres.own.secateur.visible = calum.lent === 'roses';
     rooms.rooms.lampe.own.lunettes.visible = glasses.state === 'back';
     rooms.rooms.attente.own.torche.visible = torch.state === 'back' && weather.current.darkness > 0.65;
+    rooms.rooms.attente.own.atlas.visible = journal.atlas === 'given';
     street.visible = outside && spring;
     if (street.visible) {
       const passing = calm ? 0 : Math.sin(elapsed * 0.73) + Math.sin(elapsed * 0.42);

@@ -541,6 +541,7 @@ export const VILLAGERS = [
       {
         greet: 'Attention à la marche. Tout est à vendre ici, sauf la marche.',
         asks: [
+          { after: 'vitrine', art: 'signe-registre', name: 'Catriona note ta vitrine.', reply: 'Je sais. C’est pour elle que j’allume à cinq heures, même le dimanche, quand la boutique est fermée. Ne lui dis rien. Elle me croit très organisée.' },
           { art: 'chambre-livres-1', name: 'Même les étagères ?', reply: 'Oui, du pin massif, vis comprises. Pour les livres, on va chez Ishbel. Les étagères, on ne les rapporte pas.' },
           { art: 'ui-carte', name: 'Tu pars quand ?', reply: 'Quand j’aurai vendu la dernière planche. J’ai commencé par démonter le rayon Voyages.' },
           { art: 'ui-fiches', name: 'Tu connais bien Ishbel ?', reply: 'Je vends des livres en face d’une dame qui les prête. On se fait concurrence le mercredi, à l’heure du thé.' },
@@ -555,6 +556,7 @@ export const VILLAGERS = [
       {
         greet: 'Assieds-toi sur Dickens, il est solide. La chaise est partie lundi.',
         asks: [
+          { after: 'carton', art: 'van-lampe', name: 'Qui allumera ta vitrine ?', reply: 'Personne. J’en ai parlé au chat, mais il n’a pas voulu s’engager. J’ai rangé la lampe de la vitrine dans le carton marqué "Moi".' },
           { art: 'chambre-livres-2', name: 'Qui achète les étagères ?', reply: 'Pour l’instant, il n’y a que Calum. Il m’en a commandé une et le lendemain, il est revenu avec les mesures du chien.' },
           { art: 'cadeau-couverture', name: 'Merci pour la couverture.', reply: 'Elle bouchait le courant d’air de la vitrine. Je l’ai remplacée par un atlas. Ça siffle encore un peu, du côté du Pérou.' },
           { art: 'chat-assis', name: 'Et le chat ?', reply: 'Il s’est installé dans le carton des dictionnaires. Sur la liste du déménageur, je l’ai classé dans "Divers".' },
@@ -575,6 +577,7 @@ export const VILLAGERS = [
       {
         greet: 'Attends. Je note un bateau.',
         asks: [
+          { after: 'una', art: 'objet-atlas', name: 'Tu connais bien Una ?', reply: 'Sa vitrine est la première lampe que je note, le soir. Elle l’allume tous les jours à cinq heures. À part le phare, personne n’est aussi régulier.' },
           { art: 'signe-registre', name: 'Tu notes quoi ?', reply: 'Tout ce qui s’allume. Hier soir, {voisin} est resté allumé quatre minutes. Le gardien a trouvé pareil que moi. Et il n’a pas regardé ma feuille.' },
           { art: 'objet-lentille', name: 'C’est qui, le Voisin ?', reply: 'On ne sait pas. Papa dit que c’est un reflet. J’ai quand même noté qu’il l’avait vu.' },
           { art: 'signe-lettre', name: 'Il t’a répondu ?', reply: 'Pas encore. Le facteur dit que l’adresse n’existe pas. Alors pourquoi il a tamponné le timbre ?' },
@@ -602,6 +605,8 @@ export const VILLAGERS = [
       {
         greet: 'Le phare est automatique depuis hier. J’ai regardé toute la nuit. Il ne fait jamais de pause.',
         asks: [
+          { after: 'leeds', art: 'signe-lettre', name: 'Una t’a écrit ?', reply: 'Oui, de Leeds. Elle a mis sa lampe à la fenêtre et elle l’allume toujours à cinq heures. Je ne peux pas la voir d’ici, alors je la note au crayon.' },
+          { after: 'retard', art: 'van-lampe', name: 'Elle est toujours à l’heure ?', reply: 'Non. Ici, elle allumait souvent à cinq heures dix. J’écrivais cinq heures quand même. Ne lui dis rien.' },
           { art: 'signe-registre', name: 'Et le registre ?', reply: 'Le gardien me l’a donné. Il restait la moitié des pages. C’est moi qui trace les lignes, maintenant.' },
           { art: 'objet-lentille', name: 'Et le Voisin ?', reply: 'Il est resté allumé quatre minutes. J’ai répondu avec la lampe. Il a attendu que j’aie fini pour s’éteindre.' },
           { art: 'objet-billet', name: 'Je prends le ferry.', reply: 'Je sais. Ton nom est déjà dans la colonne des départs. Au crayon, pour pouvoir gommer.' },
@@ -853,6 +858,7 @@ export const INSIDE = {
         'La caisse des objets perdus est propre. Il ne reste au fond que l’étiquette "pas à Calum".',
       ],
       chauffage: ['Le chauffage marche avec des pièces. Iain a laissé un tournevis attaché à une ficelle.'],
+      atlas: [null, null, 'J’ai ouvert l’atlas. À côté de Leeds, Catriona a dessiné une petite lampe au crayon et écrit "cinq heures".'],
       naufrage: ['La photo du naufrage est accrochée à l’envers. Au dos, quelqu’un a écrit au crayon "pas celui-là".'],
     },
   },
