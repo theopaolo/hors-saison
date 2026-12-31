@@ -55,9 +55,10 @@ export const GRAIN_GLSL = /* glsl */ `
 CHUNK.lights_toon_pars_fragment = /* glsl */ `
   uniform sampler2D uGrain;
   float crayon = 0.5;
+  float inShade = 1.0; // 0: whoever is drawn stands in the shade, whatever the shadow map says
   ${GRAIN_GLSL}
   float inked(float shadow) { // 0.32 is the darkest a shadow gets, see main.js
-    float lit = (shadow - 0.32) / 0.68;
+    float lit = (min(shadow, 0.32 + 0.68 * inShade) - 0.32) / 0.68;
     return mix(0.32, 1.0, smoothstep(-0.16, 0.16, lit - 0.14 - 0.72 * crayon));
   }
   ${CHUNK.lights_toon_pars_fragment}`;

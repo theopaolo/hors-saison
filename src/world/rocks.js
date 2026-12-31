@@ -274,7 +274,7 @@ export function createRocks(world) {
   fade.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, 64, 64);
-  const dabs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), color: '#120c14', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), MOST);
+  const dabs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(soft), color: '#120c14', opacity: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), MOST);
   dabs.count = 0;
   dabs.frustumCulled = false;
   mesh.add(dabs);
@@ -408,7 +408,7 @@ function carvedMat(land, wood = false) {
       vFoot = vAt.y - max(landHeight(vAt.xz), -0.6);
       vBed = landHeight(here[3].xz);`
     );
-    shader.fragmentShader = `varying vec3 vAt, vOwn; flat varying vec3 vFace; flat varying vec4 vBevel; varying vec4 vCut; varying float vFoot; flat varying float vSize, vBed;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${shader.fragmentShader}`
+    shader.fragmentShader = `uniform float uSnow;\nvarying vec3 vAt, vOwn; flat varying vec3 vFace; flat varying vec4 vBevel; varying vec4 vCut; varying float vFoot; flat varying float vSize, vBed;\n${LAND_GLSL}\n${CLOUD_GLSL}\n${shader.fragmentShader}`
       .replace('#include <color_fragment>', ROCK_COLOR)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize((viewMatrix * vec4(bent, 0.0)).xyz);\nvec3 nonPerturbedNormal = normal;');
   };
@@ -429,6 +429,13 @@ const ROCK_COLOR = /* glsl */ `
 
   float tone = towards(vFace, uAir[2].xyz, own);
   float t = tone + vCut.y;
+  vec3 broken = vec3(0.0), leaning = vec3(0.0);
+  #ifndef WOOD
+  // They fell from the cliff, so they are broken the way it is: planes within each side, see GROUND_COLOR in island.js
+  broken = texture2D(uFacets, across * 0.1 / max(vSize * 0.9, 1.0) + vec2(own * 7.3, own * 4.1)).rgb - 0.5; // as big as the stone is
+  leaning = (flat0 * broken.x + cross(flat0, vFace) * broken.y) * 0.75;
+  t = mix(tone, towards(normalize(vFace + leaning), uAir[2].xyz, own * 0.8), 0.7) + vCut.y * 0.7 + (wash - 0.5) * 0.2 + dot(broken.xy, vec2(0.42, 0.3));
+  #endif
   #ifdef WOOD
     // Silver where the sea has washed it, bone where it broke. Long cuts run down the trunk.
     vec3 cuts = texture2D(uStrokes, vec2(vOwn.z * 0.13, atan(vOwn.x, vOwn.y) * 0.16)).rgb - 0.5;
@@ -439,6 +446,13 @@ const ROCK_COLOR = /* glsl */ `
   #else
     vec3 ink = stoneInk(t, rough);
     ink = mix(ink, ink * vec3(0.92, 0.76, 0.6), fresh * 0.7); // broken lately, still the colour of the inside
+    ink *= mix(vec3(0.76, 0.78, 0.8), vec3(0.74, 0.72, 0.68), smoothstep(0.4, 0.6, t)); // as dark as the cliff
+    ink *= 1.0 - 0.1 * smoothstep(-0.34, -0.46, broken.z + (wash - 0.5) * 0.3); // here and there a crack
+    ink *= 1.0 + (texture2D(uStrokes, across * vec2(0.21, 0.13) + own).r - 0.5) * 0.16; // the brush that laid it
+    // Lichen, in grey rounds and a few of ochre, on what the rain reaches
+    float round1 = textureLod(uBrush, across * 0.31 + own, 1.5).b, round2 = textureLod(uBrush, across.yx * 0.47 + own * 3.0, 1.5).b;
+    ink = mix(ink, mix(${lin('#8b9483')}, ${lin('#c9ccb4')}, smoothstep(0.3, 0.7, t)), smoothstep(0.62, 0.68, round1 + vFace.y * 0.08 + (rough - 0.5) * 0.12) * 0.45);
+    ink = mix(ink, mix(${lin('#6b5c3f')}, ${lin('#a88a55')}, smoothstep(0.3, 0.7, t)), smoothstep(0.8, 0.86, round2 + vFace.y * 0.13 + (rough - 0.5) * 0.12) * 0.5);
   #endif
 
   // The edge between two sides is worn round. Where the light catches the brighter one, it leaves a thin pale line. A crack is black.
@@ -449,7 +463,7 @@ const ROCK_COLOR = /* glsl */ `
   float line = smoothstep(wide + px, wide * 0.4, vCut.x) * min(1.0, 1.6 * wide / px) * step(0.0, vBevel.w) * smoothstep(0.04, 0.2, tone - next) * smoothstep(0.55, 0.7, tone) * (1.0 - 0.6 * uWet);
   ink = mix(ink, ${lin('#fffaf0')} * 1.1, line);
   float crack = vBevel.w < 0.0 ? smoothstep(0.16 * vSize, 0.0, vCut.x) : 0.0;
-  vec3 bent = normalize(mix(vBevel.xyz, vFace, smoothstep(wide * 0.5, wide + mix(0.22, 0.03, min(1.0, abs(vBevel.w) * 2.0)) * vSize, vCut.x)));
+  vec3 bent = normalize(mix(vBevel.xyz, vFace, smoothstep(wide * 0.5, wide + mix(0.22, 0.03, min(1.0, abs(vBevel.w) * 2.0)) * vSize, vCut.x)) + leaning * 0.5);
 
   #ifndef WOOD
   // Stains without an edge, green here and there. Moss lies on what faces up, more of it on the stacks out of reach of the spray.
@@ -465,7 +479,27 @@ const ROCK_COLOR = /* glsl */ `
   #else
     float open = smoothstep(0.3, 1.0, vCut.z) * mix(0.2, 1.0, smoothstep(-0.05, 0.75 * vSize, vFoot)) * (1.0 - crack * 0.85);
   #endif
-  ink *= mix(vec3(0.02, 0.028, 0.05), vec3(1.0), smoothstep(0.0, 1.0, open + (rough - 0.5) * 0.05));
+  open = mix(open, max(open, 0.62), fresh); // a chip is a scar, not a hole
+  vec3 deepest = vec3(0.02, 0.028, 0.05);
+  #ifndef WOOD
+  // The ground sends some light back up, in its own colour: heather, sand, or snow
+  vec3 cover = textureLod(uCover, gridUv(vAt.xz), 0.0).rgb;
+  float far = textureLod(uBrush, mat2(0.6, -0.8, 0.8, 0.6) * vAt.xz * 0.0045, 2.0).b;
+  float sandy = smoothstep(0.42, 0.55, cover.b) * smoothstep(0.1, 0.4, vBed);
+  float snowed = uSnow * smoothstep(100.0, 108.0, vBed + (far - 0.5) * 52.0);
+  deepest = mix(mix(vec3(0.17, 0.155, 0.17), vec3(0.34, 0.27, 0.23), smoothstep(0.3, 0.6, cover.b)), vec3(0.27, 0.34, 0.45), snowed);
+  // Moss climbs a little way up from the grass
+  float climb = smoothstep(0.42, 0.3, vFoot / vSize + (wash - 0.5) * 1.3 + (rough - 0.5) * 0.12) * (1.0 - smoothstep(0.2, 0.4, cover.b)) * smoothstep(0.7, 1.2, vBed) * (1.0 - snowed);
+  ink = mix(ink, mix(${lin('#4a5139')}, ${lin('#7d8250')}, smoothstep(0.35, 0.65, t)), climb * 0.75);
+  #endif
+  ink *= mix(deepest, vec3(1.0), smoothstep(0.0, 1.0, open + (rough - 0.5) * 0.05));
+  #ifndef WOOD
+  if (snowed > 0.0) {
+    // Snow lies on what faces up, and has drifted against the foot
+    float lies = max(smoothstep(0.52, 0.58, vFace.y + leaning.y * 0.4 + (wash - 0.5) * 0.4 + (rough - 0.5) * 0.12), smoothstep(0.14, 0.08, vFoot / vSize + (slow - 0.5) * 0.5 + (rough - 0.5) * 0.08));
+    ink = mix(ink, mix(${lin('#a3b5c6')}, ${lin('#f8f5ea')}, smoothstep(0.2, 0.55, tone)), lies * snowed);
+  }
+  #endif
 
   // Whatever stands in the sea is black and wet up to where the swell reaches, with weed below
   float sea = smoothstep(0.7, 0.2, vBed);
@@ -478,4 +512,18 @@ const ROCK_COLOR = /* glsl */ `
   ink *= mix(vec3(1.0), vec3(0.46, 0.5, 0.56), uWet);
   float graze = 1.0 - max(dot(vFace, normalize(-vAirRay)), 0.0);
   totalEmissiveRadiance += uAir[0].rgb * uWet * open * smoothstep(0.25, 0.9, vFace.y) * (0.16 + 0.6 * graze * graze * graze);
+  #ifndef WOOD
+  if (sandy > 0.0) {
+    // The wind has piled sand against it, here more and there less. It has the ink and the light of the beach, see GROUND_COLOR.
+    float pile = 0.06 + 0.26 * smoothstep(0.36, 0.7, textureLod(uBrush, vAt.xz * 0.19 + 0.6, 2.0).b) + (rough - 0.5) * 0.07;
+    float lies = smoothstep(pile + 0.01, pile - 0.05, vFoot) * sandy;
+    float shore = vAt.y - vFoot; // as wet as the beach it was blown from
+    vec3 sand = mix(${lin('#d6c09a')}, ${lin('#e4d3ae')}, slow);
+    sand = mix(sand, ${lin('#a8937c')}, smoothstep(1.02, 0.94, shore) * 0.55);
+    sand = mix(sand, ${lin('#7f7672')}, smoothstep(0.5, 0.36, shore) * 0.8);
+    ink = mix(ink, sand * (1.0 - 0.16 * uWet) * vec3(0.52, 0.5, 0.55), lies); // under the dabs of createRocks
+    inShade = mix(1.0, smoothstep(-0.05, 0.12, dot(vFace, uAir[2].xyz)), lies); // behind the stone it lies in its shadow, like the beach there
+    bent = normalize(mix(bent, vec3(0.0, 1.0, 0.0), lies * 0.9));
+  }
+  #endif
   diffuseColor.rgb = ink * cloudShade(vAt.xz);`;
