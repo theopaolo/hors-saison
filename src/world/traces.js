@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as build from './builders.js';
 import { air } from '../render/air.js';
 import { fromMap } from './island.js';
+import { createHillman } from './hillman.js';
 import * as left from './leftovers.js';
 import { createOutside } from './outside.js';
 import { seededRandom } from './noise.js';
@@ -292,16 +293,15 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   clear(old.x, old.z, 1.7);
   for (const w of [1.8, 1, 0.5]) skirt(old.x, old.z, w * 1.4, w, old.turn);
 
-  // Hens like it better than the henhouse
-  const coop = at(559.5, 495.6, 0.5);
-  put(left.henCar(), coop.x, coop.z, coop.turn, { sink: 0.02 });
+  // Hens like it better than the henhouse. It stands by the road next to Rhona's, its nose towards the glen.
+  const [hx, hz] = fromMap(588.6, 516.62);
+  const coop = { x: hx, z: hz, turn: Math.PI / 2 - 0.13 };
+  const hillman = createHillman(scene, world, coop);
   clear(coop.x, coop.z, 1.9);
-  skirt(coop.x, coop.z, 3.8, 1.4, coop.turn);
-  world.bare(...from(coop, -3.4, 0), 2.6, 0.8);
-  for (const [a, b, ink, up] of [[-3.9, 0.7, '#a35c3a', 0], [-4.4, -0.9, '#e8e0cf', 0], [-3.2, 1.6, '#8a4a34', 0], [-0.5, 0.1, '#a35c3a', 1.44]]) {
-    const [x, z] = from(coop, a, b);
-    put(left.hen(ink), x, z, rand() * 6, { level: true, y: height(x, z) + up });
-  }
+  skirt(coop.x, coop.z, 1.7, 4, coop.turn);
+  world.bare(...hillman.yard, 2.1, 0.8);
+  world.mow(...hillman.yard, 2.3);
+  for (let i = 0; i < 4; i++) rand(); // the reeds further down stay where they were
 
   // The end of somebody's track: milk goes, letters come
   const track = beside(571, 508, -5.6);
@@ -394,6 +394,7 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
   const swell = (x, z, t) => (Math.sin(x * 0.042 + t * 1.12 + z * 0.022) * 0.55 + Math.cos(z * 0.058 - t * 0.9 + x * 0.018) * 0.38) * a[27] * 0.22;
   function update(dt, elapsed, player, cast) {
     outside.update(dt, elapsed, player, cast);
+    hillman.root.visible = Math.hypot(player.x - coop.x, player.z - coop.z) < 420;
     const { x, z } = mooring;
     const [here, ahead, side] = [swell(x, z, elapsed), swell(x + 2, z, elapsed), swell(x, z + 2, elapsed)];
     const swing = 0.5 + Math.sin(elapsed * 0.09) * 0.35 + Math.sin(elapsed * 0.041) * 0.3;
@@ -401,5 +402,5 @@ export function createTraces(scene, world, { wall, roadside, beside, skirt, soli
     dinghy.rotation.set((side - here) * 2.2 + Math.sin(elapsed * 1.7) * 0.03 * a[27], swing, (ahead - here) * 2.2 + Math.sin(elapsed * 1.3 + 1) * 0.04 * a[27], 'YXZ');
     buoy.position.set(x + Math.cos(swing) * 4.6, here * 1.6 + 0.05, z - Math.sin(swing) * 4.6);
   }
-  return { update, outside };
+  return { update, outside, hillman };
 }

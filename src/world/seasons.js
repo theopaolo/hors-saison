@@ -83,6 +83,7 @@ export function createSeasons({ scene, camera, world, car, foot, props, rooms, w
       rooms.out[inside ? 'delete' : 'add'](p.id);
     }
     props.animals.roy.indoors = calum.indoors;
+    props.animals.roost.in = weather.current.darkness > 0.6 || weather.current.rain > 0.3;
     rooms.out[calum.indoors ? 'delete' : 'add']('roy');
     cut = false;
   }

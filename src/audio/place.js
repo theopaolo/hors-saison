@@ -60,7 +60,7 @@ export function createPlace(mixer, { world, props, sheep }) {
     const [p, n] = [world.roadSamples[i], world.roadNormalsXZ[i]];
     return off ? { x: p.x + n.x * off, z: p.z + n.z * off } : { x: k[0], z: k[1] };
   };
-  const [shelter, coop, rowan, chapel] = [beside(724, 350, 6.2), beside(559.5, 495.6), beside(404, 335, 27), beside(292, 392, 17)];
+  const [shelter, coop, rowan, chapel] = [beside(724, 350, 6.2), beside(588.9, 516.6), beside(404, 335, 27), beside(292, 392, 17)];
 
   // name@where: the same recording a second time, somewhere else
   // A loop runs while you can hear it. Six seconds of silence and it is put away.

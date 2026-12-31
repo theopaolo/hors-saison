@@ -175,48 +175,6 @@ export function tractor() {
   return parts;
 }
 
-// A saloon on its sills. Its last passengers are hens. Nose on +x.
-export function henCar() {
-  const [paint, glass, chrome] = ['#8fb0ae', '#1f2733', '#b9b9b2'];
-  const parts = [];
-  // Outline of half the body from the sill up, at each station along it: [x, sill, waist, half width]
-  const body = [[-2.0, 0.28, 0.78, 0.62], [-1.86, 0.14, 0.86, 0.72], [-1.0, 0.1, 0.92, 0.77], [0.5, 0.1, 0.92, 0.78], [1.55, 0.12, 0.84, 0.74], [1.95, 0.2, 0.74, 0.66]];
-  const faces = [];
-  for (let i = 0; i < body.length - 1; i++) {
-    const [p, q] = [body[i], body[i + 1]];
-    for (const s of [-1, 1]) {
-      const side = ([x, lo, hi, w], k) => [[x, lo, s * w * 0.93], [x, (lo + hi) / 2, s * w], [x, hi, s * w * 0.9], [x, hi + 0.03, 0]][k];
-      for (let k = 0; k < 3; k++) faces.push(s > 0 ? [side(p, k), side(q, k), side(q, k + 1), side(p, k + 1)] : [side(q, k), side(p, k), side(p, k + 1), side(q, k + 1)]);
-    }
-  }
-  const cap = ([x, lo, hi, w], front) => (front ? [[x, lo, w * 0.93], [x, lo, -w * 0.93], [x, hi, -w * 0.9], [x, hi, w * 0.9]] : [[x, lo, -w * 0.93], [x, lo, w * 0.93], [x, hi, w * 0.9], [x, hi, -w * 0.9]]);
-  faces.push(cap(body[0]), cap(body.at(-1), true));
-  parts.push(piece(quads(faces), IRON, paint, { warm: 0.45, dark: (_, y) => (y < 0.2 ? 0.6 : 0) }));
-  // The cabin: a smaller box, leaning in on every side, all of it glass but the corners and the roof
-  const cabin = (a, b, w0, c, d, w1, y0, y1) => [
-    [[a, y0, w0], [b, y0, w0], [d, y1, w1], [c, y1, w1]], [[b, y0, -w0], [a, y0, -w0], [c, y1, -w1], [d, y1, -w1]],
-    [[b, y0, w0], [b, y0, -w0], [d, y1, -w1], [d, y1, w1]], [[a, y0, -w0], [a, y0, w0], [c, y1, w1], [c, y1, -w1]],
-  ];
-  parts.push(piece(quads(cabin(-1.25, 0.72, 0.66, -0.85, 0.22, 0.55, 0.9, 1.36)), PLAIN, glass));
-  for (const s of [-1, 1]) for (const [x0, x1, wide] of [[-1.27, -0.86, 0.14], [-0.3, -0.34, 0.07], [0.74, 0.23, 0.09]]) parts.push(bar([x0, 0.9, s * 0.67], [x1, 1.37, s * 0.56], wide, 0.05, IRON, paint, { warm: 0.6 }));
-  parts.push(piece(softBox(1.25, 0.1, 1.18, 0.045).translate(-0.32, 1.39, 0), IRON, paint, { warm: 0.6 }));
-  for (const s of [-1, 1]) {
-    for (const x of [-1.22, 1.22]) parts.push(piece(drum(0.33, 0.33, 0.03, 12).rotateX(Math.PI / 2).translate(x, 0.24, s * 0.765), PLAIN, '#201d26'), stone(0.5, 0.3, 0.3).translate(x * 0.8, 0.02, s * 0.6));
-    parts.push(piece(drum(0.1, 0.1, 0.05, 9).rotateZ(Math.PI / 2).translate(1.95, 0.56, s * 0.48), PLAIN, s > 0 ? '#e6e0cf' : '#201d26'));
-  }
-  parts.push(piece(box(0.05, 0.1, 1.42).translate(2.0, 0.3, 0), IRON, chrome), piece(box(0.03, 0.17, 0.62).translate(1.97, 0.56, 0), PLAIN, '#2a2b34'));
-  // A plank up to where the back window was
-  parts.push(bar([-3.1, 0.03, -0.3], [-1.35, 0.95, -0.3], 0.3, 0.04, WOOD, SILVER));
-  for (let k = 1; k < 7; k++) parts.push(piece(box(0.03, 0.03, 0.3).translate(-3.1 + k * 0.25, 0.07 + k * 0.1315, -0.3), WOOD, TAR));
-  return parts;
-}
-export const hen = (ink) => [
-  piece(new THREE.OctahedronGeometry(1, 1).scale(0.19, 0.13, 0.12).translate(0, 0.2, 0), PLAIN, ink),
-  piece(new THREE.ConeGeometry(0.1, 0.22, 5).rotateZ(0.7).translate(-0.17, 0.3, 0), PLAIN, ink),
-  piece(new THREE.OctahedronGeometry(0.065).scale(1, 1.5, 1).translate(0.15, 0.36, 0), PLAIN, ink),
-  piece(box(0.07, 0.05, 0.02).translate(0.15, 0.46, 0), PLAIN, '#b23a33'), piece(new THREE.ConeGeometry(0.02, 0.06, 4).rotateZ(-Math.PI / 2).translate(0.23, 0.36, 0), PLAIN, '#cfae62'),
-];
-
 /* ---------- By the road ---------- */
 // Poured concrete, open towards the road, with a bench inside
 export function busShelter() {

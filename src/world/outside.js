@@ -151,7 +151,7 @@ export function createOutside(scene, world, { put, beside, from, at, boxed, soli
   busy.push([peg.x, peg.z]);
   mark('seonaid', ...from(spots.slip, -4.1, 0), 1.6);
   mark('tracteur', ...from(spots.old, 0.6, 1.5), 1.5);
-  mark('poules', ...from(spots.coop, 0.4, 1.6), 1.5);
+  mark('poules', ...from(spots.coop, 1.5, 0.1), 1.6);
   mark('bus', ...from(spots.stop, -0.4, -0.2), 1.9);
   mark('morag', ...from(spots.seat, 0, -0.7), 1.2);
   // Indoors, without a roof

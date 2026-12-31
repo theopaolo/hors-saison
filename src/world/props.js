@@ -533,6 +533,7 @@ export function createWorldProps(scene, world, sky) {
   /* ---------- Loose stones, and the stacks out at sea ---------- */
   for (const [name, u, v, scale, turn] of [['needle', 321, 270, 5.6, 0.4], ['door', 448, 236, 5.4, 1.2], ['door', 181, 329, 5.8, 2.2]]) rocks.add(name, ...fromMap(u, v), { scale, turn, stand: 1 });
   const traces = createTraces(scene, world, { wall, roadside, beside, skirt, solid, boxed, roofless, settle, clear, busy: walls, reeds: plants.roseaux, stalks: plants.prele, rocks, graves, jetty: { end, out }, empty: stillOut }, sky);
+  animals.hens(traces.hillman);
   rocks.scatter([...walls, [pass.x, pass.z], [box.x, box.z]], skirt);
 
   scene.add(createShelter(world, tufts, { ...plants, casier: gear }));
@@ -785,7 +786,10 @@ export function createWorldProps(scene, world, sky) {
     lamp.intensity = 10 + darkness * 28;
   }
 
-  const hail = () => people.forEach((p) => (p.heard = 3)); // the horn: whoever is close enough looks up
+  const hail = () => { // the horn: whoever is close enough looks up, and hens run
+    people.forEach((p) => (p.heard = 3));
+    animals.startle();
+  };
 
   // Where you can go in: the middle of the house, its turn (the front looks along -z), and how far out the doorstep is
   const [shop] = houses;

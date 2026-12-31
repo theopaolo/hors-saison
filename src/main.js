@@ -115,7 +115,7 @@ const [world] = await Promise.all([loadIsland(), fonts, loadBrush(), loadArt([
   ...POINTS.filter((p) => p.kind === 'objet').map((p) => p.art),
   ...LOST.map((it) => `objet-${it.id}`),
   ...ROOMS_ART,
-  'oyat', 'pre', 'mousse', 'varech', 'champignon', 'ferry', 'objet-piquet', 'objet-bocal',
+  'oyat', 'pre', 'mousse', 'varech', 'champignon', 'ferry', 'objet-piquet', 'objet-bocal', 'hillman', 'hillman-verre',
 ])]);
 scene.add(world.mesh, createHorizon());
 const skyAndWater = createSkyAndWater(scene, world);

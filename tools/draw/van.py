@@ -1,4 +1,4 @@
-"""The Lossay library van, the post van, and everything Ishbel keeps on the dashboard.
+"""The Lossay library van, the post van, Rhona's old Hillman, and everything Ishbel keeps on the dashboard.
 
     uv run -q --with skia-python --with numpy --with scipy --with pillow --with fonttools --with brotli tools/draw/van.py [name ...]
 
@@ -1172,6 +1172,110 @@ def post_van():
     skia.Image.fromarray(img, skia.kRGBA_8888_ColorType, skia.kUnpremul_AlphaType).save(ROOT + "art/van-poste.webp", skia.kWEBP, 90)
 
 
+# ---- Rhona's Hillman, on the same sheet of metres, 30 cm higher than it stands (src/world/hillman.js) ----
+DUCK, FLAKED = "#93b3ae", ["#8a5138", "#74412f", "#a06242"]
+
+
+def rusted(c, pts, ink=None):
+    """Where the paint has let go. The rust is a plane of its own, with crumbs along its edge."""
+    x, y = np.array(pts, float).T
+    k = np.linspace(0, len(pts), 26, endpoint=False)
+    x, y = (np.interp(k, range(len(pts) + 1), np.r_[v, v[0]]) + c.rng.normal(0, 4.5, 26) for v in (x, y))
+    path = smooth(list(zip(x, y)))
+    sheet(c, path, ink or FLAKED[0], ((path.getBounds().centerX(), path.getBounds().centerY()), (0.4, 1), max(24, path.getBounds().height() * 0.7), FLAKED[1], 0.9))
+    for x, y in pts:
+        c.dabs(ellipse(x, y, 22, 16), FLAKED, 5, 6, long=1.3)
+
+
+def car_cell(w, seed):
+    c = Canvas(w, 512, seed)
+    whole, Y = rect(-30, -30, w + 30, 540), lambda y: (TOP - y) * PX
+    sheet(c, whole, DUCK, ((w * 0.62, 300), (1, 0.42), w * 0.4, "#7b9b9a", 0.8), ((w * 0.3, 320), (-1, 0.5), w * 0.3, "#83a4a1", 0.7), ((w / 2, Y(0.98)), (0.01, -1), 46, "#b3cdc4", 0.7))
+    c.plane(whole, (w / 2, Y(0.47)), (0, -1), 76, "#7a4a35", 0.95)  # it goes from below
+    return c
+
+
+def car_side(right, seed):
+    c = car_cell(SIDE, seed)
+    X = (lambda z: (2.5 - z) * PX) if right else (lambda z: (z + 2.5) * PX)
+    Y = lambda y: (TOP - y) * PX
+    line = lambda *pts: skia.Path().addPoly([skia.Point(*map(float, p)) for p in pts], False)
+    dark, pale = "#33474a", "#d3e4da"
+    doors = [carve([(X(-0.62), Y(0.54)), (X(-0.66), Y(1.22)), (X(-0.4), Y(1.69)), (X(0.13), Y(1.69)), (X(0.13), Y(0.54))], 14), carve([(X(0.17), Y(0.54)), (X(0.17), Y(1.69)), (X(0.72), Y(1.69)), (X(0.86), Y(1.2)), (X(0.7), Y(0.54))], 14)]
+    if right:  # this door comes off another car
+        sheet(c, doors[0], "#d8ccae", ((X(-0.3), Y(0.9)), (1, 0.4), 90, "#b8a983", 0.8), ((X(-0.2), Y(0.58)), (0, -1), 40, "#7a4a35", 0.8))
+    for d in doors:
+        joint(c, d, dark, pale)
+    c.flat(rect(X(-1.86), Y(1.045), X(1.86), Y(1.02)), "#cfccbd")
+    c.flat(rect(X(-1.86), Y(1.028), X(1.86), Y(1.02)), "#80827c")
+    if right:
+        c.flat(rect(X(-0.63), Y(1.06), X(0.13), Y(1.01)), "#d8ccae")
+    for z in (0.0, 0.62):
+        c.flat(rect(X(z), Y(1.16), X(z + 0.11), Y(1.13), 4), "#8d897c")
+        c.flat(rect(X(z), Y(1.16), X(z + 0.11), Y(1.15), 3), "#efe9d8")
+    for pts in ([(-1.62, 0.95), (-1.5, 1.02), (-1.2, 1.03), (-0.92, 0.93), (-0.86, 0.72), (-0.98, 0.52), (-1.6, 0.52)], [(0.78, 0.7), (0.9, 0.94), (1.2, 1.0), (1.5, 0.92), (1.62, 0.66), (1.5, 0.5), (0.86, 0.5)],
+                [(-1.98, 0.84), (-1.8, 0.9), (-1.72, 0.72), (-1.8, 0.55), (-1.98, 0.56)], [(0.2, 0.62), (0.44, 0.7), (0.66, 0.58), (0.5, 0.48), (0.22, 0.48)]):
+        rusted(c, [(X(z), Y(y)) for z, y in pts])
+    for a in (-1.22, 1.18):
+        arch = carve([(X(a - 0.42), Y(0.4)), (X(a - 0.38), Y(0.74), 40), (X(a), Y(0.9), 90), (X(a + 0.38), Y(0.74), 40), (X(a + 0.42), Y(0.4))], 10)
+        c.c.drawPath(arch, stroked(9, "#3a2722"))
+        hole(c, arch)
+    window(c, carve([(X(-0.56), Y(1.31)), (X(-0.36), Y(1.65)), (X(0.09), Y(1.66)), (X(0.09), Y(1.31))], 13), 7)
+    window(c, carve([(X(0.2), Y(1.31)), (X(0.2), Y(1.66)), (X(0.66), Y(1.64)), (X(0.8), Y(1.31))], 13), 7)
+    return c
+
+
+def car_back():
+    c = car_cell(WIDE, 93)
+    X, Y = lambda x: (x + 1.1) * PX, lambda y: (TOP - y) * PX
+    joint(c, carve([(X(-0.5), Y(0.62)), (X(-0.46), Y(1.2)), (X(0.46), Y(1.2)), (X(0.5), Y(0.62))], 20), "#33474a", "#d3e4da")
+    rusted(c, [(X(-0.7), Y(0.72)), (X(-0.5), Y(0.86)), (X(-0.2), Y(0.74)), (X(-0.3), Y(0.5)), (X(-0.7), Y(0.5))])
+    rusted(c, [(X(0.36), Y(0.94)), (X(0.6), Y(1.02)), (X(0.72), Y(0.8)), (X(0.5), Y(0.62)), (X(0.38), Y(0.7))])
+    c.flat(rect(X(-0.25), Y(0.88), X(0.25), Y(0.77), 4), "#1d1f24")
+    c.flat(word("JS 3307", CABIN, 21, X(0), Y(0.825)), "#cfc9b8")
+    h = carve([(X(-0.5), Y(1.3)), (X(-0.42), Y(1.62)), (X(0.42), Y(1.62)), (X(0.5), Y(1.3))], 16)
+    hole(c, h)  # no glass: this is the way in
+    rim(c, h, 7, RUBBER)
+    for x, y in ((-0.32, 1.27), (0.05, 1.26), (0.3, 1.27)):  # and they do not wipe their feet
+        c.dabs(ellipse(X(x), Y(y - 0.03), 14, 16), ["#ece6d4", "#d9d2bc"], 4, 7, long=1.8)
+    return c
+
+
+def car_front():
+    c = car_cell(WIDE, 94)
+    X, Y = lambda x: (1.1 - x) * PX, lambda y: (TOP - y) * PX
+    c.flat(carve([(X(-0.4), Y(0.66)), (X(-0.44), Y(0.84), 24), (X(-0.3), Y(0.92), 24), (X(0.3), Y(0.92), 24), (X(0.44), Y(0.84), 24), (X(0.4), Y(0.66))], 12), "#1c1a1e")
+    rusted(c, [(X(0.44), Y(0.74)), (X(0.62), Y(0.78)), (X(0.74), Y(0.62)), (X(0.6), Y(0.48)), (X(0.42), Y(0.5))])
+    c.flat(rect(X(-0.25), Y(0.62), X(0.25), Y(0.51), 4), "#1d1f24")
+    c.flat(word("JS 3307", CABIN, 21, X(0), Y(0.565)), "#cfc9b8")
+    window(c, carve([(X(-0.55), Y(1.32)), (X(-0.47), Y(1.65)), (X(0.47), Y(1.65)), (X(0.55), Y(1.32))], 18), 8)
+    return c
+
+
+def car_top():
+    c = Canvas(SIDE, 512, 95)
+    X, Z = lambda z: (z + 2.5) * PX, lambda x: (x + 1.1) / 2.46 * 512
+    sheet(c, rect(-20, -20, SIDE + 20, 540), "#a5c1ba", ((X(0.6), 200), (1, 0.4), 210, "#87a7a4", 0.8), ((X(-1.2), 220), (-1, 0.3), 130, "#8dada9", 0.8))
+    line = lambda *pts: skia.Path().addPoly([skia.Point(*map(float, p)) for p in pts], False)
+    for s in (-1, 1):
+        joint(c, line((X(-1.96), Z(s * 0.34)), (X(-0.98), Z(s * 0.56))), "#33474a", "#d3e4da")
+        joint(c, line((X(1.32), Z(s * 0.5)), (X(1.94), Z(s * 0.44))), "#33474a", "#d3e4da")
+    joint(c, line((X(-0.98), Z(-0.56)), (X(-0.98), Z(0.56))), "#33474a", "#d3e4da")
+    rusted(c, [(X(-1.92), Z(0.1)), (X(-1.76), Z(-0.24)), (X(-1.5), Z(-0.3)), (X(-1.42), Z(0.0)), (X(-1.6), Z(0.26)), (X(-1.84), Z(0.3))])
+    rusted(c, [(X(1.5), Z(-0.62)), (X(1.7), Z(-0.4)), (X(1.95), Z(-0.44)), (X(1.95), Z(-0.7))])
+    rusted(c, [(X(0.52), Z(0.28)), (X(0.7), Z(0.16)), (X(0.86), Z(0.34)), (X(0.7), Z(0.48))])
+    c.dabs(rect(X(-0.4), Z(-0.5), X(0.9), Z(0.5)), ["#ece6d4", "#d9d2bc"], 16, 12, long=1.5)
+    c.dabs(rect(X(-1.9), Z(-0.6), X(1.9), Z(0.6)), ["#8c9a5c", "#a9a765", "#6f8052"], 34, 13, long=1.3)  # moss and lichen
+    return c
+
+
+def hillman():
+    cells = [car_side(True, 91), car_side(False, 92), car_back(), car_front(), car_top()]
+    glass(cells, "hillman-verre", 0.8, 3)
+    img = soften(np.hstack([k.pixels() for k in cells]))
+    skia.Image.fromarray(img, skia.kRGBA_8888_ColorType, skia.kUnpremul_AlphaType).save(ROOT + "art/hillman.webp", skia.kWEBP, 90)
+
+
 def headlamp():
     """Ribbed glass, painted already bright. The game tints it."""
     c = Canvas(256, 256, 78)
@@ -1354,7 +1458,7 @@ def label():
 PROPS = {"moyeu": horn_button, "etiquette": label, "fiches": card_box, "tampon": stamp, "crayons": pencils, "carte": chart, "carnet": notebook, "photo": camera, "thermos": thermos, "tasse": mug, "coquillage": shell_,
          "laine": wool, "frere": brother, "hareng": herring, "vignette": tax_disc, "marees": tides, "postale": postcard, "nocturne": night_card, "pare-soleil": visor, "retro": mirror, "siege": seat, "plancher": boards, "paroi": panel,
          "livres": strapped, "rideau": curtain, "pommeau": knob, "tricot": knit, "vitre": grime}
-ART = {**PROPS, "cassettes": cassettes, "radio": wireless, "coin": corner, "poste": post_van, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}
+ART = {**PROPS, "cassettes": cassettes, "radio": wireless, "coin": corner, "poste": post_van, "hillman": hillman, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ART:

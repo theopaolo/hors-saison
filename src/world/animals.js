@@ -48,6 +48,12 @@ const OTTER = films('loutre', {
   swims: 'nage 2, nage-2 2', runs: 'court-1 2, court-2 1, court-3 2, court-4 1', eats: ['mange 5, mange-2 3, mange 4, mange-2 3, mange 7', 'mange 9, mange-2 4, mange 6'], looks: 'debout 26', stands: '. 9', dives: 'nage-2 2',
 });
 const RABBIT = films('lapin', { grazes: ['broute 9, broute-2 4, broute 7, broute-2 3, broute 12', 'broute 6, broute-2 4, broute 8, . 14', '. 20, broute 10, broute-2 4, broute 9'], hears: 'oreilles 14', bolts: 'bond-1 2, bond-2 2', dives: ['bond-2 1', 'bond-1 1'], waits: '. 24', lingers: ['. 30', '. 90', '. 60'], peeps: 'oreilles 22', sits: '. 9' });
+const HEN = {
+  pecks: ['. 8, picore 3, picore-2 3, picore 3, picore-2 4, . 9', 'picore 3, picore-2 2, picore 3, . 12', '. 14, regarde 5, . 6', 'picore 4, picore-2 3, picore 2, picore-2 3, regarde 7'],
+  looks: 'regarde 12, . 4', walks: 'pas-1 2, . 1, pas-2 2, . 1', runs: 'pas-1 1, pas-2 1',
+  sits: ['assise 34, dort 1, assise 22', 'assise 16, dort 1, assise 2, dort 1, assise 30', 'assise 48'], sleeps: ['dort 90', 'dort 60, assise 9, dort 50'], stands: ['. 26, regarde 9, . 12', '. 12, regarde 4, . 20'],
+};
+const HENS = Object.fromEntries(['poule', 'poule-blanche', 'poule-noire'].map((who) => [who, films(who, HEN)]));
 const BIRDS = { goeland: bird('goeland'), corbeau: bird('corbeau') };
 
 // Each animal has a life: a story that hands out its next film whenever the last one ends, or as soon as "until" comes true.
@@ -393,6 +399,83 @@ export function createAnimals(scene, world) {
     }
   }
 
+  /* ---------- Rhona's hens. They sleep in the Hillman, go in when it rains or gets dark, and come out by the back window. ---------- */
+  const roost = { in: false, alarm: -99 }; // in: time to be inside, seasons.js says when. alarm: when you last sounded your horn
+  // On to a point in the air: up the plank, or a hop
+  function* goes(a, [x, y, z], pace, hop, look) {
+    [a.from, a.to, a.t] = [[a.x, a.y, a.z], [x, y, z], 0];
+    const far = Math.hypot(x - a.x, y - a.y, z - a.z);
+    head(a, x, z, 0);
+    a.flying = (_, dt) => {
+      a.t = Math.min(1, a.t + (dt * pace) / Math.max(far, 0.1));
+      [a.x, a.y, a.z] = a.from.map((v, i) => v + (a.to[i] - v) * a.t);
+      a.mesh.position.set(a.x, a.y + 4 * a.t * (1 - a.t) * hop, a.z);
+    };
+    while (a.t < 1) {
+      a.until = () => a.t >= 1;
+      yield look;
+    }
+    a.flying = null;
+    a.mesh.position.set(a.x, a.y, a.z);
+  }
+  function* hen(a) {
+    const F = HENS[a.who];
+    const { car, seat, perch } = a;
+    const indoors = () => roost.in || a.keen; // keen: she has a front seat and does not leave it
+    const startled = () => a.dist < 1.9 || (a.dist < 40 && wind.uTime.value - roost.alarm < 0.4);
+    function* walks(x, z, stride, look) {
+      for (let k = 0; k < 60 && Math.hypot(x - a.x, z - a.z) > 0.12; k++) {
+        head(a, x, z, Math.min(stride, Math.hypot(x - a.x, z - a.z) / look.length));
+        yield look;
+      }
+      a.stride = 0;
+    }
+    const at = ([x, y, z]) => {
+      [a.x, a.y, a.z] = [x, y, z];
+      a.mesh.position.set(x, y, z);
+    };
+    if (indoors()) at(seat);
+    else if (perch) at(perch);
+    let inside = indoors();
+    for (;;) {
+      if (inside) {
+        a.until = () => !indoors();
+        yield oneOf(roost.in ? F.sleeps : F.sits);
+        if (indoors()) continue;
+        yield F.looks;
+        if (a.dist > 80) at([a.homeX, height(a.homeX, a.homeZ), a.homeZ]);
+        else for (const step of car.steps.toReversed()) yield* goes(a, step, 0.7, 0.03, F.walks);
+        inside = false;
+        if (perch) {
+          if (a.dist > 80) at(perch);
+          else yield* goes(a, perch, 1.8, 0.4, F.runs);
+        } else yield* walks(a.homeX, a.homeZ, 0.05, F.walks);
+        continue;
+      }
+      if (indoors()) {
+        inside = true;
+        if (a.dist > 80) {
+          at(seat);
+          continue;
+        }
+        for (let k = Math.random() * 4; k > 1; k--) yield oneOf(perch ? F.stands : F.pecks); // not all at once
+        const [foot, ...up] = car.steps;
+        if (perch) yield* goes(a, foot, 2.2, 0.5, F.runs);
+        else yield* walks(foot[0], foot[2], 0.06, F.walks);
+        for (const step of [...up, seat]) yield* goes(a, step, 0.7, 0.03, F.walks);
+        continue;
+      }
+      a.until = () => indoors() || (!perch && startled());
+      yield oneOf(perch ? F.stands : F.pecks);
+      if (perch) continue;
+      if (startled()) {
+        const away = Math.atan2(a.z - you.z, a.x - you.x) + (Math.random() - 0.5);
+        yield* walks(a.x + Math.cos(away) * 1.4, a.z + Math.sin(away) * 1.4, 0.16, F.runs);
+        yield F.looks;
+      } else if (Math.random() < 0.6) yield* walks(a.homeX + (Math.random() - 0.5) * 2.4, a.homeZ + (Math.random() - 0.5) * 2.4, 0.045, F.walks);
+    }
+  }
+
   /* ---------- Gulls, and the raven of the pass ---------- */
   // Round and round, slower against the wind than with it
   function circles(a, dt) {
@@ -579,6 +662,15 @@ export function createAnimals(scene, world) {
       return hire('huitrier', 0.4, x, z, oystercatcher, { ...flight(), other, nestX: x, nestZ: z });
     },
     crab: (x, z) => hire('crabe-enfoui', 0.23, x, z, crab),
+    roost,
+    startle: () => (roost.alarm = wind.uTime.value),
+    // car: what createHillman() gives back. Two have the front seats, one the roof, three the yard.
+    hens(car) {
+      ['poule', 'poule-blanche', 'poule-noire', 'poule', 'poule-noire', 'poule-blanche'].forEach((who, i) => {
+        const [x, z] = i < 3 ? car.yard : [car.yard[0] + Math.cos(i * 2.1) * 1.1, car.yard[1] + Math.sin(i * 2.1) * 1.1];
+        hire(who, 0.52, x, z, hen, { who, car, seat: car.seats[i], keen: i < 2, perch: i === 2 && car.roof, sink: 0.01 });
+      });
+    },
     rabbit: (x, z, warren) => hire('lapin', 0.5, x, z, rabbit, { warren, shy: 6 + Math.random() * 2.5 }),
     // Its beat: points along the shore, a few metres out, where the water is deep enough to swim and there is no rock in the way
     otter(x, z) {
