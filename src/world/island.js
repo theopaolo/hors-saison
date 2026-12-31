@@ -906,7 +906,7 @@ const GROUND_COLOR = /* glsl */ `
   float path = smoothstep(0.95, 0.7, lines.y + eaten * 1.2) * (1.0 - isSand);
   ground = mix(ground, four(${lin('#6b5648')}, ${lin('#8f7558')}, ${lin('#b39a72')}, ${lin('#cdb98f')}, 0.5 + (mid.b - 0.5) + tuft * 0.5, rough), path * 0.92);
 
-  // Single-track road: a worn verge, one flat ink of tarmac, two darker tracks, grass on the crown
+  // Single-track road: a worn verge, tarmac, two darker tracks, grass on the crown
   float onRoad = 0.0;
   if (lines.x < 7.0) {
     vec3 lane, worn;
@@ -916,9 +916,16 @@ const GROUND_COLOR = /* glsl */ `
     vec3 verge = four(${lin('#5f5650')}, ${lin('#7b6e5c')}, ${lin('#9a8b72')}, ${lin('#bdaf90')}, 0.5 + (mid.b - 0.5) * 0.9 + (worn.r - 0.5) * 0.12, rough);
     ground = mix(ground, verge, smoothstep(3.5, 3.1, edge + eaten * 1.6 + tuft + (mid.b - 0.5) * 1.4) * 0.9 * (1.0 - needles * 0.6));
 
-    vec3 tar = four(${lin('#434d59')}, ${lin('#666a70')}, ${lin('#878482')}, ${lin('#a19d90')}, 0.52 + (mid.b - 0.5) * 0.9 + (worn.r - 0.5) * 0.1, rough);
+    // Quiet planes of ink with dry strokes at their ends, laid along the road. A regular grain looks like leather: only a few stones of the tar show.
+    float along = lane.y > 0.5 ? p.x : p.y;
+    float wash = textureLod(uBrush, vec2(along * 0.017, side * 0.05 + 0.3), 4.0).b;
+    float blade = texture2D(uBrush, vec2(side, along) * 0.3).r - 0.5;
+    float stroke = texture2D(uBrush, vec2(side * 0.31, along * 0.11) + 0.4).r - 0.5;
+    vec3 tar = four(${lin('#505965')}, ${lin('#686c73')}, ${lin('#817f7e')}, ${lin('#96928a')}, 0.52 + (wash - 0.5) * 0.7 + (worn.r - 0.5) * 0.12 + stroke * 0.15, mix(0.5, rough, 0.45));
+    tar *= 1.0 + 0.22 * smoothstep(0.88, 0.97, rough) * closeUp;
+    // The grass of the crown points along the road, and thins out blade by blade
+    float crown = smoothstep(0.34, 0.24, abs(side) + (rough - 0.5) * 0.16 + (worn.r - 0.5) * 0.3 - blade * 0.2) * smoothstep(0.44, 0.52, slow * 0.6 + mid.b * 0.4 + blade * 0.12) * smoothstep(6.0, 11.0, lane.z); // no grass where roads cross
     tar *= 1.0 - 0.2 * track;
-    float crown = smoothstep(0.34, 0.2, abs(side) + (rough - 0.5) * 0.3 + (worn.r - 0.5) * 0.3) * smoothstep(0.44, 0.52, slow * 0.6 + mid.b * 0.4) * smoothstep(6.0, 11.0, lane.z); // no grass where roads cross
     tar = mix(tar, turf(moor * 0.5, 0.2, tone, rough), crown * 0.85);
     onRoad = smoothstep(2.55, 2.4, edge);
     // Rain: the tarmac turns dark, and the hollows and the wheel tracks hold a piece of sky
@@ -932,6 +939,7 @@ const GROUND_COLOR = /* glsl */ `
       totalEmissiveRadiance += (uAir[0].rgb * 0.45 + uAir[1].rgb * 0.35) * (puddle * mix(0.12, 0.72, graze) * (1.0 - ${PUDDLES_NEAR}) + onRoad * uWet * graze * 0.09);
     }
     ground = mix(ground, tar, onRoad);
+    grit = mix(grit, 0.5, onRoad * 0.75);
     // Gravel pushed aside by the wheels
     float loose = smoothstep(0.3, 0.6, abs(abs(side) - 0.9)) * smoothstep(3.8, 2.4, lines.x) * smoothstep(0.42, 0.6, mid.b);
     ground = mix(ground, mix(${lin('#6e6265')}, ${lin('#d2c6b0')}, step(0.75, chip.y)), smoothstep(1.02 - loose * 0.5, 1.06 - loose * 0.5, chip.y));
