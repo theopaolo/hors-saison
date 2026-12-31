@@ -849,22 +849,24 @@ function lookAtWhatMatters() {
 // Between two shots the last picture melts away. Out of doors the camera also walks over, softly at both ends.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const left = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), fov: 42 }; // where it was, seen from you
-const CUT = new Set(['cockpit', 'room', 'hill', 'sea', 'arrive', 'indoors', 'title-indoors']); // nobody can walk into these
+const CUT = new Set(['title', 'cockpit', 'room', 'hill', 'sea', 'arrive', 'indoors']); // nobody can walk into these, or out of them
 let shot = 'title';
-let stroll = 1; // seconds it takes
 let walked = 1; // 0 to 1
-let opening = false; // the first shot holds a while on the pier before it comes down to you
 function changeShot() {
   const next = !gameStarted ? 'title' : passage.state.shot || (room.state.active && 'room') || (foot.state.room && 'indoors') || (foot.state.seated ? 'seat' : foot.state.active ? 'foot' : cameraRig.getMode());
   if (next === shot) return;
   walked = calm || [shot, next].some((s) => CUT.has(s)) ? 1 : 0;
-  opening = shot === 'title';
-  stroll = opening ? 7.5 : 1.3;
+  const opening = shot === 'title';
   shot = next;
   if (next === 'cockpit' && hands.using !== 'pad') narrative.once('dash', () =>
     narrative.aside(t('Sur le tableau de bord, touche la carte, le volant ou la manivelle.', 'Try the map, the wheel or the window handle on the dashboard.')));
   if (next === 'exterior' || next === 'cockpit') setTimeout(() => !input.y && !foot.state.active && Math.abs(car.state.speed) < 1 && narrative.once('drive', () => narrative.aside(ASIDES.drive[hands.using])), 2500);
   if (next === 'exterior' || next === 'cockpit') cameraRig.settle(); // from the everyday shot, then the picture composes itself
+  if (opening) { // the cover fades by itself, straight onto the place where you are
+    camera.clearViewOffset();
+    resize(); // the camera has the whole screen again
+    return;
+  }
   left.position.subVectors(camera.position, getPlayerPosition());
   left.quaternion.copy(camera.quaternion);
   left.fov = camera.fov;
@@ -872,19 +874,14 @@ function changeShot() {
   Object.assign(last, { width: canvas.width, height: canvas.height });
   view.render(); // read back in the same frame
   last.getContext('2d').drawImage(canvas, 0, 0);
-  if (opening) {
-    camera.clearViewOffset();
-    resize(); // the camera has the whole screen again
-  }
   last.classList.remove('melting');
   void last.offsetWidth; // restart the animation
   last.classList.add('melting');
 }
 function walkOver(dt) {
   if (walked === 1) return;
-  const eager = opening && (input.y || satchel.isOpen);
-  walked = Math.min(1, walked + (dt / stroll) * (eager ? 5 : 1));
-  const k = THREE.MathUtils.smootherstep(walked, opening ? 0.3 : 0, 1);
+  walked = Math.min(1, walked + dt / 1.3);
+  const k = THREE.MathUtils.smootherstep(walked, 0, 1);
   camera.position.lerpVectors(left.position.clone().add(getPlayerPosition()), camera.position, k);
   camera.quaternion.slerpQuaternions(left.quaternion, camera.quaternion.clone(), k);
   camera.fov = THREE.MathUtils.lerp(left.fov, camera.fov, k);
@@ -937,7 +934,7 @@ resize(); // it may have changed during the loading
 const clock = new THREE.Clock();
 let elapsed = 0;
 let painted = 0; // when the last picture was
-let lookTimer = -2.6; // the pier first, then its name
+let lookTimer = -2.6; // the place first, then its name
 let missing = Infinity; // things the ring still leaves out
 let place = null;
 let here = null;
@@ -1059,7 +1056,7 @@ function animate(now = 0) {
   audio.update(dt, elapsed, car.state, weather.current, inside() ? 'cockpit' : 'exterior', foot.state, world.getTerrainHeight(activePos.x, activePos.z), { place: here?.id, room: rooms.active, person: narrative.speaker, reading: isReading() || home.dozing, rummaging: satchel.isOpen, traffic: traffic.state, radio: radio.heard });
   if (gameStarted) radio.update(dt, { inside: inside(), busy: !!narrative.speaker || isReading() || home.dozing });
   if (gameStarted) {
-    if (input.y || satchel.isOpen || foot.state.active) lookTimer = Math.max(lookTimer, 0); // you did not wait for the end of the opening
+    if (input.y || satchel.isOpen || foot.state.active) lookTimer = Math.max(lookTimer, 0); // you did not wait for the name
     lookTimer += dt;
     if (lookTimer >= 0.12) {
       const sinceLook = lookTimer;
