@@ -217,6 +217,9 @@ export function createShelter(world, tufts, plants) {
   return group;
 }
 
+// A tree between the lens and whoever it follows melts away, and so does a trunk that would fill a third of the picture. seen: its foot, from the lens
+const SHOWN = '(1.0 - smoothstep(9.0, 6.0, -seen.z) * smoothstep(2.4, 1.2, abs(seen.x))) * smoothstep(3.0, 6.0, -seen.z + step(-seen.z, 0.0) * 9.0)';
+
 // The Dark Mile: planted spruce in rows, all the same age. The only wood on the island.
 function createPlantation(world) {
   const rand = seededRandom(7717);
@@ -258,14 +261,36 @@ function createPlantation(world) {
       float far = distance(cardOrigin, cameraPosition);
       vPale = smoothstep(28.0, 150.0, far) * 0.62 * smoothstep(900.0, 300.0, far);
       vTint = vec3(0.7 + 0.35 * pHash(cardOrigin.xz)) * mix(0.75, 1.0, uv.y);
-      // A tree between the lens and whoever it follows melts away, and so does a trunk that would fill a third of the picture
       vec3 seen = (viewMatrix * vec4(cardOrigin, 1.0)).xyz;
-      vShown = (1.0 - smoothstep(9.0, 6.0, -seen.z) * smoothstep(2.4, 1.2, abs(seen.x))) * smoothstep(3.0, 6.0, -seen.z + step(-seen.z, 0.0) * 9.0);`,
+      vShown = ${SHOWN};`,
   });
-  return woods.map((trees) => standTogether(trees, mat));
+  return woods.map((trees) => standTogether(trees, mat, world));
 }
 
-function standTogether(spots, mat) {
+function standTogether(spots, mat, world) {
+  // Shade gathers round every foot, or the trunks look put down on the ground. It only darkens what is there, and leaves with its tree.
+  const shade = new THREE.ShaderMaterial({
+    uniforms: wind, blending: THREE.MultiplyBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+    vertexShader: /* glsl */ `
+      varying vec3 vAt; // across the dab, then how much of it there is
+      varying vec2 vLand;
+      void main() {
+        vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec3 seen = (viewMatrix * modelMatrix * instanceMatrix[3]).xyz;
+        vAt = vec3(position.xz * 2.0, smoothstep(90.0, 45.0, length(seen)) * ${SHOWN});
+        vLand = world.xz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uBrush;
+      varying vec3 vAt;
+      varying vec2 vLand;
+      void main() {
+        float r = length(vAt.xy) + (texture2D(uBrush, vLand * 0.9).r - 0.5) * 0.5;
+        gl_FragColor = vec4(mix(vec3(1.0), vec3(0.4, 0.4, 0.48), smoothstep(0.95, 0.2, r) * vAt.z), 1.0);
+      }`,
+  });
+  const feet = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shade, spots.length);
   const mesh = new THREE.InstancedMesh(card, mat, spots.length);
   mesh.name = 'epicea';
   const m = new THREE.Matrix4();
@@ -283,5 +308,9 @@ function standTogether(spots, mat) {
   mesh.castShadow = true;
   spots.forEach(([x, y, z, h], i) => mesh.setMatrixAt(i, m.makeScale(h * mat.userData.aspect, h, 1).setPosition(x, y - 0.2, z)));
   mesh.computeBoundingSphere();
+  const [q, at, size, up] = [new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)];
+  spots.forEach(([x, y, z, h], i) => feet.setMatrixAt(i, m.compose(at.set(x, y + 0.03, z), q.setFromUnitVectors(up, world.getTerrainNormal(x, z)), size.set(h * 0.13, 1, h * 0.1))));
+  feet.computeBoundingSphere();
+  mesh.add(feet);
   return mesh;
 }

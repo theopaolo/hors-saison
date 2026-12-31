@@ -278,8 +278,14 @@ def epicea(c, w, h, i):
     """Planted spruce, grown tall for the light: a bare mast, and a dark crown cut in tiers."""
     rng = c.rng
     mid, stop = w * 0.5, [0.63, 0.57, 0.67, 0.6][i]  # where the living branches end
-    flat(c, skia.Path().addPoly([skia.Point(*map(float, p)) for p in ((mid - 13, h), (mid - 5, h * 0.1), (mid + 5, h * 0.1), (mid + 13, h))], True), "#3b2b35")
-    flat(c, skia.Path().addPoly([skia.Point(*map(float, p)) for p in ((mid - 13, h), (mid - 5, h * 0.3), (mid - 1, h * 0.3), (mid - 4, h))], True), "#78605a")
+    # Points across from the middle and up from the bottom. The foot spreads into roots: its last 12 pixels are under the ground, the hollows between two roots stop above them.
+    left, right = [(29, 19), (19, 31), (33, 24), (23, 17)][i]
+    trunk = lambda pts, ink: flat(c, skia.Path().addPoly([skia.Point(float(mid + x), float(h - y)) for x, y in pts], True), ink)
+    trunk([(-12, 95), (-5, h * 0.9), (5, h * 0.9), (12, 95), (14, 52), (right * 0.62, 27), (right + 6, 0), (right * 0.64, 7), (14, 20), (9, 15), (6, 0), (-5, 0), (-6, 40)], "#3b2b35")
+    trunk([(-12, 95), (-5, h * 0.7), (-1, h * 0.7), (-3.6, 95), (-4, 40), (-6, 20), (-4, 0), (-10, 0), (-12, 15), (-16, 20), (-left * 0.68, 7), (-left - 6, 0), (-left * 0.62, 28), (-14, 54)], "#78605a")
+    # and darkens towards the ground, to meet the shade that lies there
+    dusk = skia.GradientShader.MakeLinear([skia.Point(0, h - 62), skia.Point(0, h - 12)], [skia.Color(26, 20, 30, 0), skia.Color(26, 20, 30, 165)])
+    c.c.drawRect(skia.Rect.MakeLTRB(0, h - 62, w, h), skia.Paint(Shader=dusk, BlendMode=skia.BlendMode.kSrcATop))
     for y in np.arange(stop + 0.03, 0.9, 0.045):  # dead sticks, short and few
         flank = rng.choice([-1, 1])
         blade(c, walk(rng, mid, h * y, 90 - flank * rng.uniform(74, 100), w * rng.uniform(0.08, 0.22), bend=-flank * 14, n=3), 7, "#46343c", foot=1)

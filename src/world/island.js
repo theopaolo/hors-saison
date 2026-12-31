@@ -783,7 +783,15 @@ const GROUND_COLOR = /* glsl */ `
 
   // Under the spruce nothing grows, the floor is needles
   float needles = smoothstep(0.42, 0.58, linesHere.b + eaten * 0.5);
-  ground = mix(ground, four(${lin('#2c2f3a')}, ${lin('#523a3c')}, ${lin('#754f3f')}, ${lin('#967455')}, 0.34 + (mid.b - 0.5) + tuft * 0.5, rough), needles);
+  float broad = needles > 0.0 || lines.x < 7.0 ? textureLod(uBrush, mat2(0.8, 0.6, -0.6, 0.8) * p * 0.031, 3.5).b : 0.5; // mid.b without its scales
+  if (needles > 0.0) {
+    // They lie every way, a few pale ones on top. None in the dark planes, which they would speckle.
+    float fallen = texture2D(uBrush, mat2(0.5, 0.87, -0.87, 0.5) * p * 1.15).r + texture2D(uBrush, mat2(0.26, -0.97, 0.97, 0.26) * p * 1.4 + 0.3).r - 1.0;
+    vec3 litter = four(${lin('#2c2f3a')}, ${lin('#523a3c')}, ${lin('#754f3f')}, ${lin('#967455')}, 0.35 + (broad - 0.5) + fallen * 0.22 * closeUp, mix(0.5, rough, 0.4));
+    litter = mix(litter, ${lin('#a07a50')}, smoothstep(0.28, 0.5, fallen) * smoothstep(0.33, 0.45, broad) * closeUp * 0.42);
+    grit = mix(grit, 0.5, needles * 0.6);
+    ground = mix(ground, litter, needles);
+  }
 
   // Rock wherever it is too steep for anything else, cut in the same planes, only sharper
   vec3 lean = vec3(plane.x, 0.0, plane.y) * 0.4;
@@ -913,8 +921,10 @@ const GROUND_COLOR = /* glsl */ `
     vec3 road = roadAt(p, lines.x, slow, rough, lane, worn);
     float side = road.x, edge = road.y, track = road.z;
 
-    vec3 verge = four(${lin('#5f5650')}, ${lin('#7b6e5c')}, ${lin('#9a8b72')}, ${lin('#bdaf90')}, 0.5 + (mid.b - 0.5) * 0.9 + (worn.r - 0.5) * 0.12, rough);
-    ground = mix(ground, verge, smoothstep(3.5, 3.1, edge + eaten * 1.6 + tuft + (mid.b - 0.5) * 1.4) * 0.9 * (1.0 - needles * 0.6));
+    vec3 verge = four(${lin('#5f5650')}, ${lin('#7b6e5c')}, ${lin('#9a8b72')}, ${lin('#bdaf90')}, 0.5 + (broad - 0.5) * 0.9 + (worn.r - 0.5) * 0.2 + tuft * 0.3, mix(0.5, rough, 0.7));
+    float trodden = smoothstep(3.5, 3.1, edge + eaten * 1.6 + tuft + (mid.b - 0.5) * 1.4) * 0.9 * (1.0 - needles * 0.6);
+    ground = mix(ground, verge, trodden);
+    grit = mix(grit, 0.5, trodden * 0.4);
 
     // Quiet planes of ink with dry strokes at their ends, laid along the road. A regular grain looks like leather: only a few stones of the tar show.
     float along = lane.y > 0.5 ? p.x : p.y;
