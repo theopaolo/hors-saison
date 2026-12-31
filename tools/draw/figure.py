@@ -139,6 +139,11 @@ class Fig(Canvas):
     hold = 0.3  # flat ink, a little grain, flat ink again
     bold = 1  # a face made for a portrait needs bigger eyes when it is painted small
 
+    @property
+    def close(self):
+        """A portrait: there is room for what would be lost on somebody painted small."""
+        return self.bold == 1
+
     def fresh(self, key):
         """Same strokes for the same part from one pose to the next, so only what moves changes."""
         self.rng = np.random.default_rng(sum(ord(ch) * 31 ** (i % 5) for i, ch in enumerate(key)))
@@ -239,6 +244,12 @@ class Fig(Canvas):
         self.c.drawPaint(self.crayon(press))
         self.c.restore()
 
+    def lift(self, edge, ink, dx, dy=0, press=0.44):
+        """Along the edge of a shade, the crayon lifts: five strips, each shifted by (dx, dy), each with less on it."""
+        for k in range(5):
+            strip = [(x + dx * k, y + dy * k) for x, y in edge] + [(x + dx * (k + 1), y + dy * (k + 1)) for x, y in edge[::-1]]
+            self.rub(carve(strip, 0), ink, press - k * 0.1)
+
     @contextmanager
     def woolly(self, pts, widths, inks, r=(40, 40, 8), wander=2, side=0, joints=(False, False), fan=False):
         """A sleeve of thick cloth: one long light and one long shade from the shoulder to the wrist, with crayon where each gives way.
@@ -289,6 +300,9 @@ class Fig(Canvas):
         with self.rod([at(-long), at(4)], [width * 1.06, width * 1.02], (ink, shade or toward(ink, -0.28), toward(ink, 0.16)), (5, 5, 7), 1.4):
             pass
 
+    def nail(self, x, y, r, turn, inks):
+        self.facet(smooth([rotated(x, y, turn)(u * r, v * r) for u, v in ((-1.1, -0.6), (0.4, -0.85), (1.15, 0), (0.4, 0.85), (-1.1, 0.6), (-1.35, 0))]), 0, toward(inks[2], 0.25), alpha=0.8)
+
     def hand(self, x, y, size, turn, fingers, inks, thumb=None, back=False):
         """(x, y): the middle of the palm. fingers: (offset across the knuckles, angle, length) in palm sizes. thumb: (along, across, angle, length)."""
         at = rotated(x, y, turn)
@@ -297,7 +311,8 @@ class Fig(Canvas):
             a = math.radians(a)
             tip, mid = (u + math.cos(a) * long, v + math.sin(a) * long), (u + math.cos(a + 0.12) * long * 0.52, v + math.sin(a + 0.12) * long * 0.52)
             with self.rod([q(u, v), q(*mid), q(*tip)], [w * size, w * size * 1.04, w * size * 0.76], inks, (2, size * 0.2, size * w * 0.36), size * 0.012, 0.5):
-                pass
+                if back and size > 90:
+                    self.nail(*q(tip[0] - math.cos(a) * 0.1, tip[1] - math.sin(a) * 0.1), size * w * 0.3, turn + math.degrees(a), inks)
         if thumb and back:
             finger(*thumb, 0.26)
         for v, a, long in fingers:

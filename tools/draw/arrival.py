@@ -7,8 +7,8 @@ import skia
 
 import figure
 from brush import ellipse
-from figure import drawing, rotated, run
-from people import CORAL, INK, OPEN, STEEL, suitcase
+from figure import drawing, rotated, run, sleeve
+from people import CORAL, INK, OPEN, STEEL, stroke, suitcase
 from people2 import fist, knit_arm, wrist
 from people3 import FRECKLED, GREY, SEA, SLATE, SOOT, TEAL, YELLOW, body, cuffed, face, line, neck
 
@@ -39,10 +39,12 @@ def boat_head(c, mood="talk", look=0.55, shut=False):
         with c.cut([(286, 210, 30), (300, 130, 40), (372, 92, 40), (446, 116, 40), (462, 186, 40), (400, 246, 40), (320, 250, 30)], HAIR[1], 2.4):
             c.facet([(270, 220), (290, 120), (376, 84), (420, 96), (340, 150), (322, 230)], 0, HAIR[0])
             c.facet([(300, 190), (316, 134), (372, 104), (350, 150)], 0, HAIR[2])
+            for ink, a, b, d in ((HAIR[0], (330, 236), (400, 210), (448, 130)), (HAIR[2], (320, 214), (380, 180), (430, 112)), (HAIR[0], (380, 244), (430, 224), (456, 170))) if c.close else ():
+                stroke(c, ink, (*a, 1), (*b, 6), (*d, 1), 0.85)
         c.fresh("boat hairback")
         with c.cut([(352, 560, 20), (296, 566, 30), (252, 520, 30), (226, 440, 50), (236, 330, 60), (290, 236, 70), (390, 182, 60), (520, 172, 70), (622, 224, 60), (668, 320, 50), (660, 420, 30), (640, 400), (480, 400)], HAIR[1], 2.4):
             pass
-        face(c, "boat", FRECKLED, "#cf6a56", look, mood, HAIR[1], 1, 8, shut=shut)
+        face(c, "boat", FRECKLED, "#cf6a56", look, mood, HAIR[1], 1, 8, shut=shut, iris="#4f7c80")
         c.fresh("boat hair")  # pulled back, once, early in the morning
         with c.cut([(342, 446, 8), (334, 400, 16), (300, 392, 20), (264, 432, 24), (270, 512, 14), (246, 500, 30), (222, 430, 50), (232, 324, 60), (284, 230, 70), (388, 174, 60), (520, 164, 70), (626, 216, 60), (676, 316, 40), (668, 384, 8), (646, 340, 30), (604, 290, 40), (540, 272, 40), (450, 290, 50), (384, 340, 40)], HAIR[0], 2.2):
             c.facet([(580, 140), (720, 140), (720, 420), (650, 420), (634, 320), (590, 240)], 0, HAIR[1], 170)
@@ -51,6 +53,10 @@ def boat_head(c, mood="talk", look=0.55, shut=False):
             c.facet([(214, 470), (222, 320), (276, 220), (380, 166), (450, 160), (340, 236), (276, 330), (250, 440), (256, 510)], 0, HAIR[2])
             c.facet([(330, 372), (344, 330), (400, 200), (380, 206)], 0, GREY[2])  # it is going grey from the front
             c.facet([(456, 288), (474, 284), (490, 172), (476, 172)], 0, GREY[2])
+            if c.close:
+                c.lift([(560, 140), (590, 240), (634, 320), (650, 420)], HAIR[1], -9)
+                for ink, a, b, d in ((HAIR[1], (254, 490), (248, 350), (330, 224)), (HAIR[2], (360, 356), (386, 280), (434, 172)), (HAIR[1], (430, 298), (444, 230), (456, 170)), (HAIR[2], (520, 270), (524, 220), (516, 168)), (HAIR[1], (580, 276), (576, 220), (552, 172)), (HAIR[2], (300, 380), (312, 300), (370, 210)), (GREY[2], (404, 322), (426, 250), (462, 172))):
+                    stroke(c, ink, (*a, 1), (*b, 5), (*d, 1), 0.85)
         # Her mother's hairpin
         line(c, [(250, 96), (360, 168), (478, 238)], 11, SOOT[1])
         # What the wind has undone since
@@ -62,7 +68,9 @@ def tin(c, x, y, k=1.0, steam=True):
     """The cup of a flask."""
     c.fresh("tin cup")
     if steam:
-        for u, h in ((-10, 74), (14, 58)):
+        for u, h in ((-14, 118), (14, 84)) if c.close else ():
+            c.facet(sleeve([(x + (u + v) * k, y - (52 + h * t) * k) for v, t in ((8, 0), (-7, 0.35), (9, 0.7), (-1, 1))], [4, 10, 9, 2], (2, 26, 2)), 270, "#fffaf0", 120, 0.7)
+        for u, h in () if c.close else ((-10, 74), (14, 58)):
             c.pencil([(x + u * k, y - 50 * k), (x + (u + 12) * k, y - (50 + h * 0.4) * k), (x + (u - 6) * k, y - (50 + h * 0.75) * k), (x + (u + 8) * k, y - (50 + h) * k)], "#f3ead9", 5 * k, 0.75)
     with c.cut([(x - 46 * k, y - 46 * k, 6 * k), (x + 46 * k, y - 46 * k, 6 * k), (x + 38 * k, y + 50 * k, 12 * k), (x - 38 * k, y + 50 * k, 12 * k)], TEAL[0], 1.4):
         c.facet([(x + 8 * k, y - 60 * k), (x + 60 * k, y - 60 * k), (x + 60 * k, y + 60 * k), (x + 12 * k, y + 60 * k)], 0, TEAL[1], 60 * k)
@@ -84,16 +92,24 @@ def ticket(c, x, y, k=1.0, turn=0):
 @drawing(900, 900, 700, "portrait-passeuse-2", mood="smile", look=0.2)
 def portrait_passeuse(c, mood="talk", look=0.55):
     body(c, "boat", OILSKIN, 1.04, 726)
-    neck(c, "boat", FRECKLED)
+    boat_neck(c)
     # The strap of the ticket bag
     line(c, [(690, 746), (640, 830), (560, 960)], 24, BAG[1])
     line(c, [(686, 746), (636, 830), (554, 960)], 9, BAG[2])
     boat_collar(c)
+    for x, ink in ((500, OILSKIN[1]), (534, OILSKIN[3])):  # the flap that hides the buttons
+        stroke(c, ink, (x, 860, 2), (x + 3, 930, 6), (x + 2, 990, 3), 0.8)
     boat_head(c, mood, look)
     c.fresh("boat arm")
     cuffed(c, "boat", [(1000, 980), (880, 950), (806, 906)], (OILSKIN[1], OILSKIN[3], OILSKIN[0]), (150, 140, 112), SEA[1])
     tin(c, 744, 790, 1.35)
     fist(c, 748, 842, 104, 196, FRECKLED, None, -1)
+
+
+def boat_neck(c):
+    line(c, [(370, 740), (376, 690), (430, 654), (540, 650), (602, 680), (610, 726)], 17, SLATE[0])  # the band goes round the back
+    line(c, [(364, 736), (371, 688), (424, 650)], 5, STEEL[1])
+    neck(c, "boat", FRECKLED)
 
 
 def boat_collar(c):
@@ -144,7 +160,7 @@ def passeuse(c, pose="rest", mood="smile", shut=False):
     for k in range(3):
         c.facet([(332 + k * 5, 560 + k * 26), (362 + k * 5, 562 + k * 26), (360 + k * 5, 584 + k * 26), (330 + k * 5, 582 + k * 26)], 0, "#ecd9a4" if k % 2 == 0 else "#d9c186")
     with c.small((478, 784), (456 + lean, 228), 0.29, {"tell": 4, "give": 5, "sip": -5}.get(pose, 0), bold=1.4):
-        neck(c, "boat", FRECKLED)
+        boat_neck(c)
         boat_collar(c)
         boat_head(c, mood, 0.3 if pose != "give" else -0.2, shut)
     grip = [(-0.3, -6, 0.5), (-0.1, 0, 0.62), (0.12, 4, 0.6), (0.32, 8, 0.46)]
