@@ -21,10 +21,10 @@ def fist(c, x, y, size, turn, inks, held=None, flip=1, thumb=(-0.24, -0.62)):
     if held:
         held()
     for v, long in ((-0.35, 0.74), (-0.11, 0.82), (0.13, 0.8), (0.36, 0.68)):
-        with c.rod([q(0.5, v), q(0.42 - long * 0.5, v - 0.03), q(0.42 - long, v + 0.03)], [size * 0.25, size * 0.25, size * 0.2], inks, (size * 0.08, size * 0.2, size * 0.09), size * 0.012):
+        with c.rod([q(0.5, v), q(0.42 - long * 0.5, v - 0.03), q(0.42 - long, v + 0.03)], [size * 0.25, size * 0.25, size * 0.2], inks, (size * 0.08, size * 0.2, size * 0.09), size * 0.012, 0.5):
             pass
     if thumb:
-        with c.rod([q(0.36, -0.42), q(0.12, -0.6), q(*thumb)], [size * 0.27, size * 0.26, size * 0.2], inks, (size * 0.08, size * 0.2, size * 0.09), size * 0.012):
+        with c.rod([q(0.36, -0.42), q(0.12, -0.6), q(*thumb)], [size * 0.27, size * 0.26, size * 0.2], inks, (size * 0.08, size * 0.2, size * 0.09), size * 0.012, 0.5):
             pass
 
 
@@ -85,7 +85,7 @@ def una_head(c, mood="half", look=0.35, shut=False, down=False):
         c.facet([(300, 250), (680, 250), (680, 340), (560, 336), (430, 350), (330, 420), (300, 420)], 90, shade)
         c.facet([(592, 320), (690, 320), (690, 720), (548, 720), (590, 640), (606, 560)], 0, shade, 130)
         c.facet([(330, 548), (400, 590), (456, 640), (492, 716), (380, 716), (320, 600)], 250, shade, 120, 0.75)
-        c.facet([(378, 520), (446, 502), (508, 530), (480, 566), (416, 578), (382, 556)], 70, "#c96f5e", 110, 0.75)
+        c.blush(438, 542, 70, 42, "#c96f5e", 0.75, -6)
     c.fresh("una folds")
     c.facet([(500, 560), (508, 560), (482, 592), (474, 624), (472, 596)], 180, shade)
     una_mouth(c, mood)
@@ -225,7 +225,7 @@ def portrait_una(c, soft=False):
         fist(c, 742, 806, 124, 8, FAIR, held=lambda: screwdriver(c, 742 - 8, 800, 8, 1.35))
         cuff = [(800, 990), (782, 930), (770, 872)]
     c.fresh("una cuff")
-    with c.rod(cuff, [140, 132, 112], PLUM, (4, 60, 14), 2.5):
+    with c.woolly(cuff, [140, 132, 112], PLUM, (4, 60, 14), 2.5):
         (x0, y0), (x1, y1) = cuff[-2:]
         at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
         for k in range(7):
@@ -264,15 +264,12 @@ def wrist(hand):
     return rotated(x, y, turn)(-size * 0.66, 0)
 
 
-def knit_arm(c, pts, key, inks=PLUM, widths=(88, 84, 66), rib=PLUM[1]):
+def knit_arm(c, pts, key, inks=PLUM, widths=(88, 84, 66), rib=PLUM[1], fan=True):
     """A sleeve that was measured on somebody larger, with its cuff turned back."""
     c.fresh(key)
-    with c.rod(pts, widths, inks, (40, 40, 8), 2):
-        (x0, y0), (x1, y1) = pts[-2:]
-        at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
-        v = widths[2] / 2 + 7  # no wider than the cuff, or it would paint the rest of a folded arm
-        c.facet([at(-30, -v), at(20, -v), at(20, v), at(-30, v)], 0, rib, alpha=0.75)
-        c.facet([at(-34, -v), at(-30, -v), at(-30, v), at(-34, v)], 0, inks[3])
+    with c.woolly(pts, widths, inks, fan=fan):
+        pass
+    c.cuff(pts, widths[2], rib)
 
 
 def una_shoes(c, near=404, far=508):
@@ -357,31 +354,31 @@ def una(c, pose="mug", mood="half", shut=False):
         if pose == "mug":
             cup, near, far, elbows = (464, 350, 0), (424, 372, 46, -10), (506, 370, 44, 190), ((318, 380), (594, 384))
         else:
-            cup, near, far, elbows = (510, 172, -58), (494, 208, 46, -62), (548, 186, 44, 214), ((342, 366), (628, 316))
-        knit_arm(c, [(532, 264), elbows[1], wrist(far)], "una far arm", PLUM_FAR)
+            cup, near, far, elbows = (510, 172, -58), (494, 208, 46, -62), (548, 186, 44, 214), ((330, 376), (628, 316))
+        knit_arm(c, [(524 + lean, 256), elbows[1], wrist(far)], "una far arm", PLUM_FAR)
         mug(c, *cup)
         c.fresh("una hands")
         c.hand(*far, WRAP, FAIR, back=True)
         c.hand(*near, WRAP, FAIR, back=True)
-        knit_arm(c, [(372, 264) if pose == "mug" else (352, 296), elbows[0], wrist(near)], "una near arm")
+        knit_arm(c, [(384, 250), elbows[0], wrist(near)], "una near arm")
     elif pose in ("tell", "tell2"):
         far = (734, 270, 50, -52) if pose == "tell" else (748, 358, 50, -6)
-        knit_arm(c, [(532, 264), (626, 356) if pose == "tell" else (618, 376), wrist(far)], "una far arm", PLUM_FAR)
+        knit_arm(c, [(524 + lean, 256), (626, 356) if pose == "tell" else (618, 376), wrist(far)], "una far arm", PLUM_FAR)
         c.fresh("una hand")
         c.hand(*far, OPEN if pose == "tell" else [(-0.32, -10, 0.64), (-0.1, -3, 0.78), (0.12, 4, 0.76), (0.33, 12, 0.6)], FAIR, thumb=(-0.1, -0.3, -72, 0.6))
         c.fresh("una fist")
         fist(c, 420, 388, 50, 0, FAIR, held=lambda: mug(c, 440, 374), flip=-1, thumb=None)
-        knit_arm(c, [(372, 264), (312, 384), (388, 392)], "una near arm")
+        knit_arm(c, [(384 + lean, 250), (312, 384), (388, 392)], "una near arm")
     elif tool:  # which end, and whose
         x, y, a = (424, 450, 42) if pose == "tool" else (406, 424, 74)
         tip = rotated(x, y, a)(0, -122)
         far = (tip[0] + 22, tip[1] + 6, 42, 196)
-        knit_arm(c, [(532, 264), (612, 390) if pose == "tool" else (624, 404), wrist(far)], "una far arm", PLUM_FAR)
+        knit_arm(c, [(524 + lean, 256), (612, 390) if pose == "tool" else (624, 404), wrist(far)], "una far arm", PLUM_FAR)
         c.fresh("una fist")
         fist(c, x, y, 48, a, FAIR, held=lambda: screwdriver(c, x, y, a, 0.72, 0 if pose == "tool" else 13), flip=-1)
         c.fresh("una hand")
         c.hand(*far, [(-0.3, -10, 0.52), (-0.1, 0, 0.6), (0.12, 10, 0.54), (0.32, 22, 0.44)], FAIR, thumb=(0.1, 0.34, 28, 0.6), back=True)
-        knit_arm(c, [(372, 264), (316, 394), (x - 32, y + 2 if pose == "tool" else y + 16)], "una near arm")
+        knit_arm(c, [(384, 250), (316, 394), (x - 32, y + 2 if pose == "tool" else y + 16)], "una near arm")
 
 
 KRAFT = ("#b7946c", "#86684f", "#d8ba90", "#5e4639")
@@ -431,11 +428,6 @@ def una_packs(c, pulled):
     with c.cut([(296, 604, 14), (300, 486, 60), (372, 366, 80), (480, 284, 80), (580, 262, 50), (640, 300, 24), (650, 390, 40), (612, 500, 60), (590, 616, 10), (500, 604, 40), (420, 622, 60)], PLUM[0], 2.4):
         c.facet([(660, 300), (700, 640), (440, 640), (450, 560), (540, 440)], 60, PLUM[1], 120)
         c.facet([(280, 640), (280, 470), (360, 340), (480, 260), (600, 240), (600, 286), (490, 312), (396, 390), (336, 490), (328, 640)], 60, PLUM[2])
-        for k in range(12):  # the cable follows the spine
-            t = k / 11
-            x, y = 372 + 176 * t, 520 - 176 * t ** 0.86
-            c.facet([(x - 13, y + 4), (x - 7, y - 2), (x + 9, y - 1), (x + 5, y + 5)], 0, PLUM[1])
-            c.facet([(x - 1, y + 15), (x + 5, y + 10), (x + 9, y - 1), (x + 4, y + 3)], 0, PLUM[1])
         c.facet([(338, 500), (424, 520), (420, 536), (334, 516)], 90, PLUM[1])
         c.facet([(420, 522), (425, 522), (410, 592), (405, 592)], 0, PLUM[1])
         c.facet([(332, 572), (408, 588), (407, 593), (331, 577)], 90, PLUM[1])
@@ -532,7 +524,7 @@ def catriona_face(c, mood="set", look=0, shut=False, dip=0):
         c.facet([(280, 300), (620, 300), (620, 400), (520, 384), (400, 392), (280, 420)], 90, shade)
         c.facet([(546, 330), (640, 330), (640, 700), (500, 700), (540, 630), (562, 540)], 0, shade, 130)
         for side, ink in ((-1, "#d9715f"), (1, "#c2604f")):
-            c.facet([(450 + side * 128, 540), (450 + side * 84, 518), (450 + side * 40, 538), (450 + side * 52, 572), (450 + side * 98, 584), (450 + side * 130, 564)], 70, ink, 100, 0.75)
+            c.blush(450 + side * 88, 550, 54, 38, ink, 0.75)
     c.fresh("catriona freckles")
     for x, y in ((362, 520), (384, 508), (404, 524), (378, 536), (424, 514), (478, 512), (498, 524), (520, 508), (536, 522), (514, 538), (396, 550)):
         c.blot(x, y + dip * 0.4, 3.4, 3.2, "#a9604f")
@@ -586,7 +578,7 @@ def catriona_head(c, mood="set", look=0.5, shut=False, down=False):
     with c.cut([(334, 330, 30), (560, 300, 50), (634, 350, 30), (636, 424, 20), (628, 456, 14), (646, 510, 24), (622, 596, 40), (568, 666, 34), (512, 688, 28), (436, 668, 40), (368, 610, 40), (338, 520, 40)], skin, 2.2):
         c.facet([(300, 290), (660, 290), (660, 390), (540, 378), (430, 390), (320, 430)], 90, shade)
         c.facet([(596, 330), (690, 330), (690, 700), (548, 700), (592, 620), (606, 540)], 0, shade, 120)
-        c.facet([(384, 540), (440, 516), (504, 540), (484, 576), (426, 588), (386, 566)], 70, "#d9715f", 100, 0.75)
+        c.blush(442, 552, 66, 40, "#d9715f", 0.75, -6)
     c.fresh("catriona freckles")
     for x, y in ((430, 524), (456, 510), (478, 526), (446, 540), (500, 516), (612, 506), (626, 518), (470, 552)):
         c.blot(x, y, 3.2, 3, "#a9604f")
@@ -736,7 +728,7 @@ def pencil(c, x, y, turn, k=1.0):
 
 
 def oat_arm(c, pts, key, dark=False):
-    knit_arm(c, pts, key, (OAT[0], OAT[1], OAT[2], OAT[3]), (76, 74, 58), OAT[1])
+    knit_arm(c, pts, key, (OAT[0], OAT[1], OAT[2], OAT[3]), (76, 74, 58), OAT[1], False)
 
 
 def binoculars(c, x, y, k=1.0):
@@ -853,7 +845,7 @@ def effie_head_left(c, look=-0.6):
     c.fresh("effie head")
     with c.cut(q((306, 372, 30), (400, 296, 40), (540, 290, 50), (640, 360, 40), (650, 470, 40), (624, 570, 30), (566, 652, 26), (516, 676, 20), (452, 654, 40), (374, 632, 30), (344, 570, 40), (312, 500, 40)), skin, 2.2):
         c.facet([(540, 300), (680, 300), (680, 690), (440, 690), (506, 610), (520, 480)], 0, shade, 150)
-        c.facet(q((366, 534), (430, 512), (508, 546), (480, 592), (414, 606), (372, 580)), 60, "#cf6a5a", 120, 0.85)
+        c.blush(468, 560, 74, 48, "#cf6a5a", 0.85, 6)
     c.facet(q((474, 566), (482, 564), (456, 604), (458, 636), (446, 606)), 0, shade)
     c.fresh("effie mouth")
     c.facet(q((488, 606), (540, 610), (588, 588), (592, 594), (544, 620), (488, 614)), 90, "#7a333f")
@@ -1069,7 +1061,7 @@ def effie_at_home(c, pose="cup", shut=False):
         with c.cut([(412, 580, 8), (524, 580, 8), (502, 598, 8), (434, 598, 8)], DOOR[2], 1.4):
             c.facet([(472, 560), (560, 560), (560, 620), (464, 620)], 0, DOOR[0])
             c.facet([(400, 576), (540, 576), (540, 584), (400, 584)], 90, "#c3d6c8")
-    moss = lambda pts, key, dark=False: knit_arm(c, pts, key, (MOSS[0], MOSS[1], "#97a068" if dark else MOSS[2], MOSS[3]), (82, 78, 58), MOSS[1])
+    moss = lambda pts, key, dark=False: knit_arm(c, pts, key, (MOSS[0], MOSS[1], "#97a068" if dark else MOSS[2], MOSS[3]), (82, 78, 58), MOSS[1], False)
     moss([(546, 430), elbows[1], wrist(far)], "effie far arm", True)
     c.fresh("effie hands")
     if pose == "tell":

@@ -85,20 +85,24 @@ def ticket(c, x, y, k=1.0, turn=0):
 def portrait_passeuse(c, mood="talk", look=0.55):
     body(c, "boat", OILSKIN, 1.04, 726)
     neck(c, "boat", FRECKLED)
-    c.fresh("boat collar")
-    with c.cut([(372, 728, 14), (478, 812, 60), (590, 720, 14), (640, 786, 20), (500, 880, 60), (336, 796, 20)], SEA[1], 1.8):
-        c.facet([(500, 700), (660, 700), (660, 900), (506, 900)], 0, SEA[3], 130)
-        c.facet([(330, 780), (372, 724), (474, 806), (468, 826), (384, 762)], 90, SEA[0])
-    c.blot(516, 884, 11, 11, STEEL[2])
     # The strap of the ticket bag
     line(c, [(690, 746), (640, 830), (560, 960)], 24, BAG[1])
     line(c, [(686, 746), (636, 830), (554, 960)], 9, BAG[2])
-    deaf(c, 366, 768, 612, 752, 1.12)
+    boat_collar(c)
     boat_head(c, mood, look)
     c.fresh("boat arm")
     cuffed(c, "boat", [(1000, 980), (880, 950), (806, 906)], (OILSKIN[1], OILSKIN[3], OILSKIN[0]), (150, 140, 112), SEA[1])
     tin(c, 744, 790, 1.35)
     fist(c, 748, 842, 104, 196, FRECKLED, None, -1)
+
+
+def boat_collar(c):
+    c.fresh("boat collar")
+    with c.cut([(372, 728, 14), (478, 812, 60), (590, 720, 14), (640, 786, 20), (500, 880, 60), (336, 796, 20)], SEA[1], 1.8):
+        c.facet([(500, 700), (660, 700), (660, 900), (506, 900)], 0, SEA[3], 130)
+        c.facet([(330, 780), (372, 724), (474, 806), (468, 826), (384, 762)], 90, SEA[0])
+    c.blot(516, 884, 11, 11, STEEL[2])
+    deaf(c, 366, 768, 612, 752, 1.12)
 
 
 PASSEUSE = {
@@ -127,25 +131,22 @@ def passeuse(c, pose="rest", mood="smile", shut=False):
         c.facet([(456, 230), (464, 230), (468, 690), (456, 690)], 0, OILSKIN[3])
         for y in (330, 410, 490, 570):
             c.blot(444, y, 8, 8, STEEL[2])
-        for x in (322, 520):
-            c.facet([(x, 520), (x + 86, 516), (x + 86, 532), (x, 536)], 90, OILSKIN[1])
-    c.fresh("boat neck band")
-    with c.cut([(392 + lean, 214, 8), (456 + lean, 262, 40), (524 + lean, 212, 8), (546 + lean, 240, 10), (460 + lean, 296, 40), (370 + lean, 242, 10)], SEA[1], 1.4):
-        pass
+        for x, ink in ((322, OILSKIN[1]), (520, OILSKIN[3])):
+            c.facet([(x, 520), (x + 86, 516), (x + 86, 532), (x, 536)], 90, ink)
+        line(c, [(566 + lean, 210), (500, 390), (398, 520)], 16, BAG[1])
+        line(c, [(561 + lean, 210), (495, 388), (394, 516)], 5, BAG[2])
     # The ticket bag, worn in front, and the roll that never ends
     c.fresh("boat bag")
-    line(c, [(560 + lean, 250), (500, 400), (398, 520)], 15, BAG[1])
     with c.cut([(318, 500, 10), (440, 508, 10), (436, 604, 18), (312, 598, 18)], BAG[0], 1.8):
         c.facet([(396, 490), (460, 490), (460, 620), (400, 620)], 0, BAG[1], 60)
         c.facet([(300, 490), (450, 496), (450, 548), (380, 562), (300, 542)], 90, BAG[2], 90)
         c.blot(376, 556, 9, 9, "#dfb45a")
     for k in range(3):
         c.facet([(332 + k * 5, 560 + k * 26), (362 + k * 5, 562 + k * 26), (360 + k * 5, 584 + k * 26), (330 + k * 5, 582 + k * 26)], 0, "#ecd9a4" if k % 2 == 0 else "#d9c186")
-    deaf(c, 400 + lean, 246, 508 + lean, 242, 0.42)
     with c.small((478, 784), (456 + lean, 228), 0.29, {"tell": 4, "give": 5, "sip": -5}.get(pose, 0), bold=1.4):
         neck(c, "boat", FRECKLED)
+        boat_collar(c)
         boat_head(c, mood, 0.3 if pose != "give" else -0.2, shut)
-    deaf(c, 402 + lean, 250, 402 + lean, 250, 0.4)
     grip = [(-0.3, -6, 0.5), (-0.1, 0, 0.62), (0.12, 4, 0.6), (0.32, 8, 0.46)]
     near, far, elbows = (372, 492, 46, 34), (552, 398, 46, 200), ((286, 420), (646, 430))
     if pose == "tell":
@@ -155,7 +156,7 @@ def passeuse(c, pose="rest", mood="smile", shut=False):
     elif pose == "give":
         near, elbows = (196, 372, 48, 176), ((258, 440), elbows[1])
     dark = (OILSKIN[1], OILSKIN[3], OILSKIN[0], OILSKIN[3])
-    knit_arm(c, [(566 + lean, 296), elbows[1], wrist(far)], "boat far arm", dark, (98, 92, 72), SEA[1])
+    knit_arm(c, [(562 + lean, 282), elbows[1], wrist(far)], "boat far arm", dark, (98, 92, 72), SEA[1])
     tin(c, far[0] - 16, far[1] - 26, 0.62, pose != "sip")
     c.fresh("boat far hand")
     c.hand(*far, grip, FRECKLED, back=True)
@@ -166,7 +167,7 @@ def passeuse(c, pose="rest", mood="smile", shut=False):
         c.hand(*near, OPEN, FRECKLED, thumb=(-0.1, 0.3, 72, 0.6))
     else:
         c.hand(*near, grip, FRECKLED, back=True)
-    knit_arm(c, [(342 + lean, 296), elbows[0], wrist(near)], "boat near arm", OILSKIN, (100, 94, 74), SEA[1])
+    knit_arm(c, [(350 + lean, 274), elbows[0], wrist(near)], "boat near arm", OILSKIN, (100, 94, 74), SEA[1])
 
 
 for suffix, how in PASSEUSE.items():

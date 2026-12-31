@@ -7,7 +7,7 @@ import skia
 import figure
 from brush import ellipse
 from figure import carve, drawing, rotated, run, sleeve
-from people import CORAL, INK, OPEN, STEEL, boot_side, eye
+from people import CORAL, INK, OPEN, STEEL, boot_side, curve, eye
 from people2 import WALE, fist, knit_arm, lids, wrist
 
 figure.DRAWINGS.clear()  # people.py and people2.py bring theirs along
@@ -50,7 +50,7 @@ def face(c, key, skin, cheek="#cf7362", look=0.3, mood="calm", brows=SOOT[0], ag
             c.facet([(300, 250), (680, 250), (680, 340), (560, 336), (430, 350), (330, 420), (300, 420)], 90, shade)
         c.facet([(592, 320), (690, 320), (690, 720), (548, 720), (590, 640), (606, 560)], 0, shade, 130)
         c.facet([(330, 548), (400, 590), (456, 640), (492, 716), (380, 716), (320, 600)], 250, shade, 120, 0.65)
-        c.facet([(378, 520), (446, 502), (508, 530), (480, 566), (416, 578), (382, 556)], 70, cheek, 110, blush)
+        c.blush(438, 542, 72, 42, cheek, blush, -6)
     if age:
         c.fresh(key + " folds")
         c.facet([(500, 560), (508, 560), (482, 592), (474, 624), (472, 596)], 180, shade)
@@ -62,7 +62,8 @@ def face(c, key, skin, cheek="#cf7362", look=0.3, mood="calm", brows=SOOT[0], ag
     if mood == "calm":
         c.facet([(480, 618), (520, 612), (548, 616), (586, 604), (590, 611), (550, 627), (518, 624), (482, 626)], 90, lip)
     elif mood == "smile":
-        c.facet([(470, 604), (480, 606), (520, 628), (560, 628), (594, 596), (602, 590), (598, 606), (562, 640), (518, 640), (476, 616)], 90, lip)
+        c.facet(curve((474, 606, 6), (540, 640, 13), (602, 592, 6)), 90, lip)
+        c.facet(curve((504, 660, 3), (540, 667, 8), (572, 656, 3)), 90, shade)
     elif mood == "grin":
         with c.cut([(466, 598, 4), (530, 612, 30), (602, 584, 4), (590, 630, 20), (552, 654, 20), (506, 648, 24)], "#5e2832", 1):
             c.facet([(460, 590), (530, 604), (610, 576), (604, 606), (534, 630), (474, 616)], 90, "#f3ead9")
@@ -86,7 +87,7 @@ def face(c, key, skin, cheek="#cf7362", look=0.3, mood="calm", brows=SOOT[0], ag
         with c.cut([(538, 404, 8), (566, 400, 8), (586, 440, 14), (604, 470, 14), (642, 536, 14), (620, 564, 12), (558, 562, 12), (532, 538, 12), (548, 470, 30)], ink, 1.8):
             c.facet([(530, 390), (680, 390), (680, 580), (530, 580)], 0, cheek, 0, 0.18)
             c.facet([(566, 390), (670, 500), (670, 580), (600, 580), (614, 544), (588, 484)], 0, shade)
-            c.facet([(536, 396), (558, 396), (580, 460), (612, 536), (586, 540), (556, 476)], 0, light)
+            c.facet([(540, 396), (556, 396), (580, 460), (612, 536), (592, 540), (560, 476)], 0, light, alpha=0.7)
         with c.cut([(584, 552, 3), (610, 546, 5), (618, 554, 5), (594, 562, 4)], deep, 0.7):
             pass
     c.fresh(key + " brows")
@@ -129,10 +130,10 @@ def glasses(c, ink, rings, bridge, arm, w=10, glint=True):
 
 def cuffed(c, key, pts, inks, widths=(140, 132, 112), rib=None):
     c.fresh(key + " cuff")
-    with c.rod(pts, widths, inks, (4, 60, 14), 2.5):
+    with c.woolly(pts, widths, inks, (4, 60, 14), 2.5):
         (x0, y0), (x1, y1) = pts[-2:]
         at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
-        c.facet([at(-36, -90), at(20, -90), at(20, 90), at(-36, 90)], 0, rib or inks[1], 0, 0.7)
+        c.facet([at(-36, -90), at(20, -90), at(20, 90), at(-36, 90)], 0, rib or inks[1], 0, 1 if rib else 0.7)
 
 
 def disk(c, at):
@@ -232,12 +233,11 @@ def hector(c, pose="rest", mood="smile", shut=False):
         with c.cut([(424 + lean, 200), (488 + lean, 200), (506, 330), (520, 720), (424, 720), (416, 330)], "#c9d2cc", 1.2):
             c.facet([(482, 190), (540, 190), (540, 720), (490, 720)], 0, "#8c9a9c")
             c.facet([(450 + lean, 200), (468 + lean, 200), (474, 440), (450, 440)], 0, BRICK[0])
+            c.facet([(400, 536), (540, 536), (540, 720), (400, 720)], 90, WALE[0])
+            c.facet([(486, 536), (540, 536), (540, 720), (490, 720)], 0, WALE[1])
+            c.facet([(400, 530), (540, 530), (540, 548), (400, 548)], 90, WALE[3])
         for x in (330, 548):
             c.facet([(x, 500), (x + 62, 500), (x + 62, 506), (x, 506)], 90, DUST[1])
-        for x, ink, tall in ((338, CORAL[0], 26), (350, STEEL[2], 34), (362, TEAL[0], 24)):
-            c.facet([(x, 330 - tall), (x + 7, 330 - tall), (x + 7, 350), (x, 350)], 0, ink)
-        c.facet([(328, 328), (384, 326), (384, 378), (328, 380)], 0, DUST[1], alpha=0.5)
-        c.facet([(328, 326), (384, 324), (384, 332), (328, 334)], 90, DUST[2])
     down = pose.startswith("type")
     with c.small((470, 780), (454 + lean, 214), 0.28, {"tell": 3, "tell2": -4, "type": 8, "type2": 10}.get(pose, 0), bold=1.5):
         hector_shirt(c)
@@ -256,7 +256,7 @@ def hector(c, pose="rest", mood="smile", shut=False):
     c.fresh("hector hands")
     c.hand(*far, OPEN if pose.startswith("tell") else rest, PINK, back=not pose.startswith("tell"), **(dict(thumb=(-0.1, -0.3, -72, 0.6)) if pose.startswith("tell") else {}))
     c.hand(*near, rest, PINK, back=True)
-    knit_arm(c, [(346, 280), elbows[0], wrist(near)], "hector near arm", inks, (98, 92, 70), DUST[1])
+    knit_arm(c, [(350 + lean, 262), elbows[0], wrist(near)], "hector near arm", inks, (98, 92, 70), DUST[1])
 
 
 for suffix, how in HECTOR.items():
@@ -271,11 +271,13 @@ def hen(c, x, y, k=1.0):
     with c.cut([q(-236, 60, 10), q(-286, -46, 10), q(-250, -40, 6), q(-256, -86, 10), q(-206, -46, 10), q(-140, 30, 40), q(-150, 120, 20)], HEN[1], 2):
         c.facet([q(-280, -60), q(-250, -90), q(-190, 20), q(-220, 40)], 0, HEN[0])
     c.fresh("hen body")
-    with c.cut([q(-230, 40, 40), q(-150, 26, 40), q(-60, 20, 50), q(-34, -90, 40), q(0, -146, 36), q(52, -150, 34), q(74, -110, 24), q(66, -40, 50), q(84, 60, 60), q(50, 170, 60), q(-60, 210, 60), q(-190, 170, 60)], HEN[0], 2.4):
+    with c.cut([q(-214, 40, 50), q(-150, 4, 60), q(-74, 0, 60), q(-42, -70, 40), q(-14, -140, 34), q(44, -154, 34), q(74, -112, 24), q(70, -50, 50), q(104, 40, 70), q(98, 130, 70), q(40, 200, 70), q(-70, 216, 80), q(-176, 168, 70)], HEN[0], 2.4):
         c.facet([q(20, -170), q(110, -170), q(110, 230), q(10, 230), q(40, 60)], 0, HEN[1], 150 * k)
-        c.facet([q(-240, 30), q(-150, 14), q(-60, 10), q(-40, -90), q(-6, -150), q(18, -150), q(-14, -80), q(-26, 40), q(-120, 60), q(-230, 90)], 0, HEN[2])
-        for i in range(4):  # the feathers of the wing, one cut each
-            c.facet([q(-196 + i * 40, 76 + i * 12), q(-160 + i * 40, 70 + i * 12), q(-130 + i * 34, 128 + i * 8), q(-150 + i * 34, 134 + i * 8)], 0, HEN[1])
+        c.facet([q(-250, 40), q(-150, -10), q(-74, -10), q(-48, -80), q(-16, -156), q(12, -156), q(-18, -80), q(-40, 20), q(-130, 30), q(-220, 80)], 0, HEN[2])
+        c.facet(carve([q(-196, 92, 30), q(-150, 46, 40), q(-40, 44, 50), q(24, 84, 40), q(-10, 140, 40), q(-90, 162, 50), q(-170, 142, 10)]), 0, HEN[1])  # the wing, and its feathers laid over the shade
+        with c.cut([q(-206, 72, 10), q(-150, 34, 40), q(-44, 32, 50), q(22, 72, 40), q(-14, 126, 40), q(-90, 146, 40), q(-120, 128, 6), q(-160, 128, 10), q(-168, 102, 6)], HEN[0], 1.4 * k):
+            for i in range(3):
+                c.facet(curve(q(-176 + i * 52, 84 + i * 18, 2), q(-130 + i * 46, 84 + i * 14, 9), q(-70 + i * 34, 66 + i * 10, 2)), 0, HEN[1])
         for i in range(3):
             c.facet([q(-24 + i * 26, -34 + i * 8), q(-12 + i * 26, -36 + i * 8), q(-4 + i * 24, 14), q(-12 + i * 24, 18)], 0, HEN[2])
     c.fresh("hen head")
@@ -331,8 +333,8 @@ def portrait_rhona(c):
     # An indoor hen
     hen(c, 356, 802, 0.92)
     c.fresh("rhona arm")
-    cuffed(c, "rhona", [(70, 1000), (180, 966), (330, 946)], SEA, (150, 140, 110))
-    c.hand(392, 934, 112, -4, [(-0.33, -10, 0.74), (-0.11, -4, 0.86), (0.12, 2, 0.84), (0.34, 8, 0.68)], SALT, back=True)
+    cuffed(c, "rhona", [(40, 990), (170, 940), (300, 896)], SEA, (150, 140, 110))
+    c.hand(366, 878, 112, -12, [(-0.33, -10, 0.74), (-0.11, -4, 0.86), (0.12, 2, 0.84), (0.34, 8, 0.68)], SALT, back=True)
 
 
 RHONA = {
@@ -371,9 +373,6 @@ def rhona(c, pose="rest", mood="smile", shut=False):
             c.facet([(474, 200), (520, 200), (520, 600), (482, 600)], 0, YELLOW[1])
         for y in (330, 390, 450, 510):
             c.blot(414, y, 6, 6, YELLOW[2])
-    c.flat(ellipse(538 + lean, 350, 12, 12), STEEL[1])  # the watch
-    c.flat(ellipse(537 + lean, 349, 8, 8), "#fbf6ea")
-    c.facet([(533 + lean, 322), (542 + lean, 322), (542 + lean, 340), (533 + lean, 340)], 0, STEEL[0])
     with c.small((478, 784), (456 + lean, 226), 0.282, {"tell": 4, "hands": -4, "sip": -7}.get(pose, 0), bold=1.5):
         rhona_neck(c)
         rhona_head(c, mood, 0.4, shut)
@@ -390,13 +389,16 @@ def rhona(c, pose="rest", mood="smile", shut=False):
     if pose == "tea":
         mug(c, 470, 382, 1.15)
     open_far = pose in ("tell", "hands")
-    knit_arm(c, [(556 + lean, 288), elbows[1], wrist(far)], "rhona far arm", (SEA[1], SEA[3], SEA[0], SEA[3]), (92, 86, 64), SEA[3])
+    knit_arm(c, [(554 + lean, 277), elbows[1], wrist(far)], "rhona far arm", (SEA[1], SEA[3], SEA[0], SEA[3]), (92, 86, 64), SEA[3])
+    c.facet([(518 + lean, 292), (527 + lean, 292), (527 + lean, 312), (518 + lean, 312)], 0, STEEL[0])  # the watch
+    c.flat(ellipse(523 + lean, 322, 12, 12), STEEL[1])
+    c.flat(ellipse(522 + lean, 321, 8, 8), "#fbf6ea")
     c.fresh("rhona hands")
     c.hand(*far, OPEN if open_far else grip, SALT, back=not open_far, **(dict(thumb=(-0.1, -0.3, -72, 0.6)) if open_far else {}))
     if pose == "sip":
         mug(c, 492, 246, 0.95)
     c.hand(*near, OPEN if pose == "hands" else grip, SALT, back=pose != "hands", **(dict(thumb=(-0.1, -0.3, -72, 0.6)) if pose == "hands" else {}))
-    knit_arm(c, [(346 + lean, 290), elbows[0], wrist(near)], "rhona near arm", SEA, (94, 88, 66), SEA[1])
+    knit_arm(c, [(358 + lean, 272), elbows[0], wrist(near)], "rhona near arm", SEA, (94, 88, 66), SEA[1])
 
 
 for suffix, how in RHONA.items():
@@ -462,6 +464,8 @@ def foam(c, x, y):
 def murdo_head(c, mood="grin", look=0.4, shut=False, down=False, music=True):
     """music: the headphones are on his ears. Otherwise they hang round his neck, and still play."""
     with c.moved(4, 4, 4, (470, 700), 0.84, 1.03):
+        if music:  # the other one, on the ear that does not show
+            c.flat(ellipse(662, 440, 26, 50), "#a34a1f")
         c.fresh("murdo hairback")
         with c.cut([(340, 520, 14), (292, 520, 14), (262, 430, 30), (262, 330, 50), (330, 240, 60), (460, 196, 60), (590, 210, 60), (660, 300, 40), (664, 390, 10), (480, 400)], GREY[1], 2.4):
             pass
@@ -476,8 +480,8 @@ def murdo_head(c, mood="grin", look=0.4, shut=False, down=False, music=True):
             c.facet([(256, 420), (258, 324), (314, 230), (380, 190), (340, 260), (300, 340), (290, 400)], 0, "#cdb8a2")
         if music:
             c.fresh("murdo headphones")  # of the kind that comes free with the player, with orange foam
-            line(c, [(300, 430), (290, 300), (372, 158), (500, 126), (620, 170), (672, 300), (664, 380)], 15, SOOT[0])
-            line(c, [(302, 420), (296, 306), (374, 168), (440, 142)], 5, STEEL[1])
+            line(c, [(296, 430), (270, 300), (350, 168), (484, 136), (606, 166), (668, 280), (668, 396)], 15, SOOT[0])
+            line(c, [(294, 420), (274, 306), (352, 176), (430, 150)], 5, STEEL[1])
             foam(c, 297, 462)
     if not music:
         c.fresh("murdo headphones")
@@ -498,7 +502,7 @@ def portrait_murdo(c):
             c.facet([(200, 760 + k * 44), (800, 760 + k * 44), (800, 765 + k * 44), (200, 765 + k * 44)], 90, YELLOW[0] if k % 2 else TEAL[2], alpha=0.5)
     murdo_neck(c)
     murdo_head(c)
-    line(c, [(296, 520), (286, 640), (330, 780), (324, 990)], 6, SOOT[0])
+    line(c, [(348, 496), (318, 620), (344, 780), (324, 990)], 6, SOOT[0])
     at = rotated(700, 790, -20)
     shuttle(c, at)
     line(c, [at(80, 0), (840, 828), (862, 910), (846, 990)], 6, CORAL[0])
@@ -583,7 +587,7 @@ def murdo(c, turn=0, pose="weave", mood="smile", music=True, shut=False):
     with c.small((478, 800), (416 + lean, 226), 0.262, {"tell": -5, "show": 4}.get(pose, 5 if music else -2) + (2 if turn in (90, 270) and music else 0), bold=1.5):
         murdo_neck(c)
         murdo_head(c, mood, 0.4, shut, music, music)
-    line(c, [(372 + lean, 200), (330 + lean, 300), (318, 420), (340, 500)] if music else [(396 + lean, 246), (380 + lean, 330), (340, 430), (342, 500)], 3, SOOT[0])
+    line(c, [(387 + lean, 146), (366 + lean, 200), (330 + lean, 300), (318, 420), (340, 500)] if music else [(396 + lean, 246), (380 + lean, 330), (340, 430), (342, 500)], 3, SOOT[0])
     c.fresh("murdo player")  # clipped to his belt
     c.facet([(322, 470), (362, 470), (362, 524), (322, 524)], 0, SEA[0])
     c.facet([(329, 477), (355, 477), (355, 499), (329, 499)], 0, "#c9d2cc")
@@ -634,8 +638,8 @@ def agnes_head(c, mood="calm", look=0.1, shut=False, down=False):
         c.fresh("agnes hair")
         with c.cut([(350, 470, 8), (338, 420, 14), (306, 398, 20), (272, 430, 20), (276, 520, 20), (300, 566, 14), (250, 552, 30), (228, 460, 50), (230, 344, 60), (296, 226, 60), (430, 172, 60), (576, 184, 60), (664, 282, 50), (676, 404, 16), (652, 430, 6), (642, 350, 30), (590, 290, 50), (520, 268, 20), (450, 300, 60), (388, 372, 50)], CROP[0], 2):
             c.facet([(570, 160), (700, 160), (700, 440), (640, 440), (630, 320), (590, 230)], 0, CROP[1], 160)
-            for tri in ([(520, 270), (536, 274), (440, 210), (390, 226)], [(396, 356), (430, 316), (360, 270), (300, 330)], [(262, 430), (290, 396), (276, 340), (250, 380)]):  # combed back, in three
-                c.facet(tri, 0, CROP[1])
+            for strand in (((610, 262, 3), (424, 206, 12), (246, 392, 5)), ((520, 270, 3), (392, 256, 15), (256, 430, 6)), ((424, 322, 3), (346, 326, 13), (268, 460, 5))):  # combed back, in three
+                c.facet(curve(*strand), 0, CROP[1])
             c.facet([(222, 470), (224, 340), (290, 220), (420, 166), (500, 168), (360, 226), (280, 320), (252, 440), (258, 540)], 0, CROP[2])
         for pts, w in (([(352, 440), (334, 520), (350, 600), (338, 650)], (9, 8, 6, 2)), ([(660, 400), (674, 470), (660, 540)], (8, 6, 2)), ([(230, 552), (214, 610), (228, 650)], (8, 6, 2))):  # those that would not stay
             with c.rod(pts, w, (CROP[0], CROP[1], CROP[2]), (1, 20, 1), 0.6):
@@ -708,7 +712,7 @@ def agnes_sits(c, pose="work", mood="calm", shut=False, down=False, k=0):
         far, elbow = ((660, 356, 40, -48), (588, 430)) if not k else ((654, 396, 40, -14), (580, 446))
     else:
         far, elbow = (582, 424, 36, 188), (604, 440)
-    slim([(508 + bow, 330), elbow, wrist(far)], "agnes far arm", True)
+    slim([(520 + bow, 322), elbow, wrist(far)], "agnes far arm", True)
     c.fresh("agnes hands")
     if pose == "tell":
         c.hand(*far, OPEN, PALE, thumb=(-0.1, -0.3, -72, 0.6))
@@ -717,7 +721,7 @@ def agnes_sits(c, pose="work", mood="calm", shut=False, down=False, k=0):
     x, y = 462 + k * 5, 404 + k * 2
     line(c, [(x - 6, y - 4), (x + 54, y + 10)], 5, STEEL[2])
     c.hand(x - 18, y + 4, 36, 12, WRAP, PALE, back=True)
-    slim([(366 + bow, 332), (330, 446), (x - 40, y + 2)], "agnes near arm")
+    slim([(371 + bow, 316), (330, 446), (x - 40, y + 2)], "agnes near arm")
 
 
 for suffix, how in AGNES.items():
@@ -749,7 +753,7 @@ def donnie_head(c, mood="calm", look=0.9, shut=False, down=False):
         c.fresh("donnie beard")
         with c.cut([(330, 500, 10), (352, 540, 20), (420, 590, 40), (470, 594, 14), (530, 584, 16), (596, 574, 14), (630, 540, 10), (640, 590, 20), (606, 686, 26), (550, 726, 20), (486, 722, 28), (396, 668, 40), (336, 584, 40)], SOOT[0], 2):
             c.facet([(570, 540), (680, 540), (680, 740), (550, 740), (590, 650)], 0, SOOT[1])
-            c.facet([(326, 500), (350, 530), (410, 600), (470, 660), (440, 690), (350, 600)], 250, SOOT[2], 70, 0.6)
+            c.facet([(322, 490), (346, 520), (380, 600), (440, 664), (520, 706), (520, 740), (440, 720), (340, 620)], 0, SOOT[2], alpha=0.55)
             with c.cut([(484, 616, 6), (532, 606, 12), (586, 600, 6), (574, 622, 10), (530, 632, 14)], "#8f4a45", 1):
                 c.facet([(480, 612), (590, 598), (590, 608), (530, 616), (480, 620)], 90, "#5e2832")
         c.fresh("donnie scarf")  # tied at seven, untied when the last plate is dry
@@ -792,7 +796,7 @@ def donnie(c, pose="rest", mood="smile", shut=False):
     chop = pose.startswith("chop")
     trousers(c, "donnie", SLATE, 336, 584)
     c.fresh("donnie shirt")
-    with c.cut([(384 + lean, 222, 12), (524 + lean, 222, 12), (606 + lean, 252, 44), (636, 360, 60), (624, 520, 60), (610, 690, 12), (456, 704, 60), (300, 690, 12), (292, 520, 60), (280, 360, 60), (308 + lean, 252, 44)], BRICK[0], 2.2):
+    with c.cut([(384 + lean, 222, 12), (524 + lean, 222, 12), (606 + lean, 252, 44), (636, 360, 60), (612, 500, 60), (590, 600, 12), (456, 610, 60), (322, 600, 12), (302, 500, 60), (280, 360, 60), (308 + lean, 252, 44)], BRICK[0], 2.2):
         c.facet([(530, 190), (690, 190), (690, 720), (566, 720), (556, 420)], 0, BRICK[1], 180)
         c.facet([(250, 190), (376, 210), (328, 280), (312, 380), (316, 720), (240, 720)], 0, BRICK[2])
     c.fresh("donnie bib")
@@ -821,12 +825,12 @@ def donnie(c, pose="rest", mood="smile", shut=False):
         c.facet([(x - 86, y - 6), (x + 6, y - 16), (x + 6, y - 8), (x - 80, y + 1)], 90, STEEL[2])
     if pose == "offer":
         taco(c, 770, 312, 0.52)
-    knit_arm(c, [(566, 290), elbows[1], wrist(far)], "donnie far arm", (BRICK[1], BRICK[3], BRICK[0], BRICK[3]), (100, 92, 70), BRICK[3])
+    knit_arm(c, [(566 + lean, 284), elbows[1], wrist(far)], "donnie far arm", (BRICK[1], BRICK[3], BRICK[0], BRICK[3]), (100, 92, 70), BRICK[3])
     c.fresh("donnie hands")
     wide = pose == "tell"
     c.hand(*far, OPEN if wide else rest, OLIVE, back=not wide, **(dict(thumb=(-0.1, -0.3, -72, 0.6)) if wide else {}))
     c.hand(*near, rest, OLIVE, back=True)
-    knit_arm(c, [(340, 292), elbows[0], wrist(near)], "donnie near arm", BRICK, (102, 94, 70), BRICK[1])
+    knit_arm(c, [(350 + lean, 272), elbows[0], wrist(near)], "donnie near arm", BRICK, (102, 94, 70), BRICK[1])
 
 
 for suffix, how in DONNIE.items():

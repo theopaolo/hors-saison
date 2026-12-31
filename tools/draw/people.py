@@ -6,7 +6,7 @@ from contextlib import contextmanager, nullcontext
 
 import skia
 
-from brush import ellipse
+from brush import ellipse, toward
 from figure import bend, drawing, rotated, run, sleeve
 
 # Inks come as: ink, shade, light, and sometimes the inside of a fold.
@@ -57,7 +57,7 @@ def iain_head(c, mood=1, wind=0.0, shut=False):
     with c.cut([(304, 290), (650, 290), (654, 364, 16), (640, 394, 14), (660, 446, 26), (648, 540, 20), (560, 700, 30), (420, 690, 40), (330, 590, 40), (300, 470, 30)], skin, 2.5):
         c.facet([(290, 280), (670, 280), (670, 326), (540, 340), (400, 350), (290, 384)], 90, shade)
         c.facet([(572, 330), (690, 330), (690, 620), (560, 620)], 0, shade, 130)
-        c.facet([(386, 476), (470, 448), (546, 470), (524, 500), (452, 540), (404, 520)], 80, "#c25a4b", 120, 0.85)
+        c.blush(462, 494, 86, 46, "#c25a4b", 0.85, -6)
     # He has looked into the wind for so long that one eye stays half shut
     c.fresh("iain eyes")
     look = 0.25 if mood == 1 else -0.9  # he checks that the sea is not listening
@@ -146,8 +146,8 @@ def iain_front(c, mood=1, wind=0.0):
     with c.cut([(306, 290), (650, 290), (654, 380, 16), (650, 470, 30), (626, 590, 40), (540, 696, 40), (416, 696, 40), (330, 590, 40), (306, 470, 30), (302, 380, 16)], skin, 2.5):
         c.facet([(290, 280), (670, 280), (670, 344), (560, 350), (480, 336), (396, 350), (290, 350)], 90, shade)
         c.facet([(592, 330), (690, 330), (690, 620), (580, 620)], 0, shade, 130)
-        c.facet([(330, 480), (398, 452), (440, 476), (426, 512), (372, 536), (340, 516)], 80, "#c25a4b", 110, 0.85)
-        c.facet([(626, 480), (558, 452), (516, 476), (530, 512), (584, 536), (616, 516)], 80, "#b04f45", 110, 0.85)
+        c.blush(384, 496, 62, 44, "#c25a4b", 0.85)
+        c.blush(574, 496, 60, 44, "#b04f45", 0.85)
     c.fresh("iain eyes")
     with c.cut([(372, 424, 2), (392, 411, 8), (420, 413, 8), (436, 423, 2), (404, 428, 8)], "#eadcc8", 0.6):
         c.blot(407, 418, 9, 9, INK, rough=0.03)
@@ -203,7 +203,7 @@ def iain_head_left(c, mood=1, wind=0.0, shut=False):
     with c.cut(q((304, 290), (650, 290), (654, 364, 16), (640, 394, 14), (660, 446, 26), (648, 540, 20), (560, 700, 30), (420, 690, 40), (330, 590, 40), (300, 470, 30)), skin, 2.5):
         c.facet(q((290, 280), (670, 280), (670, 326), (540, 340), (400, 350), (290, 384)), 90, shade)
         c.facet([(574, 330), (690, 330), (690, 620), (586, 620), (600, 470)], 0, shade, 130)
-        c.facet(q((386, 476), (470, 448), (546, 470), (524, 500), (452, 540), (404, 520)), 80, "#c25a4b", 120, 0.85)
+        c.blush(494, 494, 86, 46, "#c25a4b", 0.85, 6)
     c.fresh("iain eyes")
     look = -0.25 if mood == 1 else 0.9
     if shut:
@@ -277,7 +277,7 @@ def portrait_iain(c, mood=1):
     else:  # and the one that keeps it from the wind
         c.hand(752, 640, 146, -98, [(-0.32, -5, 0.66), (-0.1, -2, 0.8), (0.12, 1, 0.78), (0.33, 5, 0.64)], RUDDY, thumb=(-0.2, -0.24, -34, 0.6), back=True)
         cuff = [(800, 960), (796, 850), (768, 742)]
-    with c.rod(cuff, [128, 118, 96], NAVY, (4, 60, 14), 2.5):
+    with c.woolly(cuff, [128, 118, 96], NAVY, (4, 60, 14), 2.5):
         (x0, y0), (x1, y1) = cuff[-2:]
         at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
         c.facet([at(-34, -80), at(20, -80), at(20, 80), at(-34, 80)], 0, NAVY[1], 200, 0.8)
@@ -322,7 +322,7 @@ def calum_head(c, near=False, shut=False):
         c.facet([(480, 360), (640, 360), (640, 640), (470, 740), (452, 640), (500, 520)], 0, shade, 260)
         c.facet([(290, 280), (630, 280), (630, 384), (480, 372), (290, 384)], 90, shade)
         c.facet([(290, 672), (330, 648), (384, 636), (430, 652), (520, 604), (596, 520), (580, 650), (480, 740), (400, 770), (290, 770)], 90, "#8b6b64", 330, 0.75)  # four days without a razor
-        c.facet([(376, 490), (420, 464), (480, 462), (470, 492), (420, 530), (386, 528)], 70, "#a9594b", 100, 0.75)
+        c.blush(432, 498, 74, 44, "#a9594b", 0.6, -14)
         c.facet([(326, 400), (342, 404), (318, 452), (302, 482), (258, 540), (230, 540), (280, 480), (284, 456)], 0, light)
         c.facet([(240, 552), (300, 534), (344, 524), (350, 562), (300, 572), (240, 572)], 90, shade)
         c.facet([(348, 566), (360, 566), (374, 624), (362, 654), (360, 616)], 0, shade)
@@ -374,7 +374,7 @@ def calum_head_right(c, near=False, shut=False):
         c.facet([(350, 280), (690, 280), (690, 384), (500, 372), (350, 384)], 90, shade)
         c.facet([(664, 380), (760, 380), (760, 580), (690, 760), (620, 700), (634, 620), (636, 500), (650, 440)], 0, shade, 170, 0.8)
         c.facet(q((290, 672), (330, 648), (384, 636), (430, 652), (520, 604), (596, 520), (580, 650), (480, 740), (400, 770), (290, 770)), 90, "#8b6b64", 330, 0.75)
-        c.facet(q((376, 490), (420, 464), (480, 462), (470, 492), (420, 530), (386, 528)), 70, "#a9594b", 100, 0.75)
+        c.blush(548, 498, 74, 44, "#a9594b", 0.6, 14)
         c.facet(q((336, 400), (352, 404), (330, 452), (318, 482), (276, 536), (256, 530), (296, 480), (300, 456)), 0, light, alpha=0.8)
         c.facet(q((240, 552), (300, 534), (344, 524), (350, 562), (300, 572), (240, 572)), 90, "#7f5449")
         c.facet(q((348, 566), (360, 566), (374, 624), (362, 654), (360, 616)), 0, shade)
@@ -427,8 +427,8 @@ def calum_face(c, yaw=0, look=0, shut=False, dip=0):
         c.facet([(240, 280), (760, 280), (760, 396), (600, 388), (450, 380), (300, 388), (240, 396)], 90, shade)
         c.facet(q((96, 380, 110), (260, 380, 110), (260, 760, 110), (50, 760, 130), (78, 640, 130), (112, 560, 120)), 0, shade, 170)
         c.facet(q((-190, 560, -50), (-128, 612, 60), (-62, 618, 160), (0, 598, 190), (62, 618, 160), (128, 612, 110), (190, 560, 110), (170, 770, 110), (-170, 770, 60)), 90, "#8b6b64", 330, 0.75)
-        c.facet(q((-146, 486, 20), (-104, 462, 90), (-62, 480, 140), (-70, 512, 140), (-112, 536, 90), (-140, 526, 30)), 70, "#a9594b", 100, 0.75)
-        c.facet(q((146, 486, 100), (104, 462, 120), (62, 480, 140), (70, 512, 140), (112, 536, 120), (140, 526, 100)), 70, "#994f45", 100, 0.75)
+        c.blush(450 - 104 * k + 90 * s, 498, 44 * k + 6, 40, "#a9594b", 0.7)
+        c.blush(450 + 104 * k + 120 * s, 498, 44 * k + 6, 40, "#994f45", 0.7)
     # A face that has been told a great deal and has kept it
     c.fresh("calum folds")
     for side in (-1, 1)[:2 - (yaw > 30)]:
@@ -527,7 +527,7 @@ def effie_head(c, open_eyes=False, shut=False):
     c.fresh("effie head")
     with c.cut([(306, 372, 30), (400, 296, 40), (540, 290, 50), (640, 360, 40), (650, 470, 40), (624, 570, 30), (566, 652, 26), (516, 676, 20), (452, 654, 40), (374, 632, 30), (344, 570, 40), (312, 500, 40)], skin, 2.2):
         c.facet([(604, 330), (690, 330), (690, 690), (560, 690), (618, 570)], 0, shade, 130)
-        c.facet([(366, 534), (430, 512), (508, 546), (480, 592), (414, 606), (372, 580)], 60, "#d5705f", 120, 0.85)
+        c.blush(432, 560, 74, 48, "#d5705f", 0.85, -6)
     c.facet([(474, 566), (482, 564), (456, 604), (458, 636), (446, 606)], 180, shade)
     c.fresh("effie mouth")
     c.facet([(486, 604), (540, 610), (592, 580), (598, 573), (596, 590), (544, 622), (488, 614)] if open_eyes else [(486, 612), (530, 600), (590, 596), (592, 603), (532, 610), (488, 620)], 90, "#7a333f")
@@ -660,7 +660,7 @@ def boot_side(c, x, y, turn=0, far=False, inks=None, tall=46):
     c.fresh("boot side")
     at = rotated(x, y, turn)
     ink = inks or BOOTS
-    ink = (ink[1], "#1f1920", ink[0]) if far else ink
+    ink = (ink[1], toward(ink[1], -0.3), ink[0]) if far else ink
     with c.cut([at(-24, -tall, 5), at(23, -tall, 5), at(24, -8, 14), at(64, 8, 14), at(70, 28, 6), at(-28, 28, 6)], ink[0], 1.2):
         c.facet([at(2, -tall - 20), at(40, -tall - 20), at(40, -10), at(90, 10), at(90, 40), at(30, 40), at(8, 8)], turn, ink[1], 110)
         c.facet([at(-40, -tall - 20), at(-15, -tall - 20), at(-15, 0), at(-20, 40), at(-40, 40)], turn, ink[2])
@@ -671,7 +671,7 @@ def boot_side(c, x, y, turn=0, far=False, inks=None, tall=46):
 def boot_front(c, x, y, far=False, inks=None, tall=46):
     """The toes come at you."""
     c.fresh("boot front")
-    ink = (inks[1], "#1f1920", inks[0]) if far else inks
+    ink = (inks[1], toward(inks[1], -0.3), inks[0]) if far else inks
     with c.cut([(x - 24, y - tall, 5), (x + 24, y - tall, 5), (x + 25, y - 6, 14), (x + 33, y + 14, 12), (x + 31, y + 30, 6), (x - 31, y + 30, 6), (x - 33, y + 14, 12), (x - 25, y - 6, 14)], ink[0], 1.2):
         c.facet([(x + 3, y - tall - 20), (x + 50, y - tall - 20), (x + 50, y + 40), (x + 8, y + 40), (x + 8, y)], 0, ink[1], 90)
         c.facet([(x - 50, y - tall - 20), (x - 15, y - tall - 20), (x - 16, y - 4), (x - 25, y + 16), (x - 50, y + 40)], 0, ink[2])
@@ -688,7 +688,7 @@ INDEX = [(-0.3, -4, 0.95), (-0.1, 6, 0.24), (0.12, 6, 0.2), (0.32, 8, 0.16)]
 LOOSE = [(-0.3, 0, 0.4), (-0.1, 4, 0.5), (0.12, 8, 0.5), (0.32, 12, 0.4)]
 # What his hands say. far, near: elbow and wrist of each arm. Then each hand: where, how big, which way, its fingers, and the rest.
 IAIN = {
-    "": dict(far=[(622, 384), (713, 313)], fh=(734, 292, 52, -42, OPEN, (-0.1, -0.3, -84, 0.62)), near=[(302, 378), (366, 468)], nh=(396, 482, 54, 12, [(-0.32, -24, 0.6), (-0.1, -8, 0.74), (0.12, 4, 0.72), (0.33, 16, 0.56)], (-0.1, -0.3, -80, 0.6)), sway=0, tilt=3),  # this big
+    "": dict(far=[(622, 384), (713, 313)], fh=(734, 292, 52, -42, OPEN, (-0.1, -0.3, -84, 0.62)), near=[(302, 378), (366, 468)], nh=(396, 482, 54, 12, LOOSE, (-0.1, -0.3, -50, 0.5)), sway=0, tilt=3),  # this big
     "-2": dict(far=[(646, 330), (640, 210)], fh=(640, 184, 54, -88, INDEX, (0.0, -0.24, 24, 0.5)), near=[(278, 356), (344, 452)], nh=(368, 474, 50, 40, LOOSE, None), sway=6, tilt=0),  # listen
     "-3": dict(far=[(592, 380), (506, 444)], near=[(310, 382), (404, 446)], sway=-4, tilt=-4, mood=2, bib=True),  # nobody to talk to, hands in the bib, watching the crossing
     "-3-2": dict(far=[(592, 380), (506, 444)], near=[(310, 382), (404, 446)], sway=-7, tilt=-7, mood=2, bib=True, shut=True),
@@ -724,51 +724,53 @@ def iain(c, far, near, fh=None, nh=None, sway=0, tilt=0, mood=1, bib=False, left
             boot_side(c, x, y, far=back, inks=RUBBER, tall=80)
 
     def sleeved(pts, key):
+        (x, y), (u, v) = pts[:2]  # it turns in the shoulder like a ball
+        L = math.dist(*pts[:2])
+        pts = [(x - (u - x) / L * 34, y - (v - y) / L * 34), *pts[1:]]
         c.fresh(key)
-        with c.rod(pts, [84, 78, 58], NAVY, (38, 40, 8), 1.8):
-            (x0, y0), (x1, y1) = pts[-2:]
-            at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
-            c.facet([at(-18, -50), at(20, -50), at(20, 50), at(-18, 50)], 0, NAVY[1], alpha=0.8)
+        with c.woolly(pts, [84, 78, 58], NAVY, (38, 40, 8), 1.8, fan=True):
+            pass
+        c.cuff(pts, 58, NAVY[1], 24, NAVY[3])
 
     def hand(x, y, size, turn, fingers, thumb):
         with looking_back(c, 458) if left else nullcontext():
             c.hand(x, y, size, turn, fingers, RUDDY, thumb=thumb, back=thumb is None)
 
     def far_arm():
-        sleeved([((386 if left else 530) + sway * 0.6, 262), *far], "far sleeve")
+        sleeved([((372 if left else 534) + sway * 0.8, 262), *far], "far sleeve")
         if fh:
             hand(*fh)
 
     front = bib or far[1][1] < 220 or abs(far[1][0] - 458) < 182  # the arm passes before the bib, or behind it
     with c.moved(0, dip):
         c.fresh("iain barrel")
-        with c.cut([(396 + sway, 212), (508 + sway, 212), (566 + sway, 242, 40), (582, 350, 60), (576, 520), (332, 520), (326, 350, 60), (338 + sway, 242, 40)], NAVY[0], 2.2):
+        with c.cut([(400 + sway, 210), (508 + sway, 210), (563 + sway, 238, 44), (574, 350, 60), (566, 470), (344, 470), (334, 350, 60), (343 + sway, 238, 44)], NAVY[0], 2.2):
             c.facet([(490, 190), (620, 190), (620, 540), (520, 540), (500, 360)], 0, NAVY[1], 190)
             c.facet([(300, 190), (392, 200), (358, 260), (346, 360), (352, 540), (300, 540)], 0, NAVY[2])
         if not front:
             far_arm()
         # Oilskins held up by hope
         c.fresh("iain oilskins")
-        with c.cut([(378, 336, 8), (526, 336, 8), (556, 470, 30), (578, 600, 60), (570, 804, 10), (472, 808, 10), (456, 640, 6), (438, 808, 10), (336, 804, 10), (328, 600, 60), (350, 470, 30)], OILSKIN[0], 2.2):
+        with c.cut([(386, 336, 8), (522, 336, 8), (534, 392, 30), (576, 428, 14), (582, 600, 60), (572, 804, 10), (472, 808, 10), (456, 640, 6), (438, 808, 10), (336, 804, 10), (326, 600, 60), (332, 428, 14), (374, 392, 30)], OILSKIN[0], 2.2):
             c.facet([(480, 320), (620, 320), (620, 830), (520, 830), (508, 640), (486, 540)], 0, OILSKIN[1], 260)
             c.facet([(456, 590), (456, 830), (404, 830), (430, 690)], 180, OILSKIN[1], 80)
-            c.facet([(300, 830), (300, 560), (330, 470), (366, 330), (390, 330), (366, 470), (346, 600), (354, 830)], 0, OILSKIN[2])
+            c.facet([(300, 830), (300, 420), (360, 330), (398, 330), (388, 400), (352, 440), (344, 600), (354, 830)], 0, OILSKIN[2])
             c.facet([(330, 742), (440, 756), (440, 764), (330, 752)], 90, OILSKIN[1])
             c.facet([(476, 756), (584, 742), (584, 752), (476, 764)], 90, OILSKIN[3], alpha=0.6)
             if bib:
                 c.facet([(404, 420), (510, 420), (506, 430), (408, 430)], 90, OILSKIN[3])
-        for x0, x1, ink in ((386 + sway, 396, OILSKIN[0]), (520 + sway, 512, OILSKIN[1])):
-            with c.cut(sleeve([(x0, 216), (x1, 352)], [26, 26], (3, 3, 3)), ink, 1):
-                c.facet([(x0 - 30, 200), (x0 - 6, 200), (x1 - 6, 370), (x1 - 30, 370)], 0, OILSKIN[2])
-            c.blot(x1, 346, 7, 7, OILSKIN[3])
         if front:
             far_arm()
+        if nh:
+            hand(*nh)
+        sleeved([((534 if left else 372) + sway * 0.8, 262), *near], "near sleeve")
+        for x0, x1, ink in ((402 + sway, 402, OILSKIN[0]), (504 + sway, 508, OILSKIN[1])):
+            with c.cut(sleeve([(x0, 212), (x1, 352)], [24, 24], (3, 3, 3)), ink, 1):
+                c.facet([(x0 - 30, 200), (x0 - 6, 200), (x1 - 6, 370), (x1 - 30, 370)], 0, OILSKIN[2])
+            c.blot(x1, 346, 7, 7, OILSKIN[3])
         with c.small((478, 716), (456 + sway * 1.4, 214), 0.235, tilt):
             gansey_collar(c)
             (iain_head, iain_front, iain_head_left)[face](c, mood, wind, **how)
-        if nh:
-            hand(*nh)
-        sleeved([((544 if left else 372) + sway * 0.6, 262), *near], "near sleeve")
 
 
 for suffix, how in IAIN.items():
@@ -799,10 +801,12 @@ def calum(c, near=False, nod=0, shut=False, wind=0, lean=0, hands=None, yaw=None
         with c.rod([(x - 8 - lean, 640), (x - 2 - (lean * 1.6 if far else 0), 730), (x, 800)], [72, 66, 58], ink, (4, 60, 5)):
             pass
     with c.moved(-lean * 1.2, abs(lean) * 0.3, lean * 0.18, (330, 740)):
-        if open and not hands:  # the other arm, its hand in the pocket
+        rub = {None: 0, 0: 0, 1: -11, 2: 11}[hands]
+        shaded = (WAX[1], toward(WAX[1], -0.24), toward(WAX[1], 0.1))
+        if hands:
             c.fresh("calum far arm")
-            with c.cut(sleeve([(376 + open * 34, 272), (426 + open * 36, 392), (408 + open * 22, 508)], [90, 82, 66]), "#5c5e3b", 2):
-                c.facet([(300, 240), (404 + open * 34, 240), (436 + open * 36, 392), (410 + open * 22, 520), (300, 520)], 0, WAX[3], alpha=0.5)
+            with c.woolly([(372, 300), (384, 416), (440, 440 - rub)], [84, 74, 56], shaded):
+                pass
         # A coat that has been out in it since 1971
         c.fresh("calum coat")
         o = open * 26
@@ -823,7 +827,12 @@ def calum(c, near=False, nod=0, shut=False, wind=0, lean=0, hands=None, yaw=None
                 pass
         with c.rod([(368 - o, 490), (382 - o, 528), (376 - o, 560)], [8, 8, 5], TWINE, (2, 30, 2), 0.6):
             pass
-        rub = {None: 0, 0: 0, 1: -11, 2: 11}[hands]
+        if open and not hands:  # the other arm, its hand in the pocket
+            c.fresh("calum far arm")
+            with c.woolly([(384 + open * 12, 262), (416 + open * 36, 390), (376 + open * 22, 530)], [84, 80, 60], shaded):
+                pass
+            with c.cut([(350 + open * 20, 526, 4), (408 + open * 24, 518, 4), (410 + open * 24, 598, 8), (354 + open * 20, 604, 8)], WAX[1], 1):
+                c.facet([(340, 520), (440, 510), (440, 526), (340, 540)], 90, WAX[0])
         with looking_back(c, 430):
             if hands:  # the other hand, which was in the pocket
                 c.hand(392, 438 - rub, 48, 208, FLAT, WEATHERED, thumb=(0.0, 0.26, 60, 0.5))
@@ -835,10 +844,9 @@ def calum(c, near=False, nod=0, shut=False, wind=0, lean=0, hands=None, yaw=None
                 c.hand(400, 430 + rub, 50, 188, FLAT, WEATHERED, back=True)
         reach = {None: [(308 - o * 0.7, 282 + o * 0.4), (390 - o * 0.7, 414), (528, 428)], 0: [(308, 282), (378, 414), (484, 412)]}.get(hands, [(308, 282), (338, 416), (432, 434 + rub)])
         c.fresh("calum arm")
-        with c.rod(reach, [88, 78, 58], WAX, (40, 40, 8), 2):
-            (x0, y0), (x1, y1) = reach[-2:]
-            at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
-            c.facet([at(-18, -46), at(12, -46), at(12, 46), at(-18, 46)], 0, WAX[1], alpha=0.8)
+        with c.woolly(reach, [88, 78, 58], WAX, side=1):
+            pass
+        c.cuff(reach, 58, WAX[1], 22)
         with c.small((390, 780), (340 + o * 0.3, 250), 0.262, nod - 4 if yaw is None else nod * 0.3):
             calum_neck(c, True)
             collar = [(208, 760, 50), (220, 620, 24), (294, 610, 24), (390, 744, 70), (524, 752, 24), (564, 836, 14), (504, 906, 20), (330, 846, 70)]
@@ -920,14 +928,14 @@ def effie(c, pose=1, shut=False, sip=0):
         effie_head(c, open_eyes=pose == 3, shut=shut)
         lamplit(c, 1.4)
     if pose == 3:  # one hand for the door, one for the cup
-        with c.rod([(x - 62, 612), (x - 128, 690), (226, 672)], [56, 52, 38], MOSS, (28, 30, 6), 1.6):
+        with c.woolly([(x - 62, 612), (x - 128, 690), (226, 672)], [56, 52, 38], MOSS, (28, 30, 6), 1.6):
             pass
         up = sip * 118  # tea is taken with the eyes shut
         with c.cut([(x - 22, 706 - up, 3), (x + 30, 706 - up, 3), (x + 24, 752 - up, 10), (x - 16, 752 - up, 10)], "#e4e0d4", 1):
             c.facet([(x - 30, 724 - up), (x + 40, 724 - up), (x + 40, 733 - up), (x - 30, 733 - up)], 90, DOOR[0])
         c.hand(x + 34, 744 - up, 34, 184, [(-0.3, -4, 0.4), (-0.1, 0, 0.5), (0.12, 4, 0.5), (0.32, 8, 0.4)], POWDER, back=True)
         c.fresh("effie sleeve")
-        with c.rod([(x + 78, 616), (x + 122, 712), (x + 50, 750 - up)], [60, 56, 42], MOSS, (28, 30, 6), 1.6):
+        with c.woolly([(x + 78, 616), (x + 122, 712), (x + 50, 750 - up)], [60, 56, 42], MOSS, (28, 30, 6), 1.6):
             pass
         c.facet(sleeve([(x + 104, 606), (x + 150, 712), (x + 120, 742)], [7, 9, 4], (1, 30, 1)), 180, LAMP[2])
     # The door, opened inwards as far as she lets it
@@ -989,7 +997,7 @@ def mitten(c, x, y, turn=0, flip=1, far=False):
         c.facet([at(sky * 4, -20), at(sky * 34, -20), at(sky * 34, 24), at(sky * 3, 24)], turn, cuff[1])
 
 
-def book_bag(c, x, y, turn=0, w=150, h=112):
+def book_bag(c, x, y, turn=0, w=150, h=112, clasp=True):
     """A flat leather bag. (x, y) is the corner the strap pulls on, top left. Two books are taller than it is."""
     c.fresh("bag")
     at = rotated(x, y, turn)
@@ -1004,6 +1012,8 @@ def book_bag(c, x, y, turn=0, w=150, h=112):
         c.facet([at(w * 0.66, -20), at(w + 20, -20), at(w + 20, h * 0.63), at(w * 0.7, h * 0.72), at(w * 0.58, h * 0.72)], turn, LEATHER[1], w, 0.8)
         c.facet([at(-20, -20), at(9, -20), at(6, h * 0.66), at(6, h + 20), at(-20, h + 20)], turn, LEATHER[2])
         c.facet([at(-20, -20), at(w * 0.62, -20), at(w * 0.62, 11), at(-20, 7)], 90 + turn, LEATHER[2], alpha=0.7)
+    if not clasp:  # a hand hangs in front of it
+        return
     with c.cut([at(w * 0.45, h * 0.5, 2), at(w * 0.53, h * 0.5, 2), at(w * 0.53, h * 0.86, 3), at(w * 0.45, h * 0.86, 3)], LEATHER[3], 0.6):
         pass
     with c.cut([at(w * 0.43, h * 0.66, 2), at(w * 0.55, h * 0.66, 2), at(w * 0.55, h * 0.79, 2), at(w * 0.43, h * 0.79, 2)], BRASS, 0.6):
@@ -1085,7 +1095,7 @@ def arm(c, pts, key, shaded=False, widths=(52, 64, 57, 45)):
     """A sleeve of the coat, with its cuff."""
     c.fresh(key)
     ink = (COAT[1], COAT[3], COAT[0]) if shaded else COAT
-    with c.rod(pts, widths, ink, (30, 40, 7), 1.6):
+    with c.woolly(pts, widths, ink, (30, 40, 7), 1.6, fan=True):
         (x0, y0), (x1, y1) = pts[-2:]
         at = rotated(x1, y1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
         c.facet([at(-12, -40), at(12, -40), at(12, 40), at(-12, 40)], 0, ink[1], alpha=0.85)
@@ -1238,7 +1248,7 @@ def _walker_back(c, step, gesture, wind, fill, dip, wet, bow, arms, sheet, quart
     def one(side):
         pts = reach(side)
         if case and side < 0:
-            suitcase(c, pts[-1][0], pts[-1][1] + 26, 78, 158, thin=True)
+            suitcase(c, pts[-1][0], pts[-1][1] + 42, 78, 158, thin=True)
         if not arms or sheet:
             mitten(c, *pts[-1], 180 - side * 30 if sheet else side * -7 + side * sway[side] * 12, -side, far=side > 0)
         arm(c, pts, f"arm {side}", side > 0)
@@ -1329,7 +1339,7 @@ def _walker_side(c, step, wind, wet, about_to, case=False):
         el = (sh[0] + math.sin(up_a) * 116, sh[1] + math.cos(up_a) * 116)
         wr = (el[0] + math.sin(lo_a) * 116, el[1] + math.cos(lo_a) * 116)
         if case and i:
-            suitcase(c, wr[0] + 8, wr[1] + 26, 232, 158)
+            suitcase(c, wr[0] + 8, wr[1] + 42, 232, 158)
         if wet:  # both hands in the pockets
             el, wr = (sh[0] - 34, sh[1] + 112), (sh[0] + 26, sh[1] + 206)
         else:
@@ -1378,8 +1388,9 @@ def _walker_side(c, step, wind, wet, about_to, case=False):
         c.facet(ellipse(hx + 24, Y(150), 10, 7), 0, "#cf6f5c", alpha=0.42)
         c.facet(curve((hx + 27, Y(157), 2.2), (hx + 37, Y(163.5), 4.2), (hx + 52, Y(163), 4.4)), 0, "#7a3f44")
         c.facet(curve((hx + 25, Y(119), 2.4), (hx + 34, Y(114.5), 4), (hx + 43, Y(118), 3)), 0, HAIR[1])
-    c.blot(hx + 35, Y(130), 4.4, 6, INK, rough=0.03)
-    c.blot(hx + 36, Y(127.6), 1.5, 1.5, "#fbf3e4", rough=0)
+    c.blot(hx + 35, Y(130.5), 3.6, 5, INK, rough=0.03)
+    c.facet(curve((hx + 28.5, Y(127.5), 1.4), (hx + 35, Y(123.8), 2.6), (hx + 41, Y(126), 1.8)), 0, HAIR[1])
+    c.blot(hx + 36, Y(129), 1.2, 1.2, "#fbf3e4", rough=0)
     fly = -wind - late * 0.25 * bool(wind)
     scarf(c, ch + 6, y(188), 46, fly, -1)
     c.fresh("head")
@@ -1399,35 +1410,42 @@ def curve(a, b, d):
     return sleeve([p[:2] for p in pts], [p[2] for p in pts], (1, 30, 1))
 
 
-def features(c, x, y, mood=""):
-    """Eyes, brows, cheeks and mouth from the front. (x, y): between the eyes. mood: nothing at rest, which is already half a smile, then cligne, sourit, grimace."""
+def features(c, x, y, mood="", turn=0):
+    """Eyes, brows, nose, cheeks and mouth. (x, y): between the eyes. turn: 1 for three quarters, to the right. mood: nothing at rest, which is already half a smile, then cligne, sourit, grimace."""
     line = lambda ink, *pts: c.facet(curve(*pts), 0, ink)
     glad, sore = mood == "sourit", mood == "grimace"
+    lift = 2 if glad else 0
     for side in (-1, 1):
-        at = lambda u, v: (x + side * u, y + v)
-        c.facet(ellipse(*at(25, 19 - 2 * glad), 9.5, 6.5), 0, "#cf6f5c", alpha=0.6 if glad else 0.42)
+        far = 0.74 if turn and side > 0 else 1  # the far half of a turned face is a narrow one
+        at = lambda u, v: (x + turn * 2 + side * u * far, y + v)
+        c.blush(*at(25, 20 - 2 * glad), 11 * far, 7.5, "#cf6f5c", 0.75 if glad else 0.55)
         if glad:  # the cheeks push them shut
-            line(INK, (*at(11.5, 3.5), 2), (*at(19, -4.5), 4.6), (*at(26.5, 3.5), 2))
+            line(INK, (*at(11.5, 3.5), 2), (*at(19, -4), 4), (*at(26.5, 3.5), 2))
         elif sore:
-            line(INK, (*at(11, 4), 2.4), (*at(19, 1.5), 4.6), (*at(27, 2.5), 2))
+            line(INK, (*at(11, 4), 2.2), (*at(19, 1.5), 4), (*at(27, 2.5), 2))
         elif mood == "cligne":
-            line(INK, (*at(12, 1), 2), (*at(19, 4.5), 4), (*at(26, 1), 2))
+            line(INK, (*at(12, 1), 1.8), (*at(19, 4), 3.4), (*at(26, 1), 1.8))
         else:
-            c.blot(*at(19, 0), 5, 6.2, INK, rough=0.03)
-            c.blot(x + side * 19 - 1.7, y - 2.4, 1.7, 1.7, "#fbf3e4", rough=0)
-        lift = 2 if glad else 0
+            c.blot(*at(18.5, 0.6), 3.9 * far, 4.9, INK, rough=0.03)
+            line(HAIR[1], (*at(12, -0.6), 1.4), (*at(18.5, -6.4), 2.8), (*at(26.5, -1.4), 1.8))
+            c.blot(at(18.5, 0)[0] - 1.3, y - 1.2, 1.2, 1.2, "#fbf3e4", rough=0)
         if sore:
-            line(HAIR[1], (*at(10, -6), 3.6), (*at(19, -9.5), 4), (*at(29, -9), 2.2))
+            line(HAIR[1], (*at(10, -8), 3.4), (*at(19, -11), 3.6), (*at(29, -10), 2))
         else:  # an arch: its end by the nose is no higher than the other, or they look worried
-            line(HAIR[1], (*at(10.5, -9.5 - lift), 3.2), (*at(19, -14.5 - lift), 4), (*at(29, -9 - lift), 2.2))
-    lip = "#7a3f44"
+            line(HAIR[1], (*at(10.5, -11.5 - lift), 2.8), (*at(19, -15 - lift), 3.6), (*at(29, -10.5 - lift), 2))
+    # A short nose, reddened by the wind, with its light on the left like the rest
+    q = lambda *pts: [(x + u * (1 + 0.1 * turn) + turn * max(0, v) * 0.32, y + v, *r) for u, v, *r in pts]
+    with c.cut(q((-3.5, -4), (4, -4), (5.5, 10, 6), (8.5, 17, 4), (4, 21.5, 4), (-4, 21.5, 4), (-7.5, 17, 4), (-4, 8, 6)), "#c98468", 0.7):
+        c.facet(q((1.5, -10), (20, -10), (20, 30), (1, 30), (4, 16)), 0, SKIN[1])
+        c.facet(q((-6, -10), (0, -10), (1.5, 15), (-3, 18), (-8, 14)), 0, SKIN[2])
+    lip, m = "#7a3f44", x + turn * 5
     if glad:
-        with c.cut([(x - 13, y + 33, 2), (x + 1, y + 36, 20), (x + 15, y + 32, 2), (x + 8, y + 42, 9), (x - 5, y + 43, 9)], "#6b3038", 0.5):
-            c.facet([(x - 20, y + 28), (x + 20, y + 28), (x + 20, y + 36.5), (x - 20, y + 37.5)], 0, "#ead9c0")
+        with c.cut([(m - 12, y + 32, 2), (m + 1, y + 35, 20), (m + 14, y + 31, 2), (m + 8, y + 41, 9), (m - 5, y + 42, 9)], "#6b3038", 0.5):
+            c.facet([(m - 20, y + 27), (m + 20, y + 27), (m + 20, y + 35.5), (m - 20, y + 36.5)], 0, "#ead9c0")
     elif sore:
-        line(lip, (x - 11, y + 38, 3), (x + 1, y + 35.5, 4.6), (x + 13, y + 37, 3))
+        line(lip, (m - 10, y + 37, 2.6), (m + 1, y + 34.5, 4), (m + 12, y + 36, 2.6))
     else:  # one corner goes up more than the other
-        line(lip, (x - 12, y + 35, 2.4), (x + 1, y + 41, 4.4), (x + 15, y + 32, 2.4))
+        line(lip, (m - 10, y + 33.5, 2), (m + 1, y + 38.5, 3.8), (m + 13 - turn * 2, y + 31, 2))
 
 
 def walker_face(c, step=None, wind=0.0, fill=0, wet=False, dip=0, quarter=False, mood="", case=False):
@@ -1465,7 +1483,7 @@ def _walker_face(c, step, wind, fill, wet, dip, quarter, mood="", case=False):
     with c.cut([(x - 60, y(540)), (x + 60, y(540)), (x + right - 34, y(698 - up_r)), (x + 34 - left, y(698 - up_l))], COAT[3], 1.5):
         pass
     bx = x - 116 - late * 5 - max(0, -wind) * 12
-    book_bag(c, bx - 40, y(456 + abs(late) * 3), 6 + late * 5, 124, 110)
+    book_bag(c, bx - 40, y(456 + abs(late) * 3), 6 + late * 5, 124, 110, clasp=False)
     sway = {side: -near[side] for side in (-1, 1)}
     c.fresh("coat face")
     shape = [(x - 44, y(206), 20), (x + 44, y(206), 20), (x + 90, y(238), 30), (x + 80, y(330), 40), (x + 74, y(420), 60), (x + 84 + right * 0.06, y(560), 60), (x + right, y(704 - up_r), 6), (x + right * 0.56 + mid, y(714 - up_r * 0.2), 14), (x + 26 + split + mid, y(708), 6),
@@ -1486,7 +1504,7 @@ def _walker_face(c, step, wind, fill, wet, dip, quarter, mood="", case=False):
         pts = [(x + side * 44, y(230)), (x + side * 80, y(262)), (x + side * (98 + front * 8), y(366 - front * 6)), (x + side * (95 - front * 22 + behind * 4), y(480 - front * 26 - behind * 14))]
         if case and side > 0:
             pts = [(x + 44, y(230)), (x + 82, y(264)), (x + 98, y(372)), (x + 100 - late * 5, y(490))]
-            suitcase(c, pts[-1][0], pts[-1][1] + 26, 78, 158, thin=True)
+            suitcase(c, pts[-1][0], pts[-1][1] + 42, 78, 158, thin=True)
         if wet:
             pts = [(x + u, y(v)) for u, v in POCKETS(side)]
         else:
@@ -1499,11 +1517,16 @@ def _walker_face(c, step, wind, fill, wet, dip, quarter, mood="", case=False):
     bob(c, hx - 8 * quarter, y(102), fly)
     hx += 9 * quarter
     c.fresh("face front")
-    with c.cut([(hx - 40, y(90)), (hx + 40, y(90)), (hx + 40, y(136), 20), (hx + 26, y(176), 14), (hx, y(188), 14), (hx - 26, y(176), 14), (hx - 40, y(136), 20)], SKIN[0], 1.2):
-        c.facet([(hx + 5, y(80)), (hx + 60, y(80)), (hx + 60, y(200)), (hx + 2, y(200)), (hx + 6, y(164)), (hx + 12, y(148))], 0, SKIN[1], 100, 0.85)
-        c.facet([(hx - 60, y(80)), (hx + 60, y(80)), (hx + 60, y(119)), (hx - 60, y(119))], 90, SKIN[1], 60, 0.8)
-        c.facet([(hx - 2, y(120)), (hx + 5, y(120)), (hx + 12, y(149)), (hx - 6, y(150))], 0, SKIN[2])
-        features(c, hx + 1, y(132), mood)
+    with c.cut([(hx - 40, y(90)), (hx + 39, y(90)), (hx + 40, y(134), 24), (hx + 31, y(170), 22), (hx + 10, y(188), 12), (hx - 9, y(188), 12), (hx - 31, y(170), 22), (hx - 40, y(134), 24)], SKIN[0], 1.2):
+        c.facet([(hx + 22, y(80)), (hx + 60, y(80)), (hx + 60, y(200)), (hx - 4, y(200)), (hx + 12, y(182)), (hx + 25, y(156))], 0, SKIN[1], alpha=0.8)
+        c.facet([(hx - 60, y(80)), (hx + 60, y(80)), (hx + 60, y(114)), (hx, y(118)), (hx - 60, y(114))], 90, SKIN[1], alpha=0.75)
+        features(c, hx + 1, y(133), mood, int(quarter))
+    c.fresh("locks")  # hair in front of the ears, or the face has corners
+    with c.cut([(hx - 46, y(92)), (hx - 26 - 6 * quarter, y(92)), (hx - 31, y(112), 12), (hx - 36, y(146), 4), (hx - 46, y(156), 6)], HAIR[2], 1):
+        c.facet([(hx - 36, y(80)), (hx - 10, y(80)), (hx - 20, y(170)), (hx - 40, y(170))], 0, HAIR[0])
+    if not quarter:
+        with c.cut([(hx + 46, y(92)), (hx + 27, y(92)), (hx + 32, y(112), 12), (hx + 36, y(144), 4), (hx + 46, y(154), 6)], HAIR[1], 1):
+            pass
     hx -= 9 * quarter
     cap(c, hx, y(100))
     scarf(c, hx, y(190), 54, fly)

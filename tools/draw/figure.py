@@ -12,7 +12,7 @@ from multiprocessing import Pool
 import numpy as np
 import skia
 
-from brush import Canvas, rgb, smooth
+from brush import GRAIN, Canvas, noise, picture, rgb, smooth, toward
 
 ART = os.path.join(os.path.dirname(__file__), "../../src/art")
 DRAWINGS = {}
@@ -54,6 +54,69 @@ def sleeve(pts, widths, r=(26, 40, 8)):
         left.append((x + dy * w, y - dx * w, k))
         right.append((x - dy * w, y + dx * w, k))
     return carve(left + right[::-1])
+
+
+def spine(pts, widths, bend, least=0):
+    """The middle of a limb, its corners turned over a length bend: x, y, the unit across it, half its width, how much that side sees the sky (-1 to 1), and how much of the shade there is."""
+    out = []
+    for i, (x, y) in enumerate(pts):
+        w = widths[i]
+        if i in (0, len(pts) - 1):
+            out.append((x, y, w))
+            continue
+        turn = []
+        for j in (i - 1, i + 1):
+            L = math.dist(pts[j], (x, y)) or 1
+            k = min(max(bend, w * 0.55), L * 0.45) / L
+            turn.append((x + (pts[j][0] - x) * k, y + (pts[j][1] - y) * k, w + (widths[j] - w) * k))
+        for t in (n / 7 for n in range(8)):
+            out.append(tuple(a * (1 - t) ** 2 + 2 * m * t * (1 - t) + b * t * t for a, m, b in zip(turn[0], (x, y, w), turn[1])))
+    line = []
+    for i, (x, y, w) in enumerate(out):
+        a, b = out[max(i - 1, 0)], out[min(i + 1, len(out) - 1)]
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        nx, ny = (b[1] - a[1]) / L, (a[0] - b[0]) / L
+        sky = -(nx + ny) * 0.707
+        k = (abs(sky) - 0.22) / 0.42
+        line.append((x, y, nx, ny, w / 2, math.copysign(min(1, max(least, k if k > 0.3 else 0)), sky), 1))  # no slivers
+    return line
+
+
+def ribbon(line, span, ends=lambda i: (0, 0)):
+    """What lies between two lines that run along a spine. span: from how much a side sees the sky, and how much of the shade there is, to where both lines are. 1 is the edge. It is laid in lengths, so it can fold over itself."""
+    path = skia.Path()
+    path.setFillType(skia.PathFillType.kWinding)
+    at = lambda q, u: (q[0] + q[2] * q[4] * u, q[1] + q[3] * q[4] * u)
+    for i, (a, b) in enumerate(zip(line, line[1:])):
+        (a0, a1), (b0, b1), (ra, rb) = span(*a[5:]), span(*b[5:]), ends(i)
+        quad = [(*at(a, a0), ra), (*at(a, a1), ra), (*at(b, b1), rb), (*at(b, b0), rb)]
+        area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(quad, quad[1:] + quad[:1]))
+        path.addPath(carve(quad if area > 0 else quad[::-1], 0))
+    return skia.Simplify(path)  # in one piece, or a hair of what is behind shows between two lengths
+
+
+def opened(line):
+    """Out of a shoulder or an elbow the shade opens like a fan."""
+    a, b = line[:2]
+    line[:1] = [(*(p + (q - p) * t for p, q in zip(a[:6], b)), f) for t, f in ((0, 0), (0.2, 0.3), (0.4, 0.62), (0.6, 0.86), (0.8, 1))]
+
+
+def folded(pts):
+    """Which corner of a limb is bent more than a right angle, if there is one."""
+    for i in range(1, len(pts) - 1):
+        (ax, ay), (x, y), (bx, by) = pts[i - 1:i + 2]
+        if (x - ax) * (bx - x) + (y - ay) * (by - y) < 0.05 * math.dist(pts[i - 1], pts[i]) * math.dist(pts[i], pts[i + 1]):
+            return i
+
+
+def limb(line, r, joints):
+    """The outline of a limb along its spine. At a joint it ends in a ball, and the spine is made longer so that the planes go on under the curve."""
+    shape = ribbon(line, lambda *_: (-1, 1), lambda i: (r[0] if i == 0 else 0, r[2] if i == len(line) - 2 else 0))
+    for joint, (x, y, nx, ny, half, *_), way, i in zip(joints, (line[0], line[-1]), (1, -1), (0, -1)):
+        if joint:
+            shape = skia.Op(shape, skia.Path().addCircle(x, y, half), skia.kUnion_PathOp)
+            line[i] = (x + ny * half * way, y - nx * half * way, *line[i][2:])
+    return shape
 
 
 def rotated(x, y, turn):
@@ -151,17 +214,80 @@ class Fig(Canvas):
         self.c.drawPath(smooth(pts), p)
 
     @contextmanager
-    def rod(self, pts, widths, inks, r=(10, 40, 6), wander=1.4):
-        """A limb in three planes, with its pale side to the sky, which is up and to the left. inks: ink, shade, light."""
-        dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
-        L = math.hypot(dx, dy) * (1 if dx * 0.6 - dy * 0.8 < 0 else -1)
-        nx, ny = -dy / -L, dx / -L
-        way = math.degrees(math.atan2(ny, nx))
-        off = lambda k, part: sleeve([(x + nx * w * k, y + ny * w * k) for (x, y), w in zip(pts, widths)], [w * part for w in widths], (4, r[1], 2))
-        with self.cut(sleeve(pts, widths, r), inks[0], wander):
-            self.facet(off(0.36, 0.6), way, inks[1], max(widths) * 1.5)
-            self.facet(off(-0.42, 0.32), way, inks[2])
+    def rod(self, pts, widths, inks, r=(10, 40, 6), wander=1.4, least=0, joints=(False, False)):
+        """A limb in three planes. The sky is up and to the left, so the shade goes to the other side where a limb folds back. inks: ink, shade, light. least: how much shade and light there is even where a limb points at the sky. joints: which ends are an elbow, round, with the other half of the arm on it."""
+        if i := folded(pts):  # the second half lies over the first
+            with self.rod(pts[:i + 1], widths[:i + 1], inks, (r[0], r[1], 0), wander, least, (joints[0], True)):
+                pass
+            with self.rod(pts[i:], widths[i:], inks, (0, r[1], r[2]), wander, least, (True, joints[1])):
+                yield
+            return
+        line = spine(pts, widths, r[1], least)
+        shape = limb(line, r, joints)
+        if r[0] > 20 or joints[0]:
+            opened(line)
+        with self.cut(shape, inks[0], wander):
+            for side in (-1, 1):
+                self.facet(ribbon(line, lambda k, f: (side * 1.09, side * (1.09 - 0.9 * f * max(0, -k * side)))), 0, inks[1])
+                self.facet(ribbon(line, lambda k, f: (side * 1.09, side * (1.09 - 0.5 * max(0, k * side)))), 0, inks[2])
             yield
+
+    def rub(self, path, ink, press=0.5):
+        """The crayon passed lightly over a shape: only the tops of the grain take it."""
+        self.c.saveLayer(path.getBounds().makeOutset(2, 2), None)
+        self.facet(path, 0, ink, alpha=1)
+        self.c.drawPaint(self.crayon(press))
+        self.c.restore()
+
+    @contextmanager
+    def woolly(self, pts, widths, inks, r=(40, 40, 8), wander=2, side=0, joints=(False, False), fan=False):
+        """A sleeve of thick cloth: one long light and one long shade from the shoulder to the wrist, with crayon where each gives way.
+        side: 1 or -1 keeps the light on the same side from one pose to the next, 0 finds the one nearest the sky.
+        fan: the shade opens from the shoulder, for an arm that lies on a coat of the same cloth."""
+        if i := folded(pts):
+            with self.woolly(pts[:i + 1], widths[:i + 1], inks, (r[0], r[1], 0), wander, side, (joints[0], True), fan):
+                pass
+            with self.woolly(pts[i:], widths[i:], inks, (0, r[1], r[2]), wander, side, (True, joints[1])):
+                yield
+            return
+        line = spine(pts, widths, r[1])
+        shape = limb(line, r, joints)
+        dx, dy = pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]
+        side = side or (1 if dx * 0.6 - dy * 0.8 >= 0 else -1)  # 1: above an arm that points to the right
+        if fan:
+            opened(line)
+        band = lambda a, b: ribbon(line, lambda _, f: (side * (f * (a + 1.1) - 1.1), side * (f * (b + 1.1) - 1.1)))
+        with self.cut(shape, inks[0], wander):
+            self.facet(band(-1.1, -0.1), 0, inks[1])
+            for k in range(5):  # the crayon lifts
+                self.rub(band(-0.12 + k * 0.08, -0.03 + k * 0.08), inks[1], 0.44 - k * 0.1)
+                self.rub(band(-1.1, -0.98 + k * 0.07), inks[0], 0.07)
+            self.facet(ribbon(line, lambda *_: (side * 0.46, side * 1.1)), 0, inks[2])
+            yield
+
+    def blush(self, x, y, rx, ry, color, alpha=0.8, turn=0):
+        """The side of the crayon, rubbed in a round: a cheek the wind has been at."""
+        path = skia.Path().addOval(skia.Rect.MakeLTRB(x - rx, y - ry, x + rx, y + ry))
+        path.transform(skia.Matrix.RotateDeg(turn, (x, y)))
+        fine = max(1, math.ceil(self.c.getTotalMatrix().mapRadius(1) - 0.01))
+        R = math.ceil(max(rx, ry))
+        v, u = np.mgrid[-R * fine:R * fine, -R * fine:R * fine].astype(np.float32) / fine
+        a = math.radians(turn)
+        d = np.hypot((u * math.cos(a) + v * math.sin(a)) / rx, (v * math.cos(a) - u * math.sin(a)) / ry)
+        i, j = ((np.arange(2 * R * fine) + int(k * fine)) % 512 for k in (y, x))
+        ink = self.tint(color, 0.01)
+        px = np.zeros((*d.shape, 4), np.uint8)
+        px[..., :3] = [int(k * 255) for k in (ink.fR, ink.fG, ink.fB)]
+        px[..., 3] = np.clip((np.clip(1.9 * (1 - d), 0, 1.35) - 0.5 - (noise(0.09 / GRAIN, 0.3 / GRAIN)[np.ix_(i, j)] - 0.5) * min(1, R / 45)) / 0.5 + 0.35, 0, 1) * np.clip((1 - d) * 6, 0, 1) * alpha * 255
+        self.c.drawPath(path, skia.Paint(AntiAlias=True, Shader=picture(px, scale=1 / fine, at=(x - R, y - R))))
+
+    def cuff(self, pts, width, ink, long=34, shade=None):
+        """The band at the end of a sleeve, cut on its own: it goes round the wrist, whatever is behind it."""
+        (x0, y0), (x1, y1) = pts[-2:]
+        L = math.dist(pts[-2], pts[-1])
+        at = lambda d: (x1 + (x1 - x0) / L * d, y1 + (y1 - y0) / L * d)
+        with self.rod([at(-long), at(4)], [width * 1.06, width * 1.02], (ink, shade or toward(ink, -0.28), toward(ink, 0.16)), (5, 5, 7), 1.4):
+            pass
 
     def hand(self, x, y, size, turn, fingers, inks, thumb=None, back=False):
         """(x, y): the middle of the palm. fingers: (offset across the knuckles, angle, length) in palm sizes. thumb: (along, across, angle, length)."""
@@ -170,7 +296,7 @@ class Fig(Canvas):
         def finger(u, v, a, long, w):
             a = math.radians(a)
             tip, mid = (u + math.cos(a) * long, v + math.sin(a) * long), (u + math.cos(a + 0.12) * long * 0.52, v + math.sin(a + 0.12) * long * 0.52)
-            with self.rod([q(u, v), q(*mid), q(*tip)], [w * size, w * size * 1.04, w * size * 0.76], inks, (2, size * 0.2, size * w * 0.36), size * 0.012):
+            with self.rod([q(u, v), q(*mid), q(*tip)], [w * size, w * size * 1.04, w * size * 0.76], inks, (2, size * 0.2, size * w * 0.36), size * 0.012, 0.5):
                 pass
         if thumb and back:
             finger(*thumb, 0.26)
@@ -191,7 +317,7 @@ def _draw(name):
     small = skia.Surface(round((x1 - x0) * out / (y1 - y0)), out)
     small.getCanvas().drawImageRect(c.surface.makeImageSnapshot().withDefaultMipmaps(), skia.Rect.MakeLTRB(x0, y0, x1, y1), skia.Rect.MakeWH(small.width(), out),
                                     skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), None, skia.Canvas.kFast_SrcRectConstraint)
-    small.makeImageSnapshot().save(os.path.join(ART, name + ".webp"), skia.kWEBP, 80)
+    small.makeImageSnapshot().save(os.path.join(ART, name + ".webp"), skia.kWEBP, 100)  # nothing is lost here, pack.sh does the rest
     return name
 
 
