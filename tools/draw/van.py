@@ -19,6 +19,7 @@ from scipy.ndimage import gaussian_filter
 from air import bleed
 import brush
 from brush import ellipse, rgb, smooth, toward
+from figure import carve
 
 ROOT = os.path.join(os.path.dirname(__file__), "../../src/")
 CREAM, GREEN, RUBBER = "#e6dcc0", "#2b5a57", "#2a2a33"
@@ -281,23 +282,24 @@ def top():
     return c
 
 
-def glass(cells):
-    """The sky in every pane, on a sheet of its own at half the size: one wide cut and a narrow one, thin elsewhere."""
+def glass(cells, name="van-verre", bright=1, mirrored=None):
+    """The sky in every pane, on a sheet of its own at half the size: one wide cut and a narrow one, thin elsewhere.
+    mirrored: the cell where the wide one goes to the right, or it would hide whoever sits there."""
     out, x0 = Canvas(sum(c.w for c in cells) // 2, 256, 5), 0
     out.c.scale(0.5, 0.5)
-    for c in cells:
+    for i, c in enumerate(cells):
         for h in getattr(c, "panes", []):
-            b = h.getBounds()
+            b, over = h.getBounds(), i == mirrored
             w, t = b.width(), b.height()
-            q = lambda *pts: skia.Path().addPoly([skia.Point(x0 + b.left() + x * w, b.top() + y * t) for x, y in pts], True)
+            q = lambda *pts: skia.Path().addPoly([skia.Point(x0 + b.left() + (1 - x if over else x) * w, b.top() + y * t) for x, y in pts], True)
             out.c.save()
             out.c.clipPath(moved(h, 0, x0), skia.ClipOp.kIntersect, True)
             out.flat(q((0, 0), (1, 0), (1, 1), (0, 1)), "#ffffff", 0.1)
-            out.flat(q((-0.1, 0.75), (0.42, -0.1), (0.72, -0.1), (0.05, 1.1), (-0.1, 1.1)), "#ffffff", 0.34)
-            out.flat(q((0.2, 1.1), (0.86, -0.1), (0.94, -0.1), (0.3, 1.1)), "#ffffff", 0.24)
+            out.flat(q((-0.1, 0.75), (0.42, -0.1), (0.72, -0.1), (0.05, 1.1), (-0.1, 1.1)), "#ffffff", 0.34 * bright)
+            out.flat(q((0.2, 1.1), (0.86, -0.1), (0.94, -0.1), (0.3, 1.1)), "#ffffff", 0.24 * bright)
             out.c.restore()
         x0 += c.w
-    save(out, "van-verre")
+    save(out, name)
 
 
 def body():
@@ -1072,75 +1074,102 @@ def grime():
     save(c, "van-vitre")
 
 
-# ---- the post van, on the same sheet of metres as the library, at half the size ----
-RED, REDS = "#7c2f30", ["#893a39", "#6c2729", "#8f4440", "#5f2327"]
+# ---- the post van, on the same sheet of metres as the library ----
+RED = "#8b3231"
 POST_AXLES = (-1.32, 1.3)
 
 
 def post_cell(w, seed):
     c = Canvas(w, 512, seed)
-    c.c.clear(skia.Color(124, 47, 48))
-    c.fill(rect(-30, -30, w + 30, 540), RED, angle=2, size=22, tones=REDS, dry=0.25, feather=0.5)
+    whole, Y = rect(-30, -30, w + 30, 540), lambda y: (TOP - y) * PX
+    sheet(c, whole, RED, ((w * 0.64, 200), (1, 0.42), w * 0.4, "#6f2529", 0.8), ((w * 0.3, 260), (-1, 0.5), w * 0.3, "#7a292b", 0.7), ((w / 2, Y(1.1)), (0.01, -1), 70, "#a5463c", 0.6))
+    c.flat(rect(-30, -30, w + 30, Y(1.86)), "#74292b")
+    c.flat(rect(-30, Y(1.86), w + 30, Y(1.838)), "#d08268")  # the shoulder catches the light
+    c.plane(whole, (w / 2, 520), (0, -1), 120, "#66503f", 0.8)  # every lane of the island, six days a week
     return c
 
 
-def pane(c, h):
-    h = h if isinstance(h, skia.Path) else smooth(h)
-    c.fill(h, "#33454f", angle=24, size=16, tones=["#3f5560", "#29373f", "#55707a"], feather=2)
-    with within(c, h) as b:
-        c.stroke([(b.left() + b.width() * 0.2, b.bottom()), (b.left() + b.width() * 0.5, b.top())], 22, "#a9c0c4", dry=0.6, alpha=0.5)
-    rim(c, h, 9, RUBBER)
+def post_side(right, seed):
+    c = post_cell(SIDE, seed)
+    X = (lambda z: (2.5 - z) * PX) if right else (lambda z: (z + 2.5) * PX)
+    Y = lambda y: (TOP - y) * PX
+    line = lambda *pts: skia.Path().addPoly([skia.Point(*map(float, p)) for p in pts], False)
+    dark, pale = "#3f1519", "#d98d74"
+    joint(c, carve([(X(-1.04), Y(0.52)), (X(-1.04), Y(1.32)), (X(-0.8), Y(1.825)), (X(-0.15), Y(1.825)), (X(-0.15), Y(0.52))], 16), dark, pale)
+    c.c.drawPath(line((X(-0.02), Y(1.84)), (X(-0.02), Y(0.45))), stroked(1.8, dark, 0.6))
+    c.c.drawPath(line((X(-2.1), Y(1.05)), (X(-1.12), Y(1.17))), stroked(2, dark, 0.7))  # where the bonnet shuts
+    for x0, x1, y in ((-2.2, -1.06, 1.12), (-1.02, -0.17, 1.12), (-0.11, 2.1, 1.12)):
+        c.flat(rect(X(x0), Y(y + 0.028), X(x1), Y(y - 0.028)), "#d9b765")
+        c.flat(rect(X(x0), Y(y - 0.016), X(x1), Y(y - 0.028)), "#a8853f")
+    c.flat(rect(X(-0.36), Y(1.235), X(-0.22), Y(1.2), 4), "#8d897c")
+    c.flat(rect(X(-0.36), Y(1.235), X(-0.22), Y(1.222), 3), "#efe9d8")
+    c.flat(word("Post", CABIN, 104, X(1.02) + 4, Y(1.5) + 4), "#5a1d20")
+    c.flat(word("Post", CABIN, 104, X(1.02), Y(1.5)), "#ecdcae")
+    c.flat(word("Lossay", CABIN, 40, X(0.42) + 2, Y(0.97) + 2), "#5a1d20")
+    c.flat(word("Lossay", CABIN, 40, X(0.42), Y(0.97)), "#d9b765")
+    if not right:
+        cap = ellipse(X(1.86), Y(0.95), 15, 15)
+        c.flat(cap, "#6a2528")
+        joint(c, cap, dark, pale)
+    for a in POST_AXLES:
+        c.c.drawPath(ellipse(X(a), Y(0.38), 101, 101), stroked(3, "#c06a58", 0.8))
+        c.c.drawPath(ellipse(X(a), Y(0.38), 96, 96), stroked(9, "#31131a"))
+        for t in c.rng.uniform(0.15, math.pi - 0.15, 5):
+            c.dabs(ellipse(X(a) + 102 * math.cos(t), Y(0.38) - 102 * math.sin(t), 7, 5), RUST, 2, 6, long=1.4)
+        hole(c, ellipse(X(a), Y(0.38), 92, 92))
+    window(c, carve([(X(-0.98), Y(1.28)), (X(-0.98), Y(1.38)), (X(-0.775), Y(1.785)), (X(-0.21), Y(1.785)), (X(-0.21), Y(1.28))], 17), 9)
+    return c
+
+
+def post_back():
+    c = post_cell(WIDE, 73)
+    X, Y = lambda x: (x + 1.1) * PX, lambda y: (TOP - y) * PX
+    dark, pale = "#3f1519", "#d98d74"
+    joint(c, rect(X(-0.77), Y(1.86), X(0.77), Y(0.55), 14), dark, pale)
+    c.flat(rect(X(-0.012), Y(1.86), X(0.012), Y(0.55)), "#2c1014")
+    c.flat(rect(X(0.012), Y(1.86), X(0.02), Y(0.55)), pale, 0.6)
+    for s in (-1, 1):
+        for y in (1.72, 1.2, 0.72):
+            c.flat(rect(X(s * 0.79), Y(y + 0.045), X(s * 0.7), Y(y - 0.045), 4), "#5a1d20")
+            c.flat(rect(X(s * 0.79), Y(y + 0.045), X(s * 0.7), Y(y + 0.02), 3), "#b8604f")
+        window(c, rect(X(s * 0.1), Y(1.77), X(s * 0.64), Y(1.36), 16), 8)
+    c.flat(rect(X(0.05), Y(1.24), X(0.095), Y(1.04), 5), "#c9c2ae")
+    c.flat(word("Post", CABIN, 52, X(-0.38) + 2, Y(1.13) + 2), "#5a1d20")
+    c.flat(word("Post", CABIN, 52, X(-0.38), Y(1.13)), "#ecdcae")
+    c.plane(rect(-20, Y(1.0), WIDE + 20, 530), (229, 540), (0.04, -1), 150, "#8a7460", 0.7)  # what its own wheels throw up
+    c.flat(rect(X(-0.29), Y(0.8), X(0.29), Y(0.67), 4), "#d2b04e")
+    c.flat(word("L55 AYP", CABIN, 26, X(0), Y(0.735)), "#26242a")
+    return c
+
+
+def post_front():
+    c = post_cell(WIDE, 74)
+    X, Y = lambda x: (1.1 - x) * PX, lambda y: (TOP - y) * PX
+    c.flat(rect(X(-0.44), Y(0.98), X(0.44), Y(0.72), 16), "#1f1519")  # the bars stand in front of it, see traffic.js
+    c.flat(rect(X(-0.28), Y(0.655), X(0.28), Y(0.53), 4), "#e2dac2")
+    c.flat(word("L55 AYP", CABIN, 25, X(0), Y(0.592)), "#26242a")
+    h = carve([(X(-0.77), Y(1.345)), (X(-0.69), Y(1.775), 26), (X(0), Y(1.795), 60), (X(0.69), Y(1.775), 26), (X(0.77), Y(1.345)), (X(0), Y(1.325), 60)], 22)
+    window(c, h, 10)
+    return c
+
+
+def post_top():
+    c = post_cell(SIDE, 75)
+    X, Z = lambda z: (z + 2.5) * PX, lambda x: (x + 1.1) / 2.46 * 512
+    sheet(c, rect(-20, -20, SIDE + 20, 540), "#8b3231", ((X(0.9), 256), (1, 0.35), 300, "#74292b", 0.8), ((X(-1.5), 200), (-1, 0.3), 160, "#a5463c", 0.7))
+    line = lambda *pts: skia.Path().addPoly([skia.Point(*map(float, p)) for p in pts], False)
+    for s in (-1, 1):  # the bonnet between its wings
+        joint(c, line((X(-2.2), Z(s * 0.46)), (X(-1.3), Z(s * 0.62))), "#3f1519", "#d98d74")
+    joint(c, line((X(-1.3), Z(-0.62)), (X(-1.3), Z(0.62))), "#3f1519", "#d98d74")
+    c.dabs(rect(X(-0.6), 60, SIDE, 440), ["#b9a98c", "#a08a72"], 9, 10, long=1.4)  # gulls
+    return c
 
 
 def post_van():
-    Y = lambda y: (TOP - y) * PX
-    cells = []
-    for right in (True, False):
-        c = post_cell(SIDE, 71 + right)
-        X = (lambda z: (2.5 - z) * PX) if right else (lambda z: (z + 2.5) * PX)
-        c.pencil(rect(X(-1.02), Y(1.88), X(-0.2), Y(0.5), 14), "#4a1a1c", 3)
-        c.pencil([(X(0.95), Y(1.98)), (X(0.95), Y(1.3)), (X(0.95), Y(0.45))], "#4a1a1c", 2.4, 0.7)
-        pane(c, [(X(-0.98), Y(1.28)), (X(-0.76), Y(1.78)), (X(-0.27), Y(1.8)), (X(-0.26), Y(1.28))])
-        c.stroke([(X(-2.2), Y(1.13)), (X(0), Y(1.14)), (X(2.2), Y(1.13))], 9, "#d9b765", dry=0.3, taper=0.02)
-        c.flat(word("Post", CABIN, 78, X(0.85) + 3, Y(1.52) + 3), "#5d1f22")
-        c.flat(word("Post", CABIN, 78, X(0.85), Y(1.52)), "#ead9a6")
-        for a in POST_AXLES:
-            h = ellipse(X(a), Y(0.38), 92, 92)
-            hole(c, h)
-            rim(c, h, 9, "#241a1e")
-        cells.append(c)
-    c = post_cell(WIDE, 73)
-    X = lambda x: (x + 1.1) * PX
-    c.pencil([(X(0), Y(1.95)), (X(0), Y(1.2)), (X(0), Y(0.45))], "#3f1518", 4)
-    for s in (-1, 1):
-        pane(c, rect(X(s * 0.1), Y(1.82), X(s * 0.68), Y(1.36), 14))
-    c.fill(rect(X(-0.3), Y(0.74), X(0.3), Y(0.6), 4), "#d2b04e", angle=0, size=9, feather=1)
-    c.flat(word("L55 AYP", CABIN, 24, X(0), Y(0.67)), "#26242a")
-    cells.append(c)
-    c = post_cell(WIDE, 74)
-    X = lambda x: (1.1 - x) * PX
-    h = smooth([(X(-0.72), Y(1.26)), (X(-0.66), Y(1.74)), (X(0), Y(1.8)), (X(0.66), Y(1.74)), (X(0.72), Y(1.26)), (X(0), Y(1.22))])
-    pane(c, h)
-    with within(c, h):  # the postman, cap and moustache
-        x = X(0.34)
-        c.fill([(x - 46, Y(1.18)), (x - 40, Y(1.36)), (x, Y(1.42)), (x + 40, Y(1.36)), (x + 46, Y(1.18))], "#31405a", angle=80, size=12, feather=3)
-        c.fill(ellipse(x, Y(1.53), 19, 24), "#c39a7c", angle=75, size=9, feather=2)
-        c.fill([(x - 24, Y(1.6)), (x - 18, Y(1.7)), (x + 18, Y(1.7)), (x + 24, Y(1.6)), (x, Y(1.585))], "#28344a", angle=5, size=8, feather=2)
-        c.stroke([(x - 11, Y(1.485)), (x, Y(1.5)), (x + 11, Y(1.485))], 6, "#8f8a80", dry=0.1)
-        for dx in (-7, 7):
-            c.stroke([(x + dx - 2, Y(1.55)), (x + dx + 2, Y(1.55))], 3.4, "#2b2633", dry=0, taper=0)
-        c.stroke([(x - 44, Y(1.27)), (x, Y(1.33)), (x + 44, Y(1.27))], 7, "#1d1d23", dry=0)
-    c.fill(rect(X(-0.42), Y(0.98), X(0.42), Y(0.74), 12), "#2a2024", angle=0, size=10, feather=3)
-    for k in range(4):
-        c.stroke([(X(-0.38), Y(0.94 - k * 0.055)), (X(0.38), Y(0.94 - k * 0.055))], 5, "#8f8480", dry=0.35, taper=0.1)
-    c.fill(rect(X(-0.3), Y(0.62), X(0.3), Y(0.49), 4), "#e2dac2", angle=0, size=9, feather=1)
-    c.flat(word("L55 AYP", CABIN, 24, X(0), Y(0.555)), "#26242a")
-    cells.append(c)
-    c = post_cell(SIDE, 75)
-    cells.append(c)
-    img = np.hstack([k.pixels() for k in cells])
-    img = skia.Image.fromarray(np.ascontiguousarray(img), skia.kRGBA_8888_ColorType, skia.kUnpremul_AlphaType)
-    img.resize(img.width() // 2, 256, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)).save(ROOT + "art/van-poste.webp", skia.kWEBP, 90)
+    cells = [post_side(True, 71), post_side(False, 72), post_back(), post_front(), post_top()]
+    glass(cells, "van-poste-verre", 0.6, 3)
+    img = np.ascontiguousarray(np.hstack([k.pixels() for k in cells]))
+    skia.Image.fromarray(img, skia.kRGBA_8888_ColorType, skia.kUnpremul_AlphaType).save(ROOT + "art/van-poste.webp", skia.kWEBP, 90)
 
 
 def headlamp():
@@ -1154,18 +1183,6 @@ def headlamp():
     c.stroke([(62, 92), (84, 62), (122, 46)], 13, "#ffffff", dry=0.3, alpha=0.9)
     rim(c, ellipse(128, 128, 117, 117), 9, "#7d7768")
     save(c, "van-phare")
-
-
-def two_fingers():
-    """What the postman lifts off the wheel."""
-    c = Canvas(200, 256, 76)
-    skin = ["#cfa689", "#b58a6d"]
-    for x0, x1, top in ((74, 62, 22), (112, 122, 18)):
-        shape(c, [(x0 - 15, 140), (x1 - 13, top + 16), (x1, top), (x1 + 13, top + 16), (x0 + 15, 140)], "#c39a7c", skin, angle=88, size=9)
-    shape(c, [(50, 130), (94, 116), (140, 128), (148, 176), (126, 208), (68, 208), (46, 176)], "#c39a7c", skin, angle=60, size=12)
-    c.stroke([(72, 148), (100, 156), (128, 148)], 8, "#9b735a", dry=0.4)
-    shape(c, [(56, 200), (138, 200), (146, 254), (50, 254)], "#31405a", ["#3d4e6b"], angle=4, size=11)
-    save(c, "van-doigts")
 
 
 def map_icon():
@@ -1337,7 +1354,7 @@ def label():
 PROPS = {"moyeu": horn_button, "etiquette": label, "fiches": card_box, "tampon": stamp, "crayons": pencils, "carte": chart, "carnet": notebook, "photo": camera, "thermos": thermos, "tasse": mug, "coquillage": shell_,
          "laine": wool, "frere": brother, "hareng": herring, "vignette": tax_disc, "marees": tides, "postale": postcard, "nocturne": night_card, "pare-soleil": visor, "retro": mirror, "siege": seat, "plancher": boards, "paroi": panel,
          "livres": strapped, "rideau": curtain, "pommeau": knob, "tricot": knit, "vitre": grime}
-ART = {**PROPS, "cassettes": cassettes, "radio": wireless, "coin": corner, "poste": post_van, "doigts": two_fingers, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}
+ART = {**PROPS, "cassettes": cassettes, "radio": wireless, "coin": corner, "poste": post_van, "phare": headlamp, "carte-van": map_icon, "fond": rear_wall, "pare-brise": windscreen, "porte": door, "tableau": dashboard, "cadrans": dials, "lueur": halo, "bache": tarpaulin, "fumee": puff, "caisse": body, "rayons": shelves, "rideaux": curtains, "lampe": lamp}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ART:

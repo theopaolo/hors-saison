@@ -56,6 +56,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     carton: () => told('una', 0, 'signe-registre'),
     leeds: () => told('catriona', 0, 'objet-atlas'),
     retard: () => told('catriona', 2, 'signe-lettre'),
+    casquette: () => !rooms.out.has('casquette'), // on a hook at Rhona's, the nights he is in
     feux: () => journal.atlas === 'given' && landmarks.some((l) => l.id === 'lighthouse' && l.done),
   };
   // Nothing is lost when a season ends: what you have not asked in the autumn can still be asked in the winter

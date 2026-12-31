@@ -433,6 +433,31 @@ def horn():
     save('van/horn', fade(x, 0.002, 0.05), -20, kbps=80)
 
 
+def toot():
+    """The postman's horn: smaller, higher, and two short pushes with the heel of the hand. Then the single one he answers with."""
+    def push(long, bend):
+        n = int((long + 0.09) * SR)
+        t = np.arange(n) / SR
+        y = np.zeros(n)
+        for f0, late, loud in ((402, 0.0, 1), (507, 0.007, 0.8)):
+            k = (t - late).clip(0)
+            f = f0 * bend * (1 - 0.07 * np.exp(-k / 0.014) - 0.05 * ((k - long) / 0.05).clip(0, 1))  # the plate takes a moment to get going, and sags when he lets go
+            p = np.cumsum(f) / SR + 0.0018 * np.cumsum(rng.normal(0, 1, n)) / 30
+            pulse = np.exp(-((p % 1) / 0.12) ** 2) - 0.21
+            y += loud * pulse * np.interp(k, [0, 0.014, 0.04, long, long + 0.045], [0, 0.55, 1, 0.9, 0])
+        return y
+    def outdoors(y):
+        x = np.concatenate([y, np.zeros(int(0.12 * SR))])
+        for late, loud in ((0.0043, 0.45), (0.019, 0.2), (0.047, 0.1)):  # off the road, off the other van, off the bank
+            x[int(late * SR):] += band(x, None, 2600)[:-int(late * SR)] * loud
+        return fade(shape(x, [(20, -60), (280, -14), (480, 0), (1000, 2), (2100, 4), (3000, 0), (4600, -10), (8000, -26), (20000, -60)]), 0.002, 0.06)
+    two = np.zeros(int(0.5 * SR))
+    for at, long, bend, loud in ((0, 0.075, 1.004, 0.85), (0.178, 0.135, 1, 1)):
+        y = push(long, bend) * loud
+        two[int(at * SR):][:len(y)] += y
+    sprite('van/toot', [outdoors(two), outdoors(push(0.16, 1.002))], -20, kbps=80)
+
+
 def post():
     """The postman's petrol engine: lighter, smoother, no knock. Three speeds."""
     for rpm in (820, 1700, 2700):
@@ -444,4 +469,4 @@ def post():
 rng = np.random.default_rng(31)
 
 if __name__ == '__main__':
-    for part in sys.argv[1:] or ['motor', 'turning', 'ticks', 'gears', 'body', 'tyres', 'doors', 'wipers', 'habits', 'grid', 'horn', 'post']: globals()[part]()
+    for part in sys.argv[1:] or ['motor', 'turning', 'ticks', 'gears', 'body', 'tyres', 'doors', 'wipers', 'habits', 'grid', 'horn', 'toot', 'post']: globals()[part]()

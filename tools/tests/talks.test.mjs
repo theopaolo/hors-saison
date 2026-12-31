@@ -31,7 +31,7 @@ function game({ stage, radio, carried, compass, atlas, arrival = null }) {
   const people = PEOPLE.map((p) => ({ ...p, position: at, said: 0, ...(stage !== 'october' && { lent: p.offers[0], favour: p.winter.choices[0] }) }));
   const spots = (ids) => Object.fromEntries(ids.map((id) => [id, { position: at }]));
   const props = { people, landmarks: [], shut: [], beachSeat: { position: { x: 99, z: 99 }, radius: 1 }, outside: { lost: spots(LOST.map((l) => l.id)), looks: spots(Object.keys(LOOKS)), huts: spots(Object.keys(HUTS)) } };
-  const rooms = { rooms: {}, active: { door: at } };
+  const rooms = { rooms: {}, out: new Set(), active: { door: at } };
   const foot = { state: { active: true, moving: 0, room: null, position: at }, goBeside() {} };
   const shelf = { read: ({ done }) => done({}), record: ({ done }) => done({}), listen: () => (journal.listened = true), openShelf: ({ choices, onLend }) => onLend({ name: 'livre', reply: 'Merci pour le livre.', ...choices[0] }) };
   const narrative = createNarrative(props, { looks: [], items: compass ? [{ id: 'compas', found: true, position: at }] : [], nearest: () => null, putBack() {} }, quiet, { learn: () => false, local: (id) => id }, quiet, quiet, quiet, { rain: 1, darkness: 1 }, rooms, foot, () => {},

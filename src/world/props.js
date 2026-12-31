@@ -411,7 +411,7 @@ export function createWorldProps(scene, world, sky) {
   const graves = [];
   for (let i = 0; i < 23; i++) {
     const nameless = i < 9;
-    const x = chapel.x + (nameless ? -13 + (i % 5) * 1.7 : 9 + (i % 4) * 2.3) + rand() * 0.4;
+    const x = chapel.x + (nameless ? -13 + (i % 5) * 1.7 : 5.6 + (i % 4) * 2.1) + rand() * 0.4; // up to the road, not on it
     const z = chapel.z + (nameless ? 5 + Math.floor(i / 5) * 2.1 : -5 + Math.floor((i - 9) / 4) * 2.6) + rand() * 0.4;
     // The nine without a name are the only ones turned towards the rock
     const turn = nameless ? Math.atan2(rockX - x, rockZ - z) : Math.PI / 2 + (rand() - 0.5) * 0.2;

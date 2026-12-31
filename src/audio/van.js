@@ -386,9 +386,9 @@ export function createVanSound(mixer, world, ground) {
   }
 
   // He keeps his appointments whatever you do. You hear him come, pass and go.
-  function follow(dt, { position, speed }, ear) {
+  function follow(dt, { position, speed, off }, ear) {
     const at = ear.of(position.x, position.z);
-    if (at.d > 190) {
+    if (at.d > 190 || off) {
       post?.forEach((l) => l.stop(1));
       post = null;
       postFar = at.d;

@@ -38,6 +38,10 @@ export function indoors(id, { stage, arrival }, { rain, darkness }, inside) {
   return (id === 'iain' && stage === 'january') || darkness > 0.92 || rain > (inside ? 0.1 : 0.5);
 }
 
+// Where the postman has left his van: at Rhona's once it is night, he lodges there, and at the pier in January, when he sorts the post in the waiting room.
+// The rest of the time he is on his round. pier: metres from you to the waiting room.
+export const berth = ({ stage }, { darkness }, pier) => (darkness > 0.92 ? 'baie' : stage === 'january' && pier < 300 ? 'attente' : null);
+
 // What the ring leaves out during the first autumn, by its picture. A thing joins it once there is a use for it: the box and the books
 // are in the van, the map is for the road. The radio and the camera wait until you have left the pier, the horn for sheep, the headlights for another van.
 export function notYet({ stage, arrival, away }, knows) {

@@ -2,7 +2,7 @@ import { translateTree } from '../../src/english.js';
 import { CARDS, PEOPLE, VILLAGERS, visit } from '../../src/story.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cardDue, following, canSleep, indoors, newJournal, notYet, owesLetter, days } from '../../src/systems/journey.js';
+import { berth, cardDue, following, canSleep, indoors, newJournal, notYet, owesLetter, days } from '../../src/systems/journey.js';
 import { say, join } from '../../src/language.js';
 import { pack, recover, unpack } from '../../src/systems/save.js';
 
@@ -23,6 +23,15 @@ test('autumn, winter with its day with Roy, spring, and the two endings stay dis
   j.stage = following(j);
   assert.equal(j.stage,'stay');
   assert.ok(canSleep(j,true));
+});
+
+test('the postman is at Rhona’s at night, and at the pier in January when you are', () => {
+  const [day, night] = [{ darkness: 0.1 }, { darkness: 1 }];
+  assert.equal(berth({ stage: 'october' }, day, 10), null);
+  assert.equal(berth({ stage: 'october' }, night, 10), 'baie');
+  assert.equal(berth({ stage: 'january' }, day, 10), 'attente');
+  assert.equal(berth({ stage: 'january' }, day, 900), null, 'on his round');
+  assert.equal(berth({ stage: 'january' }, night, 10), 'baie');
 });
 
 test('no season is called by a day', () => {

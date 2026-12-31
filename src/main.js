@@ -1,5 +1,5 @@
 import { say as t, tr } from './language.js';
-import { cardDue, newJournal, notYet, owesLetter } from './systems/journey.js';
+import { berth, cardDue, newJournal, notYet, owesLetter } from './systems/journey.js';
 import { createArrival } from './systems/arrival.js';
 import { openAlbum } from './systems/save.js';
 import { createScenes } from './ui/scenes.js';
@@ -238,7 +238,7 @@ const take = {
     audio.playHorn();
     car.smile();
     wonders.horn();
-    traffic.answer(car.state);
+    traffic.answer(car.state, true);
     if (journal.stage === 'april' && currentPlace()?.id === 'compagnie' && props.people.find(p => p.id === 'effie').served && !journal.horn) {
       journal.horn = true;
       audio.mixer.play('van/horn',{gain:0.12,rate:0.94,at:audio.mixer.now+0.78,tone:700});
@@ -570,6 +570,7 @@ function handleStartGame() {
       foot.state.yaw = foot.state.camYaw = saved.walker.yaw;
     } else if (saved.back) room.enter(saved.lying);
   }
+  if (narrative.knows('spot_traffic')) traffic.wander();
   audio.start();
   if (!saved) arrival.begin();
   checkpoint();
@@ -1041,13 +1042,21 @@ function animate(now = 0) {
     onSpotted: () => {
       if (gameStarted) narrative.once('spot_traffic', () => narrative.announce(ASIDES.traffic));
     },
-    onFriendlyPass: () => {
+    onThanks: () => {
       if (!gameStarted) return;
       audio.playFriendlyTap();
-      car.wave();
       narrative.announce(ASIDES.wave);
     },
-  }, foot.state.active && !foot.state.room ? foot.state.position : null, sheep.sheepList);
+    onLevel: () => gameStarted && car.wave(), // your turn
+    onAnswer: () => audio.playFriendlyTap(1),
+  }, {
+    you: { position: activePos, walker: foot.state.active && !foot.state.room ? foot.state.position : null, driving: !foot.state.active && !room.state.active },
+    camera, flock: sheep.sheepList,
+    home: berth(journal, weather.current, activePos.distanceTo(rooms.rooms.attente.door)),
+  });
+  // His cap dries at Rhona's while his van is outside, and nobody sorts the post in the waiting room at night
+  rooms.out[traffic.state.parked === 'baie' ? 'delete' : 'add']('casquette');
+  rooms.out[weather.current.darkness > 0.92 ? 'add' : 'delete']('facteur-de-dos');
 
   sheep.update(mine, activePos, camera, () => {
     if (gameStarted) narrative.once('first_sheep', () => narrative.announce(ASIDES.sheep));

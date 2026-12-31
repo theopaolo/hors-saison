@@ -3,7 +3,7 @@ import { artTexture, softBox } from '../world/paint.js';
 import { CABIN_ART } from './cabin.js';
 import { bodywork, cutout, kit, lofted, pipe, tyre } from './shell.js';
 
-export const VAN_ART = ['van-caisse', 'van-verre', 'van-rayons', 'van-rideaux', 'van-lampe', 'van-bache', 'van-fumee', 'van-lueur', 'van-poste', 'van-doigts', 'van-phare', ...CABIN_ART];
+export const VAN_ART = ['van-caisse', 'van-verre', 'van-rayons', 'van-rideaux', 'van-lampe', 'van-bache', 'van-fumee', 'van-lueur', 'van-poste', 'van-poste-verre', 'facteur', 'facteur-cligne', 'facteur-salue', 'facteur-salue-2', 'van-phare', ...CABIN_ART];
 
 // Local -Z is forward, +X is the driver's side
 const BODY = [
@@ -35,7 +35,7 @@ const CREAM = '#ded2b2';
 const GREEN = '#28524f';
 const WOOD = '#8b6a49';
 
-function hub(side) {
+export function hub(side) {
   const g = new THREE.LatheGeometry([[0, 0.09], [0.06, 0.088], [0.075, 0.06], [0.15, 0.045], [0.2, 0.075], [0.245, 0.09], [0.25, 0.06]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), 20);
   return g.rotateZ((-side * Math.PI) / 2);
 }

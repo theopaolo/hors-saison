@@ -331,14 +331,15 @@ for i in at:
 for i in ends:
     width = np.maximum(width, HALF + 3.6 * step(9, 4, np.hypot(*(P - P[i]).T)))
 
-# Callum's round: village, wood, the Kettle, crofts junction, phone box, village
+# The postman's round. He leaves from Rhona's in the south, fetches the sacks at the pier, sorts them at Hector's in the west
+# and comes home. Three times the road ends and he goes back the way he came: at the phone box, the pier and the lighthouse.
 adj = {}
 for a, b in links:
     adj.setdefault(a, []).append(b)
     adj.setdefault(b, []).append(a)
 
 
-def route(a, b, avoid=()):
+def route(a, b):
     from heapq import heappop, heappush
     seen, heap, back = {a: 0}, [(0, a)], {}
     while heap:
@@ -346,7 +347,7 @@ def route(a, b, avoid=()):
         if i == b:
             break
         for j in adj[i]:
-            n = c + np.hypot(*(P[i] - P[j])) * (30 if j in avoid else 1)
+            n = c + np.hypot(*(P[i] - P[j]))
             if n < seen.get(j, 1e9):
                 seen[j], back[j] = n, i
                 heappush(heap, (n, j))
@@ -357,10 +358,11 @@ def route(a, b, avoid=()):
 
 
 find = lambda u, v: int(cKDTree(P).query(world([(u, v)]))[1][0])
-stops = [find(716, 346), find(694, 286), find(566, 338), find(615, 425), find(627, 394), find(716, 346)]
-loop = []
-for a, b in zip(stops, stops[1:]):
-    loop += route(a, b, set(loop[5:-5]))[:-1]
+stops = [find(*at) for at in [(542, 487), (558, 448), (622, 407), (719, 347), (846, 412), (719, 347), (695, 287), (566, 338), (622, 407),
+                              (541, 426), (478, 337), (292, 392), (249, 325), (212, 322), (384, 290), (457, 291), (478, 337), (541, 426), (528, 462), (606, 512), (542, 487)]]
+loop = [i for a, b in zip(stops, stops[1:]) for i in route(a, b)[:-1]][::-1]  # the game goes through it backwards
+while turns := [k for k in range(1, len(loop) - 1) if loop[k - 1] == loop[k + 1] and len(adj[loop[k]]) > 1]:  # a stop a few steps off the crossroads
+    del loop[turns[0]:turns[0] + 2]
 
 json.dump({
     'size': [NX, NZ], 'cell': CELL, 'range': [LOW, HIGH],

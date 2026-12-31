@@ -194,11 +194,12 @@ export function createSoundscape({ world, props, sheep, camera }) {
     place.answerHorn(ear);
   }
 
-  // The postman taps his horn, twice, from where he is
-  function playFriendlyTap() {
+  // The postman taps his horn from where he is: take 0 twice for thank you, take 1 once to answer yours.
+  // It is meant for you, so closed windows dull it but do not swallow it, as they do on the bus 'far'.
+  function playFriendlyTap(take = 0) {
     if (!mixer.on || !traffic) return;
     const at = ear.of(traffic.position.x, traffic.position.z);
-    for (const after of [0, 0.3]) mixer.play('van/horn', { bus: 'far', gain: 0.16, rate: 1.26, pan: at.pan, tone: 4200, at: mixer.now + after });
+    mixer.play('van/toot', { take, gain: (0.4 + 0.15 * open) * Math.min(1, 10 / at.d), rate: some(0.99, 1.01), pan: at.pan, tone: 1900 + 4600 * open });
   }
 
   const playShutter = () => mixer.on && mixer.play('paper/shutter', { bus: 'paper', gain: 0.9 });

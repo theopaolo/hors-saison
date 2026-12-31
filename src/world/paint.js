@@ -240,7 +240,7 @@ async function loadStrip(name) {
 
 // Every pose of everybody goes this way, hundreds of them, without touching a pixel on this thread.
 // The colours arrive multiplied by their alpha, so there is no dark halo to repair, and the card divides them again.
-const POSES = /^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat)/;
+const POSES = /^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat|facteur)/;
 async function loadPose(name) {
   const blob = await (await fetch(urls[name])).blob();
   const pose = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });

@@ -1232,6 +1232,10 @@ const english = {
     'You sell eggs?',
   '~Ils sont dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.':
     'They’re in the crate by the road. I’ve put the hens’ names on the boxes, for compliments. Complaints come to me.',
+  'C’est la casquette du facteur ?':
+    'Is that the postman’s cap?',
+  'Elle sèche. Hors saison, c’est lui qui a la chambre du fond. Il ne m’a jamais parlé de la vue, il part avant le jour et il rentre après.':
+    'It’s drying. Off season, the back room is his. He’s never said a word about the view. He’s away before it’s light and back after dark.',
   'Tu loues une chambre ?':
     'You’ve a room to let?',
   '~Celle du fond, depuis que je suis à la retraite. Les gens viennent pour la vue et ils ont de la pluie. Alors je leur prends la tension, c’est compris dans le prix.':

@@ -670,6 +670,7 @@ export const VILLAGERS = [
           { art: 'signe-releve', name: 'Tu étais infirmière ?', reply: '~Toute l’île. J’en ai mis au monde la moitié et j’ai vacciné l’autre. Iain a pleuré. Il avait quarante ans.' },
           { art: 'objet-lentille', name: 'C’est quoi, cette lumière ?', reply: 'Au bout de la pointe ? C’est {veilleuse}. Un petit phare sans gardien. J’y vais à pied tous les dimanches, parce qu’on ne peut pas y aller autrement. Prends un bonnet.' },
           { art: 'objet-oeuf', gift: 'oeuf', name: 'Tu vends des œufs ?', reply: '~Ils sont dans la caisse au bord de la route. J’ai mis le nom des poules sur les boîtes, pour les compliments. Pour les réclamations, c’est moi.' },
+          { after: 'casquette', art: 'objet-casquette', name: 'C’est la casquette du facteur ?', reply: 'Elle sèche. Hors saison, c’est lui qui a la chambre du fond. Il ne m’a jamais parlé de la vue, il part avant le jour et il rentre après.' },
           { art: 'ui-roue', name: 'Et les autres poules ?', reply: 'Elles dorment dans la vieille Hillman, au bord de la route. Elle ne roule plus depuis des années, mais elles se disputent encore les places de devant.' },
         ],
         lines: [

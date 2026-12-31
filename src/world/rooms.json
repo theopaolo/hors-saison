@@ -23,7 +23,7 @@
       { "id": "flotteur-en-verre", "what": "drawing", "name": "Flotteur en verre", "art": "objet-flotteur", "w": 0.26, "at": [2.05, 0.74, 0.5], "stands": true },
       { "id": "lampe-au-plafond", "what": "lamp", "at": [0.15, 2.22, -0.12], "w": 0.26 },
       { "id": "magnetophone", "what": "recorder", "at": [1.13, 0.91, -0.77], "when": ["january"], "code": "Le jeu le fait trembler dans les mains d’Iain." },
-      { "id": "facteur-de-dos", "what": "postman", "at": [-1.64, 0, -0.84], "when": ["january"], "solid": true },
+      { "id": "facteur-de-dos", "what": "postman", "at": [-1.64, 0, -0.84], "when": ["january"], "solid": true, "code": "La nuit, il est chez Rhona." },
       { "id": "pile-de-lettres", "what": "letters", "at": [-0.73, 0.46, -1.35], "when": ["january"] },
       { "id": "lettre", "what": "drawing", "name": "Lettre du facteur", "art": "van-postale", "w": 0.21, "at": [-1.2, 0.79, -0.85], "tilt": -11, "when": ["january"], "code": "Le facteur l’agite en triant." },
       { "id": "torche", "what": "drawing", "name": "Lampe de poche", "art": "objet-torche", "w": 0.25, "at": [-0.74, 0.46, -1.23], "stands": true, "tilt": -37, "code": "Elle n’est là que de nuit, une fois rendue à Catriona." },
@@ -157,7 +157,7 @@
       { "id": "bouilloire", "what": "drawing", "name": "Bouilloire", "art": "chambre-bouilloire", "w": 0.32, "at": [-0.76, 0.91, -1.6], "stands": true },
       { "id": "carte-postale", "what": "drawing", "name": "Carte postale", "art": "van-postale", "w": 0.3, "at": [-1.45, 1.62, -1.84], "stands": true },
       { "id": "photo", "what": "drawing", "name": "Photo", "art": "cadeau-photo", "w": 0.4, "at": [2, 1.75, -1.96] },
-      { "id": "poste-de-radio", "what": "drawing", "name": "Poste de radio", "art": "van-poste", "w": 0.4, "at": [2.6, 1.81, -1.75], "stands": true, "u": [0, 0.25] }
+      { "id": "poste-de-radio", "what": "drawing", "name": "Poste de radio", "art": "van-radio", "w": 0.4, "at": [2.6, 1.81, -1.75], "stands": true }
     ],
     "people": [
       { "who": "calum", "at": [-1.8, 0, -1.05], "talk": 0.9, "when": ["october", "november", "january", "april", "stay"] },
@@ -276,7 +276,7 @@
       { "id": "linaigrettes", "what": "drawing", "name": "Linaigrettes", "art": "cadeau-linaigrette", "w": 0.24, "at": [1.45, 0.84, -1.84], "stands": true },
       { "id": "buffet", "what": "dresser", "at": [2.75, 0, -1.78], "name": "Buffet aux cuillères", "w": 1.35, "ink": "#4f7683", "look": "tiroir", "solid": true },
       { "id": "sparadrap", "what": "plaster", "at": [2.42, 0.73, -1.5], "when": ["january", "thursday"] },
-      { "id": "radio", "what": "drawing", "name": "Radio", "art": "van-poste", "w": 0.42, "at": [2.35, 0.94, -1.64], "stands": true, "u": [0, 0.25], "look": "radio" },
+      { "id": "radio", "what": "drawing", "name": "Radio", "art": "van-radio", "w": 0.42, "at": [2.35, 0.94, -1.64], "stands": true, "look": "radio" },
       { "id": "oeufs", "what": "eggs", "at": [2.98, 0.93, -1.62], "name": "Œufs du matin", "n": 5 },
       { "id": "oeuf-de-trop", "what": "eggs", "at": [3, 0.93, -1.62], "name": "Œufs, un seul", "n": 1, "when": ["january", "thursday"] },
       { "id": "table", "what": "table", "at": [2.1, 0, -0.35], "w": 1.15, "d": 0.78, "ink": "#b08a5e", "solid": true },
@@ -291,6 +291,7 @@
       { "id": "pain-aux-bananes", "what": "drawing", "name": "Pain aux bananes", "art": "objet-banane", "w": 0.2, "at": [2.3, 0.755, -0.4], "stands": true },
       { "id": "patere", "what": "hooks", "at": [-3, 1.55, -2.03], "w": 0.7 },
       { "id": "echarpe", "what": "drawing", "name": "Écharpe", "art": "cadeau-echarpe-pendue", "w": 0.2, "at": [-3, 1.28, -1.99] },
+      { "id": "casquette", "what": "drawing", "name": "Casquette du facteur", "art": "objet-casquette", "w": 0.3, "at": [-3.27, 1.42, -1.97], "code": "Elle est là quand le camion de la poste est garé devant, la nuit." },
       { "id": "tapis", "what": "rug", "at": [-0.35, 0, 0.2], "w": 2.1, "d": 1.15, "inks": ["#35506e", "#d0a045", "#35506e", "#e9dcbd", "#35506e", "#d0a045", "#35506e"] },
       { "id": "panier-de-tourbe", "what": "basket", "at": [-2.05, 0, -1.75], "r": 0.2 },
       { "id": "tourbe", "what": "peats", "at": [-2.05, 0.02, -1.75], "n": 6 },

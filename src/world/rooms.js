@@ -305,7 +305,7 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
       if (it.solid) {
         const size = new THREE.Box3();
         for (const g of pieces) size.union(new THREE.Box3().setFromBufferAttribute(g.clone().applyMatrix4(object.matrix).attributes.position));
-        room.solids.push({ when: it.when, at: [(size.min.x + size.max.x) / 2, (size.min.z + size.max.z) / 2, size.max.x - size.min.x, size.max.z - size.min.z] });
+        room.solids.push({ id: it.id, when: it.when, at: [(size.min.x + size.max.x) / 2, (size.min.z + size.max.z) / 2, size.max.x - size.min.x, size.max.z - size.min.z] });
       }
       if (drawn) object.add(drawn);
       else if (alone) object.add(wornMesh(pieces, world.land));
@@ -321,7 +321,10 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
         object.add(bulb);
       }
       if (object.children.length) add(object, it.when);
-      if (alone) room.own[it.id] = object;
+      if (alone) {
+        room.own[it.id] = object;
+        object.userData.id = it.id;
+      }
     }
     for (const { when, pieces } of heaps.values()) add(wornMesh(pieces, world.land), when);
     room.looks = Object.entries(looks).map(([name, [x, y, z]]) => ({ name, text: INSIDE[id].what[name], position: new THREE.Vector3(x, 0, z).add(root.position), lift: y, seen: new Set() }));
@@ -365,9 +368,9 @@ export function createRooms(scene, world, sky, { data = furnished, apart = false
 
   const today = (when) => !when || when.includes(stage);
   function dress(room) {
-    for (const o of room.root.children) o.visible = today(o.userData.when);
+    for (const o of room.root.children) o.visible = today(o.userData.when) && !out.has(o.userData.id);
     const lying = room.pets.filter((p) => PETS[p.who].wide && today(p.when) && !out.has(p.who)).map(({ who, at: [x, , z] }) => [x, z, PETS[who].wide, 0.2]);
-    room.blocks = [...room.solids.filter((o) => today(o.when)).map((o) => o.at), ...lying];
+    room.blocks = [...room.solids.filter((o) => today(o.when) && !out.has(o.id)).map((o) => o.at), ...lying];
     for (const who of room.folk) {
       const here = VILLAGERS.find((v) => v.id === who.id)?.rounds[round];
       const spot = who.spots.find((p) => today(p.when));
