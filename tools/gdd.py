@@ -104,7 +104,7 @@ def build_map_svg(art: dict[str, str]) -> str:
     finds = [
         ("verre", "rivage", 377, 282),
         ("coquillage", "rivage", 396, 280),
-        ("flotteur", "rivage", 843, 408),
+        ("flotteur", "rivage", 620, 537),
         ("plume", "rivage", 208, 315),
         ("bruyere", "lande", 562, 331),
         ("laine", "lande", 529, 447),

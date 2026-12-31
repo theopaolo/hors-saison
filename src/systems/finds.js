@@ -10,7 +10,7 @@ export const FAMILIES = { rivage: 'Rivage', lande: 'Lande', gardiens: 'Gardiens'
 export const FINDS = [
   { id: 'verre', family: 'rivage', name: 'Verre de mer', sand: true, map: [377, 282], text: 'Chez nous, l’épicier rachetait les bouteilles vides. C’est comme ça que je me payais le cinéma.' },
   { id: 'coquillage', family: 'rivage', name: 'Buccin', sand: true, map: [396, 280], text: 'J’en avais un pareil sur ma table de nuit. Quand je le collais à mon oreille, j’entendais mes parents dans la cuisine.' },
-  { id: 'flotteur', family: 'rivage', name: 'Flotteur en verre', map: [843, 408], text: 'Iain m’a demandé des livres. C’est moi qui les ai trouvés.' },
+  { id: 'flotteur', family: 'rivage', name: 'Flotteur en verre', map: [620, 537], text: 'J’ai cru que c’était une bouteille. J’ai même cherché le message.' },
   { id: 'plume', family: 'rivage', name: 'Plume de macareux', map: [208, 315], text: 'Dans le guide de l’école, quelqu’un a ajouté "sauf quatre" à côté de "départ en août".' },
   { id: 'bruyere', family: 'lande', name: 'Bruyère blanche', map: [562, 331], text: 'Un brin de bruyère, ça tient dans une enveloppe. Le règlement de l’hôpital ne parle que des bouquets.' },
   { id: 'laine', family: 'lande', name: 'Flocon de laine', map: [529, 447], text: 'Dans la boîte à gants, il y a une moufle d’Ishbel. Je reconnais la laine qui a servi à repriser le pouce.' },

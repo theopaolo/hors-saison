@@ -1101,7 +1101,7 @@ export const LOST = [
 // What ends up on the roof of the van. Whoever you have helped leaves it by the wheel, and the text comes once it is tied on.
 // When each of them comes is in src/main.js, how it looks in src/vehicle/roof.js.
 export const ROOF = [
-  { id: 'flotteur', name: 'Attacher le flotteur au toit', text: 'J’ai accroché le flotteur au coin du toit. Iain, lui, peut le regarder gratuitement.' },
+  { id: 'flotteur', name: 'Attacher le flotteur au toit', text: 'J’ai accroché le flotteur au coin du toit. Il a survécu à la mer, on verra s’il survit à ma conduite.' },
   { id: 'fanion', name: 'Attacher le fanion au toit', text: 'Un fanion de casier, de la part d’Iain. Il veut me voir arriver avant de siffler.' },
   { id: 'geranium', name: 'Attacher le géranium au toit', text: 'Un géranium, avec un mot d’Effie. "Il n’a jamais vu l’autre côté de l’île."' },
   { id: 'moulin', name: 'Attacher le moulin au toit', text: 'Catriona a fait un moulin à vent avec une carte marine. Chaque fois qu’il tourne, elle note que le fourgon roule.' },

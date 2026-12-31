@@ -684,8 +684,8 @@ const english = {
   'J’en avais un pareil sur ma table de nuit. Quand je le collais à mon oreille, j’entendais mes parents dans la cuisine.':
     'I had one just like it on my bedside table. When I held it to my ear I could hear my parents in the kitchen.',
   'Flotteur en verre': 'Glass float',
-  'Iain m’a demandé des livres. C’est moi qui les ai trouvés.':
-    'Iain asked me for books. I’m the one who found them.',
+  'J’ai cru que c’était une bouteille. J’ai même cherché le message.':
+    'I took it for a bottle. I even looked for the message.',
   'Plume de macareux': 'Puffin feather',
   'Dans le guide de l’école, quelqu’un a ajouté "sauf quatre" à côté de "départ en août".':
     'In the school field guide someone’s written ‘except four’ next to ‘leave in August’.',
@@ -1241,8 +1241,8 @@ const english = {
     'The cloth’s gone. It was a drum kit after all, and Gordon’s made himself at home on the bass drum.',
   'Attacher le flotteur au toit':
     'Tie the float to the roof',
-  'J’ai accroché le flotteur au coin du toit. Iain, lui, peut le regarder gratuitement.':
-    'I tied the float to the corner of the roof. Iain can look at it for free.',
+  'J’ai accroché le flotteur au coin du toit. Il a survécu à la mer, on verra s’il survit à ma conduite.':
+    'I tied the float to the corner of the roof. It survived the sea. We’ll see if it survives my driving.',
   'Attacher le fanion au toit':
     'Tie the flag to the roof',
   'Un fanion de casier, de la part d’Iain. Il veut me voir arriver avant de siffler.':
