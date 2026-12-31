@@ -26,15 +26,15 @@ const { HUTS, LOOKS, LOST, PEOPLE, VILLAGERS } = await import('../../src/story.j
 
 const at = { x: 0, y: 0, z: 0 };
 const quiet = new Proxy({}, { get: () => () => {} });
-function game({ stage, radio, carried, arrival = null }) {
-  const journal = Object.assign(newJournal(), { stage, arrival, radio, gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
+function game({ stage, radio, carried, compass, arrival = null }) {
+  const journal = Object.assign(newJournal(), { stage, arrival, radio, ...(compass && compass !== 'found' && { compass }), gifts: ['couverture', 'linaigrette', 'echarpe'], roy: { mode: 'car' } });
   const people = PEOPLE.map((p) => ({ ...p, position: at, said: 0, ...(stage !== 'october' && { lent: p.offers[0], favour: p.winter.choices[0] }) }));
   const spots = (ids) => Object.fromEntries(ids.map((id) => [id, { position: at }]));
   const props = { people, landmarks: [], shut: [], beachSeat: { position: { x: 99, z: 99 }, radius: 1 }, outside: { lost: spots(LOST.map((l) => l.id)), looks: spots(Object.keys(LOOKS)), huts: spots(Object.keys(HUTS)) } };
   const rooms = { rooms: {}, active: { door: at } };
   const foot = { state: { active: true, moving: 0, room: null, position: at }, goBeside() {} };
   const shelf = { read: ({ done }) => done({}), record: ({ done }) => done({}), listen: () => (journal.listened = true), openShelf: ({ choices, onLend }) => onLend({ name: 'livre', reply: 'Merci pour le livre.', ...choices[0] }) };
-  const narrative = createNarrative(props, { looks: [], items: [], nearest: () => null }, quiet, { learn: () => false, local: (id) => id }, quiet, quiet, quiet, { rain: 1, darkness: 1 }, rooms, foot, () => {},
+  const narrative = createNarrative(props, { looks: [], items: compass ? [{ id: 'compas', found: true, position: at }] : [], nearest: () => null, putBack() {} }, quiet, { learn: () => false, local: (id) => id }, quiet, quiet, quiet, { rain: 1, darkness: 1 }, rooms, foot, () => {},
     { journal, scenes: shelf, settings: { manual: false }, ready: () => false, checkpoint() {}, radio: () => ({ give() {}, mend: () => (journal.radio = 'fixed') }), openVan() {} });
   if (carried) for (const l of narrative.lost) l.state = 'carried';
   // Stands in front of somebody, alone with them
@@ -124,4 +124,15 @@ test('when it rains Calum has one line for the gate and one for his kitchen', ()
     const said = talk(g, calum, inside, (r) => r[0]).join(' ');
     assert.deepEqual([said.includes('gondoler'), said.includes('Il te le dirait lui-même')], [!inside, inside]);
   }
+});
+
+test('the compass goes from the grave to Calum, to Ishbel, and back', () => {
+  const calum = PEOPLE.find((p) => p.id === 'calum');
+  const about = (more) => talk(game(more), calum, false, (r) => r.find((q) => q.name === 'J’ai trouvé ce compas.') || r[0]).filter((l) => /compas|posé sur cette tombe/.test(l));
+  assert.equal(about({ stage: 'october' }).length, 0, 'nothing before you have found it');
+  assert.match(about({ stage: 'october', compass: 'found' }).join(), /^Il n’était pas perdu[^]*N’en parle pas à Ishbel/);
+  assert.match(about({ stage: 'january', compass: 'calum' }).join(), /^Demain, j’emporte le compas/);
+  assert.match(about({ stage: 'january', compass: 'found' }).join(), /^Il n’était pas perdu[^]*Demain, j’emporte le compas/);
+  assert.match(about({ stage: 'april', compass: 'grave' }).join(), /^J’ai montré le compas à Ishbel/);
+  assert.match(about({ stage: 'april', compass: 'found' }).join(), /^Il n’était pas perdu[^]*l’avais\.$/, 'too late for the hospital');
 });

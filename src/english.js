@@ -708,8 +708,13 @@ const english = {
   'Au dos de l’étiquette, "double chez Effie". En dessous, "frapper deux fois".':
     'On the back of the tag, ‘Effie’s got the spare’. Underneath, ‘knock twice’.',
   'Compas de poche': 'Pocket compass',
-  'J’ai trouvé ce compas au pied d’une tombe sans nom. Au dos du boîtier, je distingue très bien le G. Pour le D, j’ai un doute.':
-    'I found this compass at the foot of an unmarked grave. I can make out the G on the back of the case quite clearly. I’m less sure about the D.',
+  'J’ai trouvé ce compas au pied d’une tombe sans nom. Au dos, il y a un G, et peut-être un D. L’herbe a poussé tout autour, mais le verre est bien propre.':
+    'I found this compass at the foot of an unmarked grave. There’s a G on the back, and possibly a D. The grass has grown up all round it, but the glass is nice and clean.',
+  'J’ai trouvé ce compas.': 'I found this compass.',
+  'Il n’était pas perdu. C’est moi qui l’ai posé sur cette tombe, en souvenir d’un ami. Laisse-le-moi, je le remettrai. N’en parle pas à Ishbel. Je ne lui ai jamais dit que je l’avais.':
+    'It wasn’t lost. I put it on that grave myself, in memory of a friend. Leave it with me, I’ll put it back. Don’t mention it to Ishbel. I never told her I had it.',
+  'Le compas est de nouveau au pied de la tombe. Il y avait de la pluie sur le verre, alors je l’ai essuyé.':
+    'The compass is back at the foot of the grave. There was rain on the glass, so I wiped it.',
   'Éclat de lentille': 'Sliver of lens',
   'Le gardien en a toute une caisse à distribuer avant de partir. Il en a mis un de côté pour Catriona.':
     'The keeper’s got a whole box of them to give away before he leaves. He’s put one aside for Catriona.',

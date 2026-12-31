@@ -398,6 +398,30 @@
     },
     {
       "who": "calum",
+      "day": "january",
+      "slot": "close",
+      "title": "Le compas, la veille de l’hôpital",
+      "when": "si tu lui as rendu le compas trouvé près de la chapelle",
+      "lines": [
+        {
+          "text": "Demain, j’emporte le compas à l’hôpital. Je vais le garder dans ma poche, et on verra bien si je le montre à Ishbel."
+        }
+      ]
+    },
+    {
+      "who": "calum",
+      "day": "april",
+      "slot": "close",
+      "title": "Le compas, après l’hôpital",
+      "when": "si tu lui as rendu le compas avant sa visite à Ishbel",
+      "lines": [
+        {
+          "text": "J’ai montré le compas à Ishbel. Elle savait depuis longtemps que je l’avais posé là-bas. Elle l’essuyait chaque fois qu’elle passait devant la tombe. Je trouvais aussi qu’il restait bien propre."
+        }
+      ]
+    },
+    {
+      "who": "calum",
       "day": "april",
       "slot": "swap",
       "title": "Si le jeudi avec Roy a été écourté",

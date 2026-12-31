@@ -18,7 +18,7 @@ export const FINDS = [
   { id: 'chardon', family: 'lande', name: 'Chardon', map: [604, 506], text: 'Je croyais avoir retiré toutes les épines de mon mouchoir. J’ai trouvé la dernière en me mouchant.' },
   { id: 'billet', given: true, family: 'gardiens', name: 'Billet de ferry', map: [836, 404], text: 'J’avais demandé un aller-retour. La femme du bateau m’a dit qu’on verrait ça au printemps.' },
   { id: 'cle', family: 'gardiens', name: 'Clé du local', map: [207, 321], text: 'Au dos de l’étiquette, "double chez Effie". En dessous, "frapper deux fois".' },
-  { id: 'compas', family: 'gardiens', name: 'Compas de poche', map: [296, 397], text: 'J’ai trouvé ce compas au pied d’une tombe sans nom. Au dos du boîtier, je distingue très bien le G. Pour le D, j’ai un doute.' },
+  { id: 'compas', family: 'gardiens', name: 'Compas de poche', map: [286.01, 393.85], text: 'J’ai trouvé ce compas au pied d’une tombe sans nom. Au dos, il y a un G, et peut-être un D. L’herbe a poussé tout autour, mais le verre est bien propre.' },
   { id: 'lentille', family: 'gardiens', name: 'Éclat de lentille', map: [201, 320], text: 'Le gardien en a toute une caisse à distribuer avant de partir. Il en a mis un de côté pour Catriona.' },
 ];
 
@@ -89,7 +89,16 @@ export function createFinds(scene, world, settle) {
     item.mesh.visible = item.glow.visible = false;
   }
 
+  // Back where it was, lying on the ground this time, and nobody's to pick up
+  function putBack(id) {
+    const { mesh, art, position } = items.find((it) => it.id === id);
+    mesh.show(art);
+    mesh.scale.multiplyScalar(0.45);
+    mesh.position.copy(position);
+    mesh.visible = true;
+  }
+
   const nearest = (pos, radius) => items.find((it) => !it.found && !it.given && Math.hypot(pos.x - it.position.x, pos.z - it.position.z) < radius);
 
-  return { items, looks, update, take, nearest };
+  return { items, looks, update, take, putBack, nearest };
 }

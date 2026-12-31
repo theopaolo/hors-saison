@@ -195,7 +195,7 @@ export function createHome({ room, passage, car, foot, people, narrative, cards,
       for (const p of people) if (p.served) give(round()?.[p.id]);
       for (const id of given) room.give(id); // the villagers hand you theirs while they talk, see gift in story.js
       const posted = Object.values(journal.mail).some((m) => m.type === 'bruyere');
-      room.lay(finds.items.filter((f) => f.found && f.id !== 'flotteur' && !(posted && f.id === 'bruyere'))); // the float is on the roof
+      room.lay(finds.items.filter((f) => f.found && f.id !== 'flotteur' && !(posted && f.id === 'bruyere') && !(journal.compass && f.id === 'compas'))); // the float is on the roof, and Calum has the compass
       room.lend(lent());
       if (journal.stage === 'stay') room.rename('book',sleepLabel());
       room.rename('bed', canSleep() ? sleepLabel() : late() ? ROOM.night : ROOM.bed);

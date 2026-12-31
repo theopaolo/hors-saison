@@ -305,6 +305,7 @@ export const PEOPLE = [
     },
     slip: { title: 'En marge du Shérif', body: '"Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie." Rien pendant tout le duel.' },
     asks: [
+      { after: 'compas', art: 'objet-compas', name: 'J’ai trouvé ce compas.', reply: 'Il n’était pas perdu. C’est moi qui l’ai posé sur cette tombe, en souvenir d’un ami. Laisse-le-moi, je le remettrai. N’en parle pas à Ishbel. Je ne lui ai jamais dit que je l’avais.' },
       { after: 'piquet', art: 'objet-piquet', name: 'Et le monsieur avec un mètre ?', reply: 'Il a mesuré la route, la ferme et la forêt. Roy l’a suivi toute la journée. Je crois que le chien attendait qu’il lui lance le mètre.' },
     ],
     lines: [
@@ -1002,6 +1003,7 @@ export const LOOKS = {
   moufle: 'Une moufle d’enfant enfilée sur un piquet. Le pouce indique le vent.',
   soucoupe: 'La maison n’a plus de toit. Dans l’évier en pierre, il reste une soucoupe toute propre.',
   banc: 'Le banc est scellé dans le mur, face à la porte. Pour voir le feu, il faut tourner la tête.',
+  'compas-rendu': 'Le compas est de nouveau au pied de la tombe. Il y avait de la pluie sur le verre, alors je l’ai essuyé.',
   galets: 'Sur chaque tombe sans nom, il y a un galet blanc. Dans l’herbe, il y en a un de plus, d’avance.',
   tracteur: 'Un merle a fait son nid sous le capot. Calum a accroché au volant un carton où il a écrit "En réparation".',
   poules: 'Des poules se sont installées dans cette vieille Hillman. Elles ont pris les places avant.',

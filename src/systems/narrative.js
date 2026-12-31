@@ -23,7 +23,9 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   let here = null; // the place you last walked or drove into
   let van = null; // where it is parked
   const lost = LOST.map((l) => ({ ...l, state: 'there', ...props.outside.lost[l.id] })); // there, carried, back
+  const compass = finds.items.find((f) => f.id === 'compas');
   const looks = [...Object.entries(LOOKS).map(([id, text]) => ({ id, text, ...props.outside.looks[id] })), ...finds.looks].map((l) => ({ ...l, seen: false }));
+  if (compass) Object.assign(looks.find((l) => l.id === 'compas-rendu'), { position: compass.position, lift: 0.9, reach: 2.8 });
   const villagers = VILLAGERS.map((v) => ({ ...v, met: -1, asked: new Set(), position: null }));
   for (const p of people) p.asked = new Set();
   const huts = Object.entries(HUTS).map(([id, rounds]) => ({ id, rounds, at: props.outside.huts[id], taken: new Set() })); // taken: in which rounds you had a cake
@@ -45,6 +47,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     seonaid: () => iain.asked.has('0:objet-billet'),
     piquet: () => calum.lent && saw('piquet'),
     bocal: () => effie.lent && saw('bocal'),
+    compas: () => !!compass?.found && !journal.compass,
     atlas: () => !!iain.lent,
     feux: () => journal.atlas === 'given' && landmarks.some((l) => l.id === 'lighthouse' && l.done),
   };
@@ -60,6 +63,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     rooms.stage = journal.stage;
     rooms.round = round;
     props.shopClosed = journal.stage === 'april';
+    if (journal.compass === 'grave') finds.putBack('compas');
     onRound(round, journal.stage);
   }
   const questions = v => v.rounds.flatMap((r,i) => (r.asks || []).map(ask => ({ask, id:i + ':' + ask.art})));
@@ -226,6 +230,8 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     const next = following(journal);
     if (!complete() || !next) return;
     journal.stage = next;
+    // Calum shows it to Ishbel on the day with Roy, then it goes back where he had put it
+    if (journal.compass === 'calum' && next !== 'thursday') journal.compass = 'grave';
     if (next === 'stay') journal.end = 'stayed';
     if (next === 'april' && journal.reserved) {
       cards.returnUna();
@@ -351,6 +357,10 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     const usual = lines.find(unheard);
     return news(p, asks.some((q) => !q.after), !left.length && !usual) || hub(left.map(([, q]) => q), (q) => {
       p.asked.add(id(left.find((a) => a[1] === q)));
+      if (q.after === 'compas') {
+        journal.compass = 'calum';
+        audio.hand('put');
+      }
       p.usual = true;
       talk(p, q.reply, leans(p, q.reply));
     }, usual && (() => {
@@ -587,6 +597,11 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       if (p === calum && round === 1 && !journal.beam) {
         return says(t('Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'), () => (journal.beam = true));
       }
+      if (p === calum && journal.compass) {
+        const text = journal.stage === 'january' && t('Demain, j’emporte le compas à l’hôpital. Je vais le garder dans ma poche, et on verra bien si je le montre à Ishbel.', 'I’m taking the compass to the hospital tomorrow. It’ll stay in my pocket, and we’ll see whether I show it to Ishbel.')
+          || journal.stage === 'april' && journal.compass === 'grave' && t('J’ai montré le compas à Ishbel. Elle savait depuis longtemps que je l’avais posé là-bas. Elle l’essuyait chaque fois qu’elle passait devant la tombe. Je trouvais aussi qu’il restait bien propre.', 'I showed Ishbel the compass. She’s known for years that I put it there. She gave it a wipe every time she passed the grave. I did think it was keeping nice and clean.');
+        if (text && unheard(text)) return says(text);
+      }
       if (p === iain && round === 2 && !journal.listened) return scene(t('Écouter la cassette', 'Play the tape'), () => scenes.listen());
       return linger(p);
     }
@@ -706,7 +721,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         ...people.filter(p => dist(p.position) < 3.4 && !p.indoors && !(journal.stage === 'thursday' && p === calum) && talks(p))
           .map((p) => [dist(p.position), 3.4, { art: 'signe-parole', name: t('Parler à ', 'Talk to ') + p.name, at: p.position, lift: 1.95, run: () => meet(p), person: p }]),
         ...lost.filter((l) => l.state === 'there' && l.position).map((l) => [dist(l.position), 2.2, { art: 'signe-main', name: ASIDES.take, at: l.position, lift: 1.2, run: () => pocket(l) }]),
-        ...looks.filter((l) => !l.seen && l.position).map((l) => [dist(l.position), l.reach || 2.4, { art: 'signe-main', name: ASIDES.see, at: l.position, lift: l.lift, run() { l.seen = true; see(l.text); } }]),
+        ...looks.filter((l) => !l.seen && l.position && (l.id !== 'compas-rendu' || journal.compass === 'grave')).map((l) => [dist(l.position), l.reach || 2.4, { art: 'signe-main', name: ASIDES.see, at: l.position, lift: l.lift, run() { l.seen = true; see(l.text); } }]),
         ...huts.filter((h) => !h.taken.has(round)).map((h) => [dist(h.at.position), 2.3, { art: h.at.open ? 'objet-coffret' : 'signe-main', name: h.at.open ? ASIDES.cake : ASIDES.hut, at: h.at.position, lift: h.at.lift, run: () => (h.at.open ? chooseCake(h) : openHut(h)) }]),
         ...doors.map((d) => {
           const shut = (d.id === 'lampe' && !people.find((p) => p.id === 'effie').lent) || (d.id === 'barrieres' && !calum.lent && !calum.indoors) || (d.id === 'cafe' && round === 1);
