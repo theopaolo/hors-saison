@@ -56,6 +56,7 @@ export function createSeasons({ scene, camera, world, car, foot, props, rooms, w
   const lambs = [[528.45, 447.55, 'mouton-quart'], [528.4, 447.8, 'mouton-face'], [528.22, 447.97, 'mouton-broute']].map(([u, v, pose], i) => {
     const [x, z] = fromMap(u, v);
     const lamb = createCutout(pose, 0.54 + i * 0.03);
+    lamb.userData.own = (2.72 + i * 0.12) / 8; // of Calum's flock, and still clean
     lamb.position.set(x, world.getTerrainHeight(x, z) - 0.02, z);
     lamb.show(pose, i === 2);
     lamb.visible = false;

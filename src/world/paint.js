@@ -291,10 +291,22 @@ export const BACKLIT_GLSL = /* glsl */ `
 export const THROUGH = /* glsl */ `#include <lights_fragment_end>
   reflectedLight.directDiffuse *= 1.0 + vThrough * vec3(3.2, 2.8, 1.0);`;
 
+// No two fleeces are alike. vOwn: the flock in its eighths, which gives the colour of the mark, and the sheep in the rest.
+const FLEECE = /* glsl */ `
+  {
+    float flock = mod(floor(vOwn * 8.0) + 1.0, 3.0), one = fract(vOwn * 8.0), two = fract(one * 7.3), three = fract(one * 23.7);
+    float mark = smoothstep(0.0, 0.08, diffuseColor.b - diffuseColor.r * 1.5 - 0.02);
+    vec3 keel = flock < 0.5 ? diffuseColor.rgb : flock < 1.5 ? ${lin('#a2503f')} : ${lin('#55795a')};
+    float woolly = smoothstep(0.2, 0.4, diffuseColor.r);
+    vec3 coat = diffuseColor.rgb * mix(1.0, 0.66, two * two) * mix(vec3(1.0, 0.96, 0.88), vec3(0.93, 0.96, 1.0), three);
+    coat *= mix(mix(vec3(0.6, 0.5, 0.42), vec3(1.0), one), vec3(1.0), smoothstep(0.24, 0.24 + 0.4 * (1.2 - one), vUp)); // peat, up to where it lay down
+    diffuseColor.rgb = mix(mix(diffuseColor.rgb, coat, woolly), keel * mix(0.8, 1.0, two), mark);
+  }`;
+
 // Upright card that turns to face whichever camera draws it. The shadow pass draws from the sun, so shadows stay full width.
 function billboard(shader, sway, place, strip) {
   Object.assign(shader.uniforms, wind);
-  shader.vertexShader = `varying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\nvarying float vThrough;\n${place ? place.header : CLOUD_GLSL}\n${shader.vertexShader}`
+  shader.vertexShader = `varying float vOwn;\nvarying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\nvarying float vThrough;\n${place ? place.header : CLOUD_GLSL}\n${shader.vertexShader}`
     .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = mat3(viewMatrix) * vec3(0.0, 1.0, 0.0);')
     .replace(
       '#include <project_vertex>',
@@ -311,7 +323,8 @@ function billboard(shader, sway, place, strip) {
       vThrough = 0.0;
       vec3 trod = vec3(0.0, 0.0, 1.0); // see pressed()
       float flip = 0.0;
-      ${place ? place.body : ''}
+      vOwn = length(cardMatrix[2].xyz) - 1.0; // a card has no depth, so its owner may write a number there, see sheep.js
+      ${place ? place.body : 'vTint = mix(vec3(1.0), min(cloudShade(cardOrigin.xz), 1.06), 0.8); // who stands in the shade of a cloud is in the shade too'}
       ${strip > 1 ? /* glsl */ `
       float own = pHash(floor(cardOrigin.xz * 8.0) + 0.5);
       flip = flip == 0.0 ? (fract(own * 57.0) < 0.5 ? -1.0 : 1.0) : flip;
@@ -340,20 +353,22 @@ export function cutoutMaterial(name, sway = 0, place = null) {
   const strip = STRIPS[name] || 1;
   const mat = paint({ map, ...SOFT, shadowSide: THREE.DoubleSide }, { brushed: false });
   mat.defines.DRAWN = ''; // it has its own grain
+  const sheep = /^mouton(?!s-)/.test(name);
   mat.onBeforeCompile = (shader) => {
     if (place) Object.assign(shader.uniforms, place.uniforms);
     billboard(shader, sway, place, strip);
-    shader.fragmentShader = `varying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\nvarying float vThrough;\n${shader.fragmentShader}`.replace('#include <alphatest_fragment>', '').replace('#include <lights_fragment_end>', THROUGH).replace(
+    shader.fragmentShader = `varying float vOwn;\nvarying float vUp;\nvarying vec3 vTint;\nvarying float vPale;\nvarying float vShown;\nvarying float vThrough;\n${shader.fragmentShader}`.replace('#include <alphatest_fragment>', '').replace('#include <lights_fragment_end>', THROUGH).replace(
       '#include <color_fragment>',
       /* glsl */ `${strip > 1 && sway ? 'diffuseColor.a *= smoothstep(0.0, 0.09, vUp + (diffuseColor.g - 0.3) * 0.1); // the foot is lost in the grass' : ''}
       ${DRY_EDGE}
       ${place ? MELT : ''}
+      ${sheep ? FLEECE : ''}
       diffuseColor.rgb *= mix(vec3(0.72, 0.7, 0.8), vec3(1.06), smoothstep(0.0, 0.55, vUp)) * vTint;`
     ).replace('#include <map_fragment>', map.userData.multiplied ? /* glsl */ `
       vec4 drawn = texture2D(map, vMapUv);
       diffuseColor *= sRGBTransferEOTF(vec4(drawn.rgb / max(drawn.a, 0.004), drawn.a));` : '#include <map_fragment>').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, sqrt(uAir[0].rgb) * vec3(0.44, 0.54, 0.56), vPale * mix(0.4, 1.0, smoothstep(0.001, 0.005, uAir[1].w)));\n#include <opaque_fragment>');
   };
-  mat.customProgramCacheKey = () => `card${sway}${place?.id}${strip}${!!map.userData.multiplied}`;
+  mat.customProgramCacheKey = () => `card${sheep}${sway}${place?.id}${strip}${!!map.userData.multiplied}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
   depth.onBeforeCompile = (shader) => {
     billboard(shader, sway, null, strip);
@@ -386,7 +401,7 @@ export function createCutout(name, height) {
       mesh.customDepthMaterial = mesh.material.userData.depth;
     }
     mesh.geometry = flip ? cardFlipped : card;
-    mesh.scale.set(height * mesh.material.userData.aspect, height, 1);
+    mesh.scale.set(height * mesh.material.userData.aspect * (mesh.userData.wide ?? 1), height, 1 + (mesh.userData.own ?? 0));
   };
   mesh.show(name);
   standing.push(mesh);

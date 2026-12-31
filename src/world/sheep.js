@@ -73,6 +73,10 @@ export function createSheepFlocks(scene, world) {
 
       const tall = 1.15 + rand() * 0.3;
       const mesh = createCutout('mouton', tall);
+      // Its own fleece and girth, the mark of its flock: FLEECE in paint.js. Not from rand(), which places the others.
+      const own = (sheepList.length * 0.618) % 1;
+      mesh.userData.own = (flocks.length - 1 + 0.02 + own * 0.96) / 8;
+      mesh.userData.wide = 0.93 + ((own * 5.7) % 1) * 0.14;
       const yaw = rand() * Math.PI * 2;
       scene.add(mesh);
 
