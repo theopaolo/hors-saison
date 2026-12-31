@@ -5,6 +5,7 @@ import { wind } from '../world/paint.js';
 import { air, AIR_GLSL } from './air.js';
 import puffsUrl from './puffs.webp';
 import bitsUrl from './bits.webp';
+import leavesUrl from './leaves.webp';
 
 // What the wind carries: seeds, rain and its rings, spray, wheel spatter, smoke, and the cloud that pours over the Kettle.
 // Everything is one painted card, many times. The GPU moves them, wrapped round the camera or fixed to a place.
@@ -201,7 +202,7 @@ const soft = (metres) => `a *= smoothstep(0.0, ${metres.toFixed(2)}, vHere.y - m
 export function createParticles(scene, world, chimneys) {
   const rand = seededRandom(4711);
   const loader = new THREE.TextureLoader();
-  const maps = Object.fromEntries(Object.entries({ puffs: puffsUrl, bits: bitsUrl }).map(([k, url]) => [k, loader.load(url)]));
+  const maps = Object.fromEntries(Object.entries({ puffs: puffsUrl, bits: bitsUrl, leaves: leavesUrl }).map(([k, url]) => [k, loader.load(url)]));
   const uniforms = {
     ...world.land, ...air, uTime: wind.uTime, uWind: wind.uWind, uBrush: wind.uBrush,
     uRain: { value: 0 }, uSpill: { value: 0 }, uMist: { value: new THREE.Color() }, uMistiness: { value: 0 }, uMistFloor: { value: 0 }, uBlown: { value: new THREE.Vector2() },

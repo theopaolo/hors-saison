@@ -1,6 +1,6 @@
 """Everything that floats: clouds, puffs, seeds.
 
-Run: uv run -q --with skia-python --with numpy --with pillow tools/draw/air.py [clouds puffs bits]
+Run: uv run -q --with skia-python --with numpy --with pillow tools/draw/air.py [clouds puffs bits leaves]
 Writes grey paintings to src/render/. The shaders mix the colours, so one painting does for every weather.
 """
 import math
@@ -251,6 +251,33 @@ def bits():
     save(bleed(straight(c)), "bits.webp")
 
 
+def leaves():
+    """Four dead things a gust picks up, stem down: a rowan leaflet, a birch leaf, a curled one, the tip of a bracken frond."""
+    c = Canvas(512, 128, seed=43)
+    def leaf(cx, half, foot, top, bend, teeth, pale):  # half as wide as half, cut like the edge of a saw
+        rows = np.linspace(0, 1, 13)
+        wide = half * np.sin(math.pi * rows ** 0.8) ** 0.85
+        mid = cx + bend * np.sin(math.pi * rows)
+        y = foot + (top - foot) * rows
+        jag = 1 - teeth * (np.arange(13) % 2)
+        path = skia.Path()
+        path.addPoly([skia.Point(float(a), float(b)) for a, b in [*zip(mid - wide * jag, y), *zip((mid + wide * jag)[::-1], y[::-1])]], True)
+        c.flat(path, grey(pale))
+        right = skia.Path()  # folded along the middle: one half is in the shade
+        right.addPoly([skia.Point(float(a), float(b)) for a, b in [*zip(mid, y), *zip((mid + wide * jag)[::-1], y[::-1])]], True)
+        c.flat(right, grey(pale * 0.55))
+        c.stroke([(cx - bend * 0.4, 124), (cx, foot), (float(mid[6]), float(y[6]))], 5, grey(0.15), dry=0, taper=0.4)
+    leaf(64, 24, 104, 6, 7, 0.14, 0.92)
+    leaf(192, 42, 98, 10, -4, 0.12, 0.85)
+    leaf(320, 25, 106, 10, 20, 0.0, 0.8)
+    for side in (-1, 1):  # the frond
+        for k in range(8):
+            y, long = 104 - k * 12, 44 * (1 - k / 8.6) ** 0.8
+            c.fill([(448, y + 5), (448 + side * long * 0.5, y - 5), (448 + side * long, y - 16), (448 + side * long * 0.55, y - 14), (448, y - 5)], grey(0.9 if side < 0 else 0.55), feather=1)
+    c.stroke([(446, 126), (449, 70), (448, 6)], 6, grey(0.25), dry=0, taper=0.6)
+    save(bleed(straight(c)), "leaves.webp")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["clouds", "puffs", "bits"]:
+    for name in sys.argv[1:] or ["clouds", "puffs", "bits", "leaves"]:
         globals()[name]()

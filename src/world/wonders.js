@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import roads from '../island/roads.json';
 import { air, AIR_GLSL } from '../render/air.js';
-import { calm } from './acting.js';
+import { calm, gustAt } from './acting.js';
 import { fromMap, LAND_GLSL } from './island.js';
+import { createLeaves, RUN } from './leaves.js';
 import { clamp, seededRandom, smoothstep } from './noise.js';
 import { wind } from './paint.js';
 import { placeAt, PLACES } from './places.js';
 
-// What nobody on Lossay explains: fireflies in the Dark Mile, a cold flame at the foot of the paths, a wind that dances, and a sea that lights up when you touch it.
+// What nobody on Lossay explains: fireflies in the Dark Mile, a cold flame at the foot of the paths, a gust full of leaves, and a sea that lights up when you touch it.
 // They use no words and no icon. Orange stays the colour of a house with somebody in it, so none of these lights is warm.
-const WIND = [0.62, 0.785]; // the same as in render/particles.js
 const EVENING = { first: 270, again: 80, over: 330 }; // metres from the middle of the wood
 const HUSH = 16; // seconds after the horn before the last firefly dares again
 
@@ -122,22 +122,22 @@ const SPARK = /* glsl */ `
   size = aGo.w < 0.0 ? mix(0.07, 0.15, aSeed.z) : mix(0.16, 0.3, aSeed.z);
   shine = t < 0.0 || t > 1.0 ? 0.0 : smoothstep(0.0, 0.06, t) * pow(1.0 - t, 1.3) * (0.75 + 0.25 * sin(uTime * 9.0 + aSeed.x * 30.0));`;
 
-// Bracken and seeds, in a wind that turns on itself. uWhirl: its foot, and how strong it is. Torn: it opens and lets go of everything.
-const WHIRL = /* glsl */ `
-  float loose = 1.0 - uWhirl.w, up = fract(aSeed.x + uTime * mix(0.09, 0.19, aSeed.y));
-  float high = pow(up, 1.5) * 6.0, turn = aSeed.w * 6.283 + uTime * mix(7.5, 3.4, up);
-  float r = mix(0.25, 1.9, up) * mix(0.55, 1.3, aSeed.z) * (1.0 + loose * loose * 2.6);
-  at = uWhirl.xyz + vec3(cos(turn) * r, 0.1 + high * (1.0 - loose * 0.5), sin(turn) * r);
-  at.xz += vec2(sin(uTime * 1.3 + high * 0.9), cos(uTime * 1.1 + high * 0.7)) * high * 0.13;
-  float d = distance(at, cameraPosition), spin = uTime * mix(3.0, 7.0, aSeed.y) + aSeed.z * 20.0;
-  float size = mix(0.07, 0.16, aSeed.z) * max(1.0, d / 20.0);
-  along = normalize(vec3(-sin(turn), 0.35 * sin(spin * 0.6), cos(turn))) * size * 1.35; // each one flies the way it goes
-  across = normalize(cross(along, at - cameraPosition)) * size * mix(0.3, 0.95, abs(sin(spin * 0.7)));
-  float kind = aSeed.y < 0.78 ? 1.0 + step(0.45, aSeed.y) : 3.0;
-  uvAt = vec2((kind + uv.x) * 0.25, uv.y);
-  dark = kind < 2.5 ? mix(vec3(0.14, 0.06, 0.025), uDark, uCold) : mix(uDark, uPale, 0.5);
-  lit = kind < 2.5 ? mix(vec3(0.68, 0.36, 0.12), uPale, uCold) : uPale;
-  fade = 0.95 * smoothstep(0.0, 0.35, uWhirl.w) * smoothstep(0.0, 0.08, up) * smoothstep(1.0, 0.8, up) * smoothstep(1.0, 3.0, d) * (1.0 - smoothstep(90.0, 130.0, d));`;
+// Leaves and bits of bracken in the gust. aSpot: where, and how much of it you see. aGo: heading, tilt, roll, half its length. leaves.js moves them.
+const LEAF = /* glsl */ `
+  vec3 stem = vec3(cos(aGo.x) * cos(aGo.y), sin(aGo.y), sin(aGo.x) * cos(aGo.y)), side = vec3(-sin(aGo.x), 0.0, cos(aGo.x)), top = cross(side, stem);
+  vec3 n = cos(aGo.z) * top + sin(aGo.z) * side;
+  at = aSpot.xyz;
+  vec3 eye = normalize(cameraPosition - at);
+  float d = distance(at, cameraPosition), size = aGo.w * aSpot.w * max(1.0, d / 28.0) * smoothstep(0.6, 3.2, d); // one that brushes the lens must not hide everything
+  along = stem * size;
+  across = (cos(aGo.z) * side - sin(aGo.z) * top + 0.22 * normalize(cross(stem, eye))) * size; // curled: even on its edge it has some width
+  uvAt = vec2((floor(aSeed.x * 4.0) + uv.x) * 0.25, uv.y);
+  // Lit on the side of the sun, and lit through when the sun is behind it
+  float sun = dot(n * sign(dot(n, eye)), uAir[2].xyz) * uAir[2].w;
+  vec3 ink = aSeed.w < 0.4 ? vec3(0.5, 0.3, 0.1) : aSeed.w < 0.75 ? vec3(0.36, 0.16, 0.065) : vec3(0.6, 0.46, 0.2);
+  lit = ink * dot(uPale, vec3(0.36)) * (0.5 + 0.7 * max(sun, 0.0) + max(-sun, 0.0) * vec3(1.15, 1.0, 0.5));
+  dark = lit * vec3(0.4, 0.36, 0.42);
+  fade = step(0.01, aSpot.w);`;
 
 // The spot along a path, `s` metres from the road
 function along({ points, at }, s) {
@@ -333,48 +333,52 @@ export function createWonders({ scene, world, particles, weather, journal, car, 
     for (let k = 0; k < 3; k++) spark(you.x + some(-0.35, 0.35), Math.max(0, height(you.x, you.z)) + some(0.03, 0.12), you.z + some(-0.35, 0.35), some(-0.5, 0.5), 0, some(-0.5, 0.5), -some(0.7, 2.2));
   }
 
-  /* ---------- The wind that dances ---------- */
-  // It crosses the road ahead of you, going where the wind goes. Drive through it and it comes apart.
-  const whirl = particles.cards(190, 'bits', WHIRL, { header: 'uniform vec4 uWhirl;\nuniform float uCold;\n', uniforms: { uWhirl: { value: new THREE.Vector4() }, uCold: { value: 0 } } });
-  const { uWhirl: { value: base }, uCold } = whirl.material.uniforms;
-  whirl.visible = false;
-  let next = 30;
-  let left = 0;
+  /* ---------- The leaves ---------- */
+  // Now and then a gust you see coming in the grass picks up all the dead leaves on its way. It crosses in front of you, and lets go of them further on.
+  const LEAVES = 2000;
+  const flight = createLeaves(LEAVES, height);
+  const leaves = particles.cards(LEAVES, 'leaves', LEAF, { header: 'attribute vec4 aSpot, aGo;\nuniform vec4 uAir[8];\n', extra: 'if (a < 0.4) discard;' });
+  leaves.material.depthWrite = true; // cut out of paper: they hide each other
+  for (const [name, list] of [['aSpot', flight.at], ['aGo', flight.pose]]) leaves.geometry.setAttribute(name, new THREE.InstancedBufferAttribute(list, 4).setUsage(THREE.DynamicDrawUsage));
+  leaves.visible = false;
+  let next = some(150, 300); // seconds of dry daylight
   let sound = null;
-  function raise(you, yaw, speed) {
-    const ahead = foot.state.active ? 15 : 26 + Math.abs(speed) * 4.6;
-    const x = you.x - Math.sin(yaw) * ahead - WIND[0] * 19;
-    const z = you.z - Math.cos(yaw) * ahead - WIND[1] * 19;
-    if (height(x, z) < 1 || world.coverAt(x, z).wood > 0.4) return void (next = 4);
-    base.set(x, height(x, z), z, 0);
-    uCold.value = world.snowAt(x, z) ? 1 : 0;
-    left = 15;
-    next = some(...(placeAt(you.x, you.z)?.id === 'bouilloire' ? [22, 45] : [70, 150]));
+  // Where you will be by then: further on along the road, for whoever drives on it
+  function ahead({ x, z }, yaw, metres) {
+    const [sx, sz] = [-Math.sin(yaw), -Math.cos(yaw)];
+    const { index, dist } = world.queryRoad(x, z);
+    const run = !foot.state.active && dist < 6 && world.roadRuns.find((r) => r.includes(index));
+    if (!run) return [x + sx * metres, z + sz * metres];
+    const i = run.indexOf(index);
+    const [a, b] = [Math.max(0, i - 1), Math.min(run.length - 1, i + 1)].map((k) => world.roadSamples[run[k]]);
+    const way = (b.x - a.x) * sx + (b.z - a.z) * sz > 0 ? 1 : -1;
+    const there = world.roadSamples[run[clamp(i + way * Math.round(metres / 4), 0, run.length - 1)]]; // one every 4 metres
+    return [there.x, there.z];
   }
-  function dance(dt, you, yaw, speed) {
-    const { rain, wind: blows, darkness } = weather.current;
-    if (left <= 0 && !calm && rain < 0.2 && darkness < 0.95 && (next -= dt) < 0) raise(you, yaw, speed);
-    left -= dt;
-    whirl.visible = left > 0;
-    if (whirl.visible) {
-      const way = Math.atan2(WIND[1], WIND[0]) + Math.sin(left * 0.7) * 0.7;
-      const pace = (2.6 + blows * 4) * dt;
-      base.x += Math.cos(way) * pace;
-      base.z += Math.sin(way) * pace;
-      base.y = height(base.x, base.z);
-      if (left > 1.2 && Math.hypot(base.x - car.state.position.x, base.z - car.state.position.z) < 2.4 && Math.abs(car.state.speed) > 3) left = 1.2;
-      if (base.y < 0.3) left = Math.min(left, 1.2);
-      base.w = Math.min(1, (15 - left) / 1.6, left / 1.2);
+  function raise(you, yaw, speed) {
+    const pace = 5 + wind.uWind.value * 9; // of the gusts in the grass
+    const [x, z] = ahead(you, yaw, 11 + Math.abs(speed) * (RUN / pace + 1.5));
+    const from = [x - 0.92 * RUN, z - 0.39 * RUN];
+    next = 0.5; // not the place, or no gust: look again
+    if (height(x, z) < 1 || height(...from) < 1 || world.coverAt(x, z).wood > 0.4 || world.snowAt(x, z) || gustAt(...from) < 0.5) return;
+    flight.start(x, z, pace);
+    next = some(...(placeAt(you.x, you.z)?.id === 'bouilloire' ? [240, 400] : [480, 840]));
+  }
+  function gust(dt, you, yaw, speed) {
+    const { rain, darkness } = weather.current;
+    if (!flight.flying && !calm && rain < 0.2 && darkness < 0.7 && (next -= dt) < 0) raise(you, yaw, speed);
+    leaves.visible = flight.flying;
+    if (leaves.visible) {
+      const { position: { x, y, z }, yaw: way } = car.state;
+      flight.update(dt, { x, y, z, yaw: way, vx: -Math.sin(way) * car.state.speed, vz: -Math.cos(way) * car.state.speed }, foot.state.active ? you : null);
+      leaves.geometry.attributes.aSpot.needsUpdate = leaves.geometry.attributes.aGo.needsUpdate = true;
     }
-    // The grass lies down under it, unless it is lying down under you
-    if (!foot.state.active) wind.uPress.value[1].set(base.x, base.z, whirl.visible ? base.w * 2.4 : 0, 0);
     const { mixer } = audio;
     if (!mixer.on) return;
-    if (whirl.visible) sound ||= mixer.play('wind/heather', { bus: 'air', loop: true, gain: 0, rate: 1.25 });
+    if (leaves.visible) sound ||= mixer.play('wind/heather', { bus: 'air', loop: true, gain: 0, rate: 1.25 });
     if (!sound) return;
-    const far = Math.hypot(base.x - you.x, base.z - you.z);
-    mixer.glide(sound.gain, whirl.visible ? 0.7 * base.w * clamp(1 - far / 45, 0, 1) ** 1.5 : 0, 0.3);
-    if (!whirl.visible) sound = sound.stop(0.6) ?? null;
+    mixer.glide(sound.gain, leaves.visible ? 0.9 * flight.on(you.x, you.z) : 0, 0.3);
+    if (!leaves.visible) sound = sound.stop(0.6) ?? null;
   }
 
   const last = new THREE.Vector3();
@@ -382,8 +386,8 @@ export function createWonders({ scene, world, particles, weather, journal, car, 
     const { active, position, room, camYaw } = foot.state;
     if (!dt) return;
     if (room || passage.state.shot) {
-      for (const mesh of [flies, wisp, mareel, sparks, whirl]) mesh.visible = false;
-      left = 0;
+      for (const mesh of [flies, wisp, mareel, sparks, leaves]) mesh.visible = false;
+      flight.stop();
       sound = sound?.stop(0.6) ?? null;
       return;
     }
@@ -398,8 +402,8 @@ export function createWonders({ scene, world, particles, weather, journal, car, 
     fireflies(dt, you, speed < 0.15);
     lead(dt, you, speed);
     sea(you, speed, dt);
-    dance(dt, you, active ? camYaw : car.state.yaw, car.state.speed);
+    gust(dt, you, active ? camYaw : car.state.yaw, car.state.speed);
   }
 
-  return { update, flash, horn, get evening() { return evening ?? weather.passing; } };
+  return { update, flash, horn, gust: () => (next = 0), get evening() { return evening ?? weather.passing; } };
 }
