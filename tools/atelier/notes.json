@@ -8,16 +8,16 @@
   "Un Anglais a mesuré {mile}. Il paraît qu’il ne fait que six cents mètres. Je lui ai offert son billet de retour.": {
     "note": "Proposition : Un Anglais a mesuré {mile}. Il ne fait que six cents mètres, à ce qu’il paraît. Je lui ai offert son billet de retour. (« le retour » seul est vague.)"
   },
-  "D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne.": {
+  "~D’après le nouveau guide, c’est le fantôme d’un gardien de phare. Il n’y a jamais eu de phare sur ce rocher ! Sur mes billets, c’est la Dame à la lanterne.": {
     "note": "Proposition : Le nouveau guide met un fantôme de gardien sur le rocher. Un gardien, alors qu’il n’y a jamais eu de phare ! Sur mes billets, c’est une dame. Depuis 1974, personne ne s’est plaint. (On ne voyait pas qui était « une femme ».)"
   },
-  "Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. On attendra qu’il ait pris le bateau.": {
+  "~Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. On attendra qu’il ait pris le bateau.": {
     "note": "Proposition : Les poutres de Calum viennent d’un galion de l’Armada. Pour une livre de plus, je t’emmène les voir. Un jour où il n’est pas chez lui. (La fin d’avant ne dit pas s’il faut que Calum soit là ou absent.)"
   },
   "Cette pluie nous arrive tout droit de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche.": {
     "note": "Proposition : Cette pluie arrive de Terre-Neuve, sans escale. Tends ton verre, j’en ai plein la manche. (Il manquait le mot pluie.)"
   },
-  "Un roman d’amour pour Effie ! Ça reste entre nous. Au moins jusqu’au bateau de six heures.": {
+  "~Un roman d’amour pour Effie ! Ça reste entre nous. Au moins jusqu’au bateau de six heures.": {
     "note": "Proposition : Un roman d’amour pour Effie ! Ça reste entre nous. Au moins jusqu’au bateau de six heures. (On comprend qu’il va le répéter à tout le monde.)"
   },
   "Le facteur appelle ça \"{barrieres}\". Roy passe sous la quatrième. Les autres, il les saute.": {
@@ -29,16 +29,16 @@
   "Tout ce troupeau à mener au Kansas ? Ici, on s’y mettait à deux pour rentrer les moutons. Pose le livre là.": {
     "note": "Proposition : Trois mille bêtes à mener au Kansas. Ici, j’ai trente-huit moutons, et on était deux. Pose-le là. (Trente-huit quoi ? Et « on était deux » se remarque mieux.)"
   },
-  "Le cheval rentre, à la fin ? Ishbel regardait toujours avant de me laisser un western. C’est le chien qui s’inquiète.": {
+  "~Le cheval rentre, à la fin ? Ishbel regardait toujours avant de me laisser un western. C’est le chien qui s’inquiète.": {
     "note": "Proposition : Et le cheval, il rentre, à la fin ? Ishbel vérifiait toujours avant de me donner le livre. C’est le chien qui s’inquiète. (Le chien et le cheval se mélangeaient.)"
   },
-  "On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?": {
+  "~On taillait les rosiers à deux, en mars. Je tenais les branches et elle coupait. Son sécateur doit encore être dans la poche de son tablier. Tu veux bien me laisser le livre ?": {
     "note": "Proposition : Ma femme taillait en mars. Le sécateur doit encore être dans la poche de son tablier. Laisse-moi le livre. (On ne sait pas qui est « elle », ni si « laisse-le » parle du livre ou du sécateur. À confirmer : c’est bien sa femme ?)"
   },
   "On me propose beaucoup moins pour les agneaux cette année. Le chien dort mal, ces jours-ci. Je l’entends chaque fois que je me lève.": {
     "note": "Proposition : Vingt-neuf livres sterling l’agneau. L’an dernier, c’était quarante et une. Le chien dort mal, ces jours-ci. (« Livres » peut se lire comme des bouquins. Dormir devant la porte ne dit pas que Calum s’inquiète.)"
   },
-  "Si Roy t’apporte un galet, lance-lui celui-là. Tu peux en aligner dix pareils, il saura si tu en as pris un autre.": {
+  "~Si Roy t’apporte un galet, lance-lui celui-là. Tu peux en aligner dix pareils, il saura si tu en as pris un autre.": {
     "note": "Proposition : S’il t’apporte un caillou, lance celui-là. Pas un autre. Il voit la différence. (« Qu’on lui rende un autre » est bancal, et c’est ce qu’il faut faire le jeudi à la plage.)"
   },
   "Reprends \"Le Trois-mâts Marjory\". Je l’avais déjà lu quand je l’ai pris. Fais voir les autres.": {
@@ -50,7 +50,7 @@
   "Une allumette brûlée marque la page 140, au début du chapitre \"Le canot à la mer\". À partir de là, les pages sont encore attachées.": {
     "note": "Proposition : Une allumette brûlée à la page 140. Le chapitre s’appelle « Le canot à la mer ». À partir de là, les pages sont encore attachées entre elles. (« Pas coupées » se comprend mal si on n’a pas connu ces livres.)"
   },
-  "Le soir, ma mère attendait que {voisin} réponde avant de souffler la lampe. Certains matins, la lampe brûlait encore au petit déjeuner. Tu as assez de sucre ?": {
+  "~Le soir, ma mère attendait que {voisin} réponde avant de souffler la lampe. Certains matins, la lampe brûlait encore au petit déjeuner. Tu as assez de sucre ?": {
     "note": "Proposition : Le soir, ma mère attendait que {voisin} réponde avant de souffler la lampe. Certains matins, la lampe brûlait encore au petit déjeuner. Tu as assez de sucre ? (« On déjeunait avec » : avec qui ?)"
   },
   "Roule doucement devant {compagnie}. Mon mari y est depuis novembre. Il a le sommeil léger.": {
@@ -59,16 +59,16 @@
   "La Dame à la lanterne ! Je ne sais pas ce qu’Iain t’a raconté, mais Seònaid n’a jamais mis les pieds sur ce rocher. Reprends du sucre.": {
     "note": "Proposition : La Dame à la lanterne ! Seònaid n’a jamais mis les pieds sur ce rocher. Je ne sais pas ce qu’Iain t’a raconté. Reprends du sucre. (Relie le prénom à la dame des billets d’Iain. À confirmer : Seònaid est bien sa grand-mère ?)"
   },
-  "Dis à Calum qu’on taillait les rosiers en mars. Vers la fin mars. Ne lui dis pas que c’est moi qui te l’ai dit.": {
+  "~Dis à Calum qu’on taillait les rosiers en mars. Vers la fin mars. Ne lui dis pas que c’est moi qui te l’ai dit.": {
     "note": "Proposition : Pour tailler les roses, dis à Calum que c’était fin mars. Ne lui dis pas que c’est moi qui te l’ai dit. (On ne savait pas ce qui se passait en mars.)"
   },
-  "J’ai prêté ton livre aux petits de l’école. Ils ont pris une ficelle pour tracer la baleine en grandeur nature dans la cour. La queue ne rentrait pas.": {
+  "~J’ai prêté ton livre aux petits de l’école. Ils ont pris une ficelle pour tracer la baleine en grandeur nature dans la cour. La queue ne rentrait pas.": {
     "note": "Proposition : J’ai prêté ton livre aux petits de l’école. Ils ont tracé la baleine dans la cour, en vraie grandeur. La queue ne rentrait pas. (La ficelle et la cour ne disaient pas ce que les enfants faisaient.)"
   },
-  "J’ai ressorti le Marjory. Mon mari me le lisait tous les ans pour mon anniversaire. Il faisait les voix, même celle de la mouette.": {
+  "~J’ai ressorti le Marjory. Mon mari me le lisait tous les ans pour mon anniversaire. Il faisait les voix, même celle de la mouette.": {
     "note": "Proposition : J’ai ressorti le Marjory. Mon mari me le lisait tous les ans, pour mon anniversaire. Il faisait les voix, même celle de la mouette. (« Ma fête » peut vouloir dire le jour du prénom. Ses emprunts sont tous en janvier, donc c’est l’un ou l’autre.)"
   },
-  "Tu as laissé le livre sur les phares à Effie ? Il y a une photo de la relève à la fin. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus.": {
+  "~Tu as laissé le livre sur les phares à Effie ? Il y a une photo de la relève à la fin. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus.": {
     "note": "Proposition : Tu as laissé les phares à Effie ? À la fin, il y a une photo de la relève. Avec Ishbel, on avait plié la page pour qu’elle ne tombe pas dessus. (La réponse est chez Effie, en janvier : elle a repassé le pli. Ils lui cachaient donc la photo, et elle l’a trouvée.)"
   },
   "Avant de lui prêter un western, lis les deux dernières pages. Il faut que le cheval rentre à la maison.": {
@@ -84,7 +84,7 @@
   "Un jour, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël.": {
     "note": "Proposition : Un jour, Ishbel a pris un Hollandais en stop à {arret}. Ça faisait quatre heures qu’il attendait le bus. Depuis, il lui écrit tous les ans à Noël. (L’année disparaît. Les quatre heures restent, parce que la blague en a besoin.)"
   },
-  "Donne-moi le livre, il va gondoler avec cette pluie. Il tient sous ma veste.": {
+  "~Donne-moi le livre, il va gondoler avec cette pluie. Il tient sous ma veste.": {
     "note": "Proposition : Avec cette pluie, le livre va gondoler. Donne-le-moi, je vais le mettre à l’abri sous ma veste. (Les millimètres sont réservés à Agnes, et on voit mieux que Calum tient au livre.)"
   },
   "Il fait à peine nuit. Chez Effie, la lampe est allumée depuis trois heures de l’après-midi.": {
@@ -96,7 +96,7 @@
   "\"Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie.\" Rien pendant tout le duel.": {
     "note": "Proposition : « Mardi, ouest, pluie. Jeudi, ouest, pluie. Vendredi, sec, un monsieur avec un mètre. Samedi, ouest, pluie. » Rien pendant tout le duel. (Beaucoup de choses vont par onze dans le jeu. Le nombre de pages n’apporte rien.)"
   },
-  "J’ai refait les comptes du commis dans la marge. Il manque une bête à Abilene. Tu te souviens de la génisse rousse, sur l’autre rive ?": {
+  "~J’ai refait les comptes du commis dans la marge. Il manque une bête à Abilene. Tu te souviens de la génisse rousse, sur l’autre rive ?": {
     "note": "Proposition : J’ai compté les bêtes à l’arrivée : deux mille huit cent sept. Il en manque une dans leur addition. Elle disparaît à la rivière et plus personne n’en parle. (Le compte reste, parce que Calum remarque la seule bête perdue. Seul le onze change.)\n\nProposition d’avant : J’ai compté les bêtes à l’arrivée : deux mille huit cent onze. Il en manque une dans leur addition. Elle disparaît à la rivière et plus personne n’en parle. (La phrase commençait par un nombre sans dire de quoi.)"
   },
   "Une étagère entière de westerns. Ils sont rangés par cheval.": {
@@ -105,7 +105,7 @@
   "Essuie tes pieds, le docteur Fraser vient de faire sa tournée dans le salon. Cette pluie va finir par me tuer. Elle essaie depuis que je suis ici.": {
     "note": "Proposition : Essuie tes pieds, le docteur Fraser vient de faire le tour du salon. Cette pluie va me tuer. Elle essaie depuis que je suis arrivée. (Le joueur apprend 1951 juste après, quand il lui demande si elle a toujours vécu ici.)"
   },
-  "C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je donne à mes poules des noms de médecins. Elles non plus ne s’excusent jamais.": {
+  "~C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je donne à mes poules des noms de médecins. Elles non plus ne s’excusent jamais.": {
     "note": "Proposition : C’est le docteur Fraser. Elle a pris froid un hiver et elle n’est jamais ressortie. Je leur donne des noms de médecins. Elles non plus ne s’excusent jamais. (Rhona garde une seule date, 1951.)"
   },
   "Elles dorment dans la vieille Hillman, au bord de la route. Elle ne roule plus depuis des années, mais elles se disputent encore les places de devant.": {
@@ -114,19 +114,19 @@
   "Toute une pile de caisses. Sur chacune, je lis \"Propriété du port de Peterhead. Ne pas emporter.\"": {
     "note": "Proposition : Sur chaque caisse, « Propriété du port de Peterhead, ne pas emporter ». Il y en a toute une pile. (Encore un onze.)"
   },
-  "Il vient le matin, sur le rebord de la fenêtre. Comme je n’ose pas bouger, je grave toujours le même profil.": {
+  "~Il vient le matin, sur le rebord de la fenêtre. Comme je n’ose pas bouger, je grave toujours le même profil.": {
     "note": "Proposition : Il se pose sur la fenêtre vers dix heures. Je n’ose pas bouger, alors je grave toujours le même côté de sa tête. (Encore un onze, et on comprend mieux pourquoi c’est toujours le même côté.)"
   },
   "Celle de Stornoway, je ne sais pas. Celle qui s’est échouée ici sentait si fort qu’on a dû laver les rideaux. Ferme bien le sucrier.": {
     "note": "Proposition : Celle de Stornoway, je ne sais pas. Celle qui s’est échouée ici sentait si fort qu’on a dû laver tous les rideaux. Ferme bien le sucrier. (« Trois fois » revient chez six personnages. La date n’est pas nécessaire, elle est gravée sur la vertèbre.)\n\nProposition d’avant : La nôtre s’est échouée en 58. Elle sentait si fort qu’on a lavé les rideaux trois fois. Ferme bien le sucrier. (Il manquait l’odeur, donc on ne voyait pas le rapport avec les rideaux.)"
   },
-  "Oui. Un millimètre et demi, avec le manteau. J’aurais dû te demander avant. Si ça t’ennuie, je peux encore mettre un mouton devant.": {
+  "~Oui. Un millimètre et demi, avec le manteau. J’aurais dû te demander avant. Si ça t’ennuie, je peux encore mettre un mouton devant.": {
     "note": "Proposition : Un millimètre et demi, avec le manteau. J’ai gâché un bloc entier avant d’y arriver. Si ça ne te plaît pas, je peux encore mettre un mouton devant. (« Trois fois » revient chez six personnages.)"
   },
   "D’après lui, il a passé tout l’hiver de garde sur le toit. Rhona l’a vu manger avec ses poules.": {
     "note": "Proposition : Il m’a attendu tout l’hiver sur le toit. C’est ce qu’il me fait croire. Rhona l’a vu manger avec ses poules. (« Trois fois » revient chez six personnages, et une seule fois suffit pour le démentir.)"
   },
-  "Elle est sortie. Sur la pochette, j’ai vérifié le gaélique mot à mot et j’ai laissé une faute dans le seul mot anglais.": {
+  "~Elle est sortie. Sur la pochette, j’ai vérifié le gaélique mot à mot et j’ai laissé une faute dans le seul mot anglais.": {
     "note": "Proposition : Elle est sortie, à cent exemplaires. J’ai relu tout le gaélique, mot par mot. Il y a une faute dans le seul mot anglais. (« Trois fois » revient chez six personnages.)"
   },
   "Des frites pour deux. Donnie n’attend personne, mais Gordon passe et repasse devant la fenêtre.": {

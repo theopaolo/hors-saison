@@ -98,6 +98,8 @@ Personne ne dit deux fois la même chose. Quand quelqu’un n’a plus rien de n
 
 Une réplique entre parenthèses est un geste : on la voit, personne ne la dit.
 
+Un `~` au début d’une réplique montre la deuxième expression de la personne. Le signe ne s’affiche pas dans le jeu. Il s’ajoute ou s’enlève dans l’atelier, comme le reste du texte. Iain chuchote derrière sa main, Calum quitte la colline des yeux pour te regarder, Effie sourit, Una regarde ailleurs avec un livre, Catriona montre ses dents, Hector devient timide, Agnes baisse les yeux, Donnie rit. Rhona, Murdo et Eilidh ont un sourire en coin. À sa porte, avant que tu lui prêtes un livre, Effie n’a qu’une expression.
+
 `asks` peut se trouver en octobre, dans `winter` et dans `spring`. Dans l’atelier, "Ajouter une question" se trouve sous les répliques de chaque journée. On peut aussi cliquer sur une réplique et choisir "En faire la réponse à une question".
 
 ## Exemple : une phrase de plus pour Calum

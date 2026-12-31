@@ -97,6 +97,16 @@ def face(c, key, skin, cheek="#cf7362", look=0.3, mood="calm", brows=SOOT[0], ag
             stroke(c, "#b8685f", (498, 638, 2), (538, 654, 10), (578, 632, 2), 0.6)
             stroke(c, "#b8685f", (486, 610, 2), (532, 598, 7), (584, 598, 2), 0.6)
             stroke(c, shade, (510, 672, 2), (540, 679, 7), (568, 668, 2))
+    elif c.close and mood in ("wry", "soft"):  # wry: one end of it finds this funny. soft: she means it, and hopes it does not show
+        wry = mood == "wry"
+        stroke(c, "#b8685f", (490, 612, 2), (538, 606 if wry else 612, 10), (584, 594 if wry else 600, 2), 0.6)
+        stroke(c, "#b8685f", (502, 634, 2), (546, 644, 13), (580, 614, 2), 0.6)
+        stroke(c, lip, *((476, 624, 3), (542, 627, 8), (602, 582, 3)) if wry else ((484, 612, 3), (540, 631, 8), (594, 599, 3)))
+        stroke(c, shade, (510, 664, 2), (544, 672, 8), (574, 658, 2))
+        if wry:
+            stroke(c, shade, (600, 560, 2), (616, 584, 7), (608, 612, 2))
+        else:
+            stroke(c, shade, (476, 602, 2), (471, 612, 5), (480, 624, 2))
     elif mood == "wry":
         c.facet([(478, 614), (530, 618), (580, 600), (598, 582), (602, 592), (588, 610), (532, 630), (480, 624)], 90, lip)
     c.fresh(key + " eyes")
@@ -106,7 +116,11 @@ def face(c, key, skin, cheek="#cf7362", look=0.3, mood="calm", brows=SOOT[0], ag
     elif eyes:
         eye(c, 466, 442, 27 * eyes, 13 * eyes, look, skin, iris)
         eye(c, 602, 426, 15 * eyes, 11 * eyes, look, skin, iris)
-        if down:
+        if down and c.close:
+            for x, y, w, h in ((466, 442, 27, 13), (602, 426, 15, 11)):
+                c.facet(smooth([(x - w * 1.14, y + h * 0.2), (x - w * 0.66, y - h * 1.2), (x + w * 0.42, y - h * 1.5), (x + w * 1.18, y - h * 0.3), (x + w * 0.6, y - h * 0.1), (x - w * 0.4, y - h * 0.05)]), 90, ink)
+                stroke(c, deep, (x - w * 1.2, y + h * 0.2, 2), (x, y - h * 0.02, h * 0.36), (x + w * 1.25, y - h * 0.05, 2))
+        elif down:
             lids(c, ((466, 442, 27, 13), (602, 426, 15, 11)), shade, deep)
     c.fresh(key + " nose")
     if c.close:  # what the nose keeps from the lip
@@ -121,7 +135,8 @@ def face(c, key, skin, cheek="#cf7362", look=0.3, mood="calm", brows=SOOT[0], ag
         with c.cut([(584, 552, 3), (610, 546, 5), (618, 554, 5), (594, 562, 4)], deep, 0.7):
             pass
     c.fresh(key + " brows")
-    for pts in ([(404, 402, 3), (440, 377, 14), (496, 384, 10), (516, 398, 3), (476, 395, 18), (440, 389, 14)], [(574, 390 - lift, 3), (604, 369 - lift * 1.3, 12), (638, 382 - lift, 3), (606, 379 - lift * 1.2, 14)]):
+    up = 13 if c.close and mood == "wry" else 5 if c.close and mood == "soft" else 0
+    for pts in ([(404, 402 - up * 0.4, 3), (440, 377 - up, 14), (496, 384 - up, 10), (516, 398 - up * 0.6, 3), (476, 395 - up, 18), (440, 389 - up, 14)], [(574, 390 - lift, 3), (604, 369 - lift * 1.3, 12), (638, 382 - lift, 3), (606, 379 - lift * 1.2, 14)]):
         with c.cut(pts, brows, 1.3):
             pass
 
@@ -228,7 +243,8 @@ def hector_head(c, mood="grin", look=0.35, shut=False, down=False):
 
 
 @drawing(900, 900, 700)
-def portrait_hector(c):
+@drawing(900, 900, 700, "portrait-hector-2", mood="soft", look=0.0, turn=4)
+def portrait_hector(c, mood="grin", look=0.35, turn=0):
     body(c, "hector", DUST, 1.14, 734)
     hector_shirt(c)
     c.fresh("hector lapels")
@@ -241,7 +257,8 @@ def portrait_hector(c):
             pass
     with c.cut([(192, 886, 6), (300, 880, 6), (304, 990), (196, 990)], DUST[0], 1.8):
         c.facet([(180, 870), (320, 866), (320, 890), (180, 898)], 90, DUST[2])
-    hector_head(c)
+    with c.moved(0, 0, turn, (470, 780)):
+        hector_head(c, mood, look)
     disk(c, rotated(742, 740, 7))
     c.fresh("hector hand")
     c.hand(748, 858, 126, -96, [(-0.33, -8, 0.5), (-0.11, -3, 0.58), (0.12, 3, 0.56), (0.34, 9, 0.46)], PINK, thumb=(-0.1, -0.3, -40, 0.6), back=True)
@@ -361,7 +378,8 @@ def rhona_head(c, mood="talk", look=0.75, shut=False):
 
 
 @drawing(900, 900, 700)
-def portrait_rhona(c):
+@drawing(900, 900, 700, "portrait-rhona-2", mood="wry", look=-0.5, turn=-2)
+def portrait_rhona(c, mood="talk", look=0.75, turn=0):
     body(c, "rhona", SEA, 1.02, 726)
     rhona_neck(c)
     for x in (508, 552):  # she did it up herself, stitch by stitch
@@ -377,7 +395,8 @@ def portrait_rhona(c):
     c.flat(ellipse(660, 870, 26, 26), "#fbf6ea")
     line(c, [(660, 870), (660, 888)], 5, INK)
     line(c, [(660, 870), (676, 860)], 5, CORAL[0])
-    rhona_head(c)
+    with c.moved(0, 0, turn, (470, 780)):
+        rhona_head(c, mood, look)
     # An indoor hen
     hen(c, 356, 802, 0.92)
     c.fresh("rhona arm")
@@ -547,7 +566,8 @@ def murdo_head(c, mood="grin", look=0.4, shut=False, down=False, music=True):
 
 
 @drawing(900, 900, 700)
-def portrait_murdo(c):
+@drawing(900, 900, 700, "portrait-murdo-2", mood="wry", look=-0.2)
+def portrait_murdo(c, mood="grin", look=0.4):
     body(c, "murdo", LINEN, 0.88, 742)
     c.fresh("murdo waistcoat")
     with c.cut([(264, 990), (272, 870, 40), (318, 780, 30), (380, 750, 10), (414, 860, 40), (490, 960, 20), (570, 860, 40), (590, 744, 10), (664, 780, 30), (706, 880, 40), (714, 990)], HEATHER[0], 2.4):
@@ -557,7 +577,7 @@ def portrait_murdo(c):
             c.facet([(216 + k * 66, 700), (222 + k * 66, 700), (222 + k * 66, 1000), (216 + k * 66, 1000)], 0, YELLOW[0] if k % 2 else TEAL[2], alpha=0.65)
             c.facet([(200, 760 + k * 44), (800, 760 + k * 44), (800, 765 + k * 44), (200, 765 + k * 44)], 90, YELLOW[0] if k % 2 else TEAL[2], alpha=0.5)
     murdo_neck(c)
-    murdo_head(c)
+    murdo_head(c, mood, look)
     line(c, [(348, 496), (318, 620), (344, 780), (324, 990)], 6, SOOT[0])
     at = rotated(700, 790, -20)
     shuttle(c, at)
@@ -713,7 +733,8 @@ def agnes_head(c, mood="calm", look=0.1, shut=False, down=False):
 
 
 @drawing(900, 900, 700)
-def portrait_agnes(c):
+@drawing(900, 900, 700, "portrait-agnes-2", mood="soft", look=0.5, turn=5, down=True)
+def portrait_agnes(c, mood="smile", look=-0.5, turn=0, down=False):
     body(c, "agnes", TEAL, 0.74, 766)
     c.fresh("agnes blouse")
     with c.cut([(412, 780), (566, 776), (600, 990), (400, 990)], LINEN[0], 1.6):
@@ -731,7 +752,8 @@ def portrait_agnes(c):
     c.flat(ellipse(474, 954, 42, 42), "#b08a48")
     c.flat(ellipse(474, 954, 32, 32), "#dfe6dc")
     c.facet([(454, 966), (470, 926), (484, 926), (466, 974)], 0, "#fffdf4", alpha=0.8)
-    agnes_head(c, "smile", -0.5)
+    with c.moved(0, 0, turn, (470, 780)):
+        agnes_head(c, mood, look, down=down)
     block(c, rotated(716, 846, 10))
     c.fresh("agnes hand")
     c.hand(756, 924, 102, -100, [(-0.33, -8, 0.52), (-0.11, -3, 0.62), (0.12, 3, 0.6), (0.34, 9, 0.48)], PALE, back=True)
@@ -824,10 +846,18 @@ def donnie_head(c, mood="calm", look=0.9, shut=False, down=False):
                 for ink, a, b, d in ((2, (356, 548), (386, 620), (452, 668)), (2, (384, 574), (424, 636), (490, 688)), (1, (340, 540), (372, 640), (470, 706)), (2, (430, 600), (460, 650), (520, 700)), (1, (400, 600), (446, 672), (530, 714)), (0, (606, 590), (606, 640), (580, 690)), (0, (626, 580), (622, 640), (590, 700)), (2, (520, 660), (536, 684), (566, 700))):
                     stroke(c, SOOT[ink], (*a, 1), (*b, 5), (*d, 1), 0.8)
                 stroke(c, SOOT[1], (482, 604, 3), (536, 590, 11), (592, 588, 3))  # the moustache leans on it
-                stroke(c, "#8f4a45", (490, 616, 2), (536, 614, 12), (584, 602, 2))
-                stroke(c, "#b8685f", (500, 624, 2), (538, 632, 13), (574, 612, 2))
-                stroke(c, "#3f1d28", (482, 614, 3), (534, 621, 5), (592, 599, 3))
-                stroke(c, SOOT[1], (508, 646, 2), (540, 652, 8), (568, 638, 2))
+                if mood == "grin":
+                    with c.cut([(470, 600, 4), (530, 612, 30), (602, 586, 4), (590, 632, 20), (552, 658, 20), (506, 652, 24)], "#48222b", 1):
+                        c.facet(smooth([(500, 664), (520, 644), (552, 640), (584, 646), (578, 672)]), 90, "#b8574f")
+                        c.facet([(460, 590), (530, 604), (610, 576), (604, 608), (534, 632), (474, 618)], 90, "#f3ead9")
+                        for x in (498, 520, 545, 570, 588):
+                            c.facet([(x, 590), (x + 2, 590), (x + 1, 640), (x - 1, 640)], 0, "#b9a79c", alpha=0.6)
+                    stroke(c, "#b8685f", (504, 654, 2), (550, 668, 9), (590, 636, 2), 0.9)
+                else:
+                    stroke(c, "#8f4a45", (490, 616, 2), (536, 614, 12), (584, 602, 2))
+                    stroke(c, "#b8685f", (500, 624, 2), (538, 632, 13), (574, 612, 2))
+                    stroke(c, "#3f1d28", (482, 614, 3), (534, 621, 5), (592, 599, 3))
+                    stroke(c, SOOT[1], (508, 646, 2), (540, 652, 8), (568, 638, 2))
             else:
                 with c.cut([(484, 616, 6), (532, 606, 12), (586, 600, 6), (574, 622, 10), (530, 632, 14)], "#8f4a45", 1):
                     c.facet([(480, 612), (590, 598), (590, 608), (530, 616), (480, 620)], 90, "#5e2832")
@@ -847,7 +877,8 @@ def donnie_head(c, mood="calm", look=0.9, shut=False, down=False):
 
 
 @drawing(900, 900, 700)
-def portrait_donnie(c):
+@drawing(900, 900, 700, "portrait-donnie-2", mood="grin", look=0.1, turn=-4)
+def portrait_donnie(c, mood="calm", look=0.9, turn=0):
     body(c, "donnie", BRICK, 1.06, 726)
     c.fresh("donnie apron")
     with c.cut([(330, 990), (352, 846, 16), (610, 842, 16), (634, 990)], "#e3dccb", 2):
@@ -857,7 +888,8 @@ def portrait_donnie(c):
     line(c, [(362, 850), (392, 740)], 17, "#e3dccb")
     line(c, [(602, 846), (590, 736)], 17, "#aaa39b")
     neck(c, "donnie", OLIVE, 396, 576)
-    donnie_head(c)
+    with c.moved(0, 0, turn, (470, 780)):
+        donnie_head(c, mood, look)
     taco(c, 726, 800, 1.06)
     c.fresh("donnie hand")
     c.hand(722, 890, 126, -90, [(-0.33, -9, 0.44), (-0.11, -3, 0.52), (0.12, 3, 0.5), (0.34, 10, 0.4)], OLIVE, thumb=(-0.2, -0.3, -50, 0.62), back=True)
@@ -1002,14 +1034,15 @@ def affiche_groupe(c):
 
 # ---------- Eilidh: she draws the words so that people wear them ----------
 @drawing(900, 900, 700)
-def portrait_eilidh(c):
+@drawing(900, 900, 700, "portrait-eilidh-2", mood="wry", look=-0.4, turn=-3)
+def portrait_eilidh(c, mood="smile", look=0.4, turn=0):
     body(c, "eilidh", LODEN, 0.94, 736)
     neck(c, "eilidh", FINE)
-    with c.moved(0, 10, -3, (470, 700), 0.95, 0.98):
+    with c.moved(0, 10, -3 + turn, (470, 700), 0.95, 0.98):
         c.fresh("eilidh hairback")
         with c.cut([(356, 690, 6), (300, 704, 10), (232, 676, 10), (222, 520, 40), (240, 380, 40), (340, 320), (640, 320), (676, 460, 20), (676, 600, 10), (640, 640, 6), (600, 640), (480, 420)], STRAW[1], 2.4):
             c.facet([(210, 700), (222, 500), (250, 400), (270, 420), (262, 560), (280, 700)], 0, STRAW[0])
-        face(c, "eilidh", FINE, "#db7664", 0.4, "smile", STRAW[1], 0, 8, 0.94, 1.12, ear=False, iris="#5e8a80")
+        face(c, "eilidh", FINE, "#db7664", look, mood, STRAW[1], 0, 8, 0.94, 1.12, ear=False, iris="#5e8a80")
         c.fresh("eilidh hair")
         with c.cut([(330, 330, 20), (430, 320, 20), (520, 330, 10), (470, 366, 50), (400, 420, 40), (362, 500, 40), (350, 610, 20), (364, 696, 6), (296, 706, 12), (232, 680, 10), (226, 520, 40), (246, 390, 40)], STRAW[0], 2):
             c.facet([(330, 480), (380, 440), (366, 560), (372, 710), (330, 710), (336, 600)], 0, STRAW[1])

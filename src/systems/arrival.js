@@ -52,10 +52,10 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
     };
   }
   // two: what you can answer, once she has said it. given: what it does.
-  const speaks = (text, { frame = 'passeuse-parle', portrait = 'passeuse', two, given } = {}) => () => {
+  const speaks = (text, { frame = 'passeuse-parle', two, given } = {}) => () => {
     show($('aside'), false);
     crossing.frame = frame;
-    narrative.say(text, ARRIVAL.name, `portrait-${portrait}`, () => {
+    narrative.say(text, ARRIVAL.name, 'portrait-passeuse', () => {
       if (!two) return { word: t('Continuer', 'Go on') };
       crossing.frame = 'passeuse-ecoute';
       return { replies: two.map((name) => ({ name, run() { narrative.chose(name); given?.(name); next(); } })) };
@@ -101,10 +101,10 @@ export function createArrival({ scene, world, props, car, foot, room, passage, n
     near(560), page(0), near(500), page(1), near(440), page(2),
     () => { show(sheet, false); audio.hand('fold'); crossing.wanted = true; crossing.frame = 'passeuse'; return 1.9; },
     near(380), speaks(ARRIVAL.greet, { two: ARRIVAL.why }), near(320), speaks(ARRIVAL.ishbel), near(290),
-    speaks(ARRIVAL.read, { frame: 'passeuse', portrait: 'passeuse-2', two: ARRIVAL.aloud, given(text) { hush(); roar = 1; mine(text, true); } }),
+    speaks(ARRIVAL.read, { frame: 'passeuse', two: ARRIVAL.aloud, given(text) { hush(); roar = 1; mine(text, true); } }),
     () => 2.5,
     () => { roar = 0; return 0.5; },
-    near(250), speaks(ARRIVAL.good, { frame: 'passeuse-parle-2', portrait: 'passeuse-2' }), asks(ARRIVAL.who), speaks(ARRIVAL.mother), hands_over,
+    near(250), speaks(ARRIVAL.good, { frame: 'passeuse-parle-2' }), asks(ARRIVAL.who), speaks(ARRIVAL.mother), hands_over,
     () => { hush(); crossing.wanted = false; weather.toward('golden'); return 1.6; },
     // The hills, the village with its one window, then the pier. The title is written while it comes.
     near(0), () => 6,

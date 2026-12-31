@@ -1,6 +1,6 @@
 import { days, following, season } from './journey.js';
 import { reply } from '../ui/post.js';
-import { both, join, say as t, tr } from '../language.js';
+import { both, join, say as t, tr, unmarked } from '../language.js';
 import * as THREE from 'three';
 import { artUrl } from '../world/paint.js';
 import { PLACES } from '../world/places.js';
@@ -163,6 +163,8 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   function say(text, name, portrait, then) {
     const box = $('speech');
     const held = box.classList.contains('shown') && box.classList.contains('written') === !portrait;
+    const other = text[0] === '~';
+    text = unmarked(text);
     gestured = /^\(.*\)$/s.test(text);
     if (gestured) text = bare(text);
     $('speaker').textContent = name;
@@ -170,7 +172,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     box.classList.toggle('written', !portrait); // Ishbel is only a voice on cards
     box.classList.toggle('gesture', gestured);
     box.classList.toggle('teach', !!portrait && used < TEACH);
-    if (portrait) $('portrait').src = artUrl(portrait) || artUrl(portrait.replace(/-2$/, '')); // not everybody is drawn twice
+    if (portrait) $('portrait').src = (other && artUrl(`${portrait}-2`)) || artUrl(portrait); // through the gap of her door Effie has only one
     const waits = !!portrait || settings.manual;
     utter(spoken(text), portrait ? then : settings.manual ? () => ({ word: t('Ranger', 'Put away'), leaves: true }) : null);
     // The next line is written on the paper already in front of you
@@ -283,12 +285,12 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   // A line in brackets is a gesture: you see it, nobody says it
   const bare = (text) => {
     const { fr, en } = both(text);
-    return t(fr.replace(/^\((.*)\)$/s, '$1'), en.replace(/^\((.*)\)$/s, '$1'));
+    return t(...[fr, en].map((s) => unmarked(s).replace(/^\((.*)\)$/s, '$1')));
   };
   // Nobody says the same thing twice
   const unheard = (text) => {
-    const seen = bare(text);
-    return !journal.history.some((h) => h.text === text || h.text === seen);
+    const seen = [unmarked(text), bare(text)];
+    return !journal.history.some((h) => seen.includes(h.text));
   };
 
   /* ---------- A conversation ---------- */
@@ -305,16 +307,16 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     const then = turn(speaker) || { word: LEAVE, leaves: true };
     return then.replies && foot.state.moving > 0.3 ? null : then;
   };
-  const face = (p, smile) => `portrait-${p.id}${smile ? '-2' : ''}`;
-  function talk(p, text, smile = false) {
-    say(text, p.name, face(p, smile), next);
+  const face = (p) => `portrait-${p.id}${p === effie && p.lent ? '-chez' : ''}`; // once she has your book she opens the door
+  function talk(p, text) {
+    say(text, p.name, face(p), next);
     speaker = p;
   }
   function go(p) {
     const now = turn(p);
     if (!now) return part();
     if (now.run) return now.run();
-    say('', p.name, face(p, !p.rounds && leans(p)), next); // you come back to somebody: they wait for your question
+    say('', p.name, face(p), next); // you come back to somebody: they wait for your question
     speaker = p;
   }
   function meet(p, position = null) {
@@ -339,14 +341,14 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
           iain:t('Oy ! La corde de mon sifflet a lâché cet été, tout au bout de la jetée. Si tu passes par là, tu peux y jeter un coup d’œil ?', 'Oy! The cord on my whistle snapped this summer, right at the end of the pier. If you’re out that way, could you have a look for it?'),
           effie:t('Je mettais mes bonnes lunettes pour aller lire le journal à mon mari, à la chapelle. Je les cherche depuis dimanche.', 'I wore my good specs to read him the paper by the chapel. Haven’t seen them since Sunday.'),
           calum:t('Si tu trouves une balle rouge sur la plage de Tràigh Bhàn, laisse-la. Je suis allé la chercher deux fois et, chaque fois, Roy l’a rapportée là-bas.', 'If you see a red ball at Tràigh Bhàn, leave it. He’s had me down there twice already.'),
-        }[p.id], leans(p));
+        }[p.id]);
       });
     }
     const only = round < 2 && (p.usual || last) && p.sometimes.find((l) => !triggered.has(key(l)) && now().includes(l.when));
     return only && line(() => {
       p.usual = false;
       triggered.add(key(only));
-      talk(p, only.say, leans(p, only.say));
+      talk(p, only.say);
     });
   }
   // Three questions at a time, those that lead somewhere first. When few are left you can also just stay.
@@ -369,11 +371,11 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
         audio.hand('put');
       }
       p.usual = true;
-      talk(p, q.reply, leans(p, q.reply));
+      talk(p, q.reply);
     }, usual && (() => {
       p.usual = true;
       p.said++;
-      talk(p, usual, leans(p, usual));
+      talk(p, usual);
     }));
   }
 
@@ -428,7 +430,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     thing.state = 'back';
     audio.hand('put');
     if (thing.id === 'sifflet') audio.whistle();
-    talk(p, thing.reply, p.rounds || leans(p, thing.reply));
+    talk(p, thing.reply);
   }, t('Rendre ce que j’ai trouvé', 'Give back what I found'));
   function knock(step) {
     step.knocked = true;
@@ -455,28 +457,28 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
   // Somebody you find indoors. A greeting, then whatever you ask, then the rest of their talk.
   function villager(v) {
     const { greet, asks, lines } = v.rounds[round];
-    const says = (text, smile, first) => line(() => {
+    const says = (text, first) => line(() => {
       first?.();
-      talk(v, text, smile);
+      talk(v, text);
     });
     if (journal.stage === 'stay' && v.id === 'catriona' && v.met !== journal.stage) {
       if (journal.departure && !journal.erased) {
-        return says(t('Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.', 'Hold the ruler, will you? I rub straight through if I catch the fold.'), true, () => {
+        return says(t('~Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.', '~Hold the ruler, will you? I rub straight through if I catch the fold.'), () => {
           v.met = journal.stage;
           journal.erased = true;
           audio.hand('pencil');
         });
       }
-      return says(t('J’ai ajouté une colonne au registre. Les habitués sont à gauche.', 'I’ve added a column. Regulars on the left.'), false, () => (v.met = journal.stage));
+      return says(t('J’ai ajouté une colonne au registre. Les habitués sont à gauche.', 'I’ve added a column. Regulars on the left.'), () => (v.met = journal.stage));
     }
     if (v.id === 'catriona' && calum.lent === 'abilene' && calum.returned && !journal.counted) {
-      return says(t('Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées.', 'Tell Calum that makes three thousand. I put the red one under arrivals.'), true, () => (journal.counted = true));
+      return says(t('~Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées.', '~Tell Calum that makes three thousand. I put the red one under arrivals.'), () => (journal.counted = true));
     }
     if (v.id === 'catriona' && journal.watch.answered && !journal.drawn) {
-      return says(t('Regarde les deux points, là. Celui de droite, c’est ta fenêtre.', 'Those two dots there. The one on the right is your window.'), false, () => (journal.drawn = true));
+      return says(t('~Regarde les deux points, là. Celui de droite, c’est ta fenêtre.', '~Those two dots there. The one on the right is your window.'), () => (journal.drawn = true));
     }
     if (v.met !== journal.stage) {
-      return says(greet, false, () => {
+      return says(greet, () => {
         v.met = journal.stage;
         journal.met[v.id] = true;
       });
@@ -484,7 +486,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     if (v.id === 'una' && !journal.reserved && calum.lent) {
       if (journal.collected) return scene(t('Donner le livre', 'Hand over the book'), () => handOver(v));
       if (round === 0 && !journal.wanted) {
-        return says(t('Calum a encore mon livre. Si tu y vas, dis-lui que je sais pour le coin de la page.', 'Calum’s still got my book. Tell him I know about the corner of the page.'), false, () => (journal.wanted = true));
+        return says(t('Calum a encore mon livre. Si tu y vas, dis-lui que je sais pour le coin de la page.', 'Calum’s still got my book. Tell him I know about the corner of the page.'), () => (journal.wanted = true));
       }
     }
     if (v.id === 'catriona' && ['carried', 'swapped'].includes(journal.atlas)) return line(() => swap(v), journal.atlas === 'carried' ? t('Donner l’atlas', 'Hand over the atlas') : GO_ON);
@@ -509,7 +511,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       if (q.mends) radio().mend();
       if (q.tape || q.mends) radio().give(q.tape || 'ete', 3200 + q.reply.length * 40); // once it is said
       if (q.art === 'objet-billet' && round === 2) journal.departure = true;
-      talk(v, q.reply, q === asks.at(-1));
+      talk(v, q.reply);
     }, chatter && (() => {
       if (torch) journal.torchHint = true;
       talk(v, chatter);
@@ -523,7 +525,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       journal.reserved = true;
       cards.lend('una',BOOKS[book].title,day().date);
       note('una_loan',{title:BOOKS[book].title, body:t('Una a posé le livre par terre, entre ses serre-livres. Elle a vendu l’étagère.', 'Una stood the book on the floor between her bookends. She’s sold the shelf.')});
-      talk(una, book === 'canyon' ? t('Il a corné la page du cheval. Je n’ai pas eu à lui demander pourquoi.', 'He folded down the page with the horse. I didn’t have to ask him why.') : t('Il m’a encore laissé ses notes dans la marge. C’est pour ça que je passe après lui.', 'He’s left me his notes in the margin again. That’s why I like to go second.'),true);
+      talk(una, book === 'canyon' ? t('~Il a corné la page du cheval. Je n’ai pas eu à lui demander pourquoi.', '~He folded down the page with the horse. I didn’t have to ask him why.') : t('~Il m’a encore laissé ses notes dans la marge. C’est pour ça que je passe après lui.', '~He’s left me his notes in the margin again. That’s why I like to go second.'));
     }});
   }
   // Six books each. She has nine, so one has to come back before the atlas goes in.
@@ -537,7 +539,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     journal.atlas = 'given';
     cards.lend('catriona', ATLAS.title, day().date);
     audio.hand('put');
-    talk(catriona, ATLAS.thanks, true);
+    talk(catriona, ATLAS.thanks);
   }
 
   function returned(p) {
@@ -546,16 +548,14 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     journal.returned.push(p.lent);
     audio.hand('book');
   }
-  // Iain leans in for his stories. The others only show themselves once they have your book.
-  const leans = (p, text = '') => (p.id === 'iain' ? /rocher|lanterne|grand-mère|rock|lantern|gran/.test(text) : !!p.lent);
   function reader(p) {
     const says = (text, first) => line(() => {
       first?.();
-      talk(p, text, leans(p, text));
+      talk(p, text);
     });
     if ((p.said > 0 || p.served || journal.stage === 'stay') && theirs(p.id)) return giveBack(theirs(p.id), p);
     if (p === effie && ['carried', 'next'].includes(journal.paper)) {
-      return says(journal.paper === 'next' ? t('J’ai trouvé ton onze vertical. C’était "embarcadère".', 'I got your eleven down. It was “landing stage”.')
+      return says(journal.paper === 'next' ? t('~J’ai trouvé ton onze vertical. C’était "embarcadère".', '~I got your eleven down. It was “landing stage”.')
         : t('Garde les mots croisés. J’ai fait les horizontales.', 'Keep the crossword. I’ve done the across clues.'), () => {
         journal.paper = 'delivered';
         audio.hand('page');
@@ -566,14 +566,14 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     }
     if (journal.stage === 'stay' || journal.end === 'keys') {
       const text = {
-        effie:t('Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien.', 'Leave your coat here. The middle hook’s quite sound.'),
+        effie:t('~Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien.', '~Leave your coat here. The middle hook’s quite sound.'),
         iain:t('J’ai mis ton courrier avec le nôtre. Ça économise un élastique.', 'I put your post in with ours. Saves a rubber band.'),
-        calum:journal.milk === false ? t('Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.', 'No milk. I checked twice.') : t('Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.', 'There’s your tea. The dog’s had his.'),
+        calum:journal.milk === false ? t('~Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.', '~No milk. I checked twice.') : t('~Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.', '~There’s your tea. The dog’s had his.'),
       }[p.id];
       return unheard(text) ? says(text) : null;
     }
     if (p === calum && round === 0 && journal.read && !journal.collected) {
-      return says(t('Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages.', 'For Una in Kilmoran. I used my clean thumb.'), () => {
+      return says(t('~Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages.', '~For Una in Kilmoran. I used my clean thumb.'), () => {
         returned(p);
         journal.collected = true;
       });
@@ -582,7 +582,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
     if (p === effie && p.lent && !foot.state.room) return null; // the rest is said in her kitchen
     if (journal.stage === 'thursday') return linger(p);
     const { greet, choices, lines } = visit(p, round);
-    if (round === 1 && p === calum && journal.reserved) greet[0] = t('Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira.', 'Did Una find my note? I slipped it inside the last page. It’s the only one I know she’ll read.');
+    if (round === 1 && p === calum && journal.reserved) greet[0] = t('~Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira.', '~Did Una find my note? I slipped it inside the last page. It’s the only one I know she’ll read.');
     if (round === 2 && p === iain) {
       const tape = journal.readings.iain;
       greet[1] = tape?.chair ? t('Elle a reconnu ta chaise. Sa réponse est sur la face B. Garde la cassette.', 'She knew your chair. Her reply’s on side B. Keep the tape.')
@@ -595,18 +595,18 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       greet[1] = join(greet[1], journal.milk ? t(' Je t’ai mis un peu de lait de côté pour ton thé.', ' I saved you some milk for your tea.') : t(' Tu le prends toujours sans lait, ton thé ?', ' No milk, aye?'));
     }
     if (round === 2 && p === calum && journal.roy.mode === 'car' && !journal.roy.rode) {
-      greet[0] = t('Qu’est-ce que vous avez bien pu faire tous les deux ce jeudi-là ? Roy a passé tout le vendredi à dormir.', 'Roy slept the whole of Friday. What did you two get up to?');
+      greet[0] = t('~Qu’est-ce que vous avez bien pu faire tous les deux ce jeudi-là ? Roy a passé tout le vendredi à dormir.', '~Roy slept the whole of Friday. What did you two get up to?');
     }
     if (round === 2 && p === calum && !journal.roy.pebble && journal.roy.mode === 'beach') {
       greet[0] = t('Dimanche, Roy a fait le tour de la plage. Il reniflait chaque manteau posé sur le sable pour voir si c’était le tien.', 'Roy walked the whole beach on Sunday. Checked every coat.');
     }
     if (p.served) {
       if (p === calum && round === 1 && !journal.beam) {
-        return says(t('Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', 'That bit of beam’s for you. Spanish oak, if Iain asks.'), () => (journal.beam = true));
+        return says(t('~Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol.', '~That bit of beam’s for you. Spanish oak, if Iain asks.'), () => (journal.beam = true));
       }
       if (p === calum && journal.compass) {
         const text = journal.stage === 'january' && t('Demain, j’emporte le compas à l’hôpital. Je vais le garder dans ma poche, et on verra bien si je le montre à Ishbel.', 'I’m taking the compass to the hospital tomorrow. It’ll stay in my pocket, and we’ll see whether I show it to Ishbel.')
-          || journal.stage === 'april' && journal.compass === 'grave' && t('J’ai montré le compas à Ishbel. Elle savait depuis longtemps que je l’avais posé là-bas. Elle l’essuyait chaque fois qu’elle passait devant la tombe. Je trouvais aussi qu’il restait bien propre.', 'I showed Ishbel the compass. She’s known for years that I put it there. She gave it a wipe every time she passed the grave. I did think it was keeping nice and clean.');
+          || journal.stage === 'april' && journal.compass === 'grave' && t('~J’ai montré le compas à Ishbel. Elle savait depuis longtemps que je l’avais posé là-bas. Elle l’essuyait chaque fois qu’elle passait devant la tombe. Je trouvais aussi qu’il restait bien propre.', '~I showed Ishbel the compass. She’s known for years that I put it there. She gave it a wipe every time she passed the grave. I did think it was keeping nice and clean.');
         if (text && unheard(text)) return says(text);
       }
       if (p === iain && round === 2 && !journal.listened) return scene(t('Écouter la cassette', 'Play the tape'), () => scenes.listen());
@@ -634,7 +634,7 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
           effie: t(' Prends la lampe en sortant.', ' Take the lamp on your way out.'),
         }[p.id]);
         finishVisit(p);
-        talk(p, reply, leans(p, reply));
+        talk(p, reply);
       };
       const held = p === iain && choices.find((c) => c.book === journal.held); // the one you chose in the van, a minute ago
       if (held) return line(() => lend(held), t('Donner le livre', 'Hand over the book'));
@@ -660,13 +660,13 @@ export function createNarrative(props, finds, notebook, names, cards, satchel, a
       if (p === calum) {
         journal.roy.mode = i ? 'beach' : 'car';
         note('roy', {title:t('Pour jeudi','For Thursday'),body:choice.memory});
-        talk(p, choice.reply, true);
+        talk(p, choice.reply);
       } else {
         const body = p === effie
           ? result.cut ? t('Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.', 'The butter knife left a breadcrumb between pages 140 and 141.') : t('Le coin de la page sent le thé.', 'The corner of the page smells of tea.')
           : result.chair ? t('Au début de la bande, on m’entend tirer ma chaise. Iain a tenu à garder ce bruit-là.', 'At the start of the tape you can hear me pull up my chair. Iain wanted to keep that bit.') : t('Face A. Premier départ à huit heures dix.', 'Side A. First sailing at ten past eight.');
         note('winter_'+p.id,{title:p.name,body});
-        if (p === effie) talk(p, t('Le petit tableau est sec. Accroche-le au-dessus de ta bouilloire.', 'The little painting’s dry. Hang it above your kettle.'), true);
+        if (p === effie) talk(p, t('~Le petit tableau est sec. Accroche-le au-dessus de ta bouilloire.', '~The little painting’s dry. Hang it above your kettle.'));
         else if (p.lent !== 'moteurs') talk(p, t('Garde la photo. Ma fille m’en a fait deux exemplaires.', 'Keep the print. My daughter did me two.'));
         if (p === iain && p.lent === 'moteurs') note('injector',{title:BOOKS.moteurs.title,body:t('Au dos du schéma de l’injecteur, la fille d’Iain a recopié la recette des scones.', 'Iain’s daughter copied the recipe for scones onto the back of the injector diagram.')});
       }

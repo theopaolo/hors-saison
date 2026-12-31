@@ -40,7 +40,7 @@
           "text": "Pour Ishbel, alors ! Je l’ai vue partir à l’hôpital. Depuis son brancard, elle expliquait aux infirmiers comment prendre le virage."
         },
         {
-          "text": "Dis-moi, tu lis aussi à voix haute ?"
+          "text": "~Dis-moi, tu lis aussi à voix haute ?"
         },
         {
           "text": "Oui, un peu.",
@@ -53,7 +53,7 @@
           "by": "toi"
         },
         {
-          "text": "Parfait. Je préviens ma mère."
+          "text": "~Parfait. Je préviens ma mère."
         },
         {
           "text": "C’est qui, ta mère ?",
@@ -108,7 +108,7 @@
           "by": "toi"
         },
         {
-          "text": "J’ai cherché Lossay. On est dans la pliure, entre deux pages. J’ai fait une croix au crayon pour que le bateau nous retrouve.",
+          "text": "~J’ai cherché Lossay. On est dans la pliure, entre deux pages. J’ai fait une croix au crayon pour que le bateau nous retrouve.",
           "if": "ensuite"
         }
       ]
@@ -367,7 +367,7 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages."
+          "text": "~Tu veux bien porter ce livre à Una, à Kilmoran ? Tu lui diras que j’avais un pouce propre et que c’est avec celui-là que j’ai tourné toutes les pages."
         }
       ],
       "when": "une fois le prêt à Effie fait, quand tu repasses chez lui"
@@ -380,7 +380,7 @@
       "when": "si Una a eu le livre à l’automne, prend la place du retour du livre",
       "lines": [
         {
-          "text": "Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira."
+          "text": "~Una t’a dit si elle avait trouvé mon petit mot ? Je l’avais glissé juste avant la dernière page. C’est la seule que je suis sûr qu’elle lira."
         }
       ]
     },
@@ -392,7 +392,7 @@
       "when": "si tu lui reparles",
       "lines": [
         {
-          "text": "Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
+          "text": "~Tiens, je t’ai gardé un bout de poutre. Si Iain te demande ce que c’est, tu lui diras que c’est du chêne espagnol."
         }
       ]
     },
@@ -416,7 +416,7 @@
       "when": "si tu lui as rendu le compas avant sa visite à Ishbel",
       "lines": [
         {
-          "text": "J’ai montré le compas à Ishbel. Elle savait depuis longtemps que je l’avais posé là-bas. Elle l’essuyait chaque fois qu’elle passait devant la tombe. Je trouvais aussi qu’il restait bien propre."
+          "text": "~J’ai montré le compas à Ishbel. Elle savait depuis longtemps que je l’avais posé là-bas. Elle l’essuyait chaque fois qu’elle passait devant la tombe. Je trouvais aussi qu’il restait bien propre."
         }
       ]
     },
@@ -428,7 +428,7 @@
       "when": "prend la place de la première réplique des adieux",
       "lines": [
         {
-          "text": "Qu’est-ce que vous avez bien pu faire tous les deux ce jeudi-là ? Roy a passé tout le vendredi à dormir.",
+          "text": "~Qu’est-ce que vous avez bien pu faire tous les deux ce jeudi-là ? Roy a passé tout le vendredi à dormir.",
           "if": "choix de la voiture, sans avoir roulé"
         },
         {
@@ -454,11 +454,11 @@
       "place": "barrieres",
       "lines": [
         {
-          "text": "Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.",
+          "text": "~Je t’ai fait ton thé sans lait. J’ai regardé deux fois dans la tasse pour être sûr.",
           "if": "si tu prends ton thé sans lait"
         },
         {
-          "text": "Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.",
+          "text": "~Tiens, voilà ton thé. Ne te fie pas à l’air que prend le chien, il a déjà eu le sien.",
           "if": "sinon"
         }
       ]
@@ -601,7 +601,7 @@
       "title": "Après la lecture",
       "lines": [
         {
-          "text": "Le petit tableau est sec. Accroche-le au-dessus de ta bouilloire."
+          "text": "~Le petit tableau est sec. Accroche-le au-dessus de ta bouilloire."
         },
         {
           "text": "Le couteau à beurre a laissé une miette de pain entre les pages 140 et 141.",
@@ -637,7 +637,7 @@
       "place": "lampe",
       "lines": [
         {
-          "text": "J’ai trouvé ton onze vertical. C’était \"embarcadère\".",
+          "text": "~J’ai trouvé ton onze vertical. C’était \"embarcadère\".",
           "if": "si tu lui avais descendu le journal au printemps"
         },
         {
@@ -645,7 +645,7 @@
           "if": "si c’est la première fois"
         },
         {
-          "text": "Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien."
+          "text": "~Tu peux laisser ton manteau ici. Le crochet du milieu tient très bien."
         }
       ]
     },
@@ -661,11 +661,11 @@
           "if": "si tu n’es pas encore passé chez Calum"
         },
         {
-          "text": "Il a corné la page du cheval. Je n’ai pas eu à lui demander pourquoi.",
+          "text": "~Il a corné la page du cheval. Je n’ai pas eu à lui demander pourquoi.",
           "if": "si le livre est « Sept hommes au canyon »"
         },
         {
-          "text": "Il m’a encore laissé ses notes dans la marge. C’est pour ça que je passe après lui.",
+          "text": "~Il m’a encore laissé ses notes dans la marge. C’est pour ça que je passe après lui.",
           "if": "si c’est un autre livre"
         },
         {
@@ -710,7 +710,7 @@
       "when": "si le Voisin a répondu à ta lampe, une nuit (aussi les autres jours)",
       "lines": [
         {
-          "text": "Regarde les deux points, là. Celui de droite, c’est ta fenêtre."
+          "text": "~Regarde les deux points, là. Celui de droite, c’est ta fenêtre."
         }
       ]
     },
@@ -723,7 +723,7 @@
       "place": "attente",
       "lines": [
         {
-          "text": "Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées."
+          "text": "~Dis à Calum que ça fait trois mille. La génisse rousse, je l’ai mise dans les arrivées."
         }
       ]
     },
@@ -735,7 +735,7 @@
       "place": "attente",
       "lines": [
         {
-          "text": "Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.",
+          "text": "~Tu peux tenir la règle ? Ça fait un trou quand je gomme dans le pli.",
           "if": "si tu lui avais annoncé ton départ"
         },
         {

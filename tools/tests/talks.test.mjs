@@ -1,6 +1,6 @@
 // Every conversation of the game, walked to its end: nothing is said twice, and nobody talks for ever
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
 
@@ -13,7 +13,7 @@ const fakes = {
     export const hush = () => { card.open = false; }; export const press = () => false, isTalking = () => false, isAsking = () => false;`,
   'world/places.js': 'export const PLACES = [];',
   'ui/post.js': 'export const reply = () => null;',
-  'world/paint.js': `export const artUrl = (name) => (card.art = name);`,
+  'world/paint.js': `import { existsSync } from 'node:fs'; export const artUrl = (name) => existsSync(new URL('../art/' + name + '.webp', import.meta.url)) && (card.art = name);`,
 };
 registerHooks({ load(url, context, next) {
   const fake = Object.keys(fakes).find((file) => url.endsWith('/src/' + file));
@@ -49,23 +49,27 @@ function game({ stage, radio, carried, compass, atlas, arrival = null }) {
 }
 
 // Presses the key until they have nothing left, and answers with the reply that choose picks
+const faces = new Set();
 function talk({ narrative, look }, who, indoors, choose) {
   const said = [];
+  const hear = () => {
+    if (!card.says) return;
+    assert.ok(!card.says.includes('~'), card.says);
+    said.push(card.says);
+    faces.add(card.art);
+  };
   let presses = 0;
   while (look(who, indoors)) {
     assert.ok(++presses < 80, `${who.id} never stops: ${said.slice(-4).join(' | ')}`);
     card.says = '';
     narrative.use();
-    if (card.says) {
-      said.push(card.says);
-      assert.ok(existsSync(new URL(`../../src/art/${card.art}.webp`, import.meta.url)) || existsSync(new URL(`../../src/art/${card.art.replace(/-2$/, '')}.webp`, import.meta.url)), card.art);
-    }
+    hear();
     const next = card.open && card.then?.();
     if (!next?.replies) continue;
     assert.ok(next.replies.length <= 4 && next.replies.at(-1).leaves, `a way out on the last line, ${who.id}`);
     card.says = '';
     choose(next.replies).run();
-    if (card.says) said.push(card.says);
+    hear();
   }
   return said;
 }
@@ -85,6 +89,9 @@ for (const stage of ['october', 'january', 'thursday', 'april', 'stay']) {
     });
   }
 }
+test('a mark in front of a line shows the other face, and everybody has one', () => {
+  for (const { id } of everybody) assert.ok(faces.has(`portrait-${id}`) && faces.has(`portrait-${id === 'effie' ? 'effie-chez' : id}-2`), id);
+});
 test('with their first book each reader gives you something, in a sentence that fits on the card', () => {
   for (const [id, words] of [['iain', 'mon affiche'], ['calum', 'la ficelle'], ['effie', 'la lampe en sortant']]) {
     const who = PEOPLE.find((p) => p.id === id);

@@ -422,7 +422,7 @@ function gestures({ list, fr }) {
   if (keys?.includes('when')) extra.when = momentSelect('rain');
   form.append(...[
     extra.when && field('Quand', extra.when),
-    field('Français', words), field('Anglais', english), h('small', {}, 'Entre parenthèses, c’est un geste. Par exemple : (Iain sifflote.)'),
+    field('Français', words), field('Anglais', english), h('small', {}, 'Entre parenthèses, c’est un geste. Par exemple : (Iain sifflote.) Avec ~ au début, la personne montre sa deuxième expression.'),
     h('button', { type: 'button', class: 'main', async onclick() {
       const value = keys ? Object.fromEntries(keys.map((k) => [k, extra[k]?.value ?? words.value])) : words.value;
       const before = selected;

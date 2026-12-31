@@ -604,8 +604,8 @@ WHITE = ("#e6dfd8", "#ada5b1", "#fffcf4", "#857d8c")
 FRAME = "#4a2f38"
 
 
-def effie_head(c, open_eyes=False, shut=False):
-    """Around (450, 450), chin at 670, bun at 90. She looks up to the right."""
+def effie_head(c, open_eyes=False, shut=False, glad=True):
+    """Around (450, 450), chin at 670, bun at 90. She looks up to the right. glad: not when she gives an order, which is most of the time."""
     skin, shade, light, deep = POWDER
     c.fresh("effie bun")
     with c.cut([(318, 226, 30), (306, 148, 50), (372, 90, 50), (470, 88, 50), (522, 154, 40), (500, 240, 30)], WHITE[0], 2.5):
@@ -637,7 +637,7 @@ def effie_head(c, open_eyes=False, shut=False):
     else:
         c.facet([(474, 566), (482, 564), (456, 604), (458, 636), (446, 606)], 180, shade)
     c.fresh("effie mouth")
-    if c.close and open_eyes:
+    if c.close and open_eyes and glad:
         stroke(c, "#b8685f", (506, 620, 2), (548, 632, 12), (584, 604, 2), 0.6)
         stroke(c, "#7a333f", (482, 602, 3), (542, 625, 9), (600, 574, 3))
         stroke(c, shade, (476, 594, 2), (471, 604, 5), (480, 616, 2))
@@ -764,8 +764,10 @@ def portrait_effie(c):
             c.facet([(424 - L, y - 8), (438 - L, y - 12), (438 - L, y + 12), (424 - L, y + 12)], 180, POWDER[2], 60, 0.7)
 
 
-@drawing(900, 900, 700, name="portrait-effie-2")
-def portrait_effie_2(c):
+@drawing(900, 900, 700, name="portrait-effie-chez-2", glad=True)
+@drawing(900, 900, 700)
+def portrait_effie_chez(c, glad=False):
+    """In her kitchen, once she has let you in."""
     c.fresh("effie body two")
     with c.cut([(140, 960), (176, 830, 60), (290, 752, 60), (430, 716), (580, 712), (724, 776, 60), (792, 880, 50), (812, 960)], MOSS[0], 2.8):
         with c.cut([(420, 710), (580, 706), (596, 840, 60), (586, 980), (410, 980), (404, 840, 60)], APRON[0], 1.5):
@@ -790,7 +792,8 @@ def portrait_effie_2(c):
         c.facet([(514, 720), (640, 720), (640, 820), (508, 820)], 0, APRON[1], 130)
     under_chin(c, POWDER, 416, 562, 652)
     collar_edge(c)
-    effie_head(c, open_eyes=True)
+    with c.moved(0, 0, 0 if glad else -3, (470, 760)):
+        effie_head(c, open_eyes=True, glad=glad)
     # Tea, whether you want it or not
     c.fresh("effie cup")
     with c.rod([(712, 826), (764, 838), (752, 880), (704, 884)], [13, 14, 14, 13], (APRON[0], APRON[1], APRON[2]), (3, 24, 3), 1):
