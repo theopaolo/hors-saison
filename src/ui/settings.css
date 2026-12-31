@@ -121,6 +121,7 @@
 .pause-panel > p,
 .pause-panel li { padding: 0.6em 1em; }
 .pause-panel ol { list-style: none; }
+.credits p { white-space: pre-line; }
 .pause-panel li + li { border-top: 1px solid #78533444; }
 .pause-panel li:focus { outline: 0; background: #fbf0d885; }
 

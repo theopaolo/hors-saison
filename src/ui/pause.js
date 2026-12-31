@@ -1,3 +1,4 @@
+import { CREDITS } from '../credits.js';
 import { english as en, say as t } from '../language.js';
 import { calm } from '../world/acting.js';
 import { artUrl } from '../world/paint.js';
@@ -123,6 +124,12 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     }
     panel.append(list);
     list.lastChild.focus();
+  }
+
+  function showCredits() {
+    page(t('Crédits', 'Credits'), () => dialog.close());
+    panel.append(el('ol', { className: 'credits' }, ...CREDITS.map(([title, names, more]) =>
+      el('li', { tabIndex: 0 }, el('strong', { textContent: title }), el('p', { textContent: names }), el('small', { textContent: more || '' })))));
   }
 
   const shortcuts = t('Raccourcis clavier', 'Keyboard shortcuts');
@@ -323,7 +330,7 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
   label('resume', 'Reprendre', 'la tournée', 'Resume the round');
   label('keys', 'Rendre', 'les clés et recommencer en octobre', 'Start again in October');
 
-  // section: settings, history or erase, straight from the cover
+  // section: settings, history, credits or erase, straight from the cover
   function open(title, section) {
     direct = !!section;
     const [day, ...round] = title.split(', ');
@@ -338,7 +345,7 @@ export function createPause({ audio, notebook, names, here, journal, onReset, on
     );
     main($('resume'));
     dialog.showModal();
-    if (section) ({ settings: showSettings, history: showHistory, erase: showErase })[section]();
+    if (section) ({ settings: showSettings, history: showHistory, credits: showCredits, erase: showErase })[section]();
   }
 
   $('resume').addEventListener('click', () => dialog.close());

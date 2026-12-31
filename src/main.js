@@ -491,6 +491,9 @@ $('restart').onclick = () => pause.open(narrative.day.title, 'erase');
 $('options').textContent = t('Réglages','Settings');
 $('options').onclick = () => pause.open(narrative.day.title, 'settings');
 $('options').hidden = false;
+$('credits').textContent = t('Crédits', 'Credits');
+$('credits').onclick = () => pause.open(narrative.day.title, 'credits');
+$('credits').hidden = false;
 $('reread').textContent = t('Relire les dialogues','Dialogue history');
 $('reread').onclick = () => pause.open(narrative.day.title, 'history');
 

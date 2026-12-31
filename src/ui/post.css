@@ -184,6 +184,7 @@
   margin: 0.4em 0;
   font-size: 1.9em;
   line-height: 1.15;
+  white-space: pre-line;
 }
 
 .post-last {

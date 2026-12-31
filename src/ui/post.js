@@ -1,5 +1,6 @@
 import { artUrl } from '../world/paint.js';
 import { both, say } from '../language.js';
+import { CREDITS } from '../credits.js';
 import { ENVELOPE } from '../story.js';
 import { season } from '../systems/journey.js';
 import { el } from './dom.js';
@@ -113,15 +114,9 @@ export function createPost({ audio, journal, notebook, room, settings }) {
   }
 
   function credits(line, done) {
-    const roll = [
-      [say('Instruments de la bande originale', 'Instruments of the original score'), 'Versilian Studios', 'Sam Gossner, Simon Dalzell, Elan Hickler'],
-      [say('Prises de son sur le terrain', 'Field recordings'), 'radio aporee'],
-      [say('Bruitages', 'Sound effects'), 'Nicholas A. Judy', 'USC Cinema, Sunset Editorial'],
-      [say('À la radio', 'On the wireless'), 'Round the Sofa', 'Elizabeth Gaskell, LibriVox'],
-    ];
     const photos = notebook.entries.filter((e) => e.type === 'photo' && e.dataUrl);
     const papers = notebook.entries.filter((e) => e.type === 'note' && e.body);
-    const count = Math.max(photos.length, roll.length);
+    const count = Math.max(photos.length, CREDITS.length);
     const stage = el('div', { className: 'post-stage', ariaLive: 'polite' });
     let timer, seat;
     let at = -1;
@@ -142,8 +137,8 @@ export function createPost({ audio, journal, notebook, room, settings }) {
       const paper = papers[i - photos.length];
       const memory = photo ? print(photo) : paper
         ? el('article', { className: 'post-paper' }, el('h3', { textContent: paper.title }), el('p', { textContent: paper.body }))
-        : el('img', { className: 'post-sketch', src: artUrl(['van-postale', 'ui-croquis', 'ui-fiches', 'van-carnet'][i]), alt: '' });
-      const [title, name, detail] = roll[Math.floor(i * roll.length / count)];
+        : el('img', { className: 'post-sketch', src: artUrl(['van-postale', 'ui-croquis', 'ui-fiches', 'van-carnet'][i % 4]), alt: '' });
+      const [title, name, detail] = CREDITS[Math.floor(i * CREDITS.length / count)];
       const credit = el('div', { className: 'post-credit' }, el('h2', { textContent: title }), el('p', { textContent: name }), el('small', { textContent: detail || '' }));
       stage.replaceChildren(memory, credit);
       if (i === 0 && journal.called && journal.end === 'aboard') {
