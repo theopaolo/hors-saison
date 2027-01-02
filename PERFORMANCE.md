@@ -56,17 +56,19 @@ What stopped phones was memory. On a screen of 844 x 390 points the game put 879
 
 | | Before | After |
 |---|---|---|
-| Textures | 879 MB | 300 MB |
-| JavaScript memory | 380 MB | 238 MB |
-| Multisampled buffers | 42 MB | 31 MB, for a canvas with 44% more pixels |
+| Textures | 879 MB | 307 MB |
+| JavaScript memory | 380 MB | 195 to 238 MB |
+| Multisampled buffers | 42 MB | 87 MB, for a canvas of 1688 x 780 where it was 1055 x 487 |
 | Triangles at the pier, shadows included | 1.80 million | 1.57 million |
 
 `PHONE` in [paint.js](src/world/paint.js) is true on a touch screen whose short side is under 600 points. Tablets and computers keep everything. A phone gets:
 
 - Drawings at half size. Three workers open them ([raster.js](src/world/raster.js)). The computer uses the same workers: its button is ready in 5.1 s where it took 5.8 s, and 4.3 s on the second visit where it took 5.5 s.
 - No copy of a drawing once the card has it (`letGo()`). If Android takes the card back, the page reloads and the saved game goes on. I lost the context on purpose to check it.
-- 60% of the grass, coarser bumps on the walls, simpler corners on boxes, 2x multisampling.
-- Sixty pictures a second at most. When 71% of the pixels along each side is still too slow, it gets thirty, evenly spaced, with its pixels back ([pace.js](src/render/pace.js)).
+- 60% of the grass, coarser bumps on the walls, simpler corners on boxes.
+- Sixty pictures a second at most. When 67% of the pixels along each side is still too slow, it gets thirty, evenly spaced, with its pixels back ([pace.js](src/render/pace.js)).
+
+The first version painted 439 rows with 2x multisampling. Theo played it on a real phone: it ran well, and the people looked a little pixelated. I compared one talk with Iain, enlarged, with one change at a time. Drawings at full size changed nothing you can see, outdoors or in a room, and would cost 234 MB. 4x multisampling removed the teeth along the clothes, and more pixels gave the faces back. So a phone now paints 585 rows with 4x multisampling, on a canvas of two pixels to a point. That picture takes 4.6 ms on the M5 where it took 3.2. A phone that cannot follow goes down by itself, to one pixel per point at the least.
 
 Driving with the processor slowed six times, the middle frame took 17 ms of JavaScript and the game showed 53 pictures a second. The time is spread over the whole frame, and the biggest function takes 0.14 ms of the 2 ms an M5 needs. A phone that slow should settle at thirty.
 

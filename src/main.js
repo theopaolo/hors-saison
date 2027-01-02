@@ -933,8 +933,8 @@ function tremble(dt) {
   camera.rotateY(gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
 }
 
-const MOST = !PHONE && matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a tablet has small pixels and a small card. A telephone has few of them, and is held close.
-const LEAST = PHONE ? 0.8 : 0.7;
+const MOST = PHONE ? 2 : matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a tablet has small pixels and a small card. On a telephone people are small, and it is held close: with fewer pixels they lose their faces.
+const LEAST = PHONE ? 1 : 0.7;
 // Pixels of the world to a CSS pixel, on a canvas that has most. Three quarters pass for all of them under the grain, but never less than one: where pixels are large, it would show.
 const dense = (most) => Math.max(most * 0.75, Math.min(most, 1));
 function resize() {
