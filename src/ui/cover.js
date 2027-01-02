@@ -323,6 +323,7 @@ export function createCover(renderer, board) {
     Object.assign(held, { className: 'held', width: domElement.width, height: domElement.height });
     held.getContext('2d').drawImage(domElement, 0, 0);
     screen.prepend(held);
+    for (const { value } of [uniforms.uBoard, uniforms.uWord]) value.dispose(); // 30 MB. They go back to the card by themselves if the title does.
   }
 
   return { frame, hold, render, uniforms, gull, ewe };

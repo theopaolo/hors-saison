@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cairn } from './rocks.js';
 import { seededRandom } from './noise.js';
-import { artTexture, lin, paint, SOFT, softBox } from './paint.js';
+import { artTexture, lin, paint, PHONE, SOFT, softBox } from './paint.js';
 
 // Things people made, each built around its own origin. props.js decides where they stand.
 const whitewashMat = paint({ color: '#efe9da' });
@@ -384,9 +384,10 @@ export function stoneSkin(length, height = 1.05, start = 0) {
   const fallen = typeof height !== 'number';
   const tall = (x) => (fallen ? height(Math.round(x / 0.46) * 0.46) + Math.sin(Math.round(x / 0.46) * 12.9) * 0.05 : height); // what is left ends in whole stones
   const TOP = 0.25; // half the width of the top
-  const cols = Math.round(length / 0.14);
+  const coarse = PHONE ? 1.7 : 1; // the drawing keeps its joints, only the bumps are fewer
+  const cols = Math.round(length / (0.14 * coarse));
   const highest = Math.max(...Array.from({ length: cols + 1 }, (_, c) => tall(-length / 2 + (c / cols) * length)));
-  const down = Math.round(highest / 0.13);
+  const down = Math.round(highest / (0.13 * coarse));
   // One side, the top, the other side: [side, how far down it from 0 to 1] or [0, how far across it from -1 to 1]
   const rows = [
     ...Array.from({ length: down + 1 }, (_, k) => [-1, 1 - k / down]),

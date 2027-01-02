@@ -10,9 +10,21 @@ const licences = {
   },
 };
 
+// The service worker, with the list of the files it may keep
+const offline = {
+  name: 'offline',
+  generateBundle: {
+    order: 'post',
+    handler(_, bundle) {
+      const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'));
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: `const FILES = ${JSON.stringify(files)};\n${readFileSync(new URL('src/sw.js', import.meta.url), 'utf8')}` });
+    },
+  },
+};
+
 export default defineConfig({
   base: './', // it runs from any folder of any static host
-  plugins: [licences],
+  plugins: [licences, offline],
   server: {
     host: '127.0.0.1',
     port: 5173,

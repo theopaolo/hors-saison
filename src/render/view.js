@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { wind } from '../world/paint.js';
+import { PHONE, wind } from '../world/paint.js';
 
 // Scene > half-size picture with its blur radius in alpha > lens blur > an eighth-size glow > the final picture (grade, darker corners, grain).
 // Only the final picture has every pixel of the canvas. The scene has a share of them, see resize().
@@ -190,7 +190,7 @@ const FINAL = /* glsl */ `
 
 export function createView(renderer, scene, camera) {
   const target = (options) => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, ...options });
-  const full = target({ samples: 4, depthBuffer: true, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
+  const full = target({ samples: PHONE ? 2 : 4, depthBuffer: true, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
   // three only writes display values into a target that says it belongs to a headset
   full.isXRRenderTarget = true;
   full.texture.colorSpace = THREE.SRGBColorSpace;

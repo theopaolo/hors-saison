@@ -1,5 +1,6 @@
 // Keeps the picture in step with the screen: how many pixels the world gets, and how long each picture stays up.
 const SIXTY = 1 / 60;
+const THIRTY = 1 / 30;
 
 // Seconds between two refreshes, from the times of the frames while the game loads.
 // A busy moment only makes a gap longer, so one of the shortest is right.
@@ -10,9 +11,11 @@ export function beatOf(times) {
 
 // A slow machine paints fewer pixels, step by step, and the picture settles there.
 // least: the smallest share of the pixels, along one side. repaint: called when the share has changed.
-export function createPace(beat, least, repaint) {
-  const pace = { share: 1, hold: 0, feel }; // hold: milliseconds before the next picture may come
-  let goal = beat; // seconds a picture may take
+// pocket: a telephone. It is never asked for more than sixty, for the heat and the battery, and when sixty is too much it gets a steady thirty with its pixels back.
+export function createPace(beat, least, repaint, pocket = false) {
+  const every = (seconds) => (Math.floor((seconds * 1.05) / beat) - 0.5) * beat * 1000; // what to hold so that a picture comes every so many seconds
+  const pace = { share: 1, hold: pocket && beat < SIXTY * 0.9 ? every(SIXTY) : 0, feel }; // hold: milliseconds before the next picture may come
+  let goal = pocket ? SIXTY : beat; // seconds a picture may take
   let took = 0; // seconds a picture, lately
   let slow = 0;
   let first = 0; // what it took with every pixel
@@ -35,6 +38,14 @@ export function createPace(beat, least, repaint) {
     }
     // If the last step was no faster than the first, pixels were not the trouble (a screen held at 30, a busy processor): it gets them all back.
     settled = pace.share <= least;
+    if (settled && pocket && goal < THIRTY) {
+      goal = THIRTY;
+      pace.hold = every(THIRTY);
+      first = 0;
+      settled = false;
+      pace.share = 1;
+      return repaint();
+    }
     if (settled && took < first * 0.9) return;
     pace.share = settled ? 1 : Math.max(least, pace.share * 0.8);
     repaint();

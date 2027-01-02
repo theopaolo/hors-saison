@@ -248,6 +248,22 @@
   #pause-dialog .pause-panel > button { padding-inline: 0.6em; }
 }
 
+/* On a telephone lying on its side, each line of the menu is one line */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  #pause-dialog .kraft { --menu-width: 23rem; padding-block: 5vh; }
+  #pause-dialog .pause-menu { gap: 0; }
+  #pause-dialog .pause-menu button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.2rem 1.25rem;
+    font-size: calc(1.8rem * var(--reading) * var(--pen));
+  }
+  #pause-dialog .pause-menu button[hidden] { display: none; }
+  #pause-dialog .pause-menu .painted { height: 1.45rem; margin: 0; flex: none; }
+  #pause-dialog .pause-menu small { font-size: calc(1.45rem * var(--reading) * var(--pen)); }
+}
+
 /* The labels that are part of the paintings still have to fit their original space. */
 .cabin #start-btn { font-size: calc(var(--unit) * 2.25); line-height: 1; }
 .cabin #start-btn small { font-size: calc(var(--unit) * 1.3); }

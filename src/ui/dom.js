@@ -17,9 +17,11 @@ export function openFrom(dialog, { x, y }) {
   if (!dialog.open) dialog.showModal();
 }
 
-// On a tall screen a paper is wider than the dialog: slides it until this part of it is in the middle
-export const slideTo = (node, behavior = 'instant') =>
-  node.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : behavior });
+// On a telephone a paper is larger than the screen: slides it until this part of it is in the middle, from its top
+export function slideTo(node, behavior = 'instant') {
+  const dialog = node.closest('dialog');
+  dialog.scrollTo({ left: dialog.scrollLeft + centreOf(node).x - innerWidth / 2, top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : behavior });
+}
 
 export const centreOf = (node) => {
   const r = node.getBoundingClientRect();

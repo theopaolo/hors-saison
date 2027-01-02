@@ -1,3 +1,4 @@
+import './app.js';
 import { say as t, tr } from './language.js';
 import { berth, cardDue, newJournal, notYet, owesLetter } from './systems/journey.js';
 import { createArrival } from './systems/arrival.js';
@@ -33,7 +34,7 @@ import { createPebbles } from './world/pebbles.js';
 import { createPuddles } from './world/puddles.js';
 import { createRooms, ROOMS_ART } from './world/rooms.js';
 import { gustAt } from './world/acting.js';
-import { artNames, artTexture, artUrl, loadArt, loadBrush, wind } from './world/paint.js';
+import { artNames, artTexture, artUrl, loadArt, loadBrush, PHONE, wind } from './world/paint.js';
 import { createNames, placeAt } from './world/places.js';
 import { POINTS } from './points.js';
 import { ASIDES, CARDS, ENVELOPE, LOST, ROUNDS } from './story.js';
@@ -494,6 +495,7 @@ $('options').hidden = false;
 $('credits').textContent = t('Crédits', 'Credits');
 $('credits').onclick = () => pause.open(narrative.day.title, 'credits');
 $('credits').hidden = false;
+$('install').textContent = t('Installer', 'Install'); // app.js shows it
 $('reread').textContent = t('Relire les dialogues','Dialogue history');
 $('reread').onclick = () => pause.open(narrative.day.title, 'history');
 
@@ -548,10 +550,20 @@ function act() {
   satchel.open();
 }
 
+// A telephone gives its whole screen to the game, lying on its side, and stays awake
+function takeTheScreen() {
+  if (!PHONE) return;
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {});
+  const wake = () => document.hidden || navigator.wakeLock?.request('screen').catch(() => {});
+  wake();
+  document.addEventListener('visibilitychange', wake); // it is lost behind another application
+}
+
 function handleStartGame() {
   if (over) return take.book(centreOf($('start-btn')));
   if (gameStarted) return;
   gameStarted = true;
+  takeTheScreen();
   view.render();
   cover.hold();
   document.body.dataset.mode = saved ? 'drive' : 'crossing';
@@ -759,20 +771,28 @@ window.addEventListener('wheel', (e) => {
 const pointer = new THREE.Vector2();
 const ray = new THREE.Raycaster();
 let touched = null;
-let pressAt = null;
+let press = null; // the finger or the button that went down last, and may only be a tap
+const slid = (e) => Math.hypot(e.clientX - press.x, e.clientY - press.y) >= (e.pointerType === 'touch' ? 12 : 6);
 function follow(e) {
   pointed = true;
   pointer.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
   $('touch-name').style.translate = `${e.clientX}px ${e.clientY}px`;
 }
-canvas.addEventListener('pointermove', follow);
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'touch') return follow(e);
+  // A finger that slides is driving or looking round: it does not name what it passes over
+  if (press?.id !== e.pointerId || !slid(e)) return;
+  press = null;
+  pointer.set(9, 9);
+});
 canvas.addEventListener('pointerdown', (e) => {
   follow(e); // a finger lands without moving first
-  pressAt = e.button === 0 ? [e.clientX, e.clientY] : null;
+  press = e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
 });
 canvas.addEventListener('pointerup', (e) => {
-  const still = pressAt && Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) < (e.pointerType === 'touch' ? 12 : 6);
-  pressAt = null;
+  if (press?.id !== e.pointerId) return;
+  const still = !slid(e);
+  press = null;
   if (!still || !gameStarted) return;
   const finger = e.pointerType === 'touch';
   if (finger) requestAnimationFrame(() => requestAnimationFrame(() => pointer.set(9, 9))); // a finger does not hover
@@ -913,8 +933,8 @@ function tremble(dt) {
   camera.rotateY(gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
 }
 
-const MOST = matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a tablet has small pixels and a small card
-const LEAST = 0.7;
+const MOST = !PHONE && matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a tablet has small pixels and a small card. A telephone has few of them, and is held close.
+const LEAST = PHONE ? 0.8 : 0.7;
 // Pixels of the world to a CSS pixel, on a canvas that has most. Three quarters pass for all of them under the grain, but never less than one: where pixels are large, it would show.
 const dense = (most) => Math.max(most * 0.75, Math.min(most, 1));
 function resize() {
@@ -930,6 +950,13 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize(); // it may have changed during the loading
+
+// A telephone takes the graphics card back from a page it has hidden for long. What was on it is gone, see letGo() in paint.js: the page starts again, and so does the game, where it was saved.
+if (PHONE) canvas.addEventListener('webglcontextlost', () => {
+  const again = () => document.hidden || location.reload();
+  if (gameStarted) again();
+  document.addEventListener('visibilitychange', again);
+});
 
 // 4. Main Animation Loop
 const clock = new THREE.Clock();
@@ -952,7 +979,7 @@ function animate(now = 0) {
   painted = now;
   const frame = clock.getDelta();
   if (!CAST.length) {
-    pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize);
+    pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize, PHONE);
     if (gameStarted && !reading) pace.feel(frame); // the title costs more than the island
   }
   else renderer.initTexture(artTexture(CAST.pop())); // one a frame, behind the title, or a new pose costs a couple of milliseconds the first time

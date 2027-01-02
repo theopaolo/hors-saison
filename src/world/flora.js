@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { seededRandom } from './noise.js';
 import { LAND_GLSL } from './island.js';
-import { artTexture, BACKLIT_GLSL, card, CLOUD_GLSL, cutoutMaterial, DRY_EDGE, MELT, paint, SOFT, THROUGH, wind } from './paint.js';
+import { artTexture, BACKLIT_GLSL, card, CLOUD_GLSL, cutoutMaterial, DRY_EDGE, MELT, paint, PHONE, SOFT, THROUGH, wind } from './paint.js';
 
 // Many plants are beside or behind the lens. Their vertices stop here, before the dear part: reading the land.
 // reach: metres it may stand up or lean out from its root
@@ -113,9 +113,10 @@ export function createFlora(scene, world) {
     mesh.frustumCulled = false;
     scene.add(mesh);
   }
-  scene.add(createGrass(world, { count: 30000, span: 44, size: 0.8, carpet: true })); // the turf at your feet
-  scene.add(createGrass(world, { count: 38000, span: 112, size: 1 }));
-  scene.add(createGrass(world, { count: 9000, span: 175, size: 1.65 }));
+  const many = PHONE ? 0.6 : 1;
+  scene.add(createGrass(world, { count: 30000 * many, span: 44, size: 0.8, carpet: true })); // the turf at your feet
+  scene.add(createGrass(world, { count: 38000 * many, span: 112, size: 1 }));
+  scene.add(createGrass(world, { count: 9000 * many, span: 175, size: 1.65 }));
   scene.add(...createPlantation(world));
   function season(round) {
     winter.value = wind.uSnow.value = round === 1 ? 1 : 0;

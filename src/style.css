@@ -2639,6 +2639,57 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
     top: 5.25rem;
     font-size: 2rem;
   }
+
+  /* Clear of the camera in the glass */
+  #speech {
+    width: calc(100vw - 2 * max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right)));
+  }
+  #place,
+  #place.printed {
+    left: max(1rem, env(safe-area-inset-left));
+  }
+  #satchel {
+    right: max(1.375rem, env(safe-area-inset-right));
+    width: 5.5rem;
+    height: 6.7rem;
+  }
+
+  /* A paper takes the whole width, or the writing is too small to read. It is taller than the screen, and a finger slides it. */
+  :is(#map-dialog, #book-dialog, #cards-dialog) {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  #map-dialog {
+    padding: 2rem calc((100vw - var(--w)) / 2);
+    rotate: 0deg;
+    --w: min(100vw - 7rem, 54rem);
+  }
+  #map-dialog::before {
+    content: none;
+  }
+  .sheet::before {
+    content: "";
+    position: absolute;
+    inset: -1.75rem;
+    z-index: -1;
+    background: url("./art/ui-marge.webp") 0 0 / 100% 100%;
+  }
+  #book-dialog {
+    --h: min(36rem, (100vw - 7rem) / 1.5);
+    padding: 1.75rem calc((100vw - var(--h) * 1.5) / 2);
+  }
+  #cards-dialog {
+    --u: min(0.6vw, 0.4rem);
+  }
+  .crate {
+    inset: 0 auto auto 50%;
+    width: calc(var(--u) * 158);
+    translate: -50%;
+  }
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -2677,6 +2728,10 @@ body[data-mode="passage"] :is(#satchel, #mark, #place, #speech, #aside, #touch-n
     left: 0.75rem;
     top: 4.25rem;
     font-size: 2rem;
+  }
+
+  #aside {
+    top: 9.5rem;
   }
 
   #place.printed {
@@ -2813,37 +2868,7 @@ body:not([data-hands="touch"]) #speech.manual #go-on kbd { display: block; opaci
   #title-screen nav button { font-size: calc(max(20px, 6vw) * var(--pen)); }
 }
 
-/* The page a telephone gets in place of the game, see ui/phone.js. The picture is taller than the board: the sky goes on over it. */
-.phone { --reading: 1; --pen: 1; } /* ui/settings.css comes with the game */
-.phone .board::before {
-  inset: auto 0 0;
-  aspect-ratio: 1640 / 2788;
-  background-image: url("./art/ui-telephone.webp");
-}
-.phone .cover p { white-space: pre-line; }
-@media (max-aspect-ratio: 4/5) {
-  .phone #title-screen p { left: 9.8vw; width: 80vw; } /* under the first letter */
-}
-.phone .word {
-  display: block;
-  width: 100%;
-  animation: word 1.1s 0.2s linear backwards;
-}
-@keyframes word {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
-}
-.phone #title-screen .gull {
-  visibility: visible;
-  left: 44.05%;
-  top: auto;
-  bottom: 53%;
-  height: 40%;
-  translate: -50%;
-}
-.phone #start-btn:disabled { visibility: hidden; }
-
-/* Upright on a tablet, a paper keeps a size you can read. It is wider than the screen, and a finger slides it from one half to the other. */
+/* Held upright, a paper keeps a size you can read. It is wider than the screen, and a finger slides it from one half to the other. */
 @media (max-aspect-ratio: 4/5) {
   :is(#map-dialog, #book-dialog, #cards-dialog) {
     width: 100vw;

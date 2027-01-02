@@ -1,6 +1,6 @@
 # Performance: what is worth doing
 
-Phones do not get the game since 30 December 2026. They get a still page with a link to send to a computer ([phone.js](src/ui/phone.js)), so no work here is for them. Tablets still play.
+Phones get the game again since 2 January 2027, in a lighter form: see [Phones](#phones).
 
 Research and measurements from 29 December 2026. The game ran in frozen copies of the working tree.
 
@@ -50,6 +50,30 @@ I froze the game and compared the picture with and without all this. At 27 place
 
 I did not try a narrower field of view or a closer far plane, and I expect little from them: most of the time goes into pixels, and the lens fills the same number of them. Trimming the sea and the ground to the lens would save part of 0.06 ms and of 0.06 to 0.27 ms, which is what all their vertices cost.
 
+## Phones
+
+What stopped phones was memory. On a screen of 844 x 390 points the game put 879 MB of textures on the graphics card and kept 380 MB on the JavaScript side, for a picture 487 pixels high. Measured on 2 January 2027 in headless Helium on the M5, with the screen of a phone:
+
+| | Before | After |
+|---|---|---|
+| Textures | 879 MB | 300 MB |
+| JavaScript memory | 380 MB | 238 MB |
+| Multisampled buffers | 42 MB | 31 MB, for a canvas with 44% more pixels |
+| Triangles at the pier, shadows included | 1.80 million | 1.57 million |
+
+`PHONE` in [paint.js](src/world/paint.js) is true on a touch screen whose short side is under 600 points. Tablets and computers keep everything. A phone gets:
+
+- Drawings at half size. Three workers open them ([raster.js](src/world/raster.js)). The computer uses the same workers: its button is ready in 5.1 s where it took 5.8 s, and 4.3 s on the second visit where it took 5.5 s.
+- No copy of a drawing once the card has it (`letGo()`). If Android takes the card back, the page reloads and the saved game goes on. I lost the context on purpose to check it.
+- 60% of the grass, coarser bumps on the walls, simpler corners on boxes, 2x multisampling.
+- Sixty pictures a second at most. When 71% of the pixels along each side is still too slow, it gets thirty, evenly spaced, with its pixels back ([pace.js](src/render/pace.js)).
+
+Driving with the processor slowed six times, the middle frame took 17 ms of JavaScript and the game showed 53 pictures a second. The time is spread over the whole frame, and the biggest function takes 0.14 ms of the 2 ms an M5 needs. A phone that slow should settle at thirty.
+
+[sw.js](src/sw.js) keeps every file it has loaded, and the game starts without a network. Once the game is installed, it fetches the rest, 28 MB in all.
+
+To try it on an Android phone over USB, run `npm run build`, `npm run preview` and `adb reverse tcp:4173 tcp:4173`, then open `localhost:4173` in Chrome on the phone. Chrome treats that address as safe, so the game can be installed from it.
+
 ## What the game cost before
 
 MacBook Pro M5, headless Helium (Chromium 159), three 0.172, window 1512 x 982, picture 2268 x 1473. Times are for a whole frame, graphics card included, with no frame limit.
@@ -84,7 +108,7 @@ Medians of three runs, whole frame, measured before the change above:
 
 1. **Not worth it: the scene in `R11F_G11F_B10F`.** Worked out on 30 December 2026, not tried: the scene is kept in display values, where blue has only 5 bits of mantissa in this format. Between 0.5 and 1 its steps are 1/64, four levels of the screen, so a pale sky would show bands. The original advice: **Store the scene in `R11F_G11F_B10F`.** It takes 4 bytes per sample where half float takes 8, and it keeps values above 1 for the glow. Nothing in the game reads the scene's alpha. Look for banding in the night sky before keeping it.
 2. **Try 2x multisampling.** Grass edges drop from five levels of coverage to three. The crayon grain hides most of it, but look at it in motion.
-3. **Removed on 30 December 2026: half-size poses on phones.** Phones no longer load the game.
+3. **Done on 2 January 2027: half-size drawings on phones.** See [Phones](#phones).
 4. **Done on 30 December 2026: thirty pictures a second behind letters, books and the pause menu.** This is for heat and battery. `pace.js` does not judge the machine meanwhile.
 
 ## Do later, or only if a tablet asks for it
@@ -139,10 +163,12 @@ Look again when the manual drops "experimental" and Safari ships that fix. What 
 - The same paper went from about 52 to 144 fps by moving the work to a worker. That helps when the main thread is full. Here it is busy for 2 ms in 16.7.
 - WASM threads need two isolation headers from the host ([web.dev](https://web.dev/articles/coop-coep)).
 
+Workers do open the drawings, since that waits for nothing else. Painting from a worker would save little: it is busy for 2 ms in 16.7 on the M5, and the talks, papers and menus are HTML that the game reads and writes as it goes.
+
 WASM would make sense for a physics engine or a KTX2 decoder, if the game ever needs one.
 
 ## What I did not measure
 
-- A real tablet, an Intel or AMD graphics chip, Safari, Firefox. The M5 is fast and works in tiles, so the order of the list may change elsewhere. Test a tablet and a Windows laptop with integrated graphics before going further down the list.
+- A real phone, a real tablet, an Intel or AMD graphics chip, Safari, Firefox. The M5 is fast and works in tiles, so the order of the list may change elsewhere. Test a phone, a tablet and a Windows laptop with integrated graphics before going further down the list.
 - Firefox has no `WEBGL_multi_draw` ([source](https://github.com/mozilla-firefox/firefox/blob/main/dom/canvas/WebGLContextExtensions.cpp)). three then draws the rocks and their reflections one by one, 127 extra calls in the view I counted.
 - Other programs were running. One run came out at twice the usual time and did not repeat, so I left it out.

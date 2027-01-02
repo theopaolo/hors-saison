@@ -40,11 +40,19 @@ export function createHands(canvas, input, to) {
   });
   addEventListener('pointermove', (e) => {
     if (thumb?.id === e.pointerId) {
-      const [dx, dy] = [e.clientX - thumb.x, e.clientY - thumb.y];
+      let [dx, dy] = [e.clientX - thumb.x, e.clientY - thumb.y];
       if (!thumb.on && Math.hypot(dx, dy) < 8) return; // it may only be a tap
       thumb.on = true;
-      const k = Math.max(1, Math.hypot(dx, dy) / REACH);
-      thumb.move = [dx / REACH / k, -dy / REACH / k];
+      // The wheel follows a thumb that goes too far, so that turning back is felt at once.
+      // On foot there is one direction. In the van there are two pedals and a wheel: a sharp bend does not let go of the pedal.
+      const far = Math.max(1, Math.hypot(dx, dy) / REACH);
+      const [kx, ky] = to.walking() ? [far, far] : [Math.max(1, Math.abs(dx) / REACH), Math.max(1, Math.abs(dy) / REACH)];
+      thumb.x += dx - dx / kx;
+      thumb.y += dy - dy / ky;
+      [dx, dy] = [dx / kx, dy / ky];
+      const k = Math.max(1, Math.hypot(dx, dy) / REACH); // the picture stays round
+      const [x, y] = [dx / REACH, -dy / REACH];
+      thumb.move = to.walking() ? [x, y] : [x * Math.sqrt(Math.abs(x)), y]; // small corrections are small
       stick.style.cssText = `left:${thumb.x}px;top:${thumb.y}px;--x:${(dx / k).toFixed(1)}px;--y:${(dy / k).toFixed(1)}px;--turn:${Math.round((dx / REACH / k) * 95)}deg`;
       stick.classList.add('shown');
     } else if (drag?.id === e.pointerId) {

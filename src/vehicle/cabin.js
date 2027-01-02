@@ -377,13 +377,14 @@ export function createCabin(body) {
   const touch = (object, name, act, hit, up = 0) => {
     object.userData.touch = { name, act };
     if (hit) object.add(new THREE.Mesh(new THREE.BoxGeometry(...hit).translate(0, up, 0), unseen));
-    else if (object.isMesh)
+    else if (object.isMesh) {
+      const { data, width, height } = object.material.map.image; // now: a telephone lets go of it later
       object.raycast = (ray, hits) => {
         const found = [];
         THREE.Mesh.prototype.raycast.call(object, ray, found);
-        const { data, width, height } = object.material.map.image;
         hits.push(...found.filter(({ uv }) => data[(Math.floor(uv.y * (height - 1)) * width + Math.floor(uv.x * (width - 1))) * 4 + 3] > 90));
       };
+    }
     touchables.push(object);
   };
   touch(map, 'La carte', 'map');

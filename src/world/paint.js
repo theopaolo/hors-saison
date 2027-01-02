@@ -12,20 +12,40 @@ const urls = Object.fromEntries(Object.entries(files).sort((a, b) => byHand(a) -
 export const artUrl = (name) => urls[name];
 export const artNames = (like) => Object.keys(urls).filter((name) => like.test(name));
 
+// A telephone paints fewer rows than the drawings have, and its browser closes a page that takes too much memory.
+// So it gets its drawings at half size and a lighter island, and keeps no copy of what the graphics card holds.
+export const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+
 // Shared by every material that sways
 export const wind = { uTime: { value: 0 }, uWind: { value: 0.3 }, uCloudShade: { value: 0.2 }, uWet: { value: 0 }, uSnow: { value: 0 }, uPress: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uVans: { value: [new THREE.Vector4(1e5), new THREE.Vector4(1e5)] }, uTrail: { value: null }, uBrush: { value: null }, uStrokes: { value: null }, uFacets: { value: null } };
 
 // Linear GLSL literal of an sRGB colour
 export const lin = (hex) => `vec3(${new THREE.Color(hex).toArray().map((v) => v.toFixed(5)).join(', ')})`;
 
-// A picture as a texture, decoded away from the main thread, with the colours it has under its transparent parts
-async function loadPicture(url) {
-  const blob = await (await fetch(url)).blob();
-  const tex = new THREE.Texture(await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+// Three workers open the drawings, see raster.js
+const jobs = [];
+const helpers = [];
+async function decode(url, how) {
+  const { picture, px, w, h } = await new Promise((done) => {
+    const id = jobs.push(done) - 1;
+    helpers[id % 3] ||= Object.assign(new Worker(new URL('./raster.js', import.meta.url), { type: 'module' }), { onmessage: ({ data }) => jobs[data.id](data) });
+    helpers[id % 3].postMessage({ id, url: new URL(url, location.href).href, ...how });
+  });
+  const tex = picture ? new THREE.Texture(picture) : new THREE.DataTexture(px, w, h, THREE.RGBAFormat);
   tex.flipY = false;
   tex.needsUpdate = true;
   return tex;
 }
+// On a telephone, its pixels go once the graphics card has them. Not for a drawing that somebody reads later.
+function letGo(tex) {
+  if (PHONE) tex.onUpdate = () => {
+    const { width, height } = tex.image;
+    tex.image.close?.();
+    tex.image = { width, height, data: null };
+  };
+}
+// With the colours it has under its transparent parts
+const loadPicture = (url, half = false) => decode(url, { alpha: 'none', half });
 
 // Tiling textures drawn by tools/draw/ground.py, which says what each channel holds
 export async function loadBrush() {
@@ -224,51 +244,42 @@ export function paint(options, { brushed = true, stone = false, clouds = 0.85 } 
 }
 
 // Boxes with softened corners, so built things look carved rather than extruded
-export const softBox = (w, h, d, radius = Math.min(w, h, d) * 0.24) => new RoundedBoxGeometry(w, h, d, 2, radius);
+export const softBox = (w, h, d, radius = Math.min(w, h, d) * 0.24) => new RoundedBoxGeometry(w, h, d, PHONE ? 1 : 2, radius);
 
 const textures = {};
 
 // Straight from file to graphics card: a canvas would throw away the colour under the transparent part
 async function loadStrip(name) {
-  const tex = await loadPicture(urls[name]);
+  const tex = await loadPicture(urls[name], PHONE);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   if (name === 'mur' || name === 'phare') tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.userData.aspect = tex.image.width / tex.image.height / STRIPS[name];
+  letGo(tex);
   textures[name] = tex;
 }
 
-// Every pose of everybody goes this way, hundreds of them, without touching a pixel on this thread.
+// Every pose of everybody goes this way, hundreds of them.
 // The colours arrive multiplied by their alpha, so there is no dark halo to repair, and the card divides them again.
 const POSES = /^(mouton|goeland|corbeau|macareux|phoque|vache|chien|marcheur|iain|calum|una|catriona|effie-fauteuil|hector|agnes|murdo|rhona|donnie|poule|becasseau|huitrier|crabe|loutre|lapin|chat|facteur)/;
 async function loadPose(name) {
-  const blob = await (await fetch(urls[name])).blob();
-  const pose = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
-  const tex = new THREE.Texture(pose);
-  tex.flipY = false;
+  const tex = await decode(urls[name], { alpha: 'premultiply', half: PHONE });
   tex.anisotropy = 4;
-  tex.needsUpdate = true;
   tex.userData = { aspect: tex.image.width / tex.image.height, multiplied: true };
+  letGo(tex);
   textures[name] = tex;
 }
 
-// The rest of the drawings have their transparent parts filled in, by a worker
-const jobs = [];
-let helper = null;
+// The rest of the drawings have their transparent parts filled in
 async function rasterise(name) {
-  helper ||= Object.assign(new Worker(new URL('./raster.js', import.meta.url), { type: 'module' }), { onmessage: ({ data }) => jobs[data.id](data) });
-  const { px, w, h } = await new Promise((done) => {
-    const id = jobs.push(done) - 1;
-    helper.postMessage({ id, url: new URL(urls[name], location.href).href });
-  });
-  const tex = new THREE.DataTexture(px, w, h, THREE.RGBAFormat);
+  const tex = await decode(urls[name], { half: PHONE });
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  tex.userData.aspect = w / h;
+  tex.userData.aspect = tex.image.width / tex.image.height;
+  if (!/^(objet-|mur-relief)/.test(name)) letGo(tex); // room.js and builders.js read these
   textures[name] = tex;
 }
 

@@ -1,0 +1,19 @@
+{
+  "name": "Hors-saison",
+  "short_name": "Hors-saison",
+  "description": "À bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#17414a",
+  "theme_color": "#17414a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

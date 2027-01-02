@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Hors-saison, sur l’île de Lossay</title>
     <meta name="description" content="À bord de la bibliothèque ambulante de Lossay, d’octobre 1997 à avril 1998." />
     <meta name="theme-color" content="#17414a" />
@@ -10,11 +10,9 @@
     <meta name="color-scheme" content="only light" />
     <meta name="darkreader-lock" />
     <link rel="icon" href="/src/art/ui-icone.webp" />
-    <!-- A telephone gets the cover and a link to send to a computer, not the game: src/ui/phone.js. Known before the first picture, or it would load the wrong one. -->
-    <script>
-      if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) document.documentElement.classList.add('phone');
-    </script>
-    <link rel="preload" as="image" href="/src/art/ui-couverture.webp" fetchpriority="high" media="(pointer: fine), (min-width: 600px) and (min-height: 600px)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icone-192.png" />
+    <link rel="preload" as="image" href="/src/art/ui-couverture.webp" fetchpriority="high" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body data-mode="title">
@@ -33,6 +31,7 @@
           <button type="button" id="language">English</button>
           <button type="button" id="options" hidden></button>
           <button type="button" id="credits" hidden></button>
+          <button type="button" id="install" hidden></button>
           <button type="button" id="reread" hidden></button>
           <button type="button" id="restart" hidden>Recommencer</button>
         </nav>
@@ -109,6 +108,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="/src/start.js"></script>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
