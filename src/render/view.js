@@ -234,9 +234,11 @@ export function createView(renderer, scene, camera) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   const size = new THREE.Vector2();
-  // share: pixels of the scene to one of the canvas, along a side
-  function resize(share = 1) {
+  // share: pixels of the scene to one of the canvas, along a side. samples: how soft its edges are.
+  function resize(share = 1, samples = 4) {
     renderer.getDrawingBufferSize(size);
+    if (full.samples !== samples) full.dispose();
+    full.samples = samples;
     const [w, h] = [size.x, size.y];
     const fit = (t, k, pixel) => {
       const [tw, th] = [Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))];

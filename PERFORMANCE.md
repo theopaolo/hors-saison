@@ -68,7 +68,11 @@ What stopped phones was memory. On a screen of 844 x 390 points the game put 879
 - 60% of the grass, coarser bumps on the walls, simpler corners on boxes.
 - Sixty pictures a second at most. When 67% of the pixels along each side is still too slow, it gets thirty, evenly spaced, with its pixels back ([pace.js](src/render/pace.js)).
 
-The first version painted 439 rows with 2x multisampling. Theo played it on a real phone: it ran well, and the people looked a little pixelated. I compared one talk with Iain, enlarged, with one change at a time. Drawings at full size changed nothing you can see, outdoors or in a room, and would cost 234 MB. 4x multisampling removed the teeth along the clothes, and more pixels gave the faces back. So a phone now paints 585 rows with 4x multisampling, on a canvas of two pixels to a point. That picture takes 4.6 ms on the M5 where it took 3.2. A phone that cannot follow goes down by itself, to one pixel per point at the least.
+The first version painted 439 rows with 2x multisampling. Theo played it on a real phone: it ran well, and the people looked a little pixelated. I compared one talk with Iain, enlarged, with one change at a time. Drawings at full size changed nothing you can see, outdoors or in a room, and would cost 234 MB. 4x multisampling removed the teeth along the clothes, and more pixels gave the faces back. So on foot, in a room or behind the camera a phone paints 585 rows with 4x multisampling, on a canvas of two pixels to a point.
+
+That made the road lag on the phone, and nobody looks at a face from the wheel. In the van the game keeps the first setting (`travelling()` in [main.js](src/main.js)), and [pace.js](src/render/pace.js) judges the two apart, so a slow road does not blur the people. On the M5 a picture of the road takes 2.1 to 3.0 ms where it took 4.5 to 5.5. The change itself takes about one picture and builds no shader.
+
+Loading the rooms or the people later would not help the road: hiding them all there gave 3.02 ms against 3.00. It would save memory, and the time of the first load.
 
 Driving with the processor slowed six times, the middle frame took 17 ms of JavaScript and the game showed 53 pictures a second. The time is spread over the whole frame, and the biggest function takes 0.14 ms of the 2 ms an M5 needs. A phone that slow should settle at thirty.
 

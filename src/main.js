@@ -71,7 +71,9 @@ await board.decode().catch(() => {});
 await new Promise((seen) => requestAnimationFrame(() => setTimeout(seen)));
 
 // How fast this screen is, felt while the game loads
-let pace = null;
+let pace = null; // the one in use, of these two: see travelling()
+const paces = [];
+let beat = 0;
 const beats = [];
 requestAnimationFrame(function feel(t) {
   beats.push(t);
@@ -933,20 +935,23 @@ function tremble(dt) {
   camera.rotateY(gust * Math.sin(elapsed * 2.3) * Math.sin(elapsed * 0.9 + 1));
 }
 
-const MOST = PHONE ? 2 : matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5; // a tablet has small pixels and a small card. On a telephone people are small, and it is held close: with fewer pixels they lose their faces.
-const LEAST = PHONE ? 1 : 0.7;
+// On a telephone people are small, and with too few pixels they lose their faces. At the wheel there is no face to look at and everything moves: there it gets fewer pixels, and a pace of its own.
+const travelling = () => PHONE && (shot === 'exterior' || shot === 'cockpit') && !viewfinder.isRaised;
+let onTheWay = false;
+const COARSE = matchMedia('(pointer: coarse)').matches; // a tablet has small pixels and a small card
+const most = () => Math.min(devicePixelRatio, PHONE ? (onTheWay ? 1.5 : 2) : COARSE ? 1.25 : 1.5);
+const least = () => (PHONE ? (onTheWay ? 0.8 : 1) : 0.7);
 // Pixels of the world to a CSS pixel, on a canvas that has most. Three quarters pass for all of them under the grain, but never less than one: where pixels are large, it would show.
-const dense = (most) => Math.max(most * 0.75, Math.min(most, 1));
+const dense = () => Math.max(most() * 0.75, Math.min(most(), 1));
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   // Upright on a tablet, the lens opens: every shot was composed for a wide picture
   camera.zoom = camera.userData.zoom = THREE.MathUtils.clamp(camera.aspect / 1.15, 0.52, 1);
   camera.updateProjectionMatrix();
-  const most = Math.min(devicePixelRatio, MOST);
-  renderer.setPixelRatio(most);
+  renderer.setPixelRatio(most());
   renderer.setSize(window.innerWidth, window.innerHeight);
   const quality = pause.settings.quality;
-  view.resize(quality === 'high' ? 1 : quality === 'low' ? LEAST / most : dense(most) * (pace?.share ?? 1) / most);
+  view.resize(quality === 'high' ? 1 : quality === 'low' ? least() / most() : dense() * (pace?.share ?? 1) / most(), onTheWay ? 2 : 4);
 }
 window.addEventListener('resize', resize);
 resize(); // it may have changed during the loading
@@ -979,7 +984,8 @@ function animate(now = 0) {
   painted = now;
   const frame = clock.getDelta();
   if (!CAST.length) {
-    pace ||= createPace(beatOf(beats), LEAST / dense(Math.min(devicePixelRatio, MOST)), resize, PHONE);
+    beat ||= beatOf(beats);
+    pace = paces[+onTheWay] ||= createPace(beat, least() / dense(), resize, PHONE);
     if (gameStarted && !reading) pace.feel(frame); // the title costs more than the island
   }
   else renderer.initTexture(artTexture(CAST.pop())); // one a frame, behind the title, or a new pose costs a couple of milliseconds the first time
@@ -993,6 +999,11 @@ function animate(now = 0) {
   hands.update(frame);
   if (foot.state.seated && Math.abs(input.y) > 0.3) foot.standUp();
   changeShot();
+  if (travelling() !== onTheWay) {
+    onTheWay = !onTheWay;
+    pace = paces[+onTheWay];
+    resize();
+  }
   let hurry = foot.state.seated || (room.state.active && room.state.lying) ? 8 : 1; // time runs faster sitting down
   const standing = props.people.filter((p) => p.mesh.visible);
   if (gameStarted && going > 0.02) {
