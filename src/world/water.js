@@ -78,6 +78,47 @@ export const RIPPLE_GLSL = /* glsl */ `
     return vec4(d / max(r, 0.01) * sin(turn) * high, cos(turn) * high, smoothstep(0.2 + age * 0.2, 0.05, r) * left * left * (0.6 + at.w));
   }`;
 
+// Rain on water. After AIR_GLSL. Where a drop lands it throws up a short stroke, and near you a ring or two run out from it. A ring is not an outline: it is pale on its back
+// and dark where it leans to you, thick in the middle and thin at the ends, so it never closes. No drop falls twice in the same place.
+// ray: from the eye. lit: which way the pale side looks, flat. pixel: metres. much: 0 to 1. Gives the pale of the rings, their dark, and the strokes.
+export const RAIN_GLSL = /* glsl */ `
+  vec3 rainOn(vec2 p, vec3 ray, vec2 lit, float pixel, float much) {
+    vec3 sum = vec3(0.0);
+    float near = smoothstep(0.034, 0.012, pixel);
+    if (near > 0.0) for (int i = 0; i < 2; i++) {
+      float cell = i == 0 ? 0.7 : 1.9;
+      vec2 g = p / cell + float(i) * 17.3, id = floor(g);
+      float h = airHash(id + 3.0), turn = uTime * mix(0.7, 1.1, h) / (0.6 + cell * 0.5) + h * 9.0, t = fract(turn);
+      vec2 r = vec2(airHash(id + floor(turn) * 0.37), airHash(id.yx + floor(turn) * 0.61 + 5.0));
+      float strong = fract(r.x * 57.0 + r.y * 13.0);
+      if (strong > much * 0.62) continue;
+      vec2 d = (fract(g) - mix(vec2(0.36), vec2(0.64), r)) * cell;
+      d *= 1.0 + 0.16 * (airNoise(p * 6.0) - 0.5);
+      float off = length(d), size = 0.045 + cell * 0.03, x = (t * cell * 0.36 - off) / size;
+      float high = smoothstep(-0.5, 0.15, x) * exp(-max(x, 0.0) * 0.9) * (1.0 - t) * sqrt(1.0 - t) * mix(0.5, 1.0, fract(strong * 23.0));
+      float side = dot(d / max(off, 0.001), lit) * sin(6.2832 * x) * high, soft = clamp(pixel * 2.5 / size, 0.03, 0.2);
+      sum.xy = max(sum.xy, smoothstep(vec2(-soft), vec2(soft), vec2(-side, side) - 0.13) * near);
+    }
+    // The strokes stand up: they are laid out in turns round the eye and in shares of the distance, so that far ones are drawn like near ones
+    float away = length(ray.xz), high = -ray.y;
+    for (int i = 0; i < 2; i++) {
+      float turns = i == 0 ? 130.0 : 420.0, rows = i == 0 ? 9.0 : 14.0;
+      vec2 g = vec2(atan(ray.z, ray.x) / 6.2832 * turns, log(away) * rows);
+      g.y += airHash(vec2(floor(g.x), 7.0 + float(i))) * 9.0; // or they stand in rows
+      vec2 id = floor(g);
+      float h = airHash(id + 11.0 + float(i) * 31.0), turn = uTime * mix(1.4, 2.4, h) + h * 9.0, t = fract(turn) * 3.0;
+      if (t > 1.0) continue;
+      vec2 r = vec2(airHash(id + floor(turn) * 0.37), airHash(id.yx + floor(turn) * 0.61 + 5.0));
+      if (fract(r.x * 91.0) > much) continue;
+      vec2 d = (fract(g) - vec2(mix(0.2, 0.8, r.x), 0.12 + 0.3 * r.y)) / vec2(turns / 6.2832, rows) * vec2(away, high); // metres to the side, and up
+      float tall = mix(0.05, 0.13, r.y) * 4.0 * t * (1.0 - t) + pixel * 0.5, wide = max(0.011, pixel * 0.55);
+      float stroke = smoothstep(wide, wide * 0.4, abs(d.x)) * smoothstep(-pixel, 0.0, d.y) * smoothstep(tall, tall * 0.4, d.y);
+      float foot = smoothstep(1.0, 0.5, length(d / vec2(0.045, 0.014 + pixel * 0.4))) * (1.0 - t); // the hole it came out of
+      sum.z = max(sum.z, max(stroke * step(0.3, fract(r.y * 37.0)), foot * 0.7) * mix(0.35, 1.0, fract(r.x * 19.0)) * (i == 0 ? 1.0 : 0.7));
+    }
+    return sum;
+  }`;
+
 const WATER_VERTEX = /* glsl */ `
   varying vec3 vWorldPos;
   ${WAVES_GLSL}
@@ -96,6 +137,7 @@ const WATER_FRAGMENT = /* glsl */ `
   varying vec3 vWorldPos;
   ${WAVES_GLSL}
   ${CLOUD_GLSL.replace('float uTime, ', 'float ')}
+  ${RAIN_GLSL}
   ${MARKS_GLSL}
   // The ink of one wave. x: the line of its crest, y: the dark side, z: the pale back, w: how much foam hangs there. px: one pixel, in waves
   vec4 drawn(vec2 w, float px, float torn) {
@@ -194,15 +236,11 @@ const WATER_FRAGMENT = /* glsl */ `
     }
 
     #ifndef FAR
-      // Rain
-      float ring = 0.0;
-      if (storm > 0.0 && pixel < 0.06) {
-        vec2 id = floor(p * 1.1);
-        float h = airHash(id + 3.0), t = fract(uTime * (0.7 + h * 0.5) + h * 9.0);
-        float r = length(fract(p * 1.1) - 0.3 - 0.4 * vec2(h, fract(h * 57.0))) / 1.1;
-        ring = max(ring, clamp((0.012 - abs(r - t * 0.24)) / pixel + 0.5, 0.0, 1.0) * (1.0 - t) * 0.5 * storm * smoothstep(0.06, 0.02, pixel) * step(fract(h * 23.0), 0.5));
+      if (uWet > 0.02 && pixel < 0.06) {
+        vec3 drop = rainOn(p, ray, normalize(normalize(view.xz) - to * 0.5), pixel, uWet * 0.8) * smoothstep(0.06, 0.03, pixel);
+        lay(uAir[7].rgb * 0.6, drop.y * 0.3);
+        lay(seaFoam(0.8, depth, p), max(drop.x * 0.4, drop.z * 0.6));
       }
-      lay(seaFoam(0.8, depth, p), ring * 0.85);
     #endif
 
     // Foam: lace along the land that comes and goes with the breakers, their white fronts, and what the wind tears off the crests

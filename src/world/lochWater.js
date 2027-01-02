@@ -3,6 +3,7 @@ import { LAND_GLSL } from './island.js';
 import { BANK } from './lochs.js';
 import { CLOUD_GLSL, lin, wind } from './paint.js';
 import { SKY_GLSL } from './skyAndWater.js';
+import { RAIN_GLSL } from './water.js';
 import { AIR_GLSL } from '../render/air.js';
 
 // Still water on the moor: dark, and holding the sky and the hills
@@ -107,6 +108,7 @@ const FRAGMENT = /* glsl */ `
   ${CLOUD_GLSL}
   ${SHORE_GLSL}
   ${STANDING_GLSL}
+  ${RAIN_GLSL}
   // Ripples drawn as short lines, always nearly level on the screen. They lie still in the world: eight ways to lie, and the two nearest to your sight melt into each other.
   // size: 1 is a line of 1.2 by 0.16 metres. It grows with the distance like the crayon grain, so that it stays a few pixels high.
   float lines(vec2 p, vec2 to, float size, float run) {
@@ -139,15 +141,20 @@ const FRAGMENT = /* glsl */ `
     float oct = max(log2(length(vec2(dot(dFdx(p), to), dot(dFdy(p), to))) / 0.012), 0.0);
     float comb = mix(lines(p, to, exp2(-floor(oct)), 0.6), lines(p, to, exp2(-floor(oct) - 1.0), 0.6), fract(oct)) - 0.5;
     shake += comb * mix(0.014, 0.035, paw);
+    // The rain comes over it in sheets. Water that is beaten holds light, and hardly a shape any more.
+    float sheet = smoothstep(0.32, 0.68, pNoise((p - vec2(0.92, 0.39) * uTime * 5.0) * vec2(0.045, 0.07))), beaten = uWet * mix(0.6, 0.95, sheet);
+    shake = shake * (1.0 - 0.85 * beaten) + comb * 0.09 * beaten;
     vec3 dir = normalize(vec3(look.x, max(-look.y, 0.0) + abs(shake) + paw * 0.09, look.z) + vec3(-look.z, 0.0, look.x) * shake * 0.5);
     vec4 shore = shoreIn(vAt, dir);
     // The clouds stand low in the sky, and at your feet you would only meet the empty top of it: it comes down to meet you
     float el = asin(dir.y);
     el = min(el, LOW) + max(el - LOW, 0.0) * 0.42;
-    vec3 mirror = shore.a < 1.0 ? skyAt(vec3(normalize(dir.xz) * cos(el), sin(el)).xzy) : vec3(0.0);
+    float lost = uWet * mix(mix(0.3, 0.7, sheet), 1.0, smoothstep(0.02, 0.15, el)); // what stands high melts first, so that no hill or cloud has an edge
+    vec3 mirror = shore.a < 1.0 && lost < 0.99 ? skyAt(vec3(normalize(dir.xz) * cos(el), sin(el)).xzy) : vec3(0.0);
     // Peat drinks the blue of it, and leaves the clouds
     mirror *= mix(vec3(0.42, 0.56, 0.72), vec3(0.88, 0.91, 0.93), smoothstep(0.12, 0.62, dot(mirror, vec3(0.3, 0.5, 0.2)) / (dot(uCloudLight, vec3(0.3, 0.5, 0.2)) + 0.05)));
-    mirror = mix(mirror, shore.rgb * vec3(0.8, 0.86, 0.9), shore.a);
+    vec3 grey = mix(uHorizon, uZenith, clamp(el * 1.6 + 0.1, 0.0, 1.0)) * vec3(0.72, 0.8, 0.88) * mix(0.66, 1.36, sheet) * (1.0 + comb * 0.26);
+    mirror = mix(mix(mirror, shore.rgb * vec3(0.8, 0.86, 0.9), shore.a), grey, lost);
     // The sun breaks up on every ripple between you and the shore
     float across = dot(normalize(dir.xz), normalize(vec2(-uSunDir.z, uSunDir.x))), low = asin(dir.y) - asin(uSunDir.y);
     float glint = dot(dir.xz, uSunDir.xz) > 0.0 ? exp(-across * across * 420.0 - abs(low) * 7.0) * uSunStrength * (1.0 - shore.a) : 0.0;
@@ -155,7 +162,7 @@ const FRAGMENT = /* glsl */ `
     float hold = mix(0.34, 0.92, pow(1.0 - clamp(-look.y, 0.0, 1.0), 2.0)) * mix(1.0, 0.86, paw);
     vec2 on = gl_FragCoord.xy * uMirrorAt.xy;
     if (uMirrorAt.z > 0.0 && textureLod(uMirror, vec2(1.0 - on.x, on.y), 5.0).a > 0.0) {
-      vec4 there = standing(vec2(1.0 - on.x, on.y), p, dist, comb * 2.0, 0.02 + 0.05 * paw + 0.02 * uWet);
+      vec4 there = standing(vec2(1.0 - on.x, on.y), p, dist, comb * 2.0 * (1.0 - 0.75 * beaten), 0.02 + 0.05 * paw + 0.09 * beaten);
       mirror = mix(mirror, sRGBTransferEOTF(vec4(there.rgb, 1.0)).rgb * vec3(0.62, 0.7, 0.78), there.a);
       hold = mix(hold, max(hold, 0.7), there.a);
     }
@@ -168,18 +175,11 @@ const FRAGMENT = /* glsl */ `
       float ring = smoothstep(0.045 + pixel, 0.0, abs(off - 0.36 - 0.03 * sin(uTime * 1.7)));
       c = mix(c, uCloudLight * 0.7, ring * 0.16);
     }
-    // Rain
-    if (uWet > 0.05 && pixel < 0.07) {
-      float ring = 0.0;
-      for (int i = 0; i < 2; i++) {
-        vec2 g = p * 1.3 + float(i) * 17.3, id = floor(g);
-        float h = pHash(id + 3.0), t = fract(uTime * (0.7 + h * 0.5) + h * 9.0);
-        float r = length(fract(g) - 0.3 - 0.4 * vec2(h, fract(h * 57.0))) / 1.3;
-        ring = max(ring, clamp((0.013 - abs(r - t * 0.26)) / pixel + 0.5, 0.0, 1.0) * (1.0 - t));
-      }
-      ring *= uWet * smoothstep(0.07, 0.02, pixel);
-      c = mix(c, uCloudLight, ring * 0.7);
-      hold = mix(hold, 0.85, ring * 0.7);
+    if (uWet > 0.02) {
+      vec3 drop = rainOn(p, ray, normalize(-to - normalize(uSunDir.xz) * 0.5), pixel, uWet * mix(0.35, 1.0, sheet));
+      c = mix(c, c * 0.45, drop.y * 0.5);
+      c = mix(c, uCloudLight * 0.9, max(drop.x * 0.42, drop.z * 0.6));
+      hold = mix(hold, 0.9, max(max(drop.x, drop.y) * 0.5, drop.z * 0.7));
     }
     gl_FragColor = vec4(hazed(c, ray), 1.0);
     #include <colorspace_fragment>
