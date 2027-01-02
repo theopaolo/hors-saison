@@ -39,7 +39,7 @@
 
 #scenes nav img {
   display: block;
-  height: clamp(44px, 10vh, 5.5rem);
+  height: clamp(44px, 10dvh, 5.5rem);
   box-shadow: 0 0.2rem 0.35rem #08142080;
 }
 
@@ -74,7 +74,7 @@
   flex-flow: column nowrap;
   justify-content: safe center;
   gap: 0.85rem;
-  padding: min(2.5rem, 4vh) min(3.4rem, 4vw);
+  padding: min(2.5rem, 4dvh) min(3.4rem, 4vw);
   overflow: auto;
   background: url("../art/ui-papier.webp");
   scrollbar-width: thin;
@@ -300,7 +300,7 @@
 @media (max-height: 520px), (max-width: 700px) {
   #scenes { gap: 0.9rem; padding: 0.8rem 0 0; font-size: calc(1rem * var(--reading)); }
   #scenes nav { margin-top: -0.8rem; }
-  #scenes nav img { height: clamp(44px, 8vh, 4rem); }
+  #scenes nav img { height: clamp(44px, 8dvh, 4rem); }
   #scenes .book::before { inset: -0.6rem; }
   #scenes footer { gap: 0.2rem 0.9rem; }
   #scenes footer button { padding-inline: 0.7em; font-size: calc(1.6rem * var(--reading) * var(--pen)); }
